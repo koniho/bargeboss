@@ -7505,3 +7505,31 @@ Android phone, profile build, live 360 frames (FPS; interval p50 / p95 ms; frame
   restoration. This closes the pending installation/timeout work from the
   disconnected chevron round. No additional native performance capture in this
   install-only round; the recorded profiling limits still apply.
+
+### 2026-11-29 — geometric, light-receiving Thousand Islands
+- User requested geometric scenery receiving lighting like main. Replaced painted
+  ground plates and woodland sprites with retained ArticulatedModel geometry:
+  granite cliffs/shelves, moss ground patches, faceted pine/cedar crowns and wood
+  trunks. Existing modeled cottages and continuous lift bridges remain in place.
+- IslandTerrain owns both solid faces and shoreline mask vertices. The shoreline
+  pixel oracle now renders the production mesh independently of its mask; 776,016
+  opaque-land probes across 32 headings/three hull types passed, with 109,785
+  visible water probes. No collision circles, channel layout or gameplay changed.
+- SceneryReceiverTest now includes actual island terrain/tree models: nearby vessel
+  lights change colors while geometry and draw counts stay fixed, and repeated
+  draws are deterministic. Geometry uses main's material/directional/local-light
+  path. Tests cap near trees at 30 faces, distant trees at 15, terrain below 100.
+- Shared static geometry/ordering is prepared once. Visible props are culled before
+  drawing; trees below 45 projected pixels use a simpler real-lit model. Removed
+  painted ground/woodland from level preparation (3 MiB source pixels no longer
+  requested for island scenery); no new raster assets or unbounded frame caches.
+- Actual desktop cottage/channel/lift views reviewed, with source in
+  tools/IslandGeometryReview.java. Full check.sh/build-android.sh passed, including
+  revised island manifest/shore budgets and native Vulkan primitive encoding.
+- Native A/B timing remains pending: connected phone reports keyguard showing,
+  so the baseline exported no frames and was cancelled before installation.
+  Requested an unlock; no performance-regression claim can be made from the
+  model budgets or desktop checks alone. iOS remains unverified (J2ObjC absent).
+- Checked APK installation succeeded; MainActivity launch was requested and the
+  saved phone display timeout restored. Native visual/timing review remains
+  pending unlock rather than being inferred from successful installation.

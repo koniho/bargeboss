@@ -14,7 +14,7 @@ final class LevelAssetsTest {
             LevelAssets.Plan plan=LevelAssets.challenge(id);
             int[] scenery=plan.sceneryAtlases(),preparation=plan.preparationAtlases();
             boolean marina=Challenges.kind(id)==Challenges.MONTROSE || Challenges.kind(id)==Challenges.BOAT_TAG || Challenges.kind(id)==Challenges.ISLAND_TAG;
-            check(scenery.length==(marina?13:0)+(Challenges.kind(id)==Challenges.ISLAND_TAG?2:0),"Level prepares its permanent scenery family");
+            check(scenery.length==(marina?13:0),"Level prepares its permanent scenery family");
             check(preparation.length==plan.rotationAtlases().length+scenery.length+PlayerPortrait.COUNT+4,"Complete preparation includes scenery, rotations, captain portraits, shared flames, cyclic foam, splashes and ripples");
             for(int c=0;c<PlayerPortrait.COUNT;c++)check(preparation[plan.rotationAtlases().length+scenery.length+c]==SpriteAtlas.WHITNEY_PORTRAIT+c,"Every stage prepares the always-visible captain portraits");
             check(preparation[preparation.length-4]==SpriteAtlas.FLAME,"Every stage prepares shared flames for burning vessels");

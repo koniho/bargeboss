@@ -12,13 +12,13 @@ final class IslandArt {
     private static final Island[] ISLANDS=new Island[ArenaCourse.Islands.ISLES.length];
     private static final Prop[] PROPS;
     private static final class Prop {
-        final float x,y,size;final int frame;final ArticulatedModel cottage;
-        Prop(float x,float y,float size,int frame,ArticulatedModel cottage){this.x=x;this.y=y;this.size=size;this.frame=frame;this.cottage=cottage;}
+        final float x,y,size;final int frame;final ArticulatedModel model,distant;
+        Prop(float x,float y,float size,int frame,ArticulatedModel cottage){this.x=x;this.y=y;this.size=size;this.frame=frame;this.model=cottage!=null?cottage:IslandTrees.build(frame,x,y,size);this.distant=cottage!=null?cottage:IslandTrees.build(frame,x,y,size,true);}
     }
     private static final class Island {
-        final float x,y,r;final int frame;
+        final float x,y,r;final int frame;final IslandTerrain terrain;
         Island(int id,float[] at,ArrayList<Prop> props){
-            x=at[0];y=at[1];r=at[2];frame=id%4;
+            x=at[0];y=at[1];r=at[2];frame=id%4;terrain=new IslandTerrain(id,x,y,r);
             boolean house=id%3==1;float hx=x-r*.2f,hy=y+r*.15f;
             if(house)props.add(new Prop(hx,hy,85,-1,IslandCottage.build(id,hx,hy)));
             int trees=6+(int)(r/22);
@@ -51,7 +51,8 @@ final class IslandArt {
     private static float rand(int i,int k){int h=(i*7919+k*104729)*0x45d9f3b;h^=h>>>16;h*=0x45d9f3b;h^=h>>>16;return (h&65535)/65535f;}
     static void draw(Game g,Painter p,RiverCamera c,ArenaCourse.Islands course,float[] view){
         ripples(g,p,c,view);shores(p,c,course,view);
-        for(Island s:ISLANDS){if(s.x+s.r<view[0]-60 || s.x-s.r>view[2]+60 || s.y+s.r<view[1]-60 || s.y-s.r>view[3]+60)continue;float size=s.r*2*384/360;p.sprite(SpriteAtlas.ISLAND_GROUND,s.frame,c.screenX(s.x,s.y),c.screenY(s.x,s.y)-5*c.scale,size*c.scale,size*2/3*c.scale,0,1);}
+        for(Island s:ISLANDS){if(s.x+s.r<view[0]-60 || s.x-s.r>view[2]+60 || s.y+s.r<view[1]-60 || s.y-s.r>view[3]+60)continue;s.terrain.draw(g,p);}
+
     }
     /** Two slow, broken water rings beneath the opaque ground plates. Uses retained vessel
      * stamps; no per-island particle state, clipping masks or additional texture storage. */
@@ -75,21 +76,17 @@ final class IslandArt {
         for(Prop a:PROPS){float depth=c.screenY(a.x,a.y);if(depth<=from)continue;if(depth>to)break;
             float x=c.screenX(a.x,a.y),y=depth-TOP*c.scale,pad=a.size*c.scale;
             if(x+pad<0 || x-pad>g.layout.width || y<0 || y-pad>g.layout.height)continue;
-            if(a.cottage!=null)a.cottage.draw(g,p,a.cottage.pose(0));
-            else if(a.frame==6)p.sprite(SpriteAtlas.MARINA,6,x,y,a.size*c.scale,a.size*c.scale,0,1);
-            else IslandWoodland.draw(p,c,a.frame,a.x,a.y,TOP,a.size);
+            ArticulatedModel model=a.size*c.scale<45?a.distant:a.model;model.draw(g,p,model.pose(0));
         }
     }
-    /** Same registered opaque contours as the painted plates. Foreground land cuts hulls/ropes;
-     * a conservative one-pixel inset avoids clipping the water at antialiased rocky edges. */
+    /** Solid top and cliff faces share the terrain mesh vertices, keeping hulls/ropes behind land. */
     static float[] shore(RiverCamera c,float left,float top,float right,float bottom,float depth){
         ArrayList<float[]> pieces=new ArrayList<float[]>();int count=0;
         for(Island a:ISLANDS){
             if(a.x+a.r*1.1f<left || a.x-a.r*1.1f>right || a.y+a.r*1.1f<top || a.y-a.r*1.1f>bottom)continue;
-            float[] q=IslandGroundContours.POINTS[a.frame];float size=a.r*2*384/360*c.scale,cx=c.screenX(a.x,a.y),cy=c.screenY(a.x,a.y)-5*c.scale;
-            for(int k=0;k<q.length;k+=2){int next=(k+2)%q.length;
-                float[] tri={cx,cy,cx+(q[k]-.5f)*size,cy+(q[k+1]-.5f)*size*2/3,cx+(q[next]-.5f)*size,cy+(q[next+1]-.5f)*size*2/3};
-                tri=ShoreOcclusion.below(tri,depth-TOP*c.scale);if(tri.length<6)continue;pieces.add(tri);count+=(tri.length/2-2)*6;
+            for(float[] face:a.terrain.surface){float[] projected=new float[face.length/3*2];
+                for(int j=0;j<face.length;j+=3){projected[j/3*2]=c.screenX(a.x+face[j],a.y+face[j+1]);projected[j/3*2+1]=c.screenY(a.x+face[j],a.y+face[j+1])-face[j+2]*ArticulatedModel.Z_SCALE*c.scale;}
+                float[] clipped=ShoreOcclusion.below(projected,depth-TOP*c.scale);if(clipped.length<6)continue;pieces.add(clipped);count+=(clipped.length/2-2)*6;
             }
         }
         float e=ArenaCourse.Islands.SHORE,w=ArenaCourse.Islands.W,h=ArenaCourse.Islands.H;

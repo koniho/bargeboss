@@ -24,7 +24,7 @@ final class SceneryReceiverTest {
         b.box(root,0,0,30,4,4,4,0xffee9933,SurfaceMaterial.EMISSIVE);
         ArticulatedModel model=b.build();ArticulatedModel.Pose pose=model.pose(.4f);model.prepare(pose);
         Capture p=new Capture();p.profile=g.lighting();
-        for(int receiver=0;receiver<4;receiver++){
+        for(int receiver=0;receiver<6;receiver++){
             g.tug.active=false;SceneryLighting.begin(g);p.reset();draw(g,p,receiver,model,pose,x,y);
             long geometry=p.geometry,colors=p.colors;int calls=p.calls;
             g.tug.active=true;g.tug.x=x-20;g.tug.y=y+20;SceneryLighting.begin(g);p.reset();draw(g,p,receiver,model,pose,x,y);
@@ -41,7 +41,9 @@ final class SceneryReceiverTest {
         if(which==0)m.draw(g,p,pose);
         else if(which==1)DockWorkers.drawAt(g,p,x,y,1.2f);
         else if(which==2)YardActivity.box(g,p,g.layout.camera,x,y,20,12,0,15,0xffbb9966,0xff998866);
-        else m.drawRange(g,p,pose,-2,2);
+        else if(which==3)m.drawRange(g,p,pose,-2,2);
+        else if(which==4)new IslandTerrain(0,x,y,50).draw(g,p);
+        else {ArticulatedModel tree=IslandTrees.build(0,x,y,70);tree.draw(g,p,tree.pose(0));}
     }
     private static final class Capture implements Painter {
         LightingProfile profile;int calls;long geometry,colors;

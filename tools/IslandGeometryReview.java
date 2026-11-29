@@ -1,0 +1,3 @@
+package com.bargeboss.game;
+import java.awt.*;import java.awt.image.BufferedImage;import java.io.File;import javax.imageio.ImageIO;
+public class IslandGeometryReview{public static void main(String[] args)throws Exception{new File("out/island-geometry").mkdirs();for(String scene:new String[]{"islands-cottage-study","islands-channel-study","islands-lift-study"}){Game g=new Game();ProfileScenario.prepare(g,scene,1440,900);BufferedImage im=new BufferedImage(1440,900,BufferedImage.TYPE_INT_RGB);Graphics2D p=im.createGraphics();p.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);Renderer.draw(g,new DesktopPainter(p));p.dispose();ImageIO.write(im,"png",new File("out/island-geometry/"+scene+".png"));}}}
