@@ -21,6 +21,19 @@ final class IslandTrees {
                 float ax=ox+(float)StrictMath.cos(a)*radius,ay=oy+(float)StrictMath.sin(a)*radius;
                 float bx=ox+(float)StrictMath.cos(aa)*radius,by=oy+(float)StrictMath.sin(aa)*radius;
                 b.polygon(n,colors[tier%3],ax,ay,base,bx,by,base,ox,oy,top);
+                // A tapered branch tuft lies on one face per tier. Distant crowns
+                // retain the plain silhouette to avoid subpixel texture flicker.
+                if(!distant && k==(variant+tier*3)%7){
+                    float[] tuft=new float[12];
+                    float[] u={.14f,.7f,.55f,.32f},v={.18f,.22f,.37f,.31f};
+                    for(int q=0;q<4;q++){
+                        float xx=ax+(bx-ax)*u[q],yy=ay+(by-ay)*u[q];
+                        tuft[q*3]=xx+(ox-xx)*v[q]+(xx-ox)*.003f;
+                        tuft[q*3+1]=yy+(oy-yy)*v[q]+(yy-oy)*.003f;
+                        tuft[q*3+2]=base+(top-base)*v[q];
+                    }
+                    b.polygon(n,variant%2==0?0xff5f7a66:0xff65795d,tuft);
+                }
             }
         }
         ArticulatedModel m=b.build();m.prepare(m.pose(0));return m;

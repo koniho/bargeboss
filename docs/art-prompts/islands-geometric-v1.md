@@ -21,3 +21,13 @@ Actual renderer views: compile/run tools/IslandGeometryReview.java alongside cor
  desktop, developer/shared and tests/com/bargeboss/game/ReplayInput.java. It exports
  cottage, channel and lift scenes to out/island-geometry. Native profiling uses
  islands-cottage-study, islands-channel-study and islands-lift-study fixtures.
+
+## November 30: restrained natural surface texture
+
+Ground now carries 18 small irregular grass/lichen marks per island rather than
+three broad patches. Every third granite shelf face has a muted mineral streak
+following the slope. Near evergreen crowns carry one tapered branch tuft per
+tier; distant crowns omit those marks. Texture is opaque model geometry with
+shared lighting, authored once, with no new images, shaders or runtime noise.
+The existing 30/15 tree and sub-100 terrain face budgets still apply. Outer land
+vertices, solid-shore masks and gameplay remain unchanged.

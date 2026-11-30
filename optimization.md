@@ -7548,3 +7548,25 @@ Android phone, profile build, live 360 frames (FPS; interval p50 / p95 ms; frame
   [simulator report](docs/performance/islands-simulator-2026-11-30/README.md).
   Current build restored. No production code changed. Phone GPU/thermal behavior,
   cold starts and moving-camera stress remain unverified by this simulator run.
+
+### 2026-11-30 — restrained natural texture on geometric islands
+- Added retained surface marks: irregular grass/lichen patches, sparse sloped
+  mineral streaks and one branch tuft per near-tree tier. Distant trees retain
+  plain crowns. No new textures, caches, shaders or per-frame procedural noise.
+  Marks receive shared scenery lighting; terrain masks and collision are unchanged.
+- Existing geometry budgets and full check.sh/build-android.sh passed, including
+  776,016 opaque land occlusion probes and 109,785 visible-water probes. Reviewed
+  actual shared cottage/channel/lift exports. Release iOS build succeeded.
+- Same iPhone 17 Pro / iOS 26.5 / M5 Metal setup as the preceding comparison:
+  zoom 0.9, 120 warmup + 360 replay samples. Channel/cottage/lift averaged
+  59.99–60.00 FPS; draw medians 5.25/4.13/5.13 ms and p95 6.02/4.61/5.75 ms.
+  These single follow-up captures are close to the preceding two-run geometry
+  baseline, not proof of phone performance or every zoom/camera path.
+  Raw CSVs and diagnostics: docs/performance/islands-texture-2026-11-30/.
+- Checked APK installed successfully and MainActivity launch requested. Phone
+  remains locked, so no Android visual/timing claim. Display timeout restored
+  and verified at 300000 ms. Simulator native pixel review follows below.
+- Additional cottage capture with zoom argument 2.1 averaged 60.01 FPS, draw
+  median/p95 4.12/4.66 ms. Native screenshot inspected: ground marks, sloped rock
+  streaks, modeled cottage and water lighting remain coherent. The replay camera
+  follows gameplay; this screenshot is not the static desktop cottage framing.

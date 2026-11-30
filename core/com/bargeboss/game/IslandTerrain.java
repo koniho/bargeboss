@@ -20,14 +20,32 @@ final class IslandTerrain {
             float[] shelf={ax,ay,low,bx,by,low,bx*inset,by*inset,z,ax*inset,ay*inset,z};
             b.materialPolygon(node,0xff798583,SurfaceMaterial.CONCRETE,cliff);
             b.materialPolygon(node,0xff8a9289,SurfaceMaterial.CONCRETE,shelf);
+            // Broken mineral seams stay on the sloping rock face, not screen space.
+            if(j%3==id%3){
+                float[] seam=new float[12];
+                float[] along={.24f,.29f,.49f,.43f},across={.13f,.13f,.85f,.85f};
+                for(int v=0;v<4;v++){
+                    float t=along[v],u=across[v],shrink=1-(1-inset)*u;
+                    seam[v*3]=(ax+(bx-ax)*t)*shrink;
+                    seam[v*3+1]=(ay+(by-ay)*t)*shrink;
+                    seam[v*3+2]=low+(z-low)*u+.015f;
+                }
+                b.materialPolygon(node,0xff7e8880,SurfaceMaterial.CONCRETE,seam);
+            }
             surfaces.add(cliff);surfaces.add(shelf);
             grass[j*3]=ax*inset;grass[j*3+1]=ay*inset;grass[j*3+2]=z;
         }
         b.polygon(node,0xff586b54,grass);surfaces.add(grass);surface=surfaces.toArray(new float[surfaces.size()][]);
-        // Sparse angular moss patches break up broad flat areas.
-        for(int j=0;j<3;j++){
-            double angle=(id*.7+j*2.1);float px=(float)StrictMath.cos(angle)*r*.45f,py=(float)StrictMath.sin(angle)*r*.45f,w=r*.13f;
-            b.polygon(node,j%2==0?0xff60715a:0xff52664f,px-w,py-w*.5f,z+.03f,px+w*.8f,py-w*.8f,z+.03f,px+w,py+w*.5f,z+.03f,px-w*.6f,py+w*.7f,z+.03f);
+        // Sparse, irregular lichen and grass grain. All marks are retained geometry:
+        // no per-frame noise, new textures, or changes to the solid-shore contour.
+        for(int j=0;j<18;j++){
+            double angle=id*.73+j*2.399963;
+            float reach=r*(.17f+(j%5)*.105f),px=(float)StrictMath.cos(angle)*reach,py=(float)StrictMath.sin(angle)*reach;
+            float w=r*(j%4==0?.065f:.027f),h=w*(.45f+(j%3)*.19f);
+            int color=j%4==0?0xff68765b:j%3==0?0xff4e624c:0xff5f7054;
+            b.polygon(node,color,px-w,py-h*.2f,z+.03f,px-w*.3f,py-h,z+.03f,
+                    px+w*.72f,py-h*.57f,z+.03f,px+w,py+h*.3f,z+.03f,
+                    px+w*.15f,py+h,z+.03f,px-w*.8f,py+h*.65f,z+.03f);
         }
         model=b.build();model.prepare(model.pose(0));
     }
