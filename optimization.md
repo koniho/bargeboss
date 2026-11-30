@@ -7570,3 +7570,31 @@ Android phone, profile build, live 360 frames (FPS; interval p50 / p95 ms; frame
   median/p95 4.12/4.66 ms. Native screenshot inspected: ground marks, sloped rock
   streaks, modeled cottage and water lighting remain coherent. The replay camera
   follows gameplay; this screenshot is not the static desktop cottage framing.
+
+### 2026-11-30 — Montrose lawns and gentle interior elevation
+- Replaced repeating painted lawn diamonds with cached fine grass marks, broad
+  low-contrast olive/blue-green variation, sparse vegetation clusters and worn
+  trail shoulders. Matched the underlying solid land color to the cached lawn
+  to avoid dark filtered tile gaps in native far-zoom views.
+- Five retained interior rises (240 triangles total, 9–20 world-unit peaks) use
+  shared projection and ambient/sun face lighting. Cached ground marks follow
+  their piecewise-linear elevation; tree/rock anchors and cast shadows use a
+  construction-time sample. No per-frame height scans, new atlas family, cache
+  budget increase or navigation changes. Dynamic local ground-light overlays
+  remain the existing system; this is not a new live terrain-light receiver.
+- Heights stay zero on beach, building footprints, shore and walking trail.
+  23,433 bounded-height, continuity, dry-land and trail/shore samples passed on
+  the Android-compiled shared classes. Full shared checks/Android build passed;
+  final native raster color correction also passed a full rebuild/check round.
+- Reviewed actual shared lawn/eastern park previews. Native overview revealed
+  the distant cache seams and drove the final base-color correction. Native
+  profiling and final installation results follow below.
+- Final Release Metal / iPhone 17 Pro / iOS 26.5 simulator captures confirm
+  no material frame-rate regression: overview 19.96→20.00 FPS, draw median/p95
+  46.45/47.56→46.36/47.76 ms; pavilion 60→60 FPS, 4.50/6.16→4.59/6.58 ms.
+  Full overview remains CPU-heavy; this is not a claim of universal 60 FPS.
+  Final native screenshot confirms removal of dark distant cache seams.
+- Raw measurements, reverse-order runs and limits:
+  [Montrose park report](docs/performance/montrose-park-2026-11-30/README.md).
+  Final APK installed successfully; launch requested. Phone display timeout
+  restored to 300000 ms. Native Android pixels/thermal performance remain unverified.

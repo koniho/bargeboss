@@ -36,6 +36,7 @@ public final class MontroseView {
             if(blocked)out.remove(i);
         }
         java.util.Collections.sort(out,new java.util.Comparator<float[]>(){public int compare(float[] a,float[] b){return Float.compare(a[2]-a[1],b[2]-b[1]);}});
+        for(int i=0;i<out.size();i++){float[] a=out.get(i);out.set(i,new float[]{a[0],a[1],a[2],a[3],MontrosePark.height(a[1],a[2])});}
         return out.toArray(new float[out.size()][]);
     }
     private static final class Ground extends StaticLayer {
@@ -59,12 +60,8 @@ public final class MontroseView {
 
             p.pushClipOutside(waterClip);
             try{
-                for(int y=0;y<4;y++)for(int x=0;x<4;x++){
-                    float wx=col*256+x*64,wy=row*256+y*64;
-                    world.rect(wx,wy,64,64,world.lighting().scenery(0xff273b2b));
-                    float[] lawn={wx,wy,wx+64,wy,wx+64,wy+64,wx,wy+64};
-                    surface(p,land,lawn,2);
-                }
+                world.rect(col*256-.5f,row*256-.5f,257,257,world.lighting().scenery(0xff52634a));
+                MontrosePark.ground(world,col*256,row*256,(col+1)*256,(row+1)*256);
                 serviceGround(world,col*256,row*256,(col+1)*256,(row+1)*256);
                 MontroseBeach.ground(world,col*256,row*256,(col+1)*256,(row+1)*256);
             }finally{p.popClip();}
@@ -111,6 +108,8 @@ public final class MontroseView {
         groundPoly(p,new float[]{ax+nx,ay+ny,bx+nx,by+ny,bx-nx,by-ny,ax-nx,ay-ny},color,l,t,r,b);
     }
     private static void serviceGround(Painter p,float l,float t,float r,float b){
+        // Uneven turf shoulders frame the trail; the level walking surface remains clear.
+        for(int i=0;i<TRAIL.length-2;i+=2)strip(p,TRAIL[i],TRAIL[i+1],TRAIL[i+2],TRAIL[i+3],27+(i%3)*2,0xff424b38,l,t,r,b);
         for(int i=0;i<TRAIL.length-2;i+=2)strip(p,TRAIL[i],TRAIL[i+1],TRAIL[i+2],TRAIL[i+3],20,0xff555e5d,l,t,r,b);
         for(int i=0;i<ROAD.length-2;i+=2)strip(p,ROAD[i],ROAD[i+1],ROAD[i+2],ROAD[i+3],45,0xff343f45,l,t,r,b);
         for(int i=0;i<24;i++){double a=i*Math.PI/12,bb=(i+1)*Math.PI/12;strip(p,680+43*(float)StrictMath.cos(a),1000+43*(float)StrictMath.sin(a),680+43*(float)StrictMath.cos(bb),1000+43*(float)StrictMath.sin(bb),18,0xff555e5d,l,t,r,b);}
@@ -143,27 +142,6 @@ public final class MontroseView {
 
         }
     }
-    /** Affine-map flat source material to exact rigid ground corners. Never rotate an upright sprite. */
-    private static void surface(Painter p,RiverCamera c,float[] q,int frame){
-        float[] screen=new float[q.length];for(int i=0;i<q.length;i+=2){screen[i]=c.screenX(q[i],q[i+1]);screen[i+1]=c.screenY(q[i],q[i+1]);}
-        p.poly(screen,p.lighting().scenery(frame<2?0xff4e5051:0xff26392e));
-        ArrayList<float[]> outside=new ArrayList<float[]>();PolygonWater.subtract(new float[]{0,0,400,0,400,310,0,310},screen,outside);
-        ArrayList<Float> values=new ArrayList<Float>();for(float[] a:outside)for(int i=2;i<a.length-2;i+=2)for(float v:new float[]{a[0],a[1],a[i],a[i+1],a[i+2],a[i+3]})values.add(v);
-        float[] clip=new float[values.size()];for(int i=0;i<clip.length;i++)clip[i]=values.get(i);p.pushClipOutside(clip);
-        try{
-            float lx=frame==0?10/627f:frame==1?38/627f:40/444f;
-            float ly=frame<2?334/627f:285/444f;
-            float ux=frame==0?287/627f:frame==1?291/627f:182/444f,uy=frame<2?-185/627f:-102/444f;
-            float vx=frame==0?290/627f:frame==1?287/627f:182/444f,vy=frame<2?184/627f:103/444f;
-            // Sample inside the lawn diamond to omit painted tile rims.
-            if(frame>=2){lx+=(ux+vx)*.07f;ly+=(uy+vy)*.07f;ux*=.86f;uy*=.86f;vx*=.86f;vy*=.86f;}
-            float det=ux*vy-uy*vx;
-            float ax=screen[2]-screen[0],ay=screen[3]-screen[1],bx=screen[6]-screen[0],by=screen[7]-screen[1];
-            float ex=(ax*vy-bx*uy)/det,ey=(ay*vy-by*uy)/det,fx=(-ax*vx+bx*ux)/det,fy=(-ay*vx+by*ux)/det;
-            float px=MarinaArt.pivotX(frame)-lx,py=MarinaArt.pivotY(frame)-ly;
-            p.spriteAffine(SpriteAtlas.MARINA,frame,screen[0]+ex*px+fx*py,screen[1]+ey*px+fy*py,ex,ey,fx,fy,frame>=2?.62f:1);
-        }finally{p.popClip();}
-    }
     private static Ground[] ground(){ArrayList<Ground> out=new ArrayList<Ground>();for(int row=-19;row<8;row++)for(int col=-7;col<15;col++)out.add(new Ground(col,row));return out.toArray(new Ground[out.size()]);}
     /** Geometry is shared; distant views rasterize only the pixels they can display. */
     private static StaticLayer[][] groundLevels(){
@@ -185,7 +163,7 @@ public final class MontroseView {
         float[] terraceCut=MontroseShoreArt.terraceCut(land),rockCut=MontroseEntranceShore.wholeTerrainCut(land);
         float[] beachCut=MontroseBeachShore.wholeCut(land);
         float[] stepCut=new float[terraceCut.length+rockCut.length+beachCut.length];System.arraycopy(beachCut,0,stepCut,terraceCut.length+rockCut.length,beachCut.length);System.arraycopy(terraceCut,0,stepCut,0,terraceCut.length);System.arraycopy(rockCut,0,stepCut,terraceCut.length,rockCut.length);
-        canvas.pushClipOutside(stepCut);try{new RiverPainter(canvas,land).poly(MontroseHarbor.LAND_POLYGON,canvas.lighting().scenery(0xff273b2b));}finally{canvas.popClip();}
+        canvas.pushClipOutside(stepCut);try{new RiverPainter(canvas,land).poly(MontroseHarbor.LAND_POLYGON,canvas.lighting().scenery(0xff52634a));}finally{canvas.popClip();}
         float minX=Float.MAX_VALUE,minY=minX,maxX=-minX,maxY=-minX;
         for(int corner=0;corner<4;corner++){float x=c.worldX(corner%2*g.layout.width,corner/2*g.layout.height),y=c.worldY(corner%2*g.layout.width,corner/2*g.layout.height);minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);}
         walls(canvas,c,minX-60,minY-60,maxX+60,maxY+60);
@@ -202,13 +180,13 @@ public final class MontroseView {
         // Every ground receiver finishes before any upright park sprite; a later
         // tree's cast mask must never darken an earlier tree's canopy.
         serviceBuilding(g,canvas,land,true);
-        for(float[] a:PROPS){float sx=c.screenX(a[1],a[2]),sy=c.screenY(a[1],a[2])-MontroseHarbor.LAND_RISE*c.scale,pad=a[3]*c.scale;
+        for(float[] a:PROPS){float sx=c.screenX(a[1],a[2]),sy=c.screenY(a[1],a[2])-(MontroseHarbor.LAND_RISE+a[4])*c.scale,pad=a[3]*c.scale;
             if(sx+pad<0 || sx-pad>g.layout.width || sy+pad<0 || sy-pad>g.layout.height)continue;
-            ShadowView.scenery(g,canvas,SpriteAtlas.MARINA,(int)a[0],a[1],a[2],MontroseHarbor.LAND_RISE,a[3]);}
+            ShadowView.scenery(g,canvas,SpriteAtlas.MARINA,(int)a[0],a[1],a[2],MontroseHarbor.LAND_RISE+a[4],a[3]);}
         serviceBuilding(g,canvas,land,false);
-        for(float[] a:PROPS){float sx=c.screenX(a[1],a[2]),sy=c.screenY(a[1],a[2])-MontroseHarbor.LAND_RISE*c.scale,pad=a[3]*c.scale;
+        for(float[] a:PROPS){float sx=c.screenX(a[1],a[2]),sy=c.screenY(a[1],a[2])-(MontroseHarbor.LAND_RISE+a[4])*c.scale,pad=a[3]*c.scale;
             if(sx+pad<0 || sx-pad>g.layout.width || sy+pad<0 || sy-pad>g.layout.height)continue;
-            MarinaArt.drawAnimated(g,canvas,land,(int)a[0],a[1],a[2],a[3],(int)(a[1]*19+a[2]*37));}
+            MarinaArt.drawAnimated(g,canvas,a[4]==0?land:raised(land,a[4]),(int)a[0],a[1],a[2],a[3],(int)(a[1]*19+a[2]*37));}
         NavigationLights.landShadows(g,canvas);
         MarinaPedestals.drawPools(g,canvas);
         WeatherView.backgroundFog(g,canvas);
