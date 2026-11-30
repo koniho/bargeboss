@@ -7533,3 +7533,18 @@ Android phone, profile build, live 360 frames (FPS; interval p50 / p95 ms; frame
 - Checked APK installation succeeded; MainActivity launch was requested and the
   saved phone display timeout restored. Native visual/timing review remains
   pending unlock rather than being inferred from successful installation.
+
+### 2026-11-30 — Thousand Islands simulator performance comparison
+- Built Release Metal baseline 12209379 and geometric 746e1d5a using the existing
+  J2ObjC toolchain read-only. iPhone 17 Pro / iOS 26.5 simulator on M5 Mac.
+- Twelve matched captures: channel/cottage/lift, two repeats per version,
+  120 warmup + 360 measured frames, replay, zoom 0.9. Reversed version order.
+  Both averaged approximately 60 FPS; geometry draw median 4.05–5.29 ms,
+  p95 4.67–5.98 ms, interval p95 16.69–17.26 ms. No meaningful regression found
+  within these fixtures. Native before/after channel screenshots inspected.
+- Texture counters fell 2.62–3.00 MiB; geometric captures had zero evictions.
+  Cottage vertex capacity grew 4→8 MiB, so total memory reduction is not claimed.
+- Raw CSVs, metadata, reproduction and limits:
+  [simulator report](docs/performance/islands-simulator-2026-11-30/README.md).
+  Current build restored. No production code changed. Phone GPU/thermal behavior,
+  cold starts and moving-camera stress remain unverified by this simulator run.
