@@ -130,9 +130,10 @@ typedef struct { vector_float2 position,uv; vector_float4 color; uint32_t kind; 
         descriptor.colorAttachments[0].destinationRGBBlendFactor=MTLBlendFactorOneMinusSourceAlpha;
         descriptor.colorAttachments[0].destinationAlphaBlendFactor=MTLBlendFactorOneMinusSourceAlpha;
         self.pipeline=[self.device newRenderPipelineStateWithDescriptor:descriptor error:&error];
+        if(!self.pipeline) [NSException raise:@"MetalPipeline" format:@"Color pipeline: %@",error];
         descriptor.colorAttachments[0].writeMask=MTLColorWriteMaskNone;
         self.maskPipeline=[self.device newRenderPipelineStateWithDescriptor:descriptor error:&error];
-        if(!self.pipeline || !self.maskPipeline) [NSException raise:@"MetalPipeline" format:@"%@",error];
+        if(!self.maskPipeline) [NSException raise:@"MetalPipeline" format:@"Mask pipeline: %@",error];
         self.normalStencil=[self stencilState:MTLStencilOperationKeep compare:MTLCompareFunctionEqual];
         self.pushStencil=[self stencilState:MTLStencilOperationIncrementClamp compare:MTLCompareFunctionAlways];
         self.popStencil=[self stencilState:MTLStencilOperationDecrementClamp compare:MTLCompareFunctionAlways];
@@ -302,7 +303,7 @@ static vector_float4 BBColor(jint argb) {
     if(material==BBSurfaceMaterial_EMISSIVE){[self polyWithFloatArray:xy withInt:argb];return;}
     int n=xy->size_/2;vector_float4 color=BBColor([self.lightingProfile surfaceWithInt:argb withInt:material]);
     if(n<3 || xy->size_!=uv->size_ || color.w<=0)return;self.surfacePatches++;
-    uint32_t kind=14+[BBSurfaceMaterial baseWithInt:material];
+    uint32_t kind=[BBSurfaceMaterial shaderKindWithInt:material];
     // BSP fragments and shore faces are convex, with matching stable UV vertices.
     for(int i=1;i<n-1;i++) {
         int indices[3]={0,i,i+1};BBVertex v[3];

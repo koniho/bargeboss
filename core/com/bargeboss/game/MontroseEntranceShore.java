@@ -32,7 +32,7 @@ public final class MontroseEntranceShore {
     static float[][] footprints(){return BAND;}
     static float[] wholeTerrainCut(RiverCamera c){float[] out=new float[BAND.length*12];int at=0;for(float[] q:BAND)for(int k:QUAD_TRIANGLES){out[at++]=c.screenX(q[k],q[k+1]);out[at++]=c.screenY(q[k],q[k+1]);}return out;}
     static float[] terrainCut(RiverCamera c,float l,float t,float r,float b){return MontroseHarbor.projected(BAND,c,l,t,r,b,Float.NEGATIVE_INFINITY);}
-    static void substrate(Game g,Painter p){for(float[] q:BAND)if(MontroseShoreArt.visible(g,q,MontroseHarbor.LAND_RISE))MontroseShoreArt.surface(p,g.layout.camera,q,0,SurfaceMaterial.CONCRETE,0xff454e46,.9f);}
+    static void substrate(Game g,Painter p){for(float[] q:BAND)if(MontroseShoreArt.visible(g,q,MontroseHarbor.LAND_RISE))MontroseShoreArt.surface(p,g.layout.camera,q,0,SurfaceMaterial.STONE,0xff454e46,.9f);}
     private static Rock[] rocks(){ArrayList<Rock> out=new ArrayList<Rock>();float[] coast=MontroseHarbor.COAST;int serial=0;
         for(int i=0;i<coast.length-2;i+=2){float ax=coast[i],ay=coast[i+1],dx=coast[i+2]-ax,dy=coast[i+3]-ay,len=Physics.length(dx,dy),tx=dx/len,ty=dy/len,nx=-ty,ny=tx;
             if(MontroseHarbor.openWater(ax+dx*.5f+nx*5,ay+dy*.5f+ny*5)){nx=-nx;ny=-ny;}
@@ -63,11 +63,11 @@ public final class MontroseEntranceShore {
     static boolean geometryWithinShore(){for(Rock rock:ROCKS)for(float[] f:rock.faces)for(int i=0;i<f.length;i+=3)if(MontroseHarbor.openWater(f[i],f[i+1]) || f[i+2]>MontroseHarbor.LAND_RISE || f[i+2]<0)return false;return true;}
     static void rocks(Game g,Painter p){RiverCamera c=g.layout.camera;float originX=c.screenX(0,0),originY=c.screenY(0,0),scale=c.scale;float[][] scratch=SCREEN.get();
         for(Rock rock:ROCKS){float[] b=rock.screenBounds;if(originX+b[2]*scale<0 || originX+b[0]*scale>g.layout.width || originY+b[3]*scale<0 || originY+b[1]*scale>g.layout.height)continue;
-            for(int face=0;face<rock.projected.length;face++){float[] source=rock.projected[face],xy=scratch[source.length==6?0:source.length==8?1:2];for(int i=0;i<source.length;i+=2){xy[i]=originX+source[i]*scale;xy[i+1]=originY+source[i+1]*scale;}p.surfacePolygon(xy,rock.uv[face],SurfaceMaterial.CONCRETE|SurfaceMaterial.LIT,SceneryLighting.polygon(g,rock.physical[face],rock.colors[face],SurfaceMaterial.CONCRETE),rock.wetness);}
+            for(int face=0;face<rock.projected.length;face++){float[] source=rock.projected[face],xy=scratch[source.length==6?0:source.length==8?1:2];for(int i=0;i<source.length;i+=2){xy[i]=originX+source[i]*scale;xy[i+1]=originY+source[i+1]*scale;}p.surfacePolygon(xy,rock.uv[face],SurfaceMaterial.STONE|SurfaceMaterial.LIT,SceneryLighting.polygon(g,rock.physical[face],rock.colors[face],SurfaceMaterial.STONE),rock.wetness);}
         }
     }
     /** Retain the exact collision footprint and receiver elevation of the green pier. */
-    static void pier(Game g,Painter p){float[] q=MontroseHarbor.DOCKS[MontroseHarbor.DOCKS.length-2];if(MontroseShoreArt.visible(g,q,MontroseHarbor.DOCK_RISE))MontroseShoreArt.surface(p,g.layout.camera,q,MontroseHarbor.DOCK_RISE,SurfaceMaterial.CONCRETE,0xffada999,.25f);}
+    static void pier(Game g,Painter p){float[] q=MontroseHarbor.DOCKS[MontroseHarbor.DOCKS.length-2];if(MontroseShoreArt.visible(g,q,MontroseHarbor.DOCK_RISE))MontroseShoreArt.surface(p,g.layout.camera,q,MontroseHarbor.DOCK_RISE,SurfaceMaterial.STONE,0xffada999,.25f);}
     static float[][] stepGeometry(){float[] a=MontroseShoreArt.ACCESS[MontroseHarbor.GREEN_INLET_ACCESS];float dx=a[2]-a[0],dy=a[3]-a[1],len=Physics.length(dx,dy),nx=-dy/len,ny=dx/len;float[][] steps=new float[5][];
         for(int i=0;i<5;i++){float from=i/5f,to=(i+1)/5f,w0=(38+(a[4]-38)*Math.min(1,from*2))*.5f,w1=(38+(a[4]-38)*Math.min(1,to*2))*.5f;w0-=.06f;w1-=.06f;
             steps[i]=new float[]{a[0]+dx*from+nx*w0,a[1]+dy*from+ny*w0,a[0]+dx*to+nx*w1,a[1]+dy*to+ny*w1,a[0]+dx*to-nx*w1,a[1]+dy*to-ny*w1,a[0]+dx*from-nx*w0,a[1]+dy*from-ny*w0,MontroseHarbor.LAND_RISE+(MontroseHarbor.DOCK_RISE-MontroseHarbor.LAND_RISE)*to};}
@@ -75,7 +75,7 @@ public final class MontroseEntranceShore {
     }
     private static final class Steps {static final float[][] ALL=stepGeometry();}
     static void steps(Game g,Painter p){RiverCamera c=g.layout.camera;for(float[] s:Steps.ALL){float[] q=MontroseShoreArt.quad(s);if(!MontroseShoreArt.visible(g,q,MontroseHarbor.LAND_RISE))continue;
-        MontroseShoreArt.wall(p,c,s[0],s[1],s[6],s[7],s[8],s[8]+(MontroseHarbor.LAND_RISE-MontroseHarbor.DOCK_RISE)/5,SurfaceMaterial.CONCRETE,0xff81877e,.18f);
-        MontroseShoreArt.surface(p,c,q,s[8],SurfaceMaterial.CONCRETE,0xffb1b0a0,.08f);
+        MontroseShoreArt.wall(p,c,s[0],s[1],s[6],s[7],s[8],s[8]+(MontroseHarbor.LAND_RISE-MontroseHarbor.DOCK_RISE)/5,SurfaceMaterial.STONE,0xff81877e,.18f);
+        MontroseShoreArt.surface(p,c,q,s[8],SurfaceMaterial.STONE,0xffb1b0a0,.08f);
     }}
 }

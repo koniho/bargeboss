@@ -1,0 +1,23 @@
+{
+  "rope_patches" : 0,
+  "resident_layer_textures" : 4,
+  "resident_layer_bytes" : 402688,
+  "promoted_layer_preparations" : 0,
+  "peak_frame_texture_bytes" : 12625760,
+  "texture_budget" : 167772160,
+  "lighting_preparation_ms" : 825.93145850114524,
+  "uploads" : 3317,
+  "surface_patches" : 122,
+  "lighting_profile" : "industrial-dusk-v1",
+  "water_shaders" : true,
+  "direct_layer_fallbacks" : 21,
+  "pending_preparations" : 0,
+  "smoke_patches" : 17,
+  "water_reflection_patches" : 2,
+  "resident_layer_fallbacks" : 0,
+  "vertex_capacity_bytes" : 8388608,
+  "texture_bytes" : 164383156,
+  "material_patches" : 48,
+  "water_foam_patches" : 424,
+  "evictions" : 0
+}

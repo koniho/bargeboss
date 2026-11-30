@@ -70,7 +70,7 @@ final class VulkanPainter implements Painter,AutoCloseable {
     }
     public void close(){if(nativeHandle!=0){destroy(nativeHandle);nativeHandle=0;}images.clear();bitmapImages.clear();textureBytes=0;}
     private void space(int count){if(used+count>MAX_FLOATS)throw new IllegalStateException("Vulkan vertex limit");if(used+count>vertices.length){vertices=Arrays.copyOf(vertices,Math.min(MAX_FLOATS,Math.max(used+count,vertices.length*2)));vertexBuffer=ByteBuffer.allocateDirect(vertices.length*4).order(ByteOrder.nativeOrder());}}
-    private static int shaderFamily(float kind){return kind==40?40:kind>=32?32:kind==30?30:kind>=20?20:kind>=14?14:kind>=11?11:kind==10?10:kind>=2?2:0;}
+    private static int shaderFamily(float kind){return kind>=44 && kind<=46?14:kind==40?40:kind>=32?32:kind==30?30:kind>=20?20:kind>=14?14:kind>=11?11:kind==10?10:kind>=2?2:0;}
     private void batch(int first,int count,int a,int b,int mode){
         if(count==0 && mode<3)return;referenced.add(a);referenced.add(b);
         int at=commandUsed-5;if((mode<3 || mode==5) && at>=0 && commands[at]+commands[at+1]*(mode==5?6:STRIDE)==first && commands[at+2]==a && commands[at+3]==b && commands[at+4]==mode && (mode!=0 || shaderFamily(vertices[commands[at]+8])==shaderFamily(vertices[first+8]))){commands[at+1]+=count;return;}
@@ -191,7 +191,7 @@ final class VulkanPainter implements Painter,AutoCloseable {
     public void smokePuff(float x,float y,float radius,float phase,int color){patch(x,y,2*radius,0,0,2*radius,color,1,9,phase,0);}
     public void material(float x,float y,float ax,float ay,float bx,float by,int kind,float detail,float amount,int color){patch(x,y,ax,ay,bx,by,color,1,11+kind,amount,detail);}
     private void face(float[] xy,float[] uv,int kind,int color,float phase,float detail){if((color>>>24)==0)return;int first=used;for(int i=2;i<xy.length-2;i+=2)for(int j=0;j<3;j++){int at=j==0?0:j==1?i:i+2;vertex(xy[at],xy[at+1],uv[at],uv[at+1],color,1,kind,phase,detail,0,0,0,0);}batch(first,(used-first)/STRIDE,0,0,0);}
-    public void surfacePolygon(float[] xy,float[] uv,int material,int color,float wetness){if(material==SurfaceMaterial.EMISSIVE){poly(xy,color);return;}face(xy,uv,14+SurfaceMaterial.base(material),lightingProfile.surface(color,material),wetness,0);}
+    public void surfacePolygon(float[] xy,float[] uv,int material,int color,float wetness){if(material==SurfaceMaterial.EMISSIVE){poly(xy,color);return;}face(xy,uv,SurfaceMaterial.shaderKind(material),lightingProfile.surface(color,material),wetness,0);}
     public void shoreline(float[] xy,float[] uv,float phase,float energy,int kind,int color){face(xy,uv,20+kind,color,phase,energy);}
     public void ropeSegment(float x,float y,float xx,float yy,float w,float from,float to,int color){float dx=xx-x,dy=yy-y,len=(float)StrictMath.hypot(dx,dy);if(len<=0||w<=0)return;float nx=-dy/len*w,ny=dx/len*w;quad(x-nx*.5f,y-ny*.5f,dx,dy,nx,ny,color,1,0,10,0,0,from,0,to,1,0,0,0,0);}
     public void normalSprite(int frame,float x,float y,float w,float h,float nx,float ny,float nz,float radius,int color,float alpha){Bitmap bitmap=resources.profileFrameImage(SpriteAtlas.MOORED_NORMALS,frame);int image=texture(((long)SpriteAtlas.MOORED_NORMALS<<32)|frame,bitmap);quad(x-w*.5f,y-h*.7f,w,0,0,h,color,alpha,image,30,0,0,0,0,1,1,nx,ny,nz,radius);}

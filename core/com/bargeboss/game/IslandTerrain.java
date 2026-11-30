@@ -18,8 +18,8 @@ final class IslandTerrain {
             float ax=rim[k],ay=rim[k+1],bx=rim[next],by=rim[next+1];
             float[] cliff={ax,ay,0,bx,by,0,bx,by,low,ax,ay,low};
             float[] shelf={ax,ay,low,bx,by,low,bx*inset,by*inset,z,ax*inset,ay*inset,z};
-            b.materialPolygon(node,0xff798583,SurfaceMaterial.CONCRETE,cliff);
-            b.materialPolygon(node,0xff8a9289,SurfaceMaterial.CONCRETE,shelf);
+            b.materialPolygon(node,0xff798583,SurfaceMaterial.STONE,cliff);
+            b.materialPolygon(node,0xff8a9289,SurfaceMaterial.STONE,shelf);
             // Broken mineral seams stay on the sloping rock face, not screen space.
             if(j%3==id%3){
                 float[] seam=new float[12];
@@ -30,12 +30,12 @@ final class IslandTerrain {
                     seam[v*3+1]=(ay+(by-ay)*t)*shrink;
                     seam[v*3+2]=low+(z-low)*u+.015f;
                 }
-                b.materialPolygon(node,0xff7e8880,SurfaceMaterial.CONCRETE,seam);
+                b.materialPolygon(node,0xff7e8880,SurfaceMaterial.STONE,seam);
             }
             surfaces.add(cliff);surfaces.add(shelf);
             grass[j*3]=ax*inset;grass[j*3+1]=ay*inset;grass[j*3+2]=z;
         }
-        b.polygon(node,0xff586b54,grass);surfaces.add(grass);surface=surfaces.toArray(new float[surfaces.size()][]);
+        b.materialPolygon(node,0xff586b54,SurfaceMaterial.GRASS,grass);surfaces.add(grass);surface=surfaces.toArray(new float[surfaces.size()][]);
         // Sparse, irregular lichen and grass grain. All marks are retained geometry:
         // no per-frame noise, new textures, or changes to the solid-shore contour.
         for(int j=0;j<18;j++){

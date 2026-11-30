@@ -20,7 +20,7 @@ final class IslandTrees {
                 double a=(k+variant*.17)*StrictMath.PI*2/7,aa=(k+1+variant*.17)*StrictMath.PI*2/7;
                 float ax=ox+(float)StrictMath.cos(a)*radius,ay=oy+(float)StrictMath.sin(a)*radius;
                 float bx=ox+(float)StrictMath.cos(aa)*radius,by=oy+(float)StrictMath.sin(aa)*radius;
-                b.polygon(n,colors[tier%3],ax,ay,base,bx,by,base,ox,oy,top);
+                b.materialPolygon(n,colors[tier%3],distant?-1:SurfaceMaterial.FOLIAGE,ax,ay,base,bx,by,base,ox,oy,top);
                 // A tapered branch tuft lies on one face per tier. Distant crowns
                 // retain the plain silhouette to avoid subpixel texture flicker.
                 if(!distant && k==(variant+tier*3)%7){

@@ -1,0 +1,22 @@
+{
+  "device": "57F475C1-B8F8-45F5-8990-5D9BC5687A50",
+  "arguments": [
+    "--ios-profile",
+    "--ios-metal",
+    "--ios-replay",
+    "--ios-scene=montrose-pavilion-study",
+    "--ios-warmup=0",
+    "--ios-frames=360"
+  ],
+  "frames": 360,
+  "mean_ms": 17.247174166666657,
+  "median_ms": 16.6649,
+  "p95_ms": 16.7373,
+  "max_ms": 210.4105,
+  "fps": 57.980512653063144,
+  "draw_median_ms": 3.6254,
+  "draw_p95_ms": 4.2854,
+  "draw_max_ms": 62.8592,
+  "gpu_median_ms": 0.1507,
+  "gpu_p95_ms": 0.2181
+}

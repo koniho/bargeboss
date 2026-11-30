@@ -2,8 +2,8 @@ package com.bargeboss.game;
 
 /** Retained interior lawn relief and cache-only ground detail. Heights never alter navigation. */
 final class MontrosePark {
-    private static final float[][] RISES={{560,-270,180,110,16},{1450,-130,190,95,20},
-        {310,-490,130,85,13},{1020,1130,115,40,9},{1900,360,65,90,12}};
+    private static final float[][] RISES={{560,-270,180,110,48},{1450,-130,190,95,62},
+        {310,-490,130,85,38},{1020,1130,115,40,22},{1900,360,65,90,30},{-80,-220,135,160,48},{1020,-220,130,115,42},{1770,-110,95,85,32}};
     private static final float[][] FACES=faces();
     private MontrosePark(){}
     private static boolean lawn(float x,float y){return !MontroseHarbor.openWater(x,y)
@@ -14,7 +14,7 @@ final class MontrosePark {
         for(float[] h:RISES){
             float x=MontroseHarbor.mapX(h[0]),y=MontroseHarbor.mapY(h[1]),rx=h[2]*1.5f,ry=h[3]*1.5f;
             boolean safe=lawn(x,y);
-            for(int k=0;k<16;k++){double a=k*StrictMath.PI/8;safe&=lawn(x+(rx+45)*(float)StrictMath.cos(a),y+(ry+45)*(float)StrictMath.sin(a));}
+            for(int k=0;k<16;k++){double a=k*StrictMath.PI/8;safe&=lawn(x+(rx+Math.max(45,h[4]*1.2f))*(float)StrictMath.cos(a),y+(ry+Math.max(45,h[4]*1.2f))*(float)StrictMath.sin(a));}
             if(!safe)continue;
             for(int k=0;k<16;k++){
                 double a=k*StrictMath.PI/8,b=(k+1)*StrictMath.PI/8;
@@ -22,7 +22,7 @@ final class MontrosePark {
                 float az=h[4]*.72f;
                 out.add(new float[]{x+ax,y+ay,0,x+bx,y+by,0,x+bx*.52f,y+by*.52f,az});
                 out.add(new float[]{x+ax,y+ay,0,x+bx*.52f,y+by*.52f,az,x+ax*.52f,y+ay*.52f,az});
-                out.add(new float[]{x+ax*.52f,y+ay*.52f,az,x+bx*.52f,y+by*.52f,az,x,y,h[4]});
+                out.add(new float[]{x+ax*.52f,y+ay*.52f,az,x+bx*.52f,y+by*.52f,az,x+rx*.12f,y-ry*.1f,h[4]});
             }
         }
         return out.toArray(new float[out.size()][]);
@@ -48,7 +48,7 @@ final class MontrosePark {
             int shade=Math.round(255*p.lighting().face(nx/len,ny/len,nz/len));
             int color=p.lighting().scenery(SceneLighting.scale(0xff65775a,shade,shade,shade));
             int alpha=35+Math.round((f[2]+f[5]+f[8])*1.2f);
-            polygon(p,q,(color&0xffffff)|(Math.min(125,alpha)<<24),l,t,r,b);
+            polygon(p,q,(color&0xffffff)|(Math.min(185,alpha)<<24),l,t,r,b);
         }
         // Low-contrast blades replace the repeating painted lawn diamonds.
         for(int row=(int)StrictMath.floor((t-12)/34);row<=StrictMath.ceil((b+12)/34);row++)

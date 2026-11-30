@@ -1,0 +1,21 @@
+{
+  "device": "57F475C1-B8F8-45F5-8990-5D9BC5687A50",
+  "arguments": [
+    "--ios-profile",
+    "--ios-metal",
+    "--ios-scene=islands-cottage-study",
+    "--ios-warmup=120",
+    "--ios-frames=360"
+  ],
+  "frames": 360,
+  "mean_ms": 16.665398055555556,
+  "median_ms": 16.6655,
+  "p95_ms": 18.1989,
+  "max_ms": 18.3608,
+  "fps": 60.004567347651275,
+  "draw_median_ms": 3.966,
+  "draw_p95_ms": 5.0737,
+  "draw_max_ms": 6.7699,
+  "gpu_median_ms": 0.1263,
+  "gpu_p95_ms": 0.2149
+}

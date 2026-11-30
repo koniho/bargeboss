@@ -11,6 +11,21 @@ float surfaceNoise(float2 p) {
         mix(surfaceHash(i+float2(0,1)),surfaceHash(i+float2(1,1)),f.x),f.y);
 }
 float3 surfaceShade(float2 uv,float material,float wetness) {
+    if(material>5.5) {
+        float broad=surfaceNoise(uv*0.055);
+        float3 natural;
+        if(material<6.5) {
+            float blade=surfaceNoise(uv*float2(0.42,1.6));
+            natural=mix(float3(0.92,0.95,0.88),float3(1.04,1.06,0.98),broad)*(0.96+0.08*blade);
+        } else if(material<7.5) {
+            float leaf=surfaceNoise(uv*float2(0.7,0.9));
+            natural=mix(float3(0.89,0.94,0.88),float3(1.08,1.07,0.99),leaf)*(0.97+0.06*broad);
+        } else {
+            float mineral=surfaceNoise(uv*1.8);
+            natural=float3(0.94,0.96,0.95)*(0.94+0.11*broad+0.06*mineral);
+        }
+        return natural*mix(float3(1.0),float3(0.72,0.80,0.77),clamp(wetness,0.0,1.0));
+    }
     // Concrete aggregate is fine model-space grain, separate from slab dimensions.
     float grainScale=(material>0.5 && material<1.5)?2.6:0.65;
     float broad=surfaceNoise(uv*0.17),grain=surfaceNoise(uv*grainScale);

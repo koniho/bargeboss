@@ -7,6 +7,9 @@ public final class MontroseView {
     private static final float[] TRAIL={670,1010,790,1050,975,1070,1160,1055,1350,980,1520,860,1645,705,1750,525,1790,340};
     private static final float[] ROAD={-200,270,200,205,540,155,730,90,810,10,910,-140};
     private static final float[][] PROPS=props();
+    private static final MontroseTree[] TREES=trees();
+    private static MontroseTree[] trees(){MontroseTree[] out=new MontroseTree[PROPS.length];
+        for(int i=0;i<out.length;i++){float[] a=PROPS[i];if(a[0]<6)out[i]=new MontroseTree(MontroseTree.seed((int)a[1],(int)a[2]),a[1],a[2],MontroseHarbor.LAND_RISE+a[4],a[3]);}return out;}
     private static final Ground[] GROUND=ground();
     private static final StaticLayer[][] GROUND_LEVELS=groundLevels();
     private static final float[] GROUND_DENSITY={1,.5f,.25f,.125f};
@@ -15,10 +18,10 @@ public final class MontroseView {
     private static float[][] props(){ArrayList<float[]> out=new ArrayList<float[]>();
         // Dense woods occupy the western park; the peninsula keeps broad open lawns.
         for(int row=-20;row<15;row++)for(int col=-2;col<24;col++){
-            float mx=col*100+37,my=row*100+47,x=MontroseHarbor.mapX(mx),y=MontroseHarbor.mapY(my);
-            if(MontroseHarbor.openWater(x,y) || MontroseBeach.sandy(mx,my) || MontroseBeach.buildingArea(mx,my))continue;int seed=Math.floorMod(row*37+col*19,13);
+            int hash=MontroseTree.seed(row,col);float mx=col*100+16+hash%65,my=row*100+14+(hash/67)%69,x=MontroseHarbor.mapX(mx),y=MontroseHarbor.mapY(my);
+            if(MontroseHarbor.openWater(x,y) || MontroseBeach.sandy(mx,my) || MontroseBeach.buildingArea(mx,my))continue;int seed=hash%13;
             boolean safe=true;for(int k=0;k<8;k++){double a=k*Math.PI/4;if(MontroseHarbor.openWater(x+80*(float)StrictMath.cos(a),y+80*(float)StrictMath.sin(a)))safe=false;}
-            if(!safe || (mx>865 && mx<1320 && my<180) || seed>(mx<500?7:2))continue;out.add(new float[]{4+seed%2,x,y,125+seed*7});
+            if(!safe || (mx>865 && mx<1320 && my<180) || seed>(mx<500?7:2))continue;out.add(new float[]{4+seed%2,x,y,105+(hash/137)%57});
         }
         // Small riprap groups follow the outside lake shore, not a rectilinear tile grid.
         float[] c=MontroseHarbor.COAST;
@@ -60,7 +63,9 @@ public final class MontroseView {
 
             p.pushClipOutside(waterClip);
             try{
-                world.rect(col*256-.5f,row*256-.5f,257,257,world.lighting().scenery(0xff52634a));
+                float l=col*256-.5f,t=row*256-.5f;
+                float[] lawn={l,t,l+257,t,l+257,t+257,l,t+257};
+                world.surfacePolygon(lawn,lawn,SurfaceMaterial.GRASS,0xff52634a,0);
                 MontrosePark.ground(world,col*256,row*256,(col+1)*256,(row+1)*256);
                 serviceGround(world,col*256,row*256,(col+1)*256,(row+1)*256);
                 MontroseBeach.ground(world,col*256,row*256,(col+1)*256,(row+1)*256);
@@ -180,12 +185,14 @@ public final class MontroseView {
         // Every ground receiver finishes before any upright park sprite; a later
         // tree's cast mask must never darken an earlier tree's canopy.
         serviceBuilding(g,canvas,land,true);
-        for(float[] a:PROPS){float sx=c.screenX(a[1],a[2]),sy=c.screenY(a[1],a[2])-(MontroseHarbor.LAND_RISE+a[4])*c.scale,pad=a[3]*c.scale;
+        for(int i=0;i<PROPS.length;i++){float[] a=PROPS[i];float sx=c.screenX(a[1],a[2]),sy=c.screenY(a[1],a[2])-(MontroseHarbor.LAND_RISE+a[4])*c.scale,pad=a[3]*c.scale;
             if(sx+pad<0 || sx-pad>g.layout.width || sy+pad<0 || sy-pad>g.layout.height)continue;
+            if(TREES[i]!=null){TREES[i].shadow(g,canvas);continue;}
             ShadowView.scenery(g,canvas,SpriteAtlas.MARINA,(int)a[0],a[1],a[2],MontroseHarbor.LAND_RISE+a[4],a[3]);}
         serviceBuilding(g,canvas,land,false);
-        for(float[] a:PROPS){float sx=c.screenX(a[1],a[2]),sy=c.screenY(a[1],a[2])-(MontroseHarbor.LAND_RISE+a[4])*c.scale,pad=a[3]*c.scale;
+        for(int i=0;i<PROPS.length;i++){float[] a=PROPS[i];float sx=c.screenX(a[1],a[2]),sy=c.screenY(a[1],a[2])-(MontroseHarbor.LAND_RISE+a[4])*c.scale,pad=a[3]*c.scale;
             if(sx+pad<0 || sx-pad>g.layout.width || sy+pad<0 || sy-pad>g.layout.height)continue;
+            if(TREES[i]!=null){TREES[i].draw(g,canvas);continue;}
             MarinaArt.drawAnimated(g,canvas,a[4]==0?land:raised(land,a[4]),(int)a[0],a[1],a[2],a[3],(int)(a[1]*19+a[2]*37));}
         NavigationLights.landShadows(g,canvas);
         MarinaPedestals.drawPools(g,canvas);

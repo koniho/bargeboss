@@ -7598,3 +7598,30 @@ Android phone, profile build, live 360 frames (FPS; interval p50 / p95 ms; frame
   [Montrose park report](docs/performance/montrose-park-2026-11-30/README.md).
   Final APK installed successfully; launch requested. Phone display timeout
   restored to 300000 ms. Native Android pixels/thermal performance remain unverified.
+
+### 2026-11-30 — Shared natural materials, mixed Montrose trees and stronger relief
+- Added shared UV-anchored grass, foliage and stone modulation; reused existing
+  concrete aggregate/slab material. Both levels use the same kernels and material
+  identities. Metal/Vulkan/Canvas routing reserves modes 44–46, separate from water.
+  Software/Core Graphics grain is clipped, deterministic and bounded to 121 candidates.
+- Replaced Montrose painted trees with retained lit broadleaf and conifer models:
+  near <=80 faces, far <=18, simpler distant crowns without texture. Eight interior
+  hills now peak at 22–62 units; 384 cached triangles preserve shoreline/path heights.
+- Full shared checks and Android build passed: 23,538 relief probes, 24 reference
+  texture cases, local-light receiver checks, all-heading shoreline regression,
+  36 Vulkan material/preset combinations and 2,526,477 vertex encoding fields.
+  APK installed and launch requested; phone timeout restored to 300000 ms.
+- Release Metal simulator startup initially hit an MTLCompilerService LLVM crash.
+  One surfaceShade routing call site avoids it. Also preserve the original color
+  pipeline error before creating the mask pipeline. Native captures now succeed.
+- Matched candidate/baseline/repeat runs: overview remains 20 FPS, CPU draw median
+  46.53→39.17–39.33 ms; Montrose pavilion and both island views stay 60 FPS.
+  Cottage draw increases ~0.3–0.5 ms, within its measured budget. No cache increase.
+- Cold moving runs: Montrose 58.13→57.98 FPS, Islands 59.25→59.27 FPS. Existing
+  startup stalls remain; Montrose maximum interval 184→210 ms is unresolved and
+  prevents claiming stall-free performance. Android native pixels/thermal behavior
+  remain unverified. Reviewed shared and native screenshots, including far overview.
+- Raw data, cache counters, cold-start limits and method:
+  [shared nature report](docs/performance/shared-nature-2026-11-30/README.md).
+
+JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79a7f`.

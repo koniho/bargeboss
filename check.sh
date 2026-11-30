@@ -7,6 +7,7 @@ find core tests -name '*.java' | sort > build/check/sources.txt
 javac -Xlint:-options --release 8 -encoding UTF-8 -d build/check @build/check/sources.txt
 java -cp build/check com.bargeboss.game.CoreTest
 java -cp build/check com.bargeboss.game.MontroseParkTest
+java -cp build/check com.bargeboss.game.NaturalSurfaceTest
 java -cp build/check com.bargeboss.game.MooredBoatsTest
 java -cp build/check com.bargeboss.game.PoliceBoatTest
 

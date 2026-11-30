@@ -1,0 +1,21 @@
+{
+  "device": "57F475C1-B8F8-45F5-8990-5D9BC5687A50",
+  "arguments": [
+    "--ios-profile",
+    "--ios-metal",
+    "--ios-scene=islands-channel-study",
+    "--ios-warmup=120",
+    "--ios-frames=360"
+  ],
+  "frames": 360,
+  "mean_ms": 16.666653888888895,
+  "median_ms": 16.6664,
+  "p95_ms": 16.717,
+  "max_ms": 16.8249,
+  "fps": 60.00004600003525,
+  "draw_median_ms": 4.8406,
+  "draw_p95_ms": 5.4765,
+  "draw_max_ms": 7.0581,
+  "gpu_median_ms": 0.101,
+  "gpu_p95_ms": 0.1771
+}
