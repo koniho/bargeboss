@@ -70,7 +70,7 @@ final class VulkanPainter implements Painter,AutoCloseable {
     }
     public void close(){if(nativeHandle!=0){destroy(nativeHandle);nativeHandle=0;}images.clear();bitmapImages.clear();textureBytes=0;}
     private void space(int count){if(used+count>MAX_FLOATS)throw new IllegalStateException("Vulkan vertex limit");if(used+count>vertices.length){vertices=Arrays.copyOf(vertices,Math.min(MAX_FLOATS,Math.max(used+count,vertices.length*2)));vertexBuffer=ByteBuffer.allocateDirect(vertices.length*4).order(ByteOrder.nativeOrder());}}
-    private static int shaderFamily(float kind){return kind>=44 && kind<=46?14:kind==40?40:kind>=32?32:kind==30?30:kind>=20?20:kind>=14?14:kind>=11?11:kind==10?10:kind>=2?2:0;}
+    private static int shaderFamily(float kind){return kind>=44 && kind<=47?14:kind==40?40:kind>=32?32:kind==30?30:kind>=20?20:kind>=14?14:kind>=11?11:kind==10?10:kind>=2?2:0;}
     private void batch(int first,int count,int a,int b,int mode){
         if(count==0 && mode<3)return;referenced.add(a);referenced.add(b);
         int at=commandUsed-5;if((mode<3 || mode==5) && at>=0 && commands[at]+commands[at+1]*(mode==5?6:STRIDE)==first && commands[at+2]==a && commands[at+3]==b && commands[at+4]==mode && (mode!=0 || shaderFamily(vertices[commands[at]+8])==shaderFamily(vertices[first+8]))){commands[at+1]+=count;return;}

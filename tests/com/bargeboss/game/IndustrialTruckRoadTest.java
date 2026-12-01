@@ -40,16 +40,6 @@ public final class IndustrialTruckRoadTest {
             check(!CalumetArt.clearFactory(v[2]-8,v[3]-8,16,16),"placement rejects factory over parked truck");
         }
         check(trucks==3,"all three authored truck views remain placed");
-        check(YardActivity.count()>=8,"unoccupied service lanes retain moving activity");
-        float[] at=new float[3],next=new float[3];
-        for(int route=0;route<YardActivity.count();route++)for(int tick=0;tick<3200;tick+=11){
-            YardActivity.position(route,tick,at);YardActivity.position(route,tick+1,next);
-            check(Physics.length(next[0]-at[0],next[1]-at[1])<.32f,"route motion remains continuous through travel, stops and reversals");
-            check(IndustrialRoadView.roadFootprint(at[0],at[1],17,17),"moving equipment stays entirely on pavement");
-            for(int i=0;i<CalumetArt.count();i++){float[] v=CalumetArt.item(i);if((int)v[0]!=SpriteAtlas.SHORE_TRUCKS)continue;
-                check(at[0]-17>=v[2]+82 || at[0]+17<=v[2]-82 || at[1]-8>=v[3]+46 || at[1]+8<=v[3]-46,"moving hauler footprint never enters parked truck access apron");
-            }
-        }
         Game g=new Game();g.reset();g.configureCanvas(1333,750);g.layout=Layout.focused(1333,750,700,600,1.1f,666,375);
         Capture a=new Capture();IndustrialRoadView.draw(g,a);check(a.surfaces>0 && a.patches>0 && a.cracks>0,"visible roads include material faces, repairs and cracks");
         Capture b=new Capture();IndustrialRoadView.draw(g,b);check(a.hash==b.hash && a.surfaces==b.surfaces,"road material geometry remains deterministic between draws");

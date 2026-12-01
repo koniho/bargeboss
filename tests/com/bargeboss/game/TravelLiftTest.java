@@ -23,7 +23,7 @@ public final class TravelLiftTest {
     }
     private static void cableOcclusion(){
         Game g=scene();g.layout=Layout.focused(960,600,MontroseTravelLift.X,MontroseTravelLift.Y,2.4f,480,400);
-        g.haulout.rig.update(1);MontroseTravelLift.Clips clips=MontroseTravelLift.shore(g);RiverCamera c=g.layout.camera;
+        g.haulout.rig.update(1);BoatLiftModel.Clips clips=MontroseTravelLift.shore(g);RiverCamera c=g.layout.camera;
         float[] oldShore=ShoreOcclusion.region(g,c,MontroseTravelLift.X-80,MontroseTravelLift.Y-80,MontroseTravelLift.X+80,MontroseTravelLift.Y+80,Float.NEGATIVE_INFINITY);
         int retained=0;
         for(int i=0;i<4;i++){
@@ -44,7 +44,7 @@ public final class TravelLiftTest {
     private static void emptySlices(){
         Game g=scene();float depth=MontroseTravelLift.Y-MontroseTravelLift.X;
         g.layout=Layout.focused(960,600,MontroseTravelLift.X,MontroseTravelLift.Y,2.4f,480,400);
-        MontroseTravelLift.Clips shore=MontroseTravelLift.shore(g);check(shore.slings[0].length+shore.slings[1].length>0,"lift fixture has foreground shore mask");
+        BoatLiftModel.Clips shore=MontroseTravelLift.shore(g);check(shore.slings[0].length+shore.slings[1].length>0,"lift fixture has foreground shore mask");
         for(int phase=0;phase<=240;phase++){
             g.haulout.rig.update(phase/240f);Clips empty=new Clips();
             MontroseTravelLift.drawRange(g,empty,depth-900,depth-800,shore);
@@ -89,7 +89,7 @@ public final class TravelLiftTest {
         npc.x=MontroseHaulout.X;npc.y=MontroseHaulout.Y;
         for(int i=0;i<npc.hull.length;i+=2){npc.hull[i]+=npc.x-ox;npc.hull[i+1]+=npc.y-oy;}
         check(!MontroseHaulout.clear(g),"Moored NPC hull blocks the operating area");
-        MontroseTravelLift.Rig rig=new MontroseTravelLift.Rig();ArticulatedModel.Pose live=rig.pose;int fragments=rig.motion.fragmentCount();float z=rig.anchor(0,0,0)[2];
+        BoatLiftModel.Rig rig=MontroseTravelLift.createRig();ArticulatedModel.Pose live=rig.pose;int fragments=rig.motion.fragmentCount();float z=rig.anchor(0,0,0)[2];
         for(int tick=1;tick<=240;tick++){float amount=tick/240f;rig.update(amount);float[] a=rig.anchor(-26,24,0),c=rig.anchor(26,24,0);
             check(rig.pose==live && rig.motion.fragmentCount()==fragments,"Topology and live pose storage remain bounded");
             check(Math.abs(c[0]-a[0]-52*MontroseTravelLift.SCALE)<.001f && Math.abs(c[2]-a[2])<.001f,"Sling width and hoist alignment stay rigid");

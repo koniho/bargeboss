@@ -62,3 +62,9 @@ java -Djava.awt.headless=true -cp build/check com.bargeboss.game.PortraitRegistr
 # Location hosts: transparent poses, fixed shoulder registration and shared radio routing.
 javac -Xlint:-options --release 8 -encoding UTF-8 -cp build/check -d build/check tools/HarborMasterReview.java
 java -Djava.awt.headless=true -cp build/check com.bargeboss.game.HarborMasterReview
+# Moving equipment must match an independently rebuilt world-space BSP.
+javac -Xlint:-options --release 8 -cp build/check -d build/check tools/ConstructionDepthReview.java
+java -Djava.awt.headless=true -cp build/check com.bargeboss.game.ConstructionDepthReview
+# Catalog lift placement/rotation must retain exact whole-world depth ordering.
+javac -Xlint:-options --release 8 -cp build/check -d build/check tools/BoatLiftCatalogReview.java
+java -Djava.awt.headless=true -cp build/check com.bargeboss.game.BoatLiftCatalogReview

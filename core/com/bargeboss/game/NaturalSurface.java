@@ -8,7 +8,7 @@ public final class NaturalSurface {
         |Math.min(255,((color>>8&255)*scale+127)/255)<<8|Math.min(255,((color&255)*scale+127)/255);}
     public static void draw(Painter p,float[] xy,float[] uv,int material,int color){
         p.poly(xy,color);int kind=SurfaceMaterial.base(material);
-        if((color>>>24)!=255 || kind<SurfaceMaterial.GRASS || kind>SurfaceMaterial.STONE || xy.length<6)return;
+        if((color>>>24)!=255 || kind<SurfaceMaterial.GRASS || kind>SurfaceMaterial.PAINTED_METAL || xy.length<6)return;
         if(Math.abs(PolygonWater.area(xy))<160)return;
         int j=4;float det=0;
         for(;j<uv.length;j+=2){det=(uv[2]-uv[0])*(uv[j+1]-uv[1])-(uv[3]-uv[1])*(uv[j]-uv[0]);if(Math.abs(det)>.001f)break;}
@@ -25,7 +25,7 @@ public final class NaturalSurface {
             if(q.length<6)continue;
             for(int k=0;k<q.length;k+=2){float du=q[k]-uv[0],dv=q[k+1]-uv[1],a=(du*(uv[j+1]-uv[1])-dv*(uv[j]-uv[0]))/det,c=((uv[2]-uv[0])*dv-(uv[3]-uv[1])*du)/det;
                 q[k]=xy[0]+a*(xy[2]-xy[0])+c*(xy[j]-xy[0]);q[k+1]=xy[1]+a*(xy[3]-xy[1])+c*(xy[j+1]-xy[1]);}
-            int tone=seed%2==0?276:232;p.poly(q,tint(color,tone));
+            int tone=kind==SurfaceMaterial.PAINTED_METAL?(seed%2==0?259:246):(seed%2==0?276:232);p.poly(q,tint(color,tone));
         }
     }
 }

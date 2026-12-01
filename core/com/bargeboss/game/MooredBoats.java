@@ -105,7 +105,7 @@ public final class MooredBoats {
     }
     static void drawHull(Game g,Painter p,int kind,int palette,float x,float y,float heave,float angle,float pitch,float roll,float alpha,MooredBoatLight.Lights lights){
         LiveLight shade=LIVE_LIGHT.get();shade.profile=g.lighting();shade.lights=lights;shade.palette=palette;shade.alpha=alpha;shade.length=length(kind);shade.width=width(kind);
-        HarborBoatModel.get(kind).rigid.draw(g,p,x,y,heave,angle,pitch,roll,shade);
+        VehicleCatalog.marinaModel(kind).rigid.draw(g,p,x,y,heave,angle,pitch,roll,shade);
     }
     private static final ThreadLocal<LiveLight> LIVE_LIGHT=new ThreadLocal<LiveLight>(){protected LiveLight initialValue(){return new LiveLight();}};
     private static final class LiveLight implements ArticulatedModel.VertexLighting {

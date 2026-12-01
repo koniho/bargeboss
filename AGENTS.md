@@ -22,6 +22,15 @@ the same `Painter`. Do not add a second game implementation for any platform.
   dispatches through `Game.level()`. Never add `calumetStage()`-style checks to shared
   rendering/geography; `LevelContractTest` enforces the allowlist. Add `<key>-...` profiling
   fixtures for every new level.
+- All new or revised vehicles must register a stable entry in `VehicleCatalog`.
+  Levels, missions and NPC spawners obtain vehicle models through catalog factories;
+  never construct model providers directly or copy a level's vehicle implementation.
+  Keep geometry/materials/anchors in registered providers and placement, routes and
+  mission rules in the level. Name new vehicle providers `*VehicleModel` or
+  `*BoatModel` so `VehicleCatalogTest` can require registration. Add the factory
+  boundary check and a preview/profiling fixture when adding a new provider family.
+  Follow [the catalog contract](docs/npcs/vehicle-catalog.md), including restrained
+  model-local wear, bounded preparation and per-instance animation state.
 - Keep platform APIs out of `core/`. Native hosts own event transport, safe-area
   bounds, bitmap decoding/caching and drawing primitives only. All hosts use `Viewport`, the shared pointer router and `Game.advance`.
   Native haptic adapters consume shared semantic events; they never alter gameplay.

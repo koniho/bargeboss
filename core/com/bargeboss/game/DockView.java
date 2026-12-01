@@ -9,7 +9,7 @@ public final class DockView {
         final float x,y,heading,reach,pickX,pickY;final ArticulatedModel model;final ArticulatedModel.Motion motion;
         Crane(float x,float y,float heading,float reach){this.x=x;this.y=y;this.heading=heading;this.reach=reach;
             pickX=x+reach*(float)StrictMath.cos(heading);pickY=y+reach*(float)StrictMath.sin(heading);
-            model=HarborCrane.cargo(x,y,heading,reach);motion=model.motion(0,0,0,1);motion.pose(0);}
+            model=VehicleCatalog.cargoCrane(x,y,heading,reach);motion=model.motion(0,0,0,1);motion.pose(0);}
         float landX(){return x+(float)StrictMath.cos(heading)*(reach*(float)StrictMath.cos(CargoTransfer.LUFF)-4*(float)StrictMath.sin(CargoTransfer.LUFF));}
         float landY(){return y+(float)StrictMath.sin(heading)*(reach*(float)StrictMath.cos(CargoTransfer.LUFF)-4*(float)StrictMath.sin(CargoTransfer.LUFF));}
     }

@@ -7709,3 +7709,133 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   draw baseline is `5de0aace`. No scenery or rotation assets were displaced.
 - Combined Android APK and 36 Vulkan material/preset cases passed; reinstalled
   successfully, launched normally, and restored the 300000 ms display timeout.
+## 2026-11-30 — Training construction fleet and reusable NPC jobs
+
+- Shared Java / Android / iOS: replaced repeated triangle-wave yard trucks with
+  six scripted workers on four reserved dry plots: two excavator/dump crews,
+  one front loader and one tanker. Curved routes have acceleration/braking and
+  explicit reverse gear. Crew hand-offs wait for the excavator to clear the truck;
+  script mailboxes and exclusive work-bay reservations belong to each game.
+- Added reusable `NpcPath`, `NpcScript`, `NpcWorld` and equipment kits. Loaded
+  buckets/beds, continuous slew/boom/stick/bucket/tipping transforms, amber cab
+  beacons, contact shadows, stockpiles, hopper and delivery tank/hose use shared
+  geometry. The level owns placements/work orders; hosts still only paint.
+- Geometry/BSPs are prepared once per kit/LOD, shared across workers. No phase
+  cache or per-tick topology build. Exact oriented bounds establish separating
+  planes and a topological part order; intersections/cycles throw. Solid rigid
+  models now support world-depth ranges in the normal machinery depth stream.
+  Existing vessel water clipping remains unchanged. No new raster textures.
+- `ConstructionNpcTest`: 993,704 assertions over 18,000 ticks per independent
+  world: complete jobs, deterministic pose/route state, smooth heading/reversals,
+  dry full-part footprints, factory clearance, exclusive bays, pause/reset and
+  draw purity. Old shuttle-only tests were replaced; existing static-truck and
+  industrial-road coverage remains.
+- `ConstructionDepthReview`: 192 comparisons against independently rebuilt
+  world-space BSPs, four kits / eight headings / three phases, both complete and
+  sliced draws. Worst mismatched coverage: 0/1000 at the >12-channel threshold
+  (single-pixel raster seams included). Included in check.sh. Actual dusk worksite
+  exports are produced by ConstructionReview / preview.sh.
+- Initial native moving Metal fixtures (360 samples after 120 warmup, no build
+  running during first dump/loader samples): median intervals 16.6665 / 16.6660 /
+  16.6667 ms for dump / loader / tanker; p95 16.6888 / 16.6944 / 16.7002 ms. Draw
+  medians 3.7729 / 3.6682 / 3.6865 ms. Tanker run overlapped a desktop preview;
+  these preliminary numbers are not a controlled before/after comparison.
+  Final native results and device limitations follow below.
+- Final Android build (with existing main-checkout debug signing key) installed
+  successfully. A moving Vulkan device dump/excavator run recorded 2,190 sample
+  frames before app backgrounding interrupted the requested 3,600-frame capture:
+  mean 59.837 FPS, interval median 16.674 ms / p95 18.111 / max 33.480;
+  advance median 0.911 / p95 1.265 ms, draw median 6.532 / p95 7.983 ms.
+  No sampled foreground layer-build or decode time. The phone became actively
+  used in another app, so further screen profiling was stopped; no unrelated
+  screen capture is retained. This is a partial cycle/device measurement, not a
+  before/after regression guarantee or proof of uninterrupted 60 FPS.
+- Final full checks / Android APK and Release iOS simulator build pass, including
+  shoreline, model depth and existing renderer regressions. Native parity passes:
+  `state=73dbbb31:2:1350 draw=9ff0e52c`. Gameplay replay signature is unchanged;
+  the drawing signature intentionally reflects the new scenery and fleet.
+- Final moving iOS Metal simulator runs (360 frames each after 120 warmup,
+  builds finished): dump / loader / tanker interval medians 16.6660 / 16.6663 /
+  16.6666 ms; p95 16.7259 / 16.8285 / 16.8708 ms; maximums below 17.61 ms.
+  Draw medians 3.7868 / 3.6730 / 3.8296 ms; p95 4.1052 / 4.1725 / 4.5306 ms.
+  Loader/tanker fixtures begin at their work stops, so lifting/feeding and hose
+  connection/transfer are included rather than measuring only empty travel.
+  Simulator timings do not establish physical iPhone GPU/thermal performance.
+- Phone display timeout restored to its original 300000 ms. Normal game launch
+  was requested after the initial installation; the final APK was installed and
+  profiled. The profiling process was stopped without foregrounding the game
+  once the phone was actively in use, so the next manual launch starts normally. No keyguard or cloud-backup settings changed.
+
+## 2026-12-01 — Vehicle catalog, reusable boat lift and restrained wear
+
+- Extracted BoatLiftModel from MontroseTravelLift. Placement accepts arbitrary
+  XY, heading, scale and ground height. Each catalog-created rig owns continuous
+  hoist and two-axis travel state; frame, slings, cords and exhaust use the same
+  transforms. Montrose retains only apron geography and mission/effect adapters.
+  Fixed-heading placement is supported; steering a rotating carrier is not added.
+- VehicleCatalog registers 20 current construction, lift/crane, painted-vessel,
+  marina and parked-truck entries. Construction, lift and crane consumers now use
+  catalog factories; painted-hull selection and live marina reference lookup also
+  use the catalog. Accepted painted boat art/physics remain unchanged. Eight cached
+  immutable lift definitions bound retained placement geometry; instance state
+  is never cached/shared. Construction instances accept a custom ground height.
+- AGENTS.md and docs/npcs/vehicle-catalog.md require future providers to register
+  stable IDs, use typed catalog factories and extend the source guard. The guard
+  rejects direct provider creation outside the catalog and unregistered vehicle/
+  boat model classes. It is a development check, not a claim to recognize every
+  possible new vehicle implementation automatically.
+- Added shared steel grain to construction paint/metal faces, and sparse low-
+  contrast rubbed-paint/grime patches prepared with geometry. Lift retains its
+  shared steel material and receives matching wear on the operator housing.
+  No new texture sheets, random per-frame detail or pose caches. Solid rigid
+  surface commands derive UVs through the inverse rigid matrix, preserving local
+  attachment through movement and depth clipping. Water-clipped vessel shading
+  follows its unchanged path; no material command is introduced there.
+- VehicleCatalogTest: 8,001 inventory, provider-boundary, family, independent
+  placement/hoist/travel and UV assertions. Existing lift lifecycle/interlock/
+  carry-away tests pass. BoatLiftCatalogReview: 24 comparisons at eight headings
+  and three hoist phases against rebuilt world BSPs; 0/1000 differing coverage
+  above the color threshold. Construction's 192 depth comparisons still pass.
+- Full checks/Android APK and Release iOS simulator build pass. JVM/J2ObjC parity
+  remains `state=73dbbb31:2:1350 draw=9ff0e52c`; this trace does not cover every new
+  material face, so the dedicated UV/depth and native visual checks remain needed.
+- Native Metal moving textured fleet (360 frames after 120 warmup, builds idle):
+  dump / loader / tanker interval medians 16.6658 / 16.6653 / 16.6659 ms, p95
+  16.7196 / 16.8014 / 17.2595 ms; means approximately 60 FPS. Draw medians
+  3.9572 / 3.5885 / 3.6117 ms versus previous 3.7868 / 3.6730 / 3.8296 ms.
+  This is a sequential simulator comparison, not a controlled physical-device
+  regression bound. No significant frame-pacing loss was observed in these runs.
+- Native review caught broad orange patina in the existing STEEL shader, despite
+  a subdued software preview. Rejected that vehicle finish. Added PAINTED_METAL
+  (material 9 / shader kind 47): neutral 0.94..1.02 grain modulation, mild dust
+  tint and no rust patches/panel grid. Updated Metal, Vulkan and AGSL dispatch;
+  existing scenery material IDs/formulas stay unchanged. Software fallback uses
+  sparse 246/255 or 259/255 tones, with the existing distant-face cutoff. The
+  preceding textured timing samples used the rejected STEEL pass; final neutral
+  material validation follows. Vulkan transport checks now cover 40 preset/
+  material combinations, and software material tests cover the new mode.
+- Final neutral-material Metal review: moving dump/excavator mean 60.000 FPS,
+  interval p95 16.683 ms, draw median 3.931 / p95 4.240 ms. Extracted Montrose
+  lowering sequence mean 59.998 FPS, interval p95 17.285 ms, draw median 8.596 /
+  p95 10.812 ms. Both used 360 frames after 120 warmup, with builds finished.
+  Native pixels confirm the orange patina/panel grid is gone. Simulator evidence
+  does not establish physical iPhone or final Android GPU/thermal performance.
+- Final full checks/APK, iOS Release build and native parity pass:
+  `state=73dbbb31:2:1350 draw=8b2f8832`. Gameplay signature unchanged; drawing now
+  includes the neutral material's software fallback. Android incremental install
+  falsely reported success without a resolvable package; standard streamed
+  installation succeeded, activity resolution/normal launch were verified, and
+  the prior 300000 ms screen timeout was restored. No further phone profiling
+  was run without an available-device reply.
+
+## 2026-12-01 — Main integration of vehicle catalog and construction fleet
+
+- Merged the fleet/catalog work with origin/main's harbor-master portraits.
+  Preserved both appended check suites and development notes; shared Game changes
+  combined without conflict.
+- Combined full checks and Android APK build pass, including 192 construction
+  and 24 lift depth comparisons and all 40 Vulkan material/preset cases.
+  JVM/J2ObjC parity passes: `state=73dbbb31:2:1350 draw=a88a2765`.
+- Streamed installation succeeded on the development phone and the launch intent
+  reached the running activity. Restored its 300000 ms display timeout. No new
+  device FPS or native visual comparison was performed for this integration.

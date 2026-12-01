@@ -22,7 +22,7 @@ final class DeepFreezeJob extends MontroseJob {
         g.weather.reset();g.weather.blizzard=.05f;
         // Everyone else has run for shelter.
         g.harborTraffic.craft=new HarborTraffic.Craft[0];
-        if(g.haulout.rig==null)g.haulout.rig=new MontroseTravelLift.Rig();
+        if(g.haulout.rig==null)g.haulout.rig=MontroseTravelLift.createRig();
         g.haulout.rig.travel(0);g.haulout.rig.update(1);
         float[] at=anchorages();
         for(int i=0;i<BOATS;i++){
@@ -87,7 +87,7 @@ final class DeepFreezeJob extends MontroseJob {
     }
     /** The travel lift's fast winter cycle: warp in, hoist, swing to the yard, come back with the straps down. */
     private void lift(Game g){
-        MontroseTravelLift.Rig rig=g.haulout.rig;if(rig==null || phase==READY)return;
+        BoatLiftModel.Rig rig=g.haulout.rig;if(rig==null || phase==READY)return;
         phaseTicks++;Body b=lifting;
         if(phase==WARP){
             float t=Math.min(1,phaseTicks/(float)WARP_TICKS),e=t*t*(3-2*t);
