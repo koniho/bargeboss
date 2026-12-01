@@ -5,7 +5,9 @@ public final class TrainingScenery {
     public static final float MARGIN=256;
     private static final float[] WATER=PolygonWater.bounds(TrainingChannel.WATER_BOUNDARY);
     public static final int MIN_COL=(int)StrictMath.floor((WATER[0]-MARGIN)/64),
-            MAX_COL=(int)StrictMath.ceil((WATER[2]+MARGIN)/64),
+            // Extra eastern scenery lets wide tutorial cameras frame the first tow below the radio.
+            // Keep nearWater at MARGIN: this is quiet ground, not more industry or navigable water.
+            MAX_COL=(int)StrictMath.ceil((WATER[2]+MARGIN+512)/64),
             MIN_ROW=(int)StrictMath.floor((WATER[1]-MARGIN)/64),
             MAX_ROW=(int)StrictMath.ceil((WATER[3]+MARGIN)/64);
     public static final float MIN_X=MIN_COL*64,MAX_X=MAX_COL*64,MIN_Y=MIN_ROW*64,MAX_Y=MAX_ROW*64;

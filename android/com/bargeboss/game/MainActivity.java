@@ -159,14 +159,14 @@ public final class MainActivity extends Activity {
             prepareLevelAssets();
             if(developer!=null && !retryingPreparedFrame)developer.beforeDraw();
             if(gpu!=null){
-                try {gpu.start(viewport.logicalWidth(),viewport.logicalHeight());game.render(gpu);gpu.present(viewport);retryingPreparedFrame=false;painter.profileGpuFrame(true);frames.rendered(game);if(developer!=null)developer.afterDraw();return;}
+                try {gpu.start(viewport.logicalWidth(),viewport.logicalHeight());game.render(gpu);gpu.present(viewport);retryingPreparedFrame=false;painter.profileGpuFrame(true);frames.rendered(game);game.framePresented(System.nanoTime()/1e9);if(developer!=null)developer.afterDraw();return;}
                 catch(VulkanPainter.PreparingLayer waiting){retryingPreparedFrame=true;requestRedraw();return;}
                 catch(RuntimeException error){fallbackGpu(error);}
             }
             retryingPreparedFrame=false;
             canvas.drawColor(0xff101e25); canvas.save(); canvas.translate(viewport.x,viewport.y); canvas.scale(viewport.scale,viewport.scale);
             canvas.clipRect(0,0,viewport.logicalWidth(),viewport.logicalHeight()); painter.bind(canvas); game.render(painter); canvas.restore();
-            frames.rendered(game);
+            frames.rendered(game);game.framePresented(System.nanoTime()/1e9);
             if(developer!=null)developer.afterDraw();
         }
         public boolean onTouchEvent(MotionEvent event) {

@@ -19,6 +19,8 @@ public final class GameSettings {
     String audioSave(){return musicLevel+","+(musicMuted?1:0)+","+soundLevel+","+(soundMuted?1:0);}
     void restoreAudio(int[] values){musicLevel=values[0];musicMuted=values[1]==1;soundLevel=values[2];soundMuted=values[3]==1;}
     public boolean developerWaves,developerTools;
+    /** Session-only renderer diagnostic, shared with practice. */
+    public boolean showFps;
     /** Render-only diagnostic: 0 solid water, 1 vessel effects, 2 all detail. Never persisted. */
     public int waterDetail=2;
     public boolean directWaterQuads=true;

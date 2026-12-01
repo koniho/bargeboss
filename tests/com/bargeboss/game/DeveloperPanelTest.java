@@ -8,6 +8,17 @@ public final class DeveloperPanelTest {
         ReplayInput.tap(root,40,DeveloperPanel.BUTTON_Y+16);check(!root.developerPanel.open,"release has no dev button");
         root.settings.developerTools=true;ReplayInput.tap(root,40,DeveloperPanel.BUTTON_Y+16);check(!root.developerPanel.open,"no title developer panel");root.reset();String save=root.saveProgress();
         ReplayInput.tap(root,40,DeveloperPanel.BUTTON_Y+16);check(root.developerPanel.open,"open from title");
+        ReplayInput.tap(root,480,524);check(root.settings.showFps,"FPS toggle enables overlay");
+        Layout.Box fpsSlider=OverviewMap.sliderBounds(root);check(fpsSlider.y+fpsSlider.h<root.layout.height-22,"FPS footer clears the chart zoom control");
+        root.framePresented(0);for(int i=1;i<=60;i++)root.framePresented(i/60.0);
+        check(root.frameRate.label().equals("FPS 60"),"FPS uses rendered frames, not paused simulation ticks");
+        check(root.saveProgress().equals(save),"FPS preference is session-only");
+        ReplayInput.tap(root,480,524);check(!root.settings.showFps && root.frameRate.label().equals("FPS --"),"FPS toggle clears old samples");
+        FrameRate slow=new FrameRate();slow.presented(0);for(int i=1;i<=30;i++)slow.presented(i/30.0);
+        check(slow.label().equals("FPS 30"),"30 FPS rendering is measured independently of 60 Hz physics");
+        slow.presented(5);check(slow.label().equals("FPS --"),"resume gap resets diagnostic");
+        slow.presented(Double.NaN);slow.presented(4);for(int i=1;i<=30;i++)slow.presented(5+i/30.0);
+        check(slow.label().equals("FPS 30"),"invalid or out-of-order host samples do not poison telemetry");
         int tick=root.ticks;root.advance(1);check(root.ticks==tick,"picker freezes world");
         float left=130;
         for(int area=0;area<3;area++){

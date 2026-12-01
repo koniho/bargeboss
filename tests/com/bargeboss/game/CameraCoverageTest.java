@@ -43,6 +43,20 @@ public final class CameraCoverageTest {
             int f=TrainingChannelView.factoryCell(i);float x=TrainingChannelView.factoryX(i),y=TrainingChannelView.factoryY(i);
             check(TrainingScenery.nearWater(x-FactoryArt.footprintX(f),y-FactoryArt.footprintY(f),2*FactoryArt.footprintX(f),2*FactoryArt.footprintY(f)),"no factory in distant filler");
         }
+        // The first pickup sits near the eastern scenery edge. Wide screens used to
+        // force the boats upward/rightward behind the fixed instructor panel.
+        Game towRoot=new Game();ReplayInput.startPractice(towRoot);Game towGame=towRoot.activeGame();
+        for(float width:new float[]{960,1333,1800,2400})for(float y:new float[]{340,410,480}){
+            towGame.configureCanvas(width,600);towGame.tutorial.lesson=Tutorial.CONNECT;towGame.tutorial.setup(towGame);
+            towGame.tug.x=599;towGame.tug.y=y;towGame.fitTutorialCamera();covered(towGame.layout);
+            RiverCamera camera=towGame.layout.camera;
+            for(Body hull:new Body[]{towGame.tug,towGame.cargo[0]}){
+                float sx=camera.screenX(hull.x,hull.y),sy=camera.screenY(hull.x,hull.y),scale=camera.scale;
+                check(sx-48*scale>0 && sx+48*scale<width && sy+36*scale<600,"first tow fits the viewport");
+                check(sx+48*scale<width-562 || sy-78*scale>200,"first tow hulls clear the instructor panel at every aspect ratio");
+            }
+            check(Math.abs(camera.screenX(towGame.tug.x,towGame.tug.y)-width*.5f)<width*.2f,"edge scenery allows central tow framing");
+        }
         System.out.println(checks+" finite scenery and camera coverage assertions passed");
     }
 }

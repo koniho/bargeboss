@@ -375,14 +375,15 @@ public final class Game {
             minX=Math.min(minX,x-48);maxX=Math.max(maxX,x+48);
             minY=Math.min(minY,y-78);maxY=Math.max(maxY,y+36);
         }
-        float availableHeight=layout.height-(practiceView?250:136);
+        // Tutorial work must fit whole hulls below the expanded instructor plate.
+        float availableHeight=layout.height-(practiceView?320:136);
         float baseScale=layout.camera.scale/layout.camera.zoom;
         float fit=Math.min((layout.width-120)/(maxX-minX),availableHeight/(maxY-minY))/baseScale;
         zoom=Math.min(zoom,Math.max(tow.loadCount(tug)>1?.7f:1,fit));
         float focusX=base.worldX((minX+maxX)*.5f*base.scale,(minY+maxY)*.5f*base.scale);
         float focusY=base.worldY((minX+maxX)*.5f*base.scale,(minY+maxY)*.5f*base.scale);
         return Layout.focused(layout.width,layout.height,focusX,focusY,zoom,layout.width*.5f,
-                layout.height*(practiceView?.59f:.52f));
+                practiceView?layout.height*.5f+60:layout.height*.52f);
     }
     private void updateCamera() {
         if(montroseArrival.active()){montroseArrival.camera(this);return;}
@@ -484,7 +485,10 @@ public final class Game {
         if(Challenges.calumet(id))test.voyage.developerJob(test,id);
         practice=test;returnToShift=false;
     }
-    public void render(Painter painter) { Renderer.draw(this,painter); developerPanel.draw(this,painter); activeGame().menuFeedback.draw(painter);if(practice!=null)menuFeedback.draw(painter); }
+    public final FrameRate frameRate=new FrameRate();
+    /** Called once by the host after a successful render, using a monotonic timestamp. */
+    public void framePresented(double seconds){if(settings.developerTools && settings.showFps)frameRate.presented(seconds);else frameRate.reset();}
+    public void render(Painter painter) { Renderer.draw(this,painter); developerPanel.draw(this,painter); activeGame().menuFeedback.draw(painter);if(practice!=null)menuFeedback.draw(painter); frameRate.draw(this,painter); }
     public String status() {
         if(practice!=null) return practice.status();
         String state=mode==PLAY?"Working":mode==PAUSE?"Paused":mode==HELP?"Help":mode==SETTINGS?"Settings":mode==TITLE?"Ready":mode==CHALLENGES?"Challenges":mode==CAPTAINS?"Captains":"Finished";

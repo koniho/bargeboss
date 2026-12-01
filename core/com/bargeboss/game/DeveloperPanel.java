@@ -16,7 +16,8 @@ public final class DeveloperPanel {
     private int hit(Game g,float x,float y){
         if(!open)return x>=12 && x<=172 && y>=BUTTON_Y && y<=BUTTON_Y+36?0:-1;
         float left=(g.layout.width-700)/2;
-        if(x<left || x>left+700 || y<100 || y>500)return -1;
+        if(x<left || x>left+700 || y<100 || y>552)return -1;
+        if(y>=508 && y<=540)return 4;
         if(y<150)return x>left+600?0:-1;
         if(y>=158 && y<=202)return x<left+350?2:3;
         if(environment){
@@ -32,6 +33,7 @@ public final class DeveloperPanel {
         if(!enabled(g) || hit(g,x,y)<0)return null;
         if(!open)return new Layout.Box(12,BUTTON_Y,160,36);
         float left=(g.layout.width-700)/2;int action=hit(g,x,y);
+        if(action==4)return new Layout.Box(left+16,508,668,32);
         if(action==0)return new Layout.Box(left+600,108,88,36);
         if(action==2 || action==3)return new Layout.Box(left+(action==2?16:356),158,328,44);
         if(action>=JOBS)return jobBox(left,action-JOBS,jobs(g).length);
@@ -63,6 +65,7 @@ public final class DeveloperPanel {
         if(action!=old)return true;
         if(action==0)open=!open;
         else if(action==2 || action==3)environment=action==3;
+        else if(action==4){g.settings.showFps=!g.settings.showFps;g.frameRate.reset();}
         else if(action>=JOBS){int mission=jobs(g)[action-JOBS];open=false;g.startDeveloperMission(mission);}
         else if(action>=30){
             Game active=g.activeGame();
@@ -79,7 +82,8 @@ public final class DeveloperPanel {
         if(!open){button(p,12,BUTTON_Y,160,36,"DEV PANEL",false);return;}
         p.rect(0,0,g.layout.width,g.layout.height,0xb8000814);
         float x=(g.layout.width-700)/2;
-        PilotGlass.button(p,x,100,700,400,false);
+        PilotGlass.button(p,x,100,700,452,false);
+        button(p,x+16,508,668,32,"SHOW FPS: "+(g.settings.showFps?"ON":"OFF"),g.settings.showFps);
         Lettering.draw(p,"DEVELOPER / "+(g.activeGame().tutorial!=null?"TRAINING":Challenges.locationTitle(g.activeGame().challengeId)),x+20,120,18,0xfffff0ce);
         button(p,x+600,108,88,36,"CLOSE",false);
         button(p,x+16,158,328,44,"MISSIONS",!environment);

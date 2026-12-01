@@ -7643,3 +7643,41 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
 - Full shared checks and Android APK build passed, including 22,427 effect checks.
   APK installed successfully and MainActivity launched; restored display timeout
   to 300000 ms. Native touch/pixel/performance parity remains unmeasured this round.
+
+### 2026-11-30 — Tutorial tow framing and opt-in FPS footer
+- Reproduced the initial tow overlap at 1333x600 near (599,410): finite eastern
+  scenery forced the barge beneath the instructor plate. Added 512 world units
+  of eastern ground coverage while preserving the 256-unit industry band and
+  all navigable water/collision geometry. Ground remains culled by the viewport.
+- Tutorial working cameras now fit full hull margins below the expanded plate
+  (220 px top clearance, 100 px bottom clearance). Regression covers 960, 1333,
+  1800 and 2400 widths at three tow positions, full scenery coverage and central
+  framing; it fails with the old camera/scenery and passes with the fix.
+- Intentional replay baseline changed e7575caf -> 73dbbb31. Restoring only
+  Game.java and TrainingScenery.java from 265da2e6 reproduces e7575caf exactly.
+  The trace includes camera.worldRight and screen-driven tutorial interactions;
+  removing only the camera sample does not make the two traces equal, so this is
+  not claimed to preserve every replay trajectory. Bounded outcome remains
+  two deliveries / 1350 score / full hull, and lesson/input/coverage checks pass.
+- Added session-only SHOW FPS toggle in the shared developer panel. Hosts feed
+  monotonic timestamps only after successful renders; shared FrameRate averages
+  completed-frame intervals over 0.5 seconds, ignoring resume gaps over 2 seconds.
+  It does not alter fixed-step timing, saves or gameplay. Android Vulkan retries
+  are not counted. Android Canvas, iOS Metal/Core Graphics and desktop all feed it.
+- Yellow bottom-right text uses cached digits. With FPS enabled, the right-side
+  map and zoom control move up 24 px, including their input bounds, to clear it.
+  Toggle/release gating, 30/60 FPS sampling, stale/invalid timestamps, save isolation
+  and footer clearance checks pass. Added tutorial-first-tow native review fixture.
+- Full shared checks/Android build and iOS Release simulator build pass; desktop
+  host compiles. Reviewed shared ready-to-connect and open-panel frames. Android
+  APK installed; normal launch requested and timeout restored to 300000 ms. Phone
+  keyguard prevented native pixel review; screenshot was blank, not an app verdict.
+- Actual iOS Metal capture of tutorial-first-tow confirms both hulls clear the
+  instructor plate and yellow FPS text clears the raised chart slider. Its counter
+  showed 60; this was a pixel/functionality review, not a controlled performance
+  comparison (native parity compilation was running concurrently).
+- Wireless Android debugging briefly disconnected during cleanup; reconnected
+  explicitly, relaunched without profiling extras and verified timeout restoration
+  to 300000 ms. No keyguard settings changed.
+- Final JVM/J2ObjC state and drawing parity passed:
+  `state=73dbbb31:2:1350 draw=4349d661`.

@@ -237,6 +237,7 @@
     CGContextRestoreGState(ctx);
     self.accessibilityValue=self.automation?[self.game automationStatus]:[self.game status];
     [self.frames renderedWithBBGame:self.game];
+    [self.game framePresentedWithDouble:CACurrentMediaTime()];
     if(self.profiling) self.profileLastCost=(CACurrentMediaTime()-renderStart)*1000;
 }
 - (CGPoint)position:(UITouch *)touch {
@@ -315,6 +316,7 @@
     [self.game renderWithBBPainter:painter];[painter present];
     self.accessibilityValue=self.automation?[self.game automationStatus]:[self.game status];
     [self.frames renderedWithBBGame:self.game];
+    [self.game framePresentedWithDouble:CACurrentMediaTime()];
     if(self.profiling) self.profileLastCost=(CACurrentMediaTime()-start)*1000;
 }
 @end

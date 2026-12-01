@@ -62,7 +62,7 @@ public final class Desktop extends JPanel {
         g.translate(viewport.x,viewport.y); g.scale(viewport.scale,viewport.scale);
         g.clip(new java.awt.geom.Rectangle2D.Float(0,0,viewport.logicalWidth(),viewport.logicalHeight())); g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
         game.render(new DesktopPainter(g)); g.dispose();
-        frames.rendered(game);
+        frames.rendered(game);game.framePresented(System.nanoTime()/1e9);
     }
     public static void main(String[] args) {
         SwingUtilities.invokeLater(()->{

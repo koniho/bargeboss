@@ -31,7 +31,8 @@ public final class OverviewMap {
         edits++;Layout.Box b=sliderBounds(g);level=Physics.clamp((x-b.x-24)/(b.w-48),0,1);
         zoom=MIN_ZOOM*(float)StrictMath.pow(maxZoom(g)/MIN_ZOOM,level);
     }
-    static Layout.Box sliderBounds(Game g){Layout.Box map=bounds(g);return new Layout.Box(map.x,g.layout.height-48,map.w,44);}
+    private static float bottomInset(Game g){return g.settings.developerTools && g.settings.showFps && g.settings.joystickSide()!=GameSettings.RIGHT?24:0;}
+    static Layout.Box sliderBounds(Game g){Layout.Box map=bounds(g);return new Layout.Box(map.x,g.layout.height-48-bottomInset(g),map.w,44);}
     static boolean sliderHit(Game g,float x,float y){return visible(g) && !g.abilities.replacesMap() && sliderBounds(g).contains(x,y);}
     // Center on each axis only while the enlarged play area covers the viewport.
     // A shorter axis retains its top/left alignment instead of introducing a gap.
@@ -69,7 +70,7 @@ public final class OverviewMap {
         p.line(thumb+2,y-4,thumb+2,y+4,1,PilotGlass.NAVY);
     }
     public static boolean visible(Game g){return g.mode==Game.PLAY && !g.dying() && (g.tutorial==null || g.tutorial.lesson>=Tutorial.MAP && g.tutorial.lesson<Tutorial.DONE);}
-    public static Layout.Box bounds(Game g){return new Layout.Box(g.settings.joystickSide()==GameSettings.RIGHT?18:g.layout.width-WIDTH-18,g.layout.height-48-8-HEIGHT,WIDTH,HEIGHT);}
+    public static Layout.Box bounds(Game g){return new Layout.Box(g.settings.joystickSide()==GameSettings.RIGHT?18:g.layout.width-WIDTH-18,g.layout.height-48-8-HEIGHT-bottomInset(g),WIDTH,HEIGHT);}
     /** Survey charts are built on first use by their own level, never for other stages. */
     static Chart chart(Game g){
         SurveyLevel level=g.level();if(level!=null)return level.chart();
