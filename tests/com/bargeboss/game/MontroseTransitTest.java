@@ -5,6 +5,25 @@ public final class MontroseTransitTest {
     public static void run(){
         for(int i=0;i<MontroseTransit.count();i++){float x=MontroseTransit.BUOYS[i*2],y=MontroseTransit.BUOYS[i*2+1];
             check(MontroseHarbor.contains(x,y) && !HarborTraffic.noWake(x,y),"marker "+i+" sits on open water outside the no-wake zone");}
+        // Every bend and endpoint accepts either travel direction, with a 35-degree cone.
+        for(int i=0;i<MontroseTransit.count();i++)for(int sign:new int[]{-1,1})for(int degrees:new int[]{-90,-36,-34,0,34,36,90}){
+            double angle=degrees*StrictMath.PI/180;float x=MontroseTransit.axisX(i),y=MontroseTransit.axisY(i);
+            float vx=sign*80*(float)(x*StrictMath.cos(angle)-y*StrictMath.sin(angle));
+            float vy=sign*80*(float)(y*StrictMath.cos(angle)+x*StrictMath.sin(angle));
+            check(MontroseTransit.aligned(i,vx,vy)==(Math.abs(degrees)<=34),"bidirectional angular tolerance at marker "+i);
+        }
+        Game crossing=ReplayInput.montroseJob(Challenges.WATER_TAXI);crossing.mode=Game.PLAY;
+        int marker=10;float dx=MontroseTransit.axisX(marker),dy=MontroseTransit.axisY(marker);
+        crossing.tug.x=MontroseTransit.BUOYS[marker*2];crossing.tug.y=MontroseTransit.BUOYS[marker*2+1];
+        crossing.tug.vx=-dy*80;crossing.tug.vy=dx*80;int initialScore=crossing.score;
+        crossing.transit.step(crossing);
+        check(crossing.transit.spent[marker]==0 && crossing.transit.boostTicks==0 && crossing.score==initialScore && crossing.transit.flash==0,"sideways crossing awards nothing and leaves marker ready");
+        for(int sign:new int[]{-1,1}){
+            crossing.transit.reset();crossing.tug.vx=dx*20*sign;crossing.tug.vy=dy*20*sign;crossing.transit.step(crossing);
+            check(crossing.transit.spent[marker]==0,"alignment alone is not enough below minimum speed");
+            crossing.tug.vx=dx*80*sign;crossing.tug.vy=dy*80*sign;crossing.transit.step(crossing);
+            check(crossing.transit.spent[marker]>0 && crossing.transit.boostTicks>0 && crossing.transit.flashBuoy==marker,"either aligned direction awards the boost");
+        }
         Game g=ReplayInput.montroseJob(Challenges.WATER_TAXI);g.mode=Game.PLAY;g.dialogue.close(g);g.dialogue.clearQueue();
         g.tug.x=-60;g.tug.y=-100;g.tug.vx=g.tug.vy=0;g.step();
         check(!g.transit.open && g.transit.speedFactor(g)==1,"the marina keeps its normal throttle");

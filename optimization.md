@@ -7625,3 +7625,21 @@ Android phone, profile build, live 360 frames (FPS; interval p50 / p95 ms; frame
   [shared nature report](docs/performance/shared-nature-2026-11-30/README.md).
 
 JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79a7f`.
+
+### 2026-11-30 — Bidirectional boost markers and approach gating
+- Replaced the one-way triple chevron with two opposed pairs, preserving water
+  colors and triggered cyan glow. Rendering and gameplay use the same retained
+  route tangent at each marker, including both endpoints and curved sections.
+- Pickup requires actual velocity within 35 degrees of either tangent direction,
+  alongside the existing minimum speed and reach. A sideways crossing awards no
+  score, boost, flash or cooldown; reverse travel remains valid. Squared-dot tests
+  avoid per-tick trigonometry and allocations. Idle geometry is four polygons
+  per visible marker (previously three); triggered glow is bounded to 24 lines.
+- Direction regressions cover all 21 markers, both directions, +/-34/36 degrees,
+  cross-lane travel, minimum speed, and real pickup state. Render tests verify
+  opposed geometry, deterministic drawing, fixed budgets and unchanged state.
+- Reviewed actual shared-renderer ready/triggered previews at close zoom. Native
+  pixels and frame timing were not reprofiled for this small marker change.
+- Full shared checks and Android APK build passed, including 22,427 effect checks.
+  APK installed successfully and MainActivity launched; restored display timeout
+  to 300000 ms. Native touch/pixel/performance parity remains unmeasured this round.

@@ -14,6 +14,21 @@ final class MontroseTransit {
     static final float[] BUOYS={250,860,670,876,1089,892,1507,868,1922,803,2301,666,2609,380,2822,33,2955,-365,3041,-775,
         3104,-1190,3130,-1609,3144,-2028,3142,-2448,3128,-2868,3064,-3279,2938,-3680,2621,-3893,2225,-3969,1837,-3807,1462,-3620};
     static final float OPEN_WATER=1.3f,BOOST=1.35f,REACH=48,MIN_SPEED=45;
+    /** Travel within 35 degrees of either marked direction qualifies. */
+    private static final float ALIGNMENT_COS=(float)StrictMath.cos(35*StrictMath.PI/180);
+    private static final float[] AXES=axes();
+    private static float[] axes(){
+        float[] out=new float[BUOYS.length];
+        for(int i=0;i<count();i++){int before=Math.max(0,i-1),after=Math.min(count()-1,i+1);
+            float dx=BUOYS[after*2]-BUOYS[before*2],dy=BUOYS[after*2+1]-BUOYS[before*2+1],length=Physics.length(dx,dy);
+            out[i*2]=dx/length;out[i*2+1]=dy/length;}return out;
+    }
+    static float axisX(int i){return AXES[i*2];}
+    static float axisY(int i){return AXES[i*2+1];}
+    static boolean aligned(int i,float vx,float vy){
+        float along=vx*axisX(i)+vy*axisY(i),speedSquared=vx*vx+vy*vy;
+        return speedSquared>0 && along*along>=speedSquared*ALIGNMENT_COS*ALIGNMENT_COS;
+    }
     static final int BOOST_TICKS=100,COMBO_TICKS=420,REARM_TICKS=720,CHATTER_TICKS=1200,SHOW_TICKS=300;
     final int[] spent=new int[BUOYS.length/2];
     int boostTicks,combo,comboTicks,flash,flashBuoy=-1;
@@ -45,9 +60,9 @@ final class MontroseTransit {
         if(boostTicks>0)boostTicks--;if(flash>0)flash--;
         if(comboTicks>0 && --comboTicks==0){combo=0;}
         for(int i=0;i<spent.length;i++)if(spent[i]>0)spent[i]--;
-        // Markers: pass close enough at speed.
+        // Markers follow actual travel, including reverse, rather than the hull heading.
         if(g.tug.speed()>=MIN_SPEED)for(int i=0;i<spent.length;i++){
-            if(spent[i]>0 || Physics.length(g.tug.x-BUOYS[i*2],g.tug.y-BUOYS[i*2+1])>REACH)continue;
+            if(spent[i]>0 || !aligned(i,g.tug.vx,g.tug.vy) || Physics.length(g.tug.x-BUOYS[i*2],g.tug.y-BUOYS[i*2+1])>REACH)continue;
             spent[i]=REARM_TICKS;boostTicks=BOOST_TICKS;combo=comboTicks>0?combo+1:1;comboTicks=COMBO_TICKS;
             int points=25*combo;g.score+=points;flash=40;flashBuoy=i;
             g.haptic(Game.HAPTIC_TICK);g.sounds.splash(.35f);

@@ -9,14 +9,13 @@ final class BoostPickupArt {
         boolean triggered=g.transit.flashBuoy==i && g.transit.flash>0;
         if(!ready && !triggered)return;
         float x=MontroseTransit.BUOYS[i*2],y=MontroseTransit.BUOYS[i*2+1];
-        int before=Math.max(0,i-1),after=Math.min(MontroseTransit.count()-1,i+1);
-        float dx=MontroseTransit.BUOYS[after*2]-MontroseTransit.BUOYS[before*2];
-        float dy=MontroseTransit.BUOYS[after*2+1]-MontroseTransit.BUOYS[before*2+1];
-        float length=Math.max(1,Physics.length(dx,dy));dx/=length;dy/=length;
+        float axisX=MontroseTransit.axisX(i),axisY=MontroseTransit.axisY(i);
         float fade=triggered?g.transit.flash/40f:0;fade*=fade;
         Painter water=new RiverPainter(p,g.layout.camera);
-        for(int k=0;k<3;k++){
-            float cx=x+dx*(k-1)*13,cy=y+dy*(k-1)*13;
+        // Opposed pairs share the same route axis as the trigger: << >>.
+        for(int direction=-1;direction<=1;direction+=2)for(int k=0;k<2;k++){
+            float dx=axisX*direction,dy=axisY*direction;
+            float cx=x+dx*(8+k*13),cy=y+dy*(8+k*13);
             if(triggered){
                 // The glow traces the same chevron, never a surrounding ring or filled disc.
                 stroke(water,cx,cy,dx,dy,7,SoftCue.alpha(0xff19dfff,.12f*fade));
