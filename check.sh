@@ -58,3 +58,7 @@ java -Djava.awt.headless=true -cp build/check com.bargeboss.game.PackBargeFrames
 javac -Xlint:-options --release 8 -cp build/check -d build/check tools/PortraitRegistrationReview.java
 mkdir -p out
 java -Djava.awt.headless=true -cp build/check com.bargeboss.game.PortraitRegistrationReview corrected > out/portrait-registration-check.log
+
+# Moving equipment must match an independently rebuilt world-space BSP.
+javac -Xlint:-options --release 8 -cp build/check -d build/check tools/ConstructionDepthReview.java
+java -Djava.awt.headless=true -cp build/check com.bargeboss.game.ConstructionDepthReview

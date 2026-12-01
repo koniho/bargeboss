@@ -50,6 +50,7 @@ public final class Tutorial {
     public void setup(Game g) {
         if(lesson==PULL)lesson=CASTOFF;
         FirewoodPile.prepare();
+        if(g.constructionYard==null)g.constructionYard=new ConstructionYard();
         boolean hadTeacher=arrival!=null;instructorRadio.reset();feedback.reset();
         entering=false;entranceTicks=0;arrival=null;g.dialogue.close(g);instructionPanel.reset();
         g.buoys.reset(g);g.splashes=new CollisionSplashes();

@@ -143,6 +143,7 @@ public final class Game {
     private int settingsReturnMode=TITLE,settingsSlider;
     public int challengeId,earnedStars,challengePage;
     public boolean rankPromoted;
+    ConstructionYard constructionYard;
     public Game() { reset(); mode=TITLE; }
     public int quota() { return arenaStage() && arena!=null?(arena.mode==TagArena.CHASE?arena.npcs.length:1):calumetStage()?voyage.quota():MontroseRescue.swimmers(this)?Challenges.quota(challengeId)-rescue.struck():Challenges.quota(challengeId); }
     public int shiftTicks() { return calumetStage()?6000*60:Challenges.shiftTicks(challengeId); }
@@ -513,6 +514,7 @@ public final class Game {
         challengeId=practiceYard?-1:Challenges.stageEntry(challengeId);montroseComplete=false;montroseJobScore=0;
         if(challengeId==Challenges.MONTROSE)challengeId=Challenges.HAULOUT;
         if(developerStart>=0){challengeId=developerStart;developerStart=-1;}
+        constructionYard=practiceYard?new ConstructionYard():null;
         weather.reset();if(Challenges.stageEntry(challengeId)==Challenges.MONTROSE){stageLighting=LightingProfile.DUSK;nextLighting=LightingProfile.DUSK.id;}
         dialogue.close(this);dialogue.clearQueue();practice=null; tutorial=null; tow=new Towline(); towReleases=0; towAimBody=ropeTowTarget=null; ropeToTug=towAiming=false; pushing=false; ropeDragging=false; reversing=false; manualSteering=false; control=IDLE;
         mapPointer=-1; hapticPending=hapticCooldown=contactCooldown=0; contactId=-1;
@@ -1042,6 +1044,7 @@ public final class Game {
     public void step() {
         if(practice!=null) { practice.step(); return; }
         if(mode!=PLAY) return;
+        if(constructionYard!=null)constructionYard.step();
         if(tug.lineSnapTicks>0)tug.lineSnapTicks--;if(tug.tieBurstTicks>0)tug.tieBurstTicks--;
         weather.step(this);crew.step(this);abilities.step(this);sounds.step();radio.step();dialogue.step();visualTicks++;portrait.step(this);
         if(montroseStage())haulout.effects.step();

@@ -7681,3 +7681,60 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   to 300000 ms. No keyguard settings changed.
 - Final JVM/J2ObjC state and drawing parity passed:
   `state=73dbbb31:2:1350 draw=4349d661`.
+
+## 2026-11-30 — Training construction fleet and reusable NPC jobs
+
+- Shared Java / Android / iOS: replaced repeated triangle-wave yard trucks with
+  six scripted workers on four reserved dry plots: two excavator/dump crews,
+  one front loader and one tanker. Curved routes have acceleration/braking and
+  explicit reverse gear. Crew hand-offs wait for the excavator to clear the truck;
+  script mailboxes and exclusive work-bay reservations belong to each game.
+- Added reusable `NpcPath`, `NpcScript`, `NpcWorld` and equipment kits. Loaded
+  buckets/beds, continuous slew/boom/stick/bucket/tipping transforms, amber cab
+  beacons, contact shadows, stockpiles, hopper and delivery tank/hose use shared
+  geometry. The level owns placements/work orders; hosts still only paint.
+- Geometry/BSPs are prepared once per kit/LOD, shared across workers. No phase
+  cache or per-tick topology build. Exact oriented bounds establish separating
+  planes and a topological part order; intersections/cycles throw. Solid rigid
+  models now support world-depth ranges in the normal machinery depth stream.
+  Existing vessel water clipping remains unchanged. No new raster textures.
+- `ConstructionNpcTest`: 993,704 assertions over 18,000 ticks per independent
+  world: complete jobs, deterministic pose/route state, smooth heading/reversals,
+  dry full-part footprints, factory clearance, exclusive bays, pause/reset and
+  draw purity. Old shuttle-only tests were replaced; existing static-truck and
+  industrial-road coverage remains.
+- `ConstructionDepthReview`: 192 comparisons against independently rebuilt
+  world-space BSPs, four kits / eight headings / three phases, both complete and
+  sliced draws. Worst mismatched coverage: 0/1000 at the >12-channel threshold
+  (single-pixel raster seams included). Included in check.sh. Actual dusk worksite
+  exports are produced by ConstructionReview / preview.sh.
+- Initial native moving Metal fixtures (360 samples after 120 warmup, no build
+  running during first dump/loader samples): median intervals 16.6665 / 16.6660 /
+  16.6667 ms for dump / loader / tanker; p95 16.6888 / 16.6944 / 16.7002 ms. Draw
+  medians 3.7729 / 3.6682 / 3.6865 ms. Tanker run overlapped a desktop preview;
+  these preliminary numbers are not a controlled before/after comparison.
+  Final native results and device limitations follow below.
+- Final Android build (with existing main-checkout debug signing key) installed
+  successfully. A moving Vulkan device dump/excavator run recorded 2,190 sample
+  frames before app backgrounding interrupted the requested 3,600-frame capture:
+  mean 59.837 FPS, interval median 16.674 ms / p95 18.111 / max 33.480;
+  advance median 0.911 / p95 1.265 ms, draw median 6.532 / p95 7.983 ms.
+  No sampled foreground layer-build or decode time. The phone became actively
+  used in another app, so further screen profiling was stopped; no unrelated
+  screen capture is retained. This is a partial cycle/device measurement, not a
+  before/after regression guarantee or proof of uninterrupted 60 FPS.
+- Final full checks / Android APK and Release iOS simulator build pass, including
+  shoreline, model depth and existing renderer regressions. Native parity passes:
+  `state=73dbbb31:2:1350 draw=9ff0e52c`. Gameplay replay signature is unchanged;
+  the drawing signature intentionally reflects the new scenery and fleet.
+- Final moving iOS Metal simulator runs (360 frames each after 120 warmup,
+  builds finished): dump / loader / tanker interval medians 16.6660 / 16.6663 /
+  16.6666 ms; p95 16.7259 / 16.8285 / 16.8708 ms; maximums below 17.61 ms.
+  Draw medians 3.7868 / 3.6730 / 3.8296 ms; p95 4.1052 / 4.1725 / 4.5306 ms.
+  Loader/tanker fixtures begin at their work stops, so lifting/feeding and hose
+  connection/transfer are included rather than measuring only empty travel.
+  Simulator timings do not establish physical iPhone GPU/thermal performance.
+- Phone display timeout restored to its original 300000 ms. Normal game launch
+  was requested after the initial installation; the final APK was installed and
+  profiled. The profiling process was stopped without foregrounding the game
+  once the phone was actively in use, so the next manual launch starts normally. No keyguard or cloud-backup settings changed.

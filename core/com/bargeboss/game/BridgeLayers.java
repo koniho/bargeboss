@@ -34,6 +34,7 @@ final class BridgeLayers {
         }
         for(int i=0;i<cranes.length;i++)DockView.drawRange(game,painter,cranes[i],cranePoses[i],previous,depth);
         if(game.montroseStage())MontroseTravelLift.drawRange(game,painter,previous,depth,liftShore);
+        if(game.constructionYard!=null)game.constructionYard.drawRange(game,painter,previous,depth);
         previous=depth;
     }
 }

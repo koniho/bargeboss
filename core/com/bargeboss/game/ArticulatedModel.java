@@ -12,6 +12,9 @@ public final class ArticulatedModel {
     private Pose cachedPose;
     private float cachedAmount=Float.NaN;
     private ArticulatedModel(Node[] n,Face[] f) {nodes=n;faces=f;}
+    /** Local authored bounds for prepared rigid assembly separation and culling. */
+    public float[] localBounds(){float[] b={Float.POSITIVE_INFINITY,Float.POSITIVE_INFINITY,Float.POSITIVE_INFINITY,Float.NEGATIVE_INFINITY,Float.NEGATIVE_INFINITY,Float.NEGATIVE_INFINITY};
+        for(Face f:faces)for(int i=0;i<f.xyz.length;i+=3)for(int k=0;k<3;k++){b[k]=Math.min(b[k],f.xyz[i+k]);b[k+3]=Math.max(b[k+3],f.xyz[i+k]);}return b;}
     public int nodeCount() {return nodes.length;}
     public int sourceFaceCount() {return faces.length;}
     public String nodeName(int node) {return nodes[node].id;}
@@ -96,7 +99,11 @@ public final class ArticulatedModel {
         }
         /** Freely moving equipment above water: full solid geometry and world-space scene lights. */
         public void drawSolid(Game g,Painter p,float x,float y,float heave,float yaw,float pitch,float roll){
-            draw(g,p,x,y,heave,yaw,pitch,roll,null,false);
+            drawSolidRange(g,p,x,y,heave,yaw,pitch,roll,Float.NEGATIVE_INFINITY,Float.POSITIVE_INFINITY);
+        }
+        public void drawSolidRange(Game g,Painter p,float x,float y,float heave,float yaw,float pitch,float roll,float lo,float hi){
+            RigidDraw d=drawing.get();d.lo=lo;d.hi=hi;
+            try{draw(g,p,x,y,heave,yaw,pitch,roll,null,false);}finally{d.lo=Float.NEGATIVE_INFINITY;d.hi=Float.POSITIVE_INFINITY;}
         }
         private void draw(Game g,Painter p,float x,float y,float heave,float yaw,float pitch,float roll,FaceLighting light,boolean clipWater){
             RigidDraw d=drawing.get();d.game=g;d.clipWater=clipWater;d.p=p;d.c=g.layout.camera;d.light=light;d.wx=x;d.wy=y;d.heave=heave;java.util.Arrays.fill(d.shadeReady,false);java.util.Arrays.fill(d.vertexReady,false);
@@ -110,15 +117,25 @@ public final class ArticulatedModel {
         }
     }
     private static final class RigidDraw {
-        final float[] m=new float[9],vertices,clipped;final float[][] screens;final boolean[] shadeReady,vertexReady;final int[] shades,vertexShades,colors,clippedColors;
+        final float[] m=new float[9],vertices,clipped,scratch;final float[][] screens;final boolean[] shadeReady,vertexReady;final int[] shades,vertexShades,colors,clippedColors;
+        float lo=Float.NEGATIVE_INFINITY,hi=Float.POSITIVE_INFINITY;
         Game game;boolean clipWater;Painter p;RiverCamera c;FaceLighting light;float wx,wy,heave,vx,vy,vz;
-        RigidDraw(int max,int sources,int verticesCount){vertexReady=new boolean[verticesCount];vertexShades=new int[verticesCount];colors=new int[max];clippedColors=new int[max+2];shadeReady=new boolean[sources];shades=new int[sources];vertices=new float[max*3];clipped=new float[(max+2)*3];screens=new float[max+3][];for(int i=3;i<screens.length;i++)screens[i]=new float[i*2];}
+        RigidDraw(int max,int sources,int verticesCount){vertexReady=new boolean[verticesCount];vertexShades=new int[verticesCount];colors=new int[max];clippedColors=new int[max+2];shadeReady=new boolean[sources];shades=new int[sources];vertices=new float[max*3];clipped=new float[(max+6)*3];scratch=new float[(max+6)*3];screens=new float[max+7][];for(int i=3;i<screens.length;i++)screens[i]=new float[i*2];}
         void visit(Branch node){
             boolean front=node.plane.nx*vx+node.plane.ny*vy+node.plane.nz*vz>0;
             Branch far=front?node.back:node.front,near=front?node.front:node.back;
             if(far!=null)visit(far);
             for(Poly f:node.coplanar)if(f.nx*vx+f.ny*vy+f.nz*vz>EPS)paint(f);
             if(near!=null)visit(near);
+        }
+        private int clipDepth(int count,float edge,boolean lower){
+            int out=0;
+            for(int i=0;i<count;i++){int a=i*3,b=((i+1)%count)*3;float da=wy+clipped[a+1]-wx-clipped[a]-edge,db=wy+clipped[b+1]-wx-clipped[b]-edge;
+                boolean ia=lower?da>=0:da<0,ib=lower?db>=0:db<0;
+                if(ia){for(int k=0;k<3;k++)scratch[out*3+k]=clipped[a+k];out++;}
+                if(ia!=ib){float t=da/(da-db);for(int k=0;k<3;k++)scratch[out*3+k]=clipped[a+k]+t*(clipped[b+k]-clipped[a+k]);out++;}
+            }
+            System.arraycopy(scratch,0,clipped,0,out*3);return out;
         }
         void paint(Poly f){
             int n=f.xyz.length/3;VertexLighting smooth=light instanceof VertexLighting && ((VertexLighting)light).smooth(f.material)?(VertexLighting)light:null;
@@ -130,6 +147,10 @@ public final class ArticulatedModel {
             for(int i=0;i<n;i++){int a=i*3,b=((i+1)%n)*3;float az=vertices[a+2],bz=vertices[b+2];
                 if(!clipWater || az>=0){for(int k=0;k<3;k++)clipped[count*3+k]=vertices[a+k];if(smooth!=null)clippedColors[count]=colors[i];count++;}
                 if(clipWater && (az<0)!=(bz<0)){float t=az/(az-bz);for(int k=0;k<3;k++)clipped[count*3+k]=vertices[a+k]+t*(vertices[b+k]-vertices[a+k]);if(smooth!=null)clippedColors[count]=TriangleShade.mix(colors[i],colors[(i+1)%n],t);count++;}}
+            if(!clipWater){
+                if(Float.isFinite(lo))count=clipDepth(count,lo,true);
+                if(count>=3 && Float.isFinite(hi))count=clipDepth(count,hi,false);
+            }
             if(count<3)return;
             int source=f.sourceIndex;
             if(smooth==null && !shadeReady[source]){
