@@ -58,3 +58,7 @@ java -Djava.awt.headless=true -cp build/check com.bargeboss.game.PackBargeFrames
 javac -Xlint:-options --release 8 -cp build/check -d build/check tools/PortraitRegistrationReview.java
 mkdir -p out
 java -Djava.awt.headless=true -cp build/check com.bargeboss.game.PortraitRegistrationReview corrected > out/portrait-registration-check.log
+
+# Location hosts: transparent poses, fixed shoulder registration and shared radio routing.
+javac -Xlint:-options --release 8 -encoding UTF-8 -cp build/check -d build/check tools/HarborMasterReview.java
+java -Djava.awt.headless=true -cp build/check com.bargeboss.game.HarborMasterReview

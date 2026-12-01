@@ -2,7 +2,7 @@ package com.bargeboss.game;
 
 public final class CoreTest {
     /** Strict gameplay replay hash, and the advisory draw-command hash (see Parity). */
-    static final String STATE_BASELINE="state=73dbbb31:2:1350",DRAW_BASELINE="4349d661";
+    static final String STATE_BASELINE="state=73dbbb31:2:1350",DRAW_BASELINE="5de0aace";
     private static int assertions;
     private static void check(boolean condition,String message) {
         assertions++; if(!condition) throw new AssertionError(message);
@@ -238,6 +238,7 @@ public final class CoreTest {
         // e7575caf exactly. The trace includes camera.worldRight and screen-driven
         // tutorial interactions; this intentional framing change affects both.
         // Bounded delivery remains 2:1350; camera/gesture/lesson checks pass.
+        // Location harbor-master welcome plates and named radio portraits add UI draws only.
         String signature=Parity.signature(),state=signature.substring(0,signature.indexOf(' ')),draw=signature.substring(signature.indexOf("draw=")+5);
         check(state.equals(STATE_BASELINE),"gameplay replay changed; bisect and document before updating STATE_BASELINE: "+state);
         if(!draw.equals(DRAW_BASELINE))System.out.println("NOTE: draw hash changed "+DRAW_BASELINE+" -> "+draw+" (visual-only; update DRAW_BASELINE if intended)");

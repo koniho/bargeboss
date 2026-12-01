@@ -41,7 +41,7 @@ public final class Renderer {
         else if(g.tutorial!=null && !g.dialogue.active) TutorialView.draw(g,p);
         if(!g.conversation() && !g.dying()){Joystick.draw(g,p);g.abilities.drawMap(g,p);}
         TowRelease.draw(g,p);g.abilities.drawUI(g,p);
-        if(g.mode==Game.PLAY){g.rescue.radio.draw(g,p);if(MontroseHaulout.active(g))g.haulout.radio.draw(g,p);g.dialogue.draw(g,p);}
+        if(g.mode==Game.PLAY){g.harborMasters.draw(g,p);g.rescue.radio.draw(g,p);if(MontroseHaulout.active(g))g.haulout.radio.draw(g,p);g.dialogue.draw(g,p);}
         g.waveControls.draw(g,p);
         } finally {g.layout=live;WorldArrows.end();}
     }

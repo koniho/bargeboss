@@ -7681,3 +7681,31 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   to 300000 ms. No keyguard settings changed.
 - Final JVM/J2ObjC state and drawing parity passed:
   `state=73dbbb31:2:1350 draw=4349d661`.
+
+## 2026-11-30 — shared location harbor-master portraits
+
+- Added five 6-frame, 192px-cell RGBA portrait atlases. Offline key removal and
+  shoulder registration avoid runtime image processing. Each complete new host
+  is 884,736 decoded RGBA bytes (0.844 MiB); only the selected location's new host
+  is added to its existing preparation manifest, not the whole new cast.
+- Existing bounded native frame caches and shared spriteAffine rendering handle
+  these portraits; no new cache, native rendering primitive or gameplay platform
+  branch. Neutral/speech/blink selection and brief welcome timing use fixed ticks.
+- Asset/shared-renderer checks cover scoped preparation and fixed base pixels.
+  This is a memory-budget calculation, not an FPS benchmark; no performance gain
+  claimed and no new iOS device measurement was made.
+- Before integrating newer origin/main changes, validation completed: full `check.sh` (including all 30 new portrait frames),
+  Android build and Vulkan encoding checks passed. Replay state is unchanged at
+  `e7575caf:2:1350`; intentional welcome/portrait UI draws give `bab7f066`.
+  APK installed successfully and the native Calumet fixture reached READY, but
+  the phone switched apps and interrupted the visual capture. No native portrait
+  pixel approval or FPS conclusion is claimed; the five shared-renderer welcome
+  screenshots were exported, with Calumet and Thousand Islands inspected. iOS
+  was not device-tested this round. Review-sheet MediaStore entries verified.
+- Integrated origin/main through `00810852`, preserving the other agent's nature,
+  tutorial framing and FPS work. Island art retains IDs 97–98; new host portraits
+  use 99–103. Combined full shared/asset checks passed, including the scoped host
+  manifest tests. Replay retains the newer main state `73dbbb31:2:1350`; new UI
+  draw baseline is `5de0aace`. No scenery or rotation assets were displaced.
+- Combined Android APK and 36 Vulkan material/preset cases passed; reinstalled
+  successfully, launched normally, and restored the 300000 ms display timeout.

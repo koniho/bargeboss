@@ -98,6 +98,7 @@ public final class Game {
     public final RadioAudio radio=new RadioAudio(sounds);
     /** Open-water speed, boost markers and travel radio between the marina and the beach. */
     final MontroseTransit transit=new MontroseTransit();
+    final HarborMasters harborMasters=new HarborMasters();
     public Body teacherBoat(){return tutorial==null || tutorial.arrival==null?null:tutorial.arrival.teacher;}
     public boolean conversation(){return montroseArrival.active() || dialogue.active || MontroseHaulout.active(this) && haulout.radio.waiting() || tutorial!=null && (tutorial.entering || tutorial.instructorRadio.phase!=0);}
     public static final int HAPTIC_TICK=1, HAPTIC_CONTACT=2, HAPTIC_IMPACT=3, HAPTIC_SUCCESS=4;
@@ -527,7 +528,7 @@ public final class Game {
         visualTicks=0; visualAccumulator=0; ropePhase=ropeTicks=0; ropeBody=null;ropeTowTarget=null; ropeTargeted=false;
         celebrationTicks=impactTicks=damageFlashTicks=0;hullDamagedTick=-1000;portrait.reset();
         damageCooldown=0; accumulator=0; selected=-1;
-        tug=new Body(0,-1,330,650,(float)Math.PI);deathTicks=0;transit.reset();
+        tug=new Body(0,-1,330,650,(float)Math.PI);deathTicks=0;transit.reset();harborMasters.reset();
         for(int i=0;i<cargo.length;i++) cargo[i]=null;
         feeders=new Feeder[]{new Feeder(260),new Feeder(360)};
         if(calumetStage()){feeders=new Feeder[0];voyage.setup(this);spawnIndex=quota();}
@@ -1043,7 +1044,7 @@ public final class Game {
         if(practice!=null) { practice.step(); return; }
         if(mode!=PLAY) return;
         if(tug.lineSnapTicks>0)tug.lineSnapTicks--;if(tug.tieBurstTicks>0)tug.tieBurstTicks--;
-        weather.step(this);crew.step(this);abilities.step(this);sounds.step();radio.step();dialogue.step();visualTicks++;portrait.step(this);
+        weather.step(this);crew.step(this);abilities.step(this);sounds.step();radio.step();dialogue.step();visualTicks++;portrait.step(this);harborMasters.step(this);
         if(montroseStage())haulout.effects.step();
         if(MontroseHaulout.active(this))haulout.radio.step(this);
         if(montroseStage() && montroseArrival.active()){
