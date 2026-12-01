@@ -2,7 +2,7 @@ package com.bargeboss.game;
 /** One bounded frame-local cursor through bridge geometry and the shared depth stream. */
 final class BridgeLayers {
     private final Game game;private final Painter painter;private float previous=Float.NEGATIVE_INFINITY;
-    private final MontroseTravelLift.Clips liftShore;
+    private final BoatLiftModel.Clips liftShore;
     private final int[] cranes;private final CargoTransfer.Pose[] cranePoses;
     /** Screen rectangles (l,t,r,b) of visible bridges, including lamp halos; null when off screen. */
     private final float[][] bridgeBoxes;

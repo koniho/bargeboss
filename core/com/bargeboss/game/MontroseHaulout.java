@@ -23,7 +23,7 @@ public final class MontroseHaulout {
     final DockLineCrew lineCrew=new DockLineCrew(true);
     public final TravelLiftRadio radio=new TravelLiftRadio();
     public final TravelLiftEffects effects=new TravelLiftEffects();
-    MontroseTravelLift.Rig rig;
+    BoatLiftModel.Rig rig;
     public boolean lowered(){return liftTicks==LOWER_TICKS;}
     public float lowerAmount(){return liftTicks/(float)LOWER_TICKS;}
     /** All three hull discs, including overhang; inactive/retained craft do not get exemptions. */
@@ -54,7 +54,7 @@ public final class MontroseHaulout {
 
     public static boolean active(Game g){return g.tutorial==null && g.challengeId==Challenges.HAULOUT;}
     public void setup(Game g){
-        rig=new MontroseTravelLift.Rig();
+        rig=MontroseTravelLift.createRig();
         g.tug.x=MontroseHarbor.mapX(1090);g.tug.y=MontroseHarbor.mapY(350);g.tug.angle=ANGLE;
         MooredBoats.Berth berth=pickupBerth();float extra=(56-berth.length)*.5f;
         Body b=new Body(g.nextId++,2,berth.x+(float)StrictMath.cos(berth.angle)*extra,berth.y+(float)StrictMath.sin(berth.angle)*extra,berth.angle,true,true,true);

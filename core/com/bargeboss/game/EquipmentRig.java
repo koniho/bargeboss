@@ -1,7 +1,7 @@
 package com.bargeboss.game;
 
 /** Prepared rigid parts with continuous pivots and proven separating-plane draw order. */
-final class EquipmentRig {
+public final class EquipmentRig {
     static final class Mesh {
         final String name;final ArticulatedModel.Rigid near,far;final float[] bounds;
         Mesh(String name,ArticulatedModel near,ArticulatedModel far){this.name=name;this.near=near.rigid();this.far=far.rigid();bounds=near.localBounds();}
@@ -9,7 +9,7 @@ final class EquipmentRig {
     static final class Part {
         final Mesh mesh;final float[] axes=new float[9];
         float x,y,z,yaw,pitch,cx,cy,cz,rx,ry,rz,minDepth,maxDepth,minU,maxU,minV,maxV;
-        boolean visible=true;
+        boolean visible=true;float groundRise=GroundArt.LAND_RISE;
         Part(Mesh mesh){this.mesh=mesh;}
         void set(float x,float y,float z,float yaw,float pitch){
             this.x=x;this.y=y;this.z=z;this.yaw=yaw;this.pitch=pitch;
@@ -33,10 +33,13 @@ final class EquipmentRig {
         void draw(Game g,Painter p,float lo,float hi){
             if(!visible || maxDepth<lo || minDepth>=hi)return;
             ArticulatedModel.Rigid meshDraw=g.layout.camera.scale*52<85?mesh.far:mesh.near;
-            meshDraw.drawSolidRange(g,p,x,y,GroundArt.LAND_RISE+z*ArticulatedModel.Z_SCALE,yaw,pitch,0,lo,hi);
+            meshDraw.drawSolidRange(g,p,x,y,groundRise+z*ArticulatedModel.Z_SCALE,yaw,pitch,0,lo,hi);
         }
     }
     final Part[] parts;
+    VehicleCatalog.Entry vehicle;private int[] localOrder,localDegrees;private boolean[] localEdges;private boolean ready;
+    public void update(NpcWorld.Actor actor){if(vehicle==null || actor.kind!=vehicle.variant)throw new IllegalArgumentException("Actor does not match catalog vehicle");ConstructionModels.pose(this,actor);if(localOrder==null){localOrder=new int[parts.length];localDegrees=new int[parts.length];localEdges=new boolean[parts.length*parts.length];}sort(parts,localOrder,localDegrees,localEdges);ready=true;}
+    public void drawRange(Game g,Painter p,float lo,float hi){if(!ready)throw new IllegalStateException("Update the catalog vehicle before drawing");for(int id:localOrder)parts[id].draw(g,p,lo,hi);}
     EquipmentRig(Mesh... meshes){parts=new Part[meshes.length];for(int i=0;i<meshes.length;i++)parts[i]=new Part(meshes[i]);}
     /** Compare disjoint oriented bounds only when their screen projections overlap. */
     static int relation(Part a,Part b){

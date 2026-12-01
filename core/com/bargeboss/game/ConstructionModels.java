@@ -18,10 +18,11 @@ final class ConstructionModels {
     private static final class Build {
         final ArticulatedModel.Builder b=new ArticulatedModel.Builder();final int n=b.node("part",-1,0,0,0,0,0);final boolean far;
         Build(boolean far){this.far=far;}
-        void box(float x,float y,float z,float w,float d,float h,int c){b.box(n,x,y,z,w,d,h,c);}
-        void face(int c,float... p){b.polygon(n,c,p);}
+        int material(int color){return color==PAINT || color==PALE || color==STEEL || color==0xff718d88?SurfaceMaterial.PAINTED_METAL:-1;}
+        void box(float x,float y,float z,float w,float d,float h,int c){if(material(c)>=0)VehicleWear.box(b,n,x,y,z,w,d,h,c,!far);else b.box(n,x,y,z,w,d,h,c);}
+        void face(int c,float... p){b.materialPolygon(n,c,material(c),p);}
         void sheet(int color,float... p){face(color,p);float[] back=new float[p.length];for(int i=0;i<p.length;i+=3)for(int j=0;j<3;j++)back[i+j]=p[p.length-3-i+j];face(color,back);}
-        void beam(float x,float y,float z,float xx,float yy,float zz,float w,int c){b.beam(n,x,y,z,xx,yy,zz,w,c);}
+        void beam(float x,float y,float z,float xx,float yy,float zz,float w,int c){b.beam(n,x,y,z,xx,yy,zz,w,c,material(c));}
         void wheel(float x,float y,float r,float width){
             int sides=far?6:10;float[] inner=new float[sides*3],outer=new float[sides*3];
             for(int i=0;i<sides;i++){double a=2*StrictMath.PI*i/sides,aa=2*StrictMath.PI*(i+1)/sides;float xx=x+r*(float)StrictMath.cos(a),z=r+r*(float)StrictMath.sin(a),xxx=x+r*(float)StrictMath.cos(aa),zz=r+r*(float)StrictMath.sin(aa);

@@ -31,14 +31,14 @@ final class ConstructionYard {
         NpcScript.waitFor("TRANSFER TO FACTORY TANK",720),NpcScript.work("STOW HOSE AND CHECK VALVES",120,0,0,0,0),
         NpcScript.drive("RETURN TO DISPATCH",home(),20,false));}
     ConstructionYard(){
-        ConstructionModels.prepare();java.util.ArrayList<NpcWorld.Actor> actors=new java.util.ArrayList<NpcWorld.Actor>();
+        java.util.ArrayList<NpcWorld.Actor> actors=new java.util.ArrayList<NpcWorld.Actor>();
         for(int i=0;i<ConstructionSites.PLOTS.length;i++){float[] p=ConstructionSites.PLOTS[i];
-            if(i<2){actors.add(new NpcWorld.Actor(actors.size(),ConstructionModels.DUMP,p[0],p[1],32,80,-(float)StrictMath.PI/2,dump(i)));actors.add(new NpcWorld.Actor(actors.size(),ConstructionModels.EXCAVATOR,p[0],p[1],82,80,0,excavator(i)));}
-            else actors.add(new NpcWorld.Actor(actors.size(),i==2?ConstructionModels.LOADER:ConstructionModels.TANKER,p[0],p[1],32,80,-(float)StrictMath.PI/2,i==2?loader():tanker()));
+            if(i<2){actors.add(new NpcWorld.Actor(actors.size(),VehicleCatalog.DUMP.variant,p[0],p[1],32,80,-(float)StrictMath.PI/2,dump(i)));actors.add(new NpcWorld.Actor(actors.size(),VehicleCatalog.EXCAVATOR.variant,p[0],p[1],82,80,0,excavator(i)));}
+            else actors.add(new NpcWorld.Actor(actors.size(),i==2?VehicleCatalog.LOADER.variant:VehicleCatalog.TANKER.variant,p[0],p[1],32,80,-(float)StrictMath.PI/2,i==2?loader():tanker()));
         }
         world=new NpcWorld(actors.toArray(new NpcWorld.Actor[actors.size()]));rigs=new EquipmentRig[world.actors.length];
         java.util.ArrayList<EquipmentRig.Part> all=new java.util.ArrayList<EquipmentRig.Part>();
-        for(int i=0;i<rigs.length;i++){rigs[i]=ConstructionModels.rig(world.actors[i].kind);for(EquipmentRig.Part p:rigs[i].parts)all.add(p);}
+        for(int i=0;i<rigs.length;i++){rigs[i]=VehicleCatalog.equipment(VehicleCatalog.construction(world.actors[i].kind));for(EquipmentRig.Part p:rigs[i].parts)all.add(p);}
         for(int site=0;site<ConstructionSites.PLOTS.length;site++){
             float[] at=ConstructionSites.PLOTS[site];
             if(site==2){addProp(all,18,at[0]+55,at[1]+176);}
@@ -53,8 +53,8 @@ final class ConstructionYard {
     void lights(Game g,SceneryLighting out){
         for(int i=0;i<rigs.length;i++){
             EquipmentRig.Part cab=rigs[i].parts[1];NpcWorld.Actor a=world.actors[i];
-            float x=a.kind==ConstructionModels.EXCAVATOR?0:a.kind==ConstructionModels.LOADER?-5:15;
-            float y=a.kind==ConstructionModels.EXCAVATOR?-6:0,z=a.kind==ConstructionModels.EXCAVATOR?25:a.kind==ConstructionModels.LOADER?26:33;
+            float x=a.kind==VehicleCatalog.EXCAVATOR.variant?0:a.kind==VehicleCatalog.LOADER.variant?-5:15;
+            float y=a.kind==VehicleCatalog.EXCAVATOR.variant?-6:0,z=a.kind==VehicleCatalog.EXCAVATOR.variant?25:a.kind==VehicleCatalog.LOADER.variant?26:33;
             out.add(cab.pointX(x,y,z),cab.pointY(x,y,z),GroundArt.LAND_RISE/ArticulatedModel.Z_SCALE+cab.pointZ(x,y,z),65,.20f+.12f*(float)StrictMath.sin(world.ticks*.13+i*2.1),0xffffb653);
         }
     }
@@ -83,15 +83,15 @@ final class ConstructionYard {
     }
     private void beacon(Game g,Painter p,int id,float lo,float hi){
         NpcWorld.Actor a=world.actors[id];EquipmentRig.Part cab=rigs[id].parts[1];
-        float lx=a.kind==ConstructionModels.EXCAVATOR?0:a.kind==ConstructionModels.LOADER?-5:15;
-        float ly=a.kind==ConstructionModels.EXCAVATOR?-6:0,lz=a.kind==ConstructionModels.EXCAVATOR?25:a.kind==ConstructionModels.LOADER?26:33;
+        float lx=a.kind==VehicleCatalog.EXCAVATOR.variant?0:a.kind==VehicleCatalog.LOADER.variant?-5:15;
+        float ly=a.kind==VehicleCatalog.EXCAVATOR.variant?-6:0,lz=a.kind==VehicleCatalog.EXCAVATOR.variant?25:a.kind==VehicleCatalog.LOADER.variant?26:33;
         float x=cab.pointX(lx,ly,lz),y=cab.pointY(lx,ly,lz),z=cab.pointZ(lx,ly,lz);if(y-x<lo || y-x>=hi)return;
         RiverCamera c=g.layout.camera;float sx=c.screenX(x,y),sy=c.screenY(x,y)-(GroundArt.LAND_RISE+z*ArticulatedModel.Z_SCALE)*c.scale;
         float pulse=.5f+.5f*(float)StrictMath.sin(world.ticks*.13+id*2.1);
         SceneryEffects.compactGlow(p,sx,sy,1.4f*c.scale,0xffffaf45,.35f+.45f*pulse,world.ticks,id);p.circle(sx,sy,.8f*c.scale,0xffffd486);
     }
     private void hose(Game g,Painter p,float lo,float hi){
-        for(NpcWorld.Actor a:world.actors)if(a.kind==ConstructionModels.TANKER && a.pose[0]>0){
+        for(NpcWorld.Actor a:world.actors)if(a.kind==VehicleCatalog.TANKER.variant && a.pose[0]>0){
             RiverCamera c=g.layout.camera;float startX=a.x+24,startY=a.y-10,ex=a.originX+132,ey=a.originY+154;
             for(int i=0;i<12;i++){
                 float t=i/12f*a.pose[0],u=(i+1)/12f*a.pose[0];

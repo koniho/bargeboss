@@ -199,6 +199,7 @@ public final class CoreTest {
         FactoryActivityTest.run();
         ShadowActivityTest.run();
         ConstructionNpcTest.run();
+        VehicleCatalogTest.run();
         StageCameraTest.run();SpriteBoatRoutingTest.run();MontroseArrivalTest.run();MooringActivityTest.run();BoatMaterialTest.run();
         LockTest.run();
         LockDoorCollisionTest.run();

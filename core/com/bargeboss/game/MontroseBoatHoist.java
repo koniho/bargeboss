@@ -6,7 +6,7 @@ public final class MontroseBoatHoist {
     public static final float MAP_X=780,MAP_Y=200;
     public static final float X=MontroseHarbor.mapX(MAP_X),Y=MontroseHarbor.mapY(MAP_Y);
     public static final String BOOM_ID="montrose-haulout-boom",LIFT_ID="montrose-haulout-lifting-eye";
-    static final ArticulatedModel MODEL=HarborCrane.build(X,Y,MontroseHarbor.LAND_RISE,(float)Math.PI/2);
+    static final ArticulatedModel MODEL=VehicleCatalog.boatHoist(X,Y,MontroseHarbor.LAND_RISE,(float)Math.PI/2);
     private static final ArticulatedModel.Pose POSE=MODEL.pose(0);
     private MontroseBoatHoist(){}
     /** Stable part-local XYZ converted through the same skeleton as visible geometry. */

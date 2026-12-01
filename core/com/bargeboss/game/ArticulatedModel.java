@@ -79,6 +79,7 @@ public final class ArticulatedModel {
     public final class Rigid {
         private final Branch tree;
         private final int fragments,maxVertices,vertexCount;
+        private final float[][] textureBasis=new float[faces.length][6];
         private final ThreadLocal<RigidDraw> drawing=new ThreadLocal<RigidDraw>(){
             protected RigidDraw initialValue(){return new RigidDraw(maxVertices,faces.length,vertexCount);}
         };
@@ -86,7 +87,11 @@ public final class ArticulatedModel {
             if(nodes.length!=1 || nodes[0].x!=0 || nodes[0].y!=0 || nodes[0].z!=0 || nodes[0].yaw!=0)
                 throw new IllegalArgumentException("Rigid fleet model requires one identity root");
             Branch built=null;Stats stats=new Stats();
-            int source=0;for(Face f:faces){Poly p=new Poly(f.xyz,f.uv,0,f.color,f.material);p.sourceIndex=source++;if(built==null)built=new Branch(p);else built.insert(p,stats);}
+            int source=0;for(Face f:faces){
+                float[] basis=textureBasis[source],q=f.xyz;int last=q.length-3;
+                for(int k=0;k<3;k++){basis[k]=q[k+3]-q[k];basis[k+3]=q[last+k]-q[k];}
+                for(int k=0;k<6;k+=3){float length=(float)StrictMath.sqrt(basis[k]*basis[k]+basis[k+1]*basis[k+1]+basis[k+2]*basis[k+2]);for(int j=0;j<3;j++)basis[k+j]/=length;}
+                Poly p=new Poly(f.xyz,f.uv,0,f.color,f.material);p.sourceIndex=source++;if(built==null)built=new Branch(p);else built.insert(p,stats);}
             tree=built;ArrayList<Poly> all=new ArrayList<Poly>();tree.flatten(all);fragments=all.size();
             int max=0;java.util.HashMap<String,Integer> ids=new java.util.HashMap<String,Integer>();
             for(Poly p:all){max=Math.max(max,p.xyz.length/3);p.vertexIds=new int[p.xyz.length/3];
@@ -106,7 +111,7 @@ public final class ArticulatedModel {
             try{draw(g,p,x,y,heave,yaw,pitch,roll,null,false);}finally{d.lo=Float.NEGATIVE_INFINITY;d.hi=Float.POSITIVE_INFINITY;}
         }
         private void draw(Game g,Painter p,float x,float y,float heave,float yaw,float pitch,float roll,FaceLighting light,boolean clipWater){
-            RigidDraw d=drawing.get();d.game=g;d.clipWater=clipWater;d.p=p;d.c=g.layout.camera;d.light=light;d.wx=x;d.wy=y;d.heave=heave;java.util.Arrays.fill(d.shadeReady,false);java.util.Arrays.fill(d.vertexReady,false);
+            RigidDraw d=drawing.get();d.game=g;d.textureBasis=textureBasis;d.clipWater=clipWater;d.p=p;d.c=g.layout.camera;d.light=light;d.wx=x;d.wy=y;d.heave=heave;java.util.Arrays.fill(d.shadeReady,false);java.util.Arrays.fill(d.vertexReady,false);
             float ca=(float)StrictMath.cos(yaw),sa=(float)StrictMath.sin(yaw),cp=(float)StrictMath.cos(pitch),sp=(float)StrictMath.sin(pitch),cr=(float)StrictMath.cos(roll),sr=(float)StrictMath.sin(roll);
             float[] m=d.m;
             m[0]=ca*cp;m[1]=ca*sp*sr-sa*cr;m[2]=ca*sp*cr+sa*sr;
@@ -117,10 +122,10 @@ public final class ArticulatedModel {
         }
     }
     private static final class RigidDraw {
-        final float[] m=new float[9],vertices,clipped,scratch;final float[][] screens;final boolean[] shadeReady,vertexReady;final int[] shades,vertexShades,colors,clippedColors;
+        final float[] m=new float[9],vertices,clipped,scratch;final float[][] screens,textures;float[][] textureBasis;final boolean[] shadeReady,vertexReady;final int[] shades,vertexShades,colors,clippedColors;
         float lo=Float.NEGATIVE_INFINITY,hi=Float.POSITIVE_INFINITY;
         Game game;boolean clipWater;Painter p;RiverCamera c;FaceLighting light;float wx,wy,heave,vx,vy,vz;
-        RigidDraw(int max,int sources,int verticesCount){vertexReady=new boolean[verticesCount];vertexShades=new int[verticesCount];colors=new int[max];clippedColors=new int[max+2];shadeReady=new boolean[sources];shades=new int[sources];vertices=new float[max*3];clipped=new float[(max+6)*3];scratch=new float[(max+6)*3];screens=new float[max+7][];for(int i=3;i<screens.length;i++)screens[i]=new float[i*2];}
+        RigidDraw(int max,int sources,int verticesCount){vertexReady=new boolean[verticesCount];vertexShades=new int[verticesCount];colors=new int[max];clippedColors=new int[max+2];shadeReady=new boolean[sources];shades=new int[sources];vertices=new float[max*3];clipped=new float[(max+6)*3];scratch=new float[(max+6)*3];screens=new float[max+7][];textures=new float[max+7][];for(int i=3;i<screens.length;i++){screens[i]=new float[i*2];textures[i]=new float[i*2];}}
         void visit(Branch node){
             boolean front=node.plane.nx*vx+node.plane.ny*vy+node.plane.nz*vz>0;
             Branch far=front?node.back:node.front,near=front?node.front:node.back;
@@ -159,8 +164,16 @@ public final class ArticulatedModel {
                 shades[source]=clipWater?light.shade(f.color,f.color,x,y,z,nx,ny,nz):SceneryLighting.face(game,f.color,f.material,wx+x,wy+y,z+heave/Z_SCALE,nx,ny,nz);shadeReady[source]=true;
             }
             int color=shades[source];
+            boolean textured=!clipWater && f.material>=0;
+            if(textured){float[] uv=textures[count],basis=textureBasis[source];
+                for(int i=0;i<count;i++){int j=i*3;float x=clipped[j],y=clipped[j+1],z=clipped[j+2];
+                    float lx=m[0]*x+m[3]*y+m[6]*z,ly=m[1]*x+m[4]*y+m[7]*z,lz=m[2]*x+m[5]*y+m[8]*z;
+                    uv[i*2]=lx*basis[0]+ly*basis[1]+lz*basis[2];uv[i*2+1]=lx*basis[3]+ly*basis[4]+lz*basis[5];
+                }
+            }
             for(int i=0;i<count;i++){int j=i*3;float xx=clipped[j],yy=clipped[j+1],zz=clipped[j+2];clipped[j]=c.screenX(wx+xx,wy+yy);clipped[j+1]=c.screenY(wx+xx,wy+yy)-(zz*Z_SCALE+heave)*c.scale;}
-            if(smooth!=null){for(int i=1;i<count-1;i++)p.shadedTriangle(clipped[0],clipped[1],clippedColors[0],clipped[i*3],clipped[i*3+1],clippedColors[i],clipped[(i+1)*3],clipped[(i+1)*3+1],clippedColors[i+1]);}
+            if(textured){float[] screen=screens[count];for(int i=0;i<count;i++){screen[i*2]=clipped[i*3];screen[i*2+1]=clipped[i*3+1];}p.surfacePolygon(screen,textures[count],f.material|SurfaceMaterial.LIT,color,.04f);}
+            else if(smooth!=null){for(int i=1;i<count-1;i++)p.shadedTriangle(clipped[0],clipped[1],clippedColors[0],clipped[i*3],clipped[i*3+1],clippedColors[i],clipped[(i+1)*3],clipped[(i+1)*3+1],clippedColors[i+1]);}
             else if(count==4)p.convexQuad(clipped[0],clipped[1],clipped[3],clipped[4],clipped[6],clipped[7],clipped[9],clipped[10],color);
             else {float[] screen=screens[count];for(int i=0;i<count;i++){screen[i*2]=clipped[i*3];screen[i*2+1]=clipped[i*3+1];}p.poly(screen,color);}
         }

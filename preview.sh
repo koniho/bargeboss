@@ -42,6 +42,8 @@ echo tools/WaterlineReview.java >> build/preview/sources.txt
 echo tools/ShorelineReview.java >> build/preview/sources.txt
 echo tools/SoftCueReview.java >> build/preview/sources.txt
 echo tools/EffectsPreview.java >> build/preview/sources.txt
+echo tools/ConstructionDepthReview.java >> build/preview/sources.txt
+echo tools/BoatLiftCatalogReview.java >> build/preview/sources.txt
 echo tools/ConstructionReview.java >> build/preview/sources.txt
 echo tools/Preview.java >> build/preview/sources.txt
 echo tools/AnimationPreview.java >> build/preview/sources.txt
@@ -146,3 +148,5 @@ java -Djava.awt.headless=true -cp build/preview com.bargeboss.game.CargoStyleRev
 java -Djava.awt.headless=true -cp build/preview com.bargeboss.game.IndianaReview
 
 java -Djava.awt.headless=true -cp build/preview com.bargeboss.game.ConstructionReview
+
+java -Djava.awt.headless=true -cp build/preview com.bargeboss.game.BoatLiftCatalogReview

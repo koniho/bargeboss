@@ -9,7 +9,7 @@ public final class TravelLiftCycleTest {
   return g;
  }
  public static void run(){
-  Game g=scene();Body b=g.cargo[0];MontroseTravelLift.Rig rig=g.haulout.rig;
+  Game g=scene();Body b=g.cargo[0];BoatLiftModel.Rig rig=g.haulout.rig;
   check(b.deliveryRecorded && g.haulout.hoistTicks==MontroseHaulout.HOIST_TICKS,"Hoist finishes before driving");
   ArticulatedModel.Pose frame=rig.farPose,slings=rig.pose;int topology=rig.motion.fragmentCount();
   float prior=0;

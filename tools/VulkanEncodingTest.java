@@ -41,7 +41,7 @@ public class VulkanEncodingTest {
  }
  static void litSurfaces()throws Exception{
   Painter p=make(VulkanPainter.class);float[] xy={0,0,10,0,10,10,0,10};int color=0x80806040;
-  for(int preset=0;preset<4;preset++)for(int material=0;material<=SurfaceMaterial.STONE;material++){
+  for(int preset=0;preset<4;preset++)for(int material=0;material<=SurfaceMaterial.PAINTED_METAL;material++){
    start(p);Field profile=p.getClass().getDeclaredField("lightingProfile");profile.setAccessible(true);profile.set(p,LightingProfile.preset(preset));p.surfacePolygon(xy,xy,material|SurfaceMaterial.LIT,color,.3f);
    float[] v=(float[])read(p,"vertices");float alpha=128/255f;
    for(int k=0;k<(Integer)read(p,"used");k+=16){
@@ -49,7 +49,7 @@ public class VulkanEncodingTest {
      throw new AssertionError("Prelit surface texture/color/opacity/wetness encoding");
    }
   }
-  System.out.println("36 prelit Vulkan material/preset combinations preserve texture and supplied color");
+  System.out.println("40 prelit Vulkan material/preset combinations preserve texture and supplied color");
  }
  static void shadedColors()throws Exception{
   Painter p=make(VulkanPainter.class);start(p);p.shadedTriangle(1,2,0x80ff0000,3,4,0xff00ff00,5,6,0x000000ff);

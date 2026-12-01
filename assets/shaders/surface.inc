@@ -11,6 +11,12 @@ float surfaceNoise(float2 p) {
         mix(surfaceHash(i+float2(0,1)),surfaceHash(i+float2(1,1)),f.x),f.y);
 }
 float3 surfaceShade(float2 uv,float material,float wetness) {
+    // Painted vehicle panels: neutral grain, no orange corrosion or panel grid.
+    if(material>8.5) {
+        float broad=surfaceNoise(uv*0.065),grain=surfaceNoise(uv*1.4);
+        return float3(1.0,0.995,0.985)*(0.94+0.06*broad+0.02*grain)
+            *mix(float3(1.0),float3(0.90,0.92,0.91),clamp(wetness,0.0,1.0));
+    }
     if(material>5.5) {
         float broad=surfaceNoise(uv*0.055);
         float3 natural;

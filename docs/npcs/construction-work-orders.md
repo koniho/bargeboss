@@ -35,7 +35,8 @@ in `ConstructionSites` and `ConstructionYard`.
 
 ## Model and renderer contract
 
-`ConstructionModels` provides dump, excavator, loader and tanker kits with near
+Obtain kits through `VehicleCatalog.equipment(entry, groundRise)`; see
+[the vehicle catalog contract](vehicle-catalog.md). `ConstructionModels` provides dump, excavator, loader and tanker kits with near
 and far geometry. +X is forward. `EquipmentRig` transforms cached local BSP parts
 continuously and transforms attachment points through the same parent matrices.
 No animation-pose table, raster asset or per-tick BSP construction is used.
