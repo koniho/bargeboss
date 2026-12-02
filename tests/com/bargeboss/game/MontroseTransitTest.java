@@ -40,6 +40,27 @@ public final class MontroseTransitTest {
         check(g.transit.combo==0 && g.transit.spent[4]==0,"the combo lapses and markers re-arm");
         for(int t=0;t<200;t++)g.step();
         check(g.transit.speedFactor(g)>=1,"no slowdown");
+        // Long missions and repeated harbor crossings must not generate idle chatter.
+        Game quiet=ReplayInput.montroseJob(Challenges.WATER_TAXI);
+        quiet.mode=Game.PLAY;quiet.dialogue.close(quiet);quiet.dialogue.clearQueue();quiet.transit.reset();
+        quiet.tug.x=1300;quiet.tug.y=1000;quiet.tug.vx=60;quiet.tug.vy=0;
+        for(int t=0;t<600;t++){quiet.radio.step();quiet.transit.step(quiet);}
+        int heard=quiet.radio.transmission();
+        for(int t=0;t<7200;t++){quiet.radio.step();quiet.transit.step(quiet);}
+        check(quiet.radio.transmission()==heard,"two minutes in open water never triggers idle banter");
+        quiet.tug.x=-60;quiet.tug.y=-100;
+        for(int t=0;t<600;t++){quiet.radio.step();quiet.transit.step(quiet);}
+        heard=quiet.radio.transmission();
+        for(int trip=0;trip<4;trip++){
+            quiet.tug.x=1300;quiet.tug.y=1000;
+            for(int t=0;t<600;t++){quiet.radio.step();quiet.transit.step(quiet);}
+            quiet.tug.x=-60;quiet.tug.y=-100;
+            for(int t=0;t<600;t++){quiet.radio.step();quiet.transit.step(quiet);}
+        }
+        check(quiet.radio.transmission()==heard,"harbor crossings do not repeat travel notices");
+        quiet.challengeId=Challenges.SANDBAR;quiet.tug.x=1300;quiet.tug.y=1000;
+        for(int t=0;t<600;t++){quiet.radio.step();quiet.transit.step(quiet);}
+        check(quiet.radio.transmission()==heard,"changing jobs does not rearm travel chatter");
         System.out.println("transit: open water, marker boosts, combo, re-arm and travel radio");
     }
     public static void main(String[] a){run();}

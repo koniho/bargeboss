@@ -2,7 +2,7 @@ package com.bargeboss.game;
 
 public final class CoreTest {
     /** Strict gameplay replay hash, and the advisory draw-command hash (see Parity). */
-    static final String STATE_BASELINE="state=34de7409:2:1350",DRAW_BASELINE="6c695e11";
+    static final String STATE_BASELINE="state=34de7409:2:1350",DRAW_BASELINE="74c7bbb7";
     private static int assertions;
     private static void check(boolean condition,String message) {
         assertions++; if(!condition) throw new AssertionError(message);
@@ -248,6 +248,7 @@ public final class CoreTest {
         // HEAD reproduces 73dbbb31 / aff27d45. Omitting only rescue(p) from both versions
         // reproduces identical state ad6f723b and draw f774c6fa, isolating the intentional
         // rescue lifecycle change. All six board and the next job starts; native parity passes.
+        // Merging ambient-radio suppression from 417d891c changes draw to 74c7bbb7; state is unchanged.
         String signature=Parity.signature(),state=signature.substring(0,signature.indexOf(' ')),draw=signature.substring(signature.indexOf("draw=")+5);
         check(state.equals(STATE_BASELINE),"gameplay replay changed; bisect and document before updating STATE_BASELINE: "+state);
         if(!draw.equals(DRAW_BASELINE))System.out.println("NOTE: draw hash changed "+DRAW_BASELINE+" -> "+draw+" (visual-only; update DRAW_BASELINE if intended)");

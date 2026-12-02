@@ -7963,3 +7963,36 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   successfully on the development phone and requested normal launch; restored the
   prior display timeout. Phone showed NotificationShade before installation and
   availability was not confirmed, so no native timing or pixel capture was taken.
+
+### Quiet harbor-master radio during missions (2026-12-01)
+
+- Removed Montrose's 20-second idle-chatter timer and rotating repeated hints.
+  Travel notices retain their one-shot flags across jobs; return-to-harbor advice
+  now also fires once per visit. A job change clears stale pending travel advice.
+  Mission briefings and event-driven safety warnings remain intact.
+- Shared regression covers two minutes of open water, repeated harbor crossings,
+  and job changes without repeated transmissions. Full checks, Android build,
+  Vulkan parity and packaged developer-capability checks passed. APK installed
+  and launch requested; awake timeout restored. No native playthrough or iOS
+  device verification in this round; no frame-rate improvement claimed.
+
+### Listen-only ambient radio (2026-12-01)
+
+- Shared radio events explicitly mark ambient harbor/crew transmissions as
+  listen-only. PlayerPortrait never schedules generic acknowledgements for them.
+  Harbor welcomes, transit notices and casual Chas/Alex lines use this path;
+  mission calls and deliberately selected replies retain existing behavior.
+- Regression verifies no delayed reply after 600 ticks, cancellation of a stale
+  pending acknowledgement, and classification reset for subsequent mission calls.
+  Transmission regressions, 153 captain checks, full shared/asset suite and Android
+  Vulkan/package checks passed. APK installed and launch requested; previous
+  display timeout restored. Native playthrough and iOS not verified this round.
+  No rendering/cache changes or frame-rate improvement claimed.
+
+### Rescue integration with latest main
+
+- Merged 417d891c's ambient-radio fixes, preserving both sets of notes. Full checks
+  and Android build pass; merged state remains 34de7409 and expected dialogue draw
+  becomes 74c7bbb7. Repeated JVM/J2ObjC parity matches both values exactly.
+- Installed the merged APK and verified a successful cold MainActivity launch after
+  retrying Android's package-update activity race. Restored the 300000 ms timeout.

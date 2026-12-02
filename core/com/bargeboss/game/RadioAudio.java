@@ -8,15 +8,20 @@ public final class RadioAudio {
     private int sequence,cue,age=1000,transmitter;
     private Body crewBoat;
     private String replyText;
+    private boolean ambient;
     /** Text belongs to this transmission, never to the last dialogue selection. */
     void reply(String text){if(text==null || text.trim().isEmpty())throw new IllegalArgumentException("Reply needs text");transmit(REPLY);replyText=text;}
     String replyText(){return replyText;}
-    public void transmit(int cue){if(cue<0 || cue>=COUNT)throw new IllegalArgumentException("Unknown radio cue");replyText=null;this.cue=cue;transmitter=cue;sequence++;age=0;sounds.emit(cue);}
+    public void transmit(int cue){if(cue<0 || cue>=COUNT)throw new IllegalArgumentException("Unknown radio cue");replyText=null;ambient=false;this.cue=cue;transmitter=cue;sequence++;age=0;sounds.emit(cue);}
     public void receivePolice(){transmit(TEACHER);transmitter=POLICE;}
     public void receiveBridge(){transmit(TEACHER);transmitter=BRIDGE;}
     public void receiveDockmaster(){transmit(TEACHER);transmitter=DOCKMASTER;}
     public void receiveCrew(){receiveCrew(null);}
     public void receiveCrew(Body boat){transmit(TEACHER);transmitter=CREW;crewBoat=boat;}
+    /** Ambient transmissions are listen-only; never synthesize a captain acknowledgement. */
+    void receiveAmbientDockmaster(){receiveDockmaster();ambient=true;}
+    void receiveAmbientCrew(Body boat){receiveCrew(boat);ambient=true;}
+    boolean ambient(){return ambient;}
     public int transmitter(){return transmitter;}
     /** Increments on every new transmission, including relayed incoming calls. */
     int transmission(){return sequence;}

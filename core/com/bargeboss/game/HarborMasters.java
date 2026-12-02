@@ -27,7 +27,7 @@ final class HarborMasters {
         if(age==46){
             panel.reset();
             DialogueBook.Entry entry=DialogueBook.find("harbor.welcome",g);
-            if(entry!=null){content=new InstructionPanel.Content("harbor-welcome",DialogueBook.text(entry.title,g),DialogueBook.text(entry.body,g),DialogueBook.text(entry.detail,g),-1,0,name(g.challengeId)+" / HARBOR CONTROL","RADIO / RX");g.radio.receiveDockmaster();}
+            if(entry!=null){content=new InstructionPanel.Content("harbor-welcome",DialogueBook.text(entry.title,g),DialogueBook.text(entry.body,g),DialogueBook.text(entry.detail,g),-1,0,name(g.challengeId)+" / HARBOR CONTROL","RADIO / RX");g.radio.receiveAmbientDockmaster();}
         }
         if(age==466)content=null;
         panel.step(content);

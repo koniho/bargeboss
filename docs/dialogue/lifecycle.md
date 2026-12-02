@@ -41,3 +41,17 @@ Regression coverage lives in `DialogueLifecycleTest`, `PlayerTransmissionTest`,
 and `tools/test_dialogue_editor.py`. Run `./check.sh` and review actual shared
 renderer output after changes. Native rendering, touch/lifecycle and performance
 still require device verification; JVM correctness alone is not platform parity.
+
+## Ambient harbor radio
+
+Do not schedule recurring harbor-master idle banter during missions. Travel
+notices and landmarks are one-shot per harbor visit, not rearmed by each job or
+boundary crossing. Clear queued travel advice when the job changes so obsolete
+hints cannot play later. Keep mission briefings, objective transitions and safety
+warnings tied to actual events; use explicit once/cooldown rules for new hooks.
+
+Ambient calls must use `receiveAmbientDockmaster()` or `receiveAmbientCrew(boat)`.
+These mark the transmission as listen-only: the player portrait must not schedule
+an automatic acknowledgement. The classification belongs to each radio event and
+resets on the next transmission. Explicit dialogue selections still own their
+outgoing reply; mission calls retain their normal acknowledgement behavior.
