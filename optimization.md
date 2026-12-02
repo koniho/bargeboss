@@ -7941,3 +7941,15 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
 - Restored final-build repeat: 59.38 FPS, draw median 10.466 / p95 12.014 ms;
   presentation p95 24.999 ms. Installed and launched normally on the phone;
   restored its original 300000 ms timeout. Simulator returned to normal launch.
+
+### Quiet harbor-master radio during missions (2026-12-01)
+
+- Removed Montrose's 20-second idle-chatter timer and rotating repeated hints.
+  Travel notices retain their one-shot flags across jobs; return-to-harbor advice
+  now also fires once per visit. A job change clears stale pending travel advice.
+  Mission briefings and event-driven safety warnings remain intact.
+- Shared regression covers two minutes of open water, repeated harbor crossings,
+  and job changes without repeated transmissions. Full checks, Android build,
+  Vulkan parity and packaged developer-capability checks passed. APK installed
+  and launch requested; awake timeout restored. No native playthrough or iOS
+  device verification in this round; no frame-rate improvement claimed.
