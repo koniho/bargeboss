@@ -4,6 +4,9 @@ package com.bargeboss.game;
 final class RescueBarge {
     static final int RINGS=32,FLIGHT=48,CLIMB=75,HURT=90,VANISH=30;
     static final float RANGE=240,CATCH_RADIUS=38;
+    static final int RING_LIFE=300,RING_FADE=60;
+    static final float SWIM_SPEED=24,RETURN_SPEED=20,RUN_OVER_SPEED=14;
+    final boolean[] swimming=new boolean[MontroseRescue.PEOPLE];
     final float[] x=new float[RINGS],y=new float[RINGS],z=new float[RINGS],sx=new float[RINGS],sy=new float[RINGS],tx=new float[RINGS],ty=new float[RINGS];
     final int[] age=new int[RINGS],phase=new int[RINGS],person=new int[RINGS];
     final int[] ring=new int[MontroseRescue.PEOPLE],timer=new int[MontroseRescue.PEOPLE];
@@ -19,17 +22,21 @@ final class RescueBarge {
         if(boat==null || !boat.active || !towed || cooldown>0 || boat.speed()>24)return false;
         float dx=targetX-boat.x,dy=targetY-boat.y,d=Physics.length(dx,dy),scale=Math.min(1,RANGE/Math.max(1,d));
         targetX=boat.x+dx*scale;targetY=boat.y+dy*scale;
-        if(d<35 || boat.hit(targetX,targetY,5) || !MontroseHarbor.contains(targetX,targetY) || !Towline.clear(g,boat.x,boat.y,targetX,targetY))return false;
+        if(d<18 || boat.hit(targetX,targetY,2) || !MontroseHarbor.contains(targetX,targetY) || !Towline.clear(g,boat.x,boat.y,targetX,targetY))return false;
         int at=-1;for(int i=0;i<RINGS;i++)if(phase[i]==0){at=i;break;}if(at<0)return false;
         sx[at]=x[at]=boat.x;sy[at]=y[at]=boat.y;tx[at]=targetX;ty[at]=targetY;z[at]=10;age[at]=0;phase[at]=1;person[at]=-1;cooldown=24;throwsMade++;g.haptic(Game.HAPTIC_TICK);return true;
     }
     void step(Game g){
         if(boat==null)return;MontroseRescue r=g.rescue;if(g.tow.connected(boat,g.tug))towed=true;if(cooldown>0)cooldown--;
+        java.util.Arrays.fill(swimming,false);
         for(int i=0;i<RINGS;i++)if(phase[i]>0){age[i]++;
+            if(phase[i]==2 && unreached(r,i) && age[i]>=RING_LIFE){
+                int swimmer=person[i];if(swimmer>=0 && r.state[swimmer]==1){r.state[swimmer]=0;ring[swimmer]=-1;}
+                phase[i]=0;person[i]=-1;continue;
+            }
             if(phase[i]==1){float t=Math.min(1,age[i]/(float)FLIGHT);x[i]=sx[i]+(tx[i]-sx[i])*t;y[i]=sy[i]+(ty[i]-sy[i])*t;z[i]=10*(1-t)+4*42*t*(1-t);
                 if(age[i]>=FLIGHT){phase[i]=2;age[i]=0;z[i]=.6f;}}
             else if(person[i]<0){
-                if(age[i]>900){phase[i]=0;continue;}
                 int best=-1;float distance=CATCH_RADIUS;
                 for(int j=0;j<MontroseRescue.PEOPLE;j++)if(r.state[j]==0){float d=Physics.length(x[i]-r.x[j],y[i]-r.y[j]);if(d<distance){best=j;distance=d;}}
                 if(best>=0){person[i]=best;ring[best]=i;r.state[best]=1;r.found[best]=true;r.flash[best]=45;}
@@ -41,13 +48,18 @@ final class RescueBarge {
             if(r.state[i]==5){if(++timer[i]>=HURT){r.state[i]=6;g.tell("SWIMMER LOST / "+(g.quota()-g.delivered)+" STILL IN THE WATER");}continue;}
             if(r.state[i]==6){if(timer[i]<HURT+VANISH)timer[i]++;continue;}
             // Slow, deliberate boarding is exempt; treading/swimming casualties are not.
-            if(g.tug.hit(r.x[i],r.y[i],3) || boat.hit(r.x[i],r.y[i],1) && (r.state[i]<2 || boat.speed()>8)){
+            if(runOver(g.tug,r.x[i],r.y[i]) || (r.state[i]<3 && runOver(boat,r.x[i],r.y[i]))){
                 r.state[i]=5;r.found[i]=true;timer[i]=0;r.flash[i]=HURT;if(ring[i]>=0)phase[ring[i]]=0;g.lost++;g.haptic(Game.HAPTIC_IMPACT);g.sounds.yell();
                 RiverCamera cam=g.layout.camera;g.splashes.shake.hit(.6f,cam.screenX(g.tug.vx,g.tug.vy)-cam.screenX(0,0),cam.screenY(g.tug.vx,g.tug.vy)-cam.screenY(0,0),true);
                 PlayerPortrait.wince(g);g.tell("SWIMMER HIT! SLOW DOWN NEAR PEOPLE");continue;
             }
-            if(r.state[i]==1){int k=ring[i];if(move(r,i,x[k],y[k],12)<2){r.state[i]=2;r.flash[i]=60;}}
-            if(r.state[i]==2){int k=ring[i];float d=move(r,i,boardX(),boardY(),10);x[k]=r.x[i];y[k]=r.y[i];
+            if(r.state[i]==0 && clearance(g.tug,r.x[i],r.y[i])<14){
+                float dx=r.x[i]-g.tug.x,dy=r.y[i]-g.tug.y;
+                if(dx==0 && dy==0){dx=-(float)StrictMath.sin(g.tug.angle);dy=(float)StrictMath.cos(g.tug.angle);}
+                move(g,r,i,r.x[i]+dx,r.y[i]+dy,RETURN_SPEED);
+            }
+            if(r.state[i]==1){int k=ring[i];if(move(g,r,i,x[k],y[k],SWIM_SPEED)<2){r.state[i]=2;r.flash[i]=60;}}
+            if(r.state[i]==2){int k=ring[i];float d=move(g,r,i,boardX(),boardY(),RETURN_SPEED);x[k]=r.x[i];y[k]=r.y[i];
                 if(d<6 && boat.speed()<8){r.state[i]=3;timer[i]=0;}}
             if(r.state[i]==3){float t=Math.min(1,++timer[i]/(float)CLIMB);r.x[i]=localX(boat,-12,boat.radius+5-13*t);r.y[i]=localY(boat,-12,boat.radius+5-13*t);
                 if(ring[i]>=0){x[ring[i]]=r.x[i];y[ring[i]]=r.y[i];}
@@ -55,10 +67,40 @@ final class RescueBarge {
             }
         }
     }
-    private float move(MontroseRescue r,int i,float targetX,float targetY,float speed){float dx=targetX-r.x[i],dy=targetY-r.y[i],d=Physics.length(dx,dy);heading[i]=(float)StrictMath.atan2(dy,dx);float step=Math.min(d,speed/60);
-        if(d>0){r.x[i]+=dx/d*step;r.y[i]+=dy/d*step;}return d;}
+    private boolean unreached(MontroseRescue r,int i){return person[i]<0 || r.state[person[i]]<2;}
+    float ringAlpha(MontroseRescue r,int i){return phase[i]!=2 || !unreached(r,i)?1:Physics.clamp((RING_LIFE-age[i])/(float)RING_FADE,0,1);}
+    static boolean runOver(Body b,float x,float y){
+        float speed=b.speed();
+        return speed>=RUN_OVER_SPEED && b.hit(x,y,-3) && (x-b.x)*b.vx+(y-b.y)*b.vy>=-speed*2;
+    }
+    /** Signed distance from the tug's conservative capsule, including swimmer breathing room. */
+    static float clearance(Body b,float x,float y){
+        float c=(float)StrictMath.cos(b.angle),s=(float)StrictMath.sin(b.angle),dx=x-b.x,dy=y-b.y;
+        float along=dx*c+dy*s,across=-dx*s+dy*c;
+        return Physics.length(along-Physics.clamp(along,-b.half,b.half),across)-b.radius-7;
+    }
+    private float move(Game g,MontroseRescue r,int i,float targetX,float targetY,float speed){
+        float dx=targetX-r.x[i],dy=targetY-r.y[i],d=Physics.length(dx,dy);
+        if(d==0)return 0;
+        float base=(float)StrictMath.atan2(dy,dx),best=-Float.MAX_VALUE,bx=0,by=0;
+        float current=clearance(g.tug,r.x[i],r.y[i]),step=Math.min(d,speed*Physics.DT);
+        // A small deterministic steering fan follows the hull around either bow or stern.
+        for(int n=0;n<17;n++){
+            int turn=n==0?0:((n+1)/2)*(n%2==1?1:-1);if((i&1)!=0)turn=-turn;
+            float a=base+turn*(float)Math.PI/8,c=(float)StrictMath.cos(a),s=(float)StrictMath.sin(a);
+            float near=clearance(g.tug,r.x[i]+c*step,r.y[i]+s*step),ahead=clearance(g.tug,r.x[i]+c*14,r.y[i]+s*14);
+            if(current>=0 && (near<0 || ahead<0) || current<0 && near<=current)continue;
+            float score=current<0?ahead:2*(c*dx+s*dy)/d+.25f*(float)StrictMath.cos(a-heading[i]);
+            if(score>best){best=score;bx=c;by=s;}
+        }
+        float nx=r.x[i]+bx*step,ny=r.y[i]+by*step;
+        if(best!=-Float.MAX_VALUE && MontroseHarbor.contains(nx,ny)){
+            heading[i]=(float)StrictMath.atan2(by,bx);r.x[i]=nx;r.y[i]=ny;swimming[i]=true;
+        }
+        return d;
+    }
     private void seat(MontroseRescue r,int i){r.x[i]=localX(boat,-14+i%5*7,-8+i/5*5);r.y[i]=localY(boat,-14+i%5*7,-8+i/5*5);}
     float rise(MontroseRescue r,int i){return r.state[i]==4?8:r.state[i]==3?8*Math.min(1,timer[i]/(float)CLIMB):0;}
     void drawRing(Game g,Painter p,int i){float phaseTime=age[i]*.22f;float pitch=phase[i]==1?.65f*(float)StrictMath.sin(phaseTime):.12f*(float)StrictMath.sin(g.visualTicks*.07+i),roll=phase[i]==1?.5f*(float)StrictMath.cos(phaseTime*.8):.08f*(float)StrictMath.cos(g.visualTicks*.08+i);
-        RescueRingModel.draw(g,p,x[i],y[i],z[i],phaseTime,pitch,roll);}
+        RescueRingModel.draw(g,new OpacityPainter(p,ringAlpha(g.rescue,i)),x[i],y[i],z[i],phaseTime,pitch,roll);}
 }

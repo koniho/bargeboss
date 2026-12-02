@@ -54,6 +54,7 @@ public final class BargeAbilities {
         RiverCamera c=g.layout.camera;float cx=buttonX(g,0),cy=buttonY(g);
         float wx=c.worldX(cx+dx,cy+dy)-c.worldX(cx,cy),wy=c.worldY(cx+dx,cy+dy)-c.worldY(cx,cy);
         float world=Math.max(.001f,Physics.length(wx,wy)),range=Physics.clamp(limited/AIM_RADIUS*210,40,210);
+        if(selected.ability==RESCUE){float t=limited/AIM_RADIUS;range=18+192*t*t;}
         aimX=selected.x+wx/world*range;aimY=selected.y+wy/world*range;
         if(selected==g.tug)g.spotlight.aim(g,(float)StrictMath.atan2(wy,wx));
     }
@@ -64,7 +65,7 @@ public final class BargeAbilities {
     }
     public boolean up(Game g,int id,float px,float py){
         if(owner!=id)return false;
-        if(selected!=null && selected.ability==RESCUE && Physics.length(stickX,stickY)>10){
+        if(selected!=null && selected.ability==RESCUE && Physics.length(stickX,stickY)>4){
             if(!g.rescue.barge.launch(g,aimX,aimY))g.tell("TOW RESCUE BARGE / SLOW DOWN / FLING INTO OPEN WATER");
         }
         if(selected!=null && selected.active && heldTicks<=18 && hit(g,px,py,pressed)){

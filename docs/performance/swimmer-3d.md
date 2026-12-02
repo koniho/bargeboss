@@ -72,3 +72,28 @@ ambient grading, deterministic redraws and actual buoy/swimmer mesh lighting fro
 a nearby tug without geometry changes. Native lit fixtures are
 `montrose-moorings-lit` and `montrose-swimmers-lit`; performance/device evidence is
 recorded in `optimization.md` after the combined validation round.
+
+## Six-swimmer rescue and stroke splashes, 2026-12-02
+
+The mission now places six swimmers outside the southeast harbor seawall. It starts
+at full rainy-night weather. Ring-seeking speed is 24 world units/second and return
+speed is 20, twice their previous values. A deterministic steering fan routes
+swimmers around the tug; nearby waiting swimmers also move away. Stationary contact
+and gentle nudges are safe. Harm requires a moving hull at 14 units/second or more,
+a deeper hull overlap, and contact on the leading portion in its direction of travel.
+
+Rescue aim uses a quadratic 18–210 unit range for more control near the barge.
+Unreached rings fade over their last second and disappear five seconds after
+splashdown, releasing any swimmer still approaching. Occupied rings persist through
+return and boarding.
+
+Moving swimmers add two heading-oriented foam stamps and two small lifted droplets,
+phased independently with the existing stroke clock. The effect uses the shared
+water painter, no particle pool, textures or new caches. Drawing remains deterministic
+and does not advance gameplay. The updated pose test covers 2,880 poses and both
+idle and swimming water effects: three calls while idle, seven while swimming.
+The current maximum observed mesh cost is 45 calls per person.
+
+The `montrose-swimmers` / `montrose-swimmers-lit` fixtures now use the southeast
+search area, two boarded survivors and four in the water. Production-rendered pose
+and scene exports remain available through `SwimmerReview`.

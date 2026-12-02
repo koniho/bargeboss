@@ -27,7 +27,7 @@ public final class SwimmerModel {
         if(hurt){int t=r.barge.timer[id];bob+=.9f*Math.abs((float)StrictMath.sin(t*.45f))-.012f*t;wave*=1.6f;other*=1.6f;}
         float relief=r.state[id]==2 || r.state[id]==4?1:0;
         // Gentle heading changes retain a stable rescue/hit anchor. Different phases avoid synchronized crowds.
-        float heading=hurt?id*.71f+r.barge.timer[id]*.21f+.6f*(float)StrictMath.sin(r.barge.timer[id]*.5f):r.state[id]==1 || r.state[id]==2?r.barge.heading[id]:r.state[id]==3 || r.state[id]==4?r.barge.boat.angle:id*.71f+.16f*(float)StrictMath.sin(phase*.23f);
+        float heading=hurt?id*.71f+r.barge.timer[id]*.21f+.6f*(float)StrictMath.sin(r.barge.timer[id]*.5f):r.barge.swimming[id] || r.state[id]==1 || r.state[id]==2?r.barge.heading[id]:r.state[id]==3 || r.state[id]==4?r.barge.boat.angle:id*.71f+.16f*(float)StrictMath.sin(phase*.23f);
         cosine=(float)StrictMath.cos(heading);sine=(float)StrictMath.sin(heading);
         int skin=hurt && r.barge.timer[id]%8<4?0xffff5a4a:SKIN[id%SKIN.length],suit=id%2==0?0xffd27943:0xff4c9caa;
         rounded(0,0,-1.3f,1.25f,.8f,3.3f,suit);
@@ -91,6 +91,14 @@ public final class SwimmerModel {
         float age=(phase/(float)(2*StrictMath.PI))%1;if(age<0)age+=1;
         float radius=1.5f+age*4;int alpha=(int)(65*(1-age));
         p.circle(r.x[id],r.y[id],radius,(alpha<<24)|0x91d3d9);
+        if(r.barge.swimming[id]){
+            float h=r.barge.heading[id],c=(float)StrictMath.cos(h),sn=(float)StrictMath.sin(h);
+            for(int side=-1;side<=1;side+=2){float t=(age+(side<0?.5f:0))%1,z=7*t*(1-t);
+                float x=r.x[id]-c*(2+t*5)-sn*side*(2+t*3),y=r.y[id]-sn*(2+t*5)+c*side*(2+t*3);
+                p.waterFoam(x,y,c*5,sn*5,-sn*3,c*3,phase+side,5,.45f*(1-t));
+                p.circle(x+RiverCamera.riseX(z),y+RiverCamera.riseY(z),.6f+.3f*(1-t),SoftCue.alpha(0xffc2edf0,.8f*(1-t)));
+            }
+        }
         for(int side=-1;side<=1;side+=2){float t=(age+(side<0?.5f:0))%1;
             float x=r.x[id]+side*(2+t*1.5f),y=r.y[id]+.5f*(float)StrictMath.sin(phase);
             // The painter supplied here is the water-plane wrapper. Lift using paired projection offsets.

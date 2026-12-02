@@ -7941,3 +7941,25 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
 - Restored final-build repeat: 59.38 FPS, draw median 10.466 / p95 12.014 ms;
   presentation p95 24.999 ms. Installed and launched normally on the phone;
   restored its original 300000 ms timeout. Simulator returned to normal launch.
+
+## 2026-12-02 — Six-swimmer rescue and swimming splashes
+
+- Shared Java: six safe-water placements outside the southeast seawall, full rainy
+  night, faster swimming, deterministic tug avoidance, motion-gated casualties,
+  finer close toss aim and five-second unreached-ring expiry with a one-second fade.
+- Moving swimmers add two foam stamps and two droplets using existing shared water
+  primitives. No added textures/caches/particle storage; seven water calls per moving
+  swimmer versus three idle. Reviewed actual shared-renderer pose and rainy scene
+  exports. 2,880 pose checks cover deterministic redraws and bounded effect cost.
+- Rescue regression covers all six boarding, stationary contact, tug avoidance,
+  close public-input tossing, fading/expired/occupied rings and delayed casualties.
+- Replay baseline isolation: old HEAD reproduces state 73dbbb31 / draw aff27d45;
+  new rescue gives 34de7409 / 6c695e11. Omitting rescue(p) in both produces identical
+  state ad6f723b / draw f774c6fa. JVM/J2ObjC state and draw parity passes.
+- Native pixel/performance evidence will be recorded separately; shared bounded
+  calls and parity do not establish phone FPS or identical native rasterization.
+- Final full checks, Android Vulkan transport checks and signed profile APK build
+  pass. Both updated swimmer fixtures survive 480 simulation ticks. Installed APK
+  successfully on the development phone and requested normal launch; restored the
+  prior display timeout. Phone showed NotificationShade before installation and
+  availability was not confirmed, so no native timing or pixel capture was taken.

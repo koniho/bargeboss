@@ -2,7 +2,7 @@ package com.bargeboss.game;
 
 public final class CoreTest {
     /** Strict gameplay replay hash, and the advisory draw-command hash (see Parity). */
-    static final String STATE_BASELINE="state=73dbbb31:2:1350",DRAW_BASELINE="aff27d45";
+    static final String STATE_BASELINE="state=34de7409:2:1350",DRAW_BASELINE="6c695e11";
     private static int assertions;
     private static void check(boolean condition,String message) {
         assertions++; if(!condition) throw new AssertionError(message);
@@ -244,6 +244,10 @@ public final class CoreTest {
         // tutorial interactions; this intentional framing change affects both.
         // Bounded delivery remains 2:1350; camera/gesture/lesson checks pass.
         // Location harbor-master welcome plates and named radio portraits add UI draws only.
+        // 2026-12-02: six faster swimmers, close ring aim, tug avoidance and rainy night rescue.
+        // HEAD reproduces 73dbbb31 / aff27d45. Omitting only rescue(p) from both versions
+        // reproduces identical state ad6f723b and draw f774c6fa, isolating the intentional
+        // rescue lifecycle change. All six board and the next job starts; native parity passes.
         String signature=Parity.signature(),state=signature.substring(0,signature.indexOf(' ')),draw=signature.substring(signature.indexOf("draw=")+5);
         check(state.equals(STATE_BASELINE),"gameplay replay changed; bisect and document before updating STATE_BASELINE: "+state);
         if(!draw.equals(DRAW_BASELINE))System.out.println("NOTE: draw hash changed "+DRAW_BASELINE+" -> "+draw+" (visual-only; update DRAW_BASELINE if intended)");

@@ -35,11 +35,11 @@ public final class MontroseRescueView {
         for(int i=1;i<count;i++)for(int j=i;j>0 && depth(g,ids[j])<depth(g,ids[j-1]);j--){int n=ids[j];ids[j]=ids[j-1];ids[j-1]=n;}
         return java.util.Arrays.copyOf(ids,count);
     }
-    public static float depth(Game g,int i){MontroseRescue r=g.rescue;return g.layout.camera.screenY(i>=20?r.barge.x[i-20]:r.x[i],i>=20?r.barge.y[i-20]:r.y[i]);}
+    public static float depth(Game g,int i){MontroseRescue r=g.rescue;return g.layout.camera.screenY(i>=MontroseRescue.PEOPLE?r.barge.x[i-MontroseRescue.PEOPLE]:r.x[i],i>=MontroseRescue.PEOPLE?r.barge.y[i-MontroseRescue.PEOPLE]:r.y[i]);}
     public static void draw(Game g,Painter p,int i){MontroseRescue r=g.rescue;RiverCamera c=g.layout.camera;
-        float wx=i>=20?r.barge.x[i-20]:r.x[i],wy=i>=20?r.barge.y[i-20]:r.y[i],x=c.screenX(wx,wy),y=c.screenY(wx,wy);
+        float wx=i>=MontroseRescue.PEOPLE?r.barge.x[i-MontroseRescue.PEOPLE]:r.x[i],wy=i>=MontroseRescue.PEOPLE?r.barge.y[i-MontroseRescue.PEOPLE]:r.y[i],x=c.screenX(wx,wy),y=c.screenY(wx,wy);
         if(x< -60 || x>g.layout.width+60 || y< -100 || y>g.layout.height+100)return;
-        if(i>=20){r.barge.drawRing(g,p,i-20);return;}
+        if(i>=MontroseRescue.PEOPLE){r.barge.drawRing(g,p,i-MontroseRescue.PEOPLE);return;}
         int t=r.barge.timer[i];float s=c.scale;
         if(r.state[i]==6){
             // Vanish: a white pop and a spreading ring where the swimmer was.

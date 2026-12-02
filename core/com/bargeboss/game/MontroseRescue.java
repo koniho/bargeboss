@@ -6,8 +6,9 @@ public final class MontroseRescue {
     final ChasRadio radio=new ChasRadio();
     final RescueBarge barge=new RescueBarge();
     boolean slipsRevealed(){return !rafted && !touring;}
-    public static final int PEOPLE=20,THROW_TICKS=36;
+    public static final int PEOPLE=6,THROW_TICKS=36;
     public static final float THROW_RANGE=135;
+    static final float SEARCH_X=MontroseHarbor.mapX(1870),SEARCH_Y=MontroseHarbor.mapY(1010);
     public boolean rafted,closeCamera;
     boolean touring;private int tourLeg;private int radioPhase,replyTicks,replyChoice;
     static final float RAFT_X=MontroseHarbor.mapX(2350),RAFT_Y=MontroseHarbor.mapY(-1530);
@@ -61,13 +62,10 @@ public final class MontroseRescue {
                 b.awaitingPickup=true;b.tiedX=b.x;b.tiedY=b.y;b.tiedAngle=b.angle;g.cargo[i]=b;}
             if(reposition){g.tug.x=RAFT_X;g.tug.y=RAFT_Y-90;g.tug.angle=-(float)Math.PI/2;}
         }else{
-            // Irregular groups and separated stragglers well offshore of Montrose Beach.
-            float[][] scatter={{730,-1680},{786,-1718},{812,-1632},{897,-1695},{1030,-1610},
-                {1084,-1550},{1128,-1644},{1191,-1588},{1288,-1500},{1349,-1457},
-                {1387,-1538},{1476,-1440},{1564,-1368},{1620,-1415},{1689,-1326},
-                {1810,-1280},{1234,-1840},{1508,-1726},{1875,-1548},{2020,-1190}};
+            // Lake side of the southeast harbor seawall, clear of the navigation channel.
+            float[][] scatter={{1830,860},{1900,900},{1850,990},{1940,1035},{1785,1080},{1880,1160}};
             for(int i=0;i<PEOPLE;i++){x[i]=MontroseHarbor.mapX(scatter[i][0]);y[i]=MontroseHarbor.mapY(scatter[i][1]);}
-            barge.setup(g);g.weather.evening=g.weather.storm=true;g.weather.stormTicks=StageWeather.STORM_TICKS;g.weather.towTicks=StageWeather.TOW_TICKS;
+            barge.setup(g);g.weather.manualLighting=g.weather.manualWeather=false;g.weather.eveningTicks=StageWeather.EVENING_TICKS;g.weather.evening=g.weather.storm=true;g.weather.stormTicks=StageWeather.STORM_TICKS;g.weather.towTicks=StageWeather.TOW_TICKS;
             if(reposition){g.tug.x=barge.boat.x;g.tug.y=barge.boat.y+85;g.tug.angle=-(float)Math.PI/2;}
 
         }

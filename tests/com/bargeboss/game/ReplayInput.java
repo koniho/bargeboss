@@ -142,7 +142,7 @@ public final class ReplayInput {
         RescueBarge r=g.rescue.barge;Body b=r.boat;if(b==null)return;
         if(!r.towed){down(g,b.x,b.y);move(g,g.tug.x,g.tug.y);up(g,g.tug.x,g.tug.y);return;}
         int target=-1;float nearest=Float.MAX_VALUE;
-        for(int i=0;i<20;i++)if(g.rescue.state[i]==0){float d=Physics.length(b.x-g.rescue.x[i],b.y-g.rescue.y[i]);if(d<nearest){nearest=d;target=i;}}
+        for(int i=0;i<MontroseRescue.PEOPLE;i++)if(g.rescue.state[i]==0){float d=Physics.length(b.x-g.rescue.x[i],b.y-g.rescue.y[i]);if(d<nearest){nearest=d;target=i;}}
         if(target<0)return;
         float x=g.rescue.x[target],y=g.rescue.y[target];g.spotlight.aim(g,(float)StrictMath.atan2(y-g.tug.y,x-g.tug.x));
         if(nearest<190 && b.speed()<20){if(g.pointer)up(g,g.pointerX,g.pointerY);if(r.cooldown==0)flingRescue(g,x,y);return;}
@@ -152,7 +152,7 @@ public final class ReplayInput {
     private static void flingRescue(Game g,float x,float y){
         Body b=g.rescue.barge.boat;if(g.abilities.selected!=b){down(g,b.x,b.y);up(g,b.x,b.y);return;}
         float cx=g.abilities.buttonX(g,0),cy=g.abilities.buttonY(g),dx=x-b.x,dy=y-b.y;
-        RiverCamera c=g.layout.camera;float sx=c.screenX(dx,dy)-c.screenX(0,0),sy=c.screenY(dx,dy)-c.screenY(0,0),len=Math.max(1,Physics.length(sx,sy)),drag=Physics.length(dx,dy)/210*60;
+        RiverCamera c=g.layout.camera;float sx=c.screenX(dx,dy)-c.screenX(0,0),sy=c.screenY(dx,dy)-c.screenY(0,0),len=Math.max(1,Physics.length(sx,sy)),drag=(float)StrictMath.sqrt(Math.max(0,(Physics.length(dx,dy)-18)/192))*60;
         g.pointerDown(8,cx,cy);g.pointerMove(8,cx+sx/len*drag,cy+sy/len*drag);g.pointerUp(8,cx+sx/len*drag,cy+sy/len*drag);
     }
     private static void haulout(Game g){

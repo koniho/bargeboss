@@ -37,7 +37,7 @@ public final class DeveloperPanelTest {
                     check(g.cargo[0]!=null,"Calumet cargo initialized");
                     if(jobs[row]==2)check(g.cargo[0].deliveryRecorded,"convoy has empty previous-job hulls");
                 }
-                if(jobs[row]==Challenges.SWIMMER_RESCUE)check(g.rescue.x.length>=20,"swimmer targets initialized");
+                if(jobs[row]==Challenges.SWIMMER_RESCUE)check(g.rescue.x.length==MontroseRescue.PEOPLE,"swimmer targets initialized");
                 root.pointerDown(9,900,570);root.pointerCancel(9);
                 check(root.saveProgress().equals(save),"debug launch leaves saved career alone");
             }

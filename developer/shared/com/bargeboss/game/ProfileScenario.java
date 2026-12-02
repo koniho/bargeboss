@@ -151,13 +151,13 @@ public final class ProfileScenario {
         if(name.equals("montrose-raft") || name.equals("montrose-swimmers") || name.equals("montrose-swimmers-lit")){
             root.challengeId=Challenges.MONTROSE;root.reset();root.montroseArrival.clear();root.challengeId=name.equals("montrose-raft")?Challenges.RAFT_RESCUE:Challenges.SWIMMER_RESCUE;for(int i=0;i<root.cargo.length;i++)root.cargo[i]=null;root.rescue.setup(root);root.dialogue.close(root);
             if(name.startsWith("montrose-swimmers")){
-                Body barge=root.rescue.barge.boat;barge.x=MontroseHarbor.mapX(1300);barge.y=MontroseHarbor.mapY(-1600);barge.angle=0;barge.awaitingPickup=false;
+                Body barge=root.rescue.barge.boat;barge.x=MontroseRescue.SEARCH_X;barge.y=MontroseRescue.SEARCH_Y;barge.angle=0;barge.awaitingPickup=false;
                 root.tug.x=barge.x-90;root.tug.y=barge.y+100;root.tug.angle=-.9f;root.rescue.barge.towed=true;
                 root.spotlight.aim(root,-.9f);
                 for(int i=0;i<MontroseRescue.PEOPLE;i++){root.rescue.found[i]=true;
-                    if(i<12){root.rescue.state[i]=4;root.delivered++;}
-                    else{root.rescue.x[i]=barge.x+40+(i-12)*16;root.rescue.y[i]=barge.y-100;}}
-                root.rescue.barge.step(root);root.rescue.barge.launch(root,root.rescue.x[12],root.rescue.y[12]);
+                    if(i<2){root.rescue.state[i]=4;root.delivered++;}
+                    else{root.rescue.x[i]=barge.x+40+(i-2)*16;root.rescue.y[i]=barge.y-100;}}
+                root.rescue.barge.step(root);root.rescue.barge.launch(root,root.rescue.x[2],root.rescue.y[2]);
                 root.layout=Layout.focused(width,height,barge.x,barge.y-30,2.8f,width*.48f,height*.55f);
             }
             return;
