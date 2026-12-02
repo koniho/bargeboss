@@ -74,9 +74,10 @@ public final class MontroseRescue {
     public String status(Game g){
         if(touring)return "GET TO KNOW THE AREA / HEAD OUT TOWARD THE BEACH";
         if(cruisers(g))return rafted?"APPROACH / TAP THE RAFT LINE TO SEPARATE":"TOW EACH CRUISER TO DOCK C / RELEASE IN ITS SLIP";
+        if(barge.returning(g))return barge.boat.lineAttached?"SECURING RESCUE BARGE / SURVIVORS ABOARD":"SURVIVORS ABOARD / RETURN TO DOCK N / TIE OFF";
         if(failed)return "SWIMMER STRUCK / RESTART THE RESCUE";
         if(flying>=0)return "BUOY AWAY / KEEP CLEAR OF SWIMMERS";
-        return !barge.towed?"TOW THE RESCUE BARGE OFFSHORE / TAP TUG FOR SEARCHLIGHT":"SELECT RESCUE BARGE / FLING RINGS / HOLD STILL FOR BOARDING";
+        return !barge.towed?"PICK UP RESCUE BARGE AT DOCK N / TAP TUG FOR SEARCHLIGHT":"SELECT RESCUE BARGE / FLING RINGS / HOLD STILL FOR BOARDING";
     }
     public boolean tapRaft(Game g,float px,float py){
         if(!cruisers(g)||!rafted)return false;

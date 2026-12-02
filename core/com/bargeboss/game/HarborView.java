@@ -85,6 +85,8 @@ public final class HarborView {
             destination(g,canvas,working?g.dockX(target):target.x,working?g.dockY(target):target.y,working?"DELIVERY BERTH":"COLLECT BARGE");return;
         }
         if(MontroseRescue.swimmers(g)){
+            if(g.rescue.barge.returning(g)){Body b=g.rescue.barge.boat;boolean towing=g.tow.connected(b,g.tug) || g.inDock(b);
+                destination(g,canvas,towing?RescueBarge.DOCK_X:b.x,towing?RescueBarge.DOCK_Y:b.y,towing?"RETURN TO DOCK N / TIE OFF":"TOW SURVIVORS BACK TO DOCK N");return;}
             if(!g.rescue.barge.towed){Body rescue=g.rescue.barge.boat;destination(g,canvas,rescue.x,rescue.y,"TOW RESCUE BARGE");return;}
             int nearest=-1;float distance=Float.MAX_VALUE;for(int i=0;i<MontroseRescue.PEOPLE;i++)if(g.rescue.state[i]<4 && g.rescue.found[i]){float d=Physics.length(g.tug.x-g.rescue.x[i],g.tug.y-g.rescue.y[i]);if(d<distance){nearest=i;distance=d;}}
             if(nearest>=0)destination(g,canvas,g.rescue.x[nearest],g.rescue.y[nearest],"FLING RINGS FROM RESCUE BARGE");else destination(g,canvas,MontroseRescue.SEARCH_X,MontroseRescue.SEARCH_Y,"SEARCH OUTSIDE SEAWALL / USE SPOTLIGHT");return;

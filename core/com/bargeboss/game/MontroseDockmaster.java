@@ -23,7 +23,7 @@ public final class MontroseDockmaster {
                 reply="COPY. TWO TOWS TO DOCK C.";break;
             case Challenges.SWIMMER_RESCUE:
                 title="PEOPLE IN THE WATER";
-                detail="STORM RESCUE. TOW THE RESCUE BARGE. SEARCH OFF THE BEACH.";
+                detail="PICK UP THE RESCUE BARGE AT DOCK N. RESCUE SIX OUTSIDE THE SOUTHEAST SEAWALL, THEN RETURN AND TIE OFF.";
                 reply="COPY. SEARCHLIGHT ON. BRINGING RINGS AND THE RESCUE BARGE.";break;
             case Challenges.WAKE_PATROL:
                 title="BACK IN THE MARINA. WE'VE GOT HOOLIGANS";
@@ -94,7 +94,7 @@ public final class MontroseDockmaster {
                 new String[]{"THE YACHT IS... AT THE DOCK","THE INSURANCE GUY IS GOING TO HAVE QUESTIONS. LET'S MOVE ON QUICKLY.","UNDERSTOOD."});
             case Challenges.SWIMMER_RESCUE:return pick(tier,
                 new String[]{"EVERYONE'S OUT OF THE WATER!","COAST GUARD JUST CALLED ASKING WHO RAN THAT SEARCH. YOU'RE A HERO, CAPTAIN. GET SOME SLEEP.","LONG NIGHT. GLAD WE GOT THEM ALL."},
-                new String[]{"RESCUE COMPLETE","WE GOT THEM OUT. IT WASN'T PRETTY, BUT EVERYBODY'S DRYING OFF ON THE BEACH.","COPY. GOOD TEAM EFFORT."},
+                new String[]{"RESCUE COMPLETE","WE GOT THEM OUT. IT WASN'T PRETTY, BUT THE SURVIVORS ARE BACK AT DOCK N.","COPY. GOOD TEAM EFFORT."},
                 new String[]{"THEY'RE OUT. BARELY.","PARAMEDICS ARE BUSY TONIGHT. WE'LL TALK ABOUT SEARCHLIGHT DISCIPLINE TOMORROW.","ROGER. I'LL DO BETTER."});
             case Challenges.WATER_TAXI:return pick(tier,
                 new String[]{"BEST SHUTTLE SERVICE ON THE LAKE!","THE PARTY RAFT IS CHANTING YOUR NAME. I CAN HEAR IT FROM THE OFFICE.","TELL THEM TO SAVE ME A SODA."},

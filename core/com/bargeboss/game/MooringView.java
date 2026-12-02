@@ -21,6 +21,10 @@ public final class MooringView {
                 if(g.tug.lineSnapTicks>0){float[] edge=new float[2];RopeAttachment.mooring(g.tug,x,y,edge);float deck=RopeAttachment.height(g.tug)+WaterSurface.lift(g,g.tug);snapRings(p,edge[0]+liftX(p,deck),edge[1]+liftY(p,deck),x,y,1-g.tug.lineSnapTicks/18f);}
             }
         }
+        if(MontroseRescue.swimmers(g) && g.rescue.barge.returning(g)){
+            Body b=g.rescue.barge.boat;float x=g.bollardX(b),y=g.bollardY(b);bollard(g,p,x,y);
+            if(g.canTie(b) || b.lineAttached){bollardGlow(g,p,x,y);SoftCue.ring(p,x,y,17,b.lineAttached?Math.min(1,b.mooringTicks/(float)Mooring.ALIGN_TICKS):1,VisualStyle.GOLD,1.5f);}
+        }
         if(g.calumetStage())for(int d=0;d<CalumetRiver.JOB_SITES.length;d++)bollard(g,p,g.voyage.bollardX(d),g.voyage.bollardY(d));
         for(int berth=0;berth<3;berth++) {
             if(g.montroseStage() || !g.berthEnabled(berth)) continue;

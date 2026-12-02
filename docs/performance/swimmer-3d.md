@@ -124,3 +124,22 @@ Each arrival also triggers a short mint sparkle burst and a 90-tick raised-arms
 cheer with a small body bounce. No points pop-up is drawn. The final survivor's
 celebration finishes before the next job removes the rescue barge. Existing score
 accounting and rescue credit remain once per survivor; the visual clock is bounded.
+
+## Loading-bay pickup and return, 2026-12-02
+
+The rescue barge starts in Dock N's enlarged yacht-loading bay. During the mission
+handoff, the completed yacht stays in that same bay, secured farther inside; the
+barge occupies the outer end with a tested clear pickup/return corridor.
+
+Boarding every surviving swimmer starts the return phase. HUD/arrow/chart guidance
+switches to Dock N. Completion requires bringing the loaded barge into the marked
+loading area and throwing its mooring line to the dock bollard. The real rope must
+catch, then secure for 72 ticks; merely entering the area does not finish the job.
+The berth checks full-hull clearance, speed, and neighboring craft. Securing retains
+the actual alongside pose instead of winching through the yacht or quay. Rescue
+mooring never invokes cargo unloading or increments the swimmer count again.
+
+`RescueDockReview` exports actual pickup/return frames with the retained yacht.
+The native `montrose-rescue-dock` fixture covers the loaded return phase. Regression
+checks use the public lasso gesture, keep offshore/all-aboard from completing, and
+sweep the approach corridor against real dock and moored-boat collisions.

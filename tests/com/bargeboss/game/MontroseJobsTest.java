@@ -107,7 +107,7 @@ public final class MontroseJobsTest {
             check(g.dialogue.active,"debrief shows");heard[k]=g.dialogue.content().title;
             g.dialogue.close(g);check(g.dialogue.showQueued(g) && g.dialogue.active,"the next dispatch follows the debrief");}
         check(!heard[0].equals(heard[1]),"a great job and a rough one get different debriefs");
-        g=ReplayInput.montroseJob(Challenges.SWIMMER_RESCUE);g.mode=Game.PLAY;g.delivered=g.quota();g.step();
+        g=ReplayInput.montroseJob(Challenges.SWIMMER_RESCUE);g.mode=Game.PLAY;g.delivered=g.quota();for(int i=0;i<MontroseRescue.PEOPLE;i++){g.rescue.state[i]=4;g.rescue.barge.timer[i]=RescueBarge.CLIMB+RescueBarge.CHEER;}RescueBargeTest.dock(g);
         check(g.challengeId==Challenges.WATER_TAXI && !g.montroseComplete && g.job!=null,"the swimmer rescue leads into the new day's jobs");
         // Arcade layer: a clean high-speed skim past traffic pays out; finishing under par pays a quick-job bonus and shows the banner.
         g=job(Challenges.REGATTA);HarborTraffic.Craft craft=g.harborTraffic.craft[0];Body boat=craft.body;

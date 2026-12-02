@@ -2,7 +2,7 @@ package com.bargeboss.game;
 
 public final class CoreTest {
     /** Strict gameplay replay hash, and the advisory draw-command hash (see Parity). */
-    static final String STATE_BASELINE="state=70b981a2:2:1350",DRAW_BASELINE="b4d1075c";
+    static final String STATE_BASELINE="state=12d12900:2:1350",DRAW_BASELINE="797f3ad3";
     private static int assertions;
     private static void check(boolean condition,String message) {
         assertions++; if(!condition) throw new AssertionError(message);
@@ -252,6 +252,8 @@ public final class CoreTest {
         // Ring landing/slow spin, full-body 150-tick boarding and mission max waves: rescue-only change.
         // Excluding rescue(p), before/after both give ad6f723b / 80154b94. Six survivors still board.
         // Boarding cheer now holds final rescue handoff for 90 ticks, with no score text overlay.
+        // Rescue now starts at Dock N and requires a public dock-line catch after all aboard.
+        // Excluding rescue(p), old/new remain exactly ad6f723b / 80154b94.
         String signature=Parity.signature(),state=signature.substring(0,signature.indexOf(' ')),draw=signature.substring(signature.indexOf("draw=")+5);
         check(state.equals(STATE_BASELINE),"gameplay replay changed; bisect and document before updating STATE_BASELINE: "+state);
         if(!draw.equals(DRAW_BASELINE))System.out.println("NOTE: draw hash changed "+DRAW_BASELINE+" -> "+draw+" (visual-only; update DRAW_BASELINE if intended)");

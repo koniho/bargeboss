@@ -171,7 +171,7 @@ public final class Parity implements Painter {
             }
             if(g.rescue.state[person]!=4)throw new IllegalStateException("Swimmer did not board");
         }
-        for(int i=0;i<=RescueBarge.CHEER && g.challengeId==Challenges.SWIMMER_RESCUE;i++)g.step();if(g.challengeId!=Challenges.WATER_TAXI || g.job==null)throw new IllegalStateException("Swimmer replay did not hand off to the next Montrose job");
+        for(int i=0;i<=RescueBarge.CHEER;i++)g.step();Renderer.draw(g,p);RescueBargeTest.dock(g);if(g.challengeId!=Challenges.WATER_TAXI || g.job==null)throw new IllegalStateException("Swimmer replay did not hand off to the next Montrose job");
         p.stateAdd(g.score);p.stateAdd(g.earnedStars);Renderer.draw(g,p);
     }
     private static void feeders(Parity p) {

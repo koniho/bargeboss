@@ -197,9 +197,11 @@ public final class Game {
     boolean challengeHull(Body b){return tutorial!=null && tutorial.challenge.owns(b);}
     /** Fireworks barges tied to the practice mooring ball in the last lesson. */
     boolean ballHull(Body b){return tutorial!=null && tutorial.mooring.owns(this,b);}
+    boolean rescueHull(Body b){return b!=null && MontroseRescue.swimmers(this) && b==rescue.barge.boat;}
     public Body berthBlocker(int berth,Body incoming) {
         // Hulls without a berth (arena NPCs, traffic) have nothing to be blocked from.
         if(berth<0 || berth>2 || arenaStage())return null;
+        if(rescueHull(incoming))return rescue.barge.blocker(this);
         if(challengeHull(incoming))return tutorial.challenge.blocker(this,incoming);
         if(calumetStage())return voyage.blocker(this,incoming==null?voyage.destination(berth):incoming.destination,incoming);
         float x=dockX(berth),y=dockY(berth),half=dockHalfWidth();
@@ -703,10 +705,12 @@ public final class Game {
     public boolean holdingTug() { return pointer && held==-2; }
     public boolean canTie(Body b) { return ropePhase==0 && tieEligible(b); }
     boolean inTieArea(Body b) {
+        if(rescueHull(b))return rescue.barge.fits();
         if(calumetStage())return voyage.inTieArea(b);
         return orderStage()?PhysicalBerths.fits(challengeId,b):Math.abs(b.x-dockX(b))<=55 && Math.abs(b.y-dockY(b))<=53;
     }
     private boolean tieEligible(Body b) {
+        if(rescueHull(b))return rescue.barge.tieable(this);
         if(ballHull(b))return tutorial.mooring.tieable(this,b);
         if(b==tug)return SlipMooring.eligible(this);
         // Wide berths permit angled catches and winch alignment. Narrow physical
@@ -717,6 +721,7 @@ public final class Game {
                 && (tutorial==null || tutorial.lesson==Tutorial.TIE && b==cargo[0] || tutorial.challenge.tieable(b));
     }
     boolean ropeWithinReach(Body b) {
+        if(rescueHull(b))return rescue.barge.tieable(this);
         if(b==tug)return SlipMooring.eligible(this);
         if(ballHull(b))return tutorial.mooring.tieable(this,b);
         return b!=null && b.voyageJob!=Challenges.HAULOUT && !b.yacht && b.active && !b.deliveryRecorded && !b.lineAttached && berthEnabled(b.berth) && (!calumetStage() || b.voyageJob==voyage.job) && berthBlocker(b.berth,b)==null
@@ -725,10 +730,10 @@ public final class Game {
     /** Raised quay fittings share the exact projection used by touch and rope drawing. */
     public float bollardX(int berth) { return calumetStage()?voyage.bollardX(voyage.destination(berth)):(indianaStage()?IndianaHarbor.DOCK_X+IndianaHarbor.DOCK_NX*64:orderStage()?PhysicalBerths.LEFT-25:berthRight(berth)?480:120)+(!montroseStage()?RiverCamera.riseX(GroundArt.LAND_RISE):0); }
     public float bollardY(int berth) { return calumetStage()?voyage.bollardY(voyage.destination(berth)):(indianaStage()?IndianaHarbor.DOCK_Y+IndianaHarbor.DOCK_NY*64:dockY(berth))+(!montroseStage()?RiverCamera.riseY(GroundArt.LAND_RISE):0); }
-    public float dockX(Body b){if(ballHull(b))return tutorial.mooring.x(this);if(challengeHull(b))return tutorial.challenge.dockX(b);if(b.voyageJob==Challenges.HAULOUT)return MontroseHaulout.X;if(b.cruiser)return MontroseRescue.berth(b.berth).x;if(b.yacht)return MontroseHarbor.SLIP_X;return calumetStage() && b.destination>=0?voyage.dockX(b.destination):dockX(b.berth);}
-    public float dockY(Body b){if(ballHull(b))return tutorial.mooring.y(this);if(challengeHull(b))return tutorial.challenge.dockY(b);if(b.voyageJob==Challenges.HAULOUT)return MontroseHaulout.Y;if(b.cruiser)return MontroseRescue.berth(b.berth).y;if(b.yacht)return MontroseHarbor.SLIP_Y;return calumetStage() && b.destination>=0?voyage.dockY(b.destination):dockY(b.berth);}
-    public float bollardX(Body b){if(b==tug)return SlipMooring.x();if(ballHull(b))return tutorial.mooring.x(this)+RiverCamera.riseX(PracticeMooring.TOP);if(challengeHull(b))return tutorial.challenge.bollardX(b);return calumetStage() && b.destination>=0?voyage.bollardX(b.destination):bollardX(b.berth);}
-    public float bollardY(Body b){if(b==tug)return SlipMooring.y();if(ballHull(b))return tutorial.mooring.y(this)+RiverCamera.riseY(PracticeMooring.TOP);if(challengeHull(b))return tutorial.challenge.bollardY(b);return calumetStage() && b.destination>=0?voyage.bollardY(b.destination):bollardY(b.berth);}
+    public float dockX(Body b){if(rescueHull(b))return RescueBarge.DOCK_X;if(ballHull(b))return tutorial.mooring.x(this);if(challengeHull(b))return tutorial.challenge.dockX(b);if(b.voyageJob==Challenges.HAULOUT)return MontroseHaulout.X;if(b.cruiser)return MontroseRescue.berth(b.berth).x;if(b.yacht)return MontroseHarbor.SLIP_X;return calumetStage() && b.destination>=0?voyage.dockX(b.destination):dockX(b.berth);}
+    public float dockY(Body b){if(rescueHull(b))return RescueBarge.DOCK_Y;if(ballHull(b))return tutorial.mooring.y(this);if(challengeHull(b))return tutorial.challenge.dockY(b);if(b.voyageJob==Challenges.HAULOUT)return MontroseHaulout.Y;if(b.cruiser)return MontroseRescue.berth(b.berth).y;if(b.yacht)return MontroseHarbor.SLIP_Y;return calumetStage() && b.destination>=0?voyage.dockY(b.destination):dockY(b.berth);}
+    public float bollardX(Body b){if(rescueHull(b))return RescueBarge.BOLLARD_X;if(b==tug)return SlipMooring.x();if(ballHull(b))return tutorial.mooring.x(this)+RiverCamera.riseX(PracticeMooring.TOP);if(challengeHull(b))return tutorial.challenge.bollardX(b);return calumetStage() && b.destination>=0?voyage.bollardX(b.destination):bollardX(b.berth);}
+    public float bollardY(Body b){if(rescueHull(b))return RescueBarge.BOLLARD_Y;if(b==tug)return SlipMooring.y();if(ballHull(b))return tutorial.mooring.y(this)+RiverCamera.riseY(PracticeMooring.TOP);if(challengeHull(b))return tutorial.challenge.bollardY(b);return calumetStage() && b.destination>=0?voyage.bollardY(b.destination):bollardY(b.berth);}
     public float ropeOriginX() { return ropeBody.x+ropeLocalX*(float)StrictMath.cos(ropeBody.angle)-ropeLocalY*(float)StrictMath.sin(ropeBody.angle); }
     public float ropeOriginY() { return ropeBody.y+ropeLocalX*(float)StrictMath.sin(ropeBody.angle)+ropeLocalY*(float)StrictMath.cos(ropeBody.angle); }
     public boolean overTiePoint(Body b,float x,float y) {
@@ -1140,7 +1145,7 @@ public final class Game {
         boolean arcadeJob=job!=null && MontroseJob.is(challengeId);
         if(arcadeJob?!job.done(this):delivered<quota())return;
         if(challengeId==Challenges.RAFT_RESCUE && rescue.radio.pendingThanks())return;
-        if(challengeId==Challenges.SWIMMER_RESCUE && rescue.barge.celebrating(rescue))return;
+        if(challengeId==Challenges.SWIMMER_RESCUE && !rescue.barge.complete(this))return;
         int jobStars=arcadeJob?job.stars(this):Challenges.stars(challengeId,delivered==0?0:delivered+Challenges.quota(challengeId)-quota(),lost,hull);
         arcade.complete(this,challengeId,jobStars,score-montroseJobScore);
         int before=career.rank();career.record(challengeId,jobStars,score-montroseJobScore);rankPromoted|=career.rank()>before;
@@ -1299,6 +1304,7 @@ public final class Game {
         }
     }
     public boolean inDock(Body b) {
+        if(rescueHull(b))return rescue.barge.fits();
         if(calumetStage())return voyage.fits(b);
         if(indianaStage())return Mooring.orientedFits(b,IndianaHarbor.DOCK_X,IndianaHarbor.DOCK_Y,IndianaHarbor.DOCK_NX,IndianaHarbor.DOCK_NY,55,57);
         if(b.voyageJob==Challenges.HAULOUT)return haulout.lowered() && MontroseHaulout.fits(b);

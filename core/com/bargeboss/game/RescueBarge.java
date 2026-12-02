@@ -3,6 +3,9 @@ package com.bargeboss.game;
 /** Flingable rings and swimmer return/boarding, independent of renderer/platform. */
 final class RescueBarge {
     static final int RINGS=32,FLIGHT=48,CLIMB=150,CHEER=90,HURT=90,VANISH=30;
+    // Outer end of Dock N's enlarged loading bay; dock crew stow the delivered yacht inside.
+    static final float DOCK_X=MontroseHarbor.mapX(1017),DOCK_Y=MontroseHarbor.mapY(440),DOCK_ANGLE=MontroseHarbor.SLIP_ANGLE;
+    static final float BOLLARD_X=MontroseHarbor.mapX(988)+RiverCamera.riseX(MontroseHarbor.DOCK_RISE),BOLLARD_Y=MontroseHarbor.mapY(440)+RiverCamera.riseY(MontroseHarbor.DOCK_RISE);
     static final float RANGE=240,CATCH_RADIUS=38;
     static final int RING_LIFE=300,RING_FADE=60;
     static final float SWIM_SPEED=24,RETURN_SPEED=20,RUN_OVER_SPEED=14;
@@ -11,9 +14,38 @@ final class RescueBarge {
     final int[] age=new int[RINGS],phase=new int[RINGS],person=new int[RINGS];
     final int[] ring=new int[MontroseRescue.PEOPLE],timer=new int[MontroseRescue.PEOPLE];
     final float[] heading=new float[MontroseRescue.PEOPLE];
-    Body boat;boolean towed;int cooldown,throwsMade;
+    Body boat;boolean towed,returned;int cooldown,throwsMade;
     RescueBarge(){java.util.Arrays.fill(ring,-1);java.util.Arrays.fill(person,-1);}
-    void setup(Game g){RescueDeck.prepare();boat=new Body(g.nextId++,2,MontroseHarbor.mapX(1050),MontroseHarbor.mapY(570),-(float)Math.PI/2);boat.ability=BargeAbilities.RESCUE;boat.awaitingPickup=true;boat.tiedX=boat.x;boat.tiedY=boat.y;boat.tiedAngle=boat.angle;g.cargo[0]=boat;}
+    void setup(Game g){
+        // Mission handoff: preserve the delivered yacht, secured farther inside this same loading bay.
+        for(Body b:g.cargo)if(b!=null && b.yacht && !b.cruiser && b.deliveryRecorded){
+            b.x=b.tiedX=MontroseHarbor.mapX(1005);b.y=b.tiedY=MontroseHarbor.mapY(360);b.angle=b.tiedAngle=DOCK_ANGLE;
+            b.vx=b.vy=b.spin=0;b.awaitingPickup=true;
+        }
+        RescueDeck.prepare();boat=new Body(g.nextId++,2,DOCK_X,DOCK_Y,DOCK_ANGLE);boat.ability=BargeAbilities.RESCUE;boat.awaitingPickup=true;boat.tiedX=boat.x;boat.tiedY=boat.y;boat.tiedAngle=boat.angle;g.cargo[0]=boat;}
+    boolean returning(Game g){return g.quota()>0 && g.delivered>=g.quota();}
+    boolean fits(){
+        float nx=-(float)StrictMath.sin(DOCK_ANGLE),ny=(float)StrictMath.cos(DOCK_ANGLE);
+        if(boat==null || !Mooring.orientedFits(boat,DOCK_X,DOCK_Y,nx,ny,29,52))return false;
+        for(int k=0;k<3;k++)for(int n=0;n<12;n++){double a=n*StrictMath.PI/6;
+            if(!MontroseHarbor.contains(boat.discX(k)+(boat.radius+1)*(float)StrictMath.cos(a),boat.discY(k)+(boat.radius+1)*(float)StrictMath.sin(a)))return false;}
+        return true;
+    }
+    Body blocker(Game g){
+        for(Body other:g.cargo)if(other!=null && other!=boat && other.active)for(int i=0;i<3;i++)for(int j=0;j<3;j++)
+            if(Physics.length(boat.discX(i)-other.discX(j),boat.discY(i)-other.discY(j))<boat.radius+other.radius+2)return other;
+        return null;
+    }
+    boolean tieable(Game g){return boat!=null && boat.active && !boat.lineAttached && !boat.awaitingPickup && towed && returning(g) && boat.speed()<8 && fits() && blocker(g)==null;}
+    void moor(Game g){
+        // Secure the actual alongside pose; never winch through the neighboring yacht or quay.
+        if(!returning(g) || !fits())return;
+        boat.vx=boat.vy=boat.spin=0;boat.dockTime=1.2f;
+        boat.tiedX=boat.x;boat.tiedY=boat.y;boat.tiedAngle=boat.angle;
+        if(boat.mooringTicks<Mooring.ALIGN_TICKS)boat.mooringTicks++;
+        if(boat.mooringTicks>=Mooring.ALIGN_TICKS && !returned){returned=true;g.haptic(Game.HAPTIC_SUCCESS);g.tell("RESCUE BARGE SECURE / SURVIVORS HOME");}
+    }
+    boolean complete(Game g){return returned && boat.lineAttached && fits() && returning(g) && !celebrating(g.rescue);}
     static float localX(Body b,float x,float y){return b.x+x*(float)StrictMath.cos(b.angle)-y*(float)StrictMath.sin(b.angle);}
     static float localY(Body b,float x,float y){return b.y+x*(float)StrictMath.sin(b.angle)+y*(float)StrictMath.cos(b.angle);}
     float boardX(){return localX(boat,-12,boat.radius+5);}

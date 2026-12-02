@@ -13,6 +13,7 @@ public final class Mooring {
         return b.lineAttached && b.mooringTicks>=TIGHTEN_TICKS && b.mooringTicks<TIGHTEN_TICKS+ALIGN_TICKS;
     }
     public static void step(Game g,Body b) {
+        if(g.rescueHull(b)){g.rescue.barge.moor(g);return;}
         if(g.calumetStage()){g.voyage.moor(g,b);return;}
         if(g.challengeHull(b)){g.tutorial.challenge.moor(g,b);return;}
         if(g.ballHull(b)){g.tutorial.mooring.moor(g,b);return;}

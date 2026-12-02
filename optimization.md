@@ -8023,3 +8023,24 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   cheer/sparkle and touchdown frames. Installed the final APK over USB, verified
   cold MainActivity launch, and restored the prior 300000 ms timeout. Native
   playthrough/pixel capture and end-to-end performance remain unmeasured this round.
+
+## 2026-12-02 — Rescue loading-bay pickup and required dock return
+
+- Shared mission flow now starts the rescue barge in Dock N's enlarged loading bay.
+  The delivered yacht remains secured farther inside the same bay at job handoff,
+  leaving the outer pickup/return corridor clear. No new assets/caches.
+- All surviving swimmers aboard starts return guidance, not completion. A public
+  mooring-line throw must catch the loading-area bollard and secure for 72 ticks.
+  Full footprint/water clearance, speed and other craft gate tying; no generic
+  cargo unload, duplicated survivor credit or winch across the neighboring yacht.
+- Reviewed actual shared-renderer pickup/return frames with the retained yacht.
+  Added montrose-rescue-dock fixture. Tests cover pickup placement, real lasso
+  catch, offshore/non-tied rejection, continued day sequence, and a 110-unit
+  approach/exit sweep against actual dock and moored-boat collision geometry.
+- Replay outside rescue remains exactly state ad6f723b / draw 80154b94. Intentional
+  new start/return/input sequence gives state 12d12900 / draw 797f3ad3.
+- Full shared/asset checks and Android Vulkan/package build pass; JVM/J2ObjC parity
+  matches 12d12900 / 797f3ad3. Return fixture remains in rescue after 240 ticks
+  without a tie. Installed final APK over USB, verified cold MainActivity launch,
+  and restored the 300000 ms timeout. Shared preview and geometry/input regressions
+  are validated; full native towing playthrough/performance was not measured.

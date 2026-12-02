@@ -16,10 +16,34 @@ public final class RescueBargeTest {
   g.pointerDown(8,cx,cy);g.pointerMove(8,cx+sx/len*drag,cy+sy/len*drag);g.pointerUp(8,cx+sx/len*drag,cy+sy/len*drag);
  }
  static void ticks(Game g,int count){for(int i=0;i<count;i++){g.visualTicks++;g.rescue.step(g);}}
+ static void dock(Game g){
+  Body b=g.rescue.barge.boat;g.dialogue.close(g);g.dialogue.clearQueue();g.cancel();g.tow.detachBody(g,b);
+  b.x=RescueBarge.DOCK_X;b.y=RescueBarge.DOCK_Y;b.angle=RescueBarge.DOCK_ANGLE;b.vx=b.vy=b.spin=0;b.awaitingPickup=false;g.rescue.barge.towed=true;
+  g.tug.x=b.x;g.tug.y=b.y+110;g.tug.vx=g.tug.vy=0;
+  g.configureCanvas(1333,750);g.layout=Layout.focused(1333,750,b.x,b.y,2.8f,600,400);
+  check(g.canTie(b),"Loaded barge can tie alongside Dock N");ReplayInput.lasso(g,b);
+  check(g.ropePhase==1,"Public gesture throws a line to the loading-area bollard");
+  boolean attached=false;for(int i=0;i<240 && g.challengeId==Challenges.SWIMMER_RESCUE;i++){g.step();attached|=b.lineAttached;}
+  check(attached && g.rescue.barge.returned,"Actual lasso catches and secures the barge");
+ }
+ static void loadingBay(){
+  Game g=ReplayInput.montroseJob(Challenges.SWIMMER_RESCUE);
+  Body yacht=new Body(999,2,MontroseHarbor.SLIP_X,MontroseHarbor.SLIP_Y,MontroseHarbor.SLIP_ANGLE,true);yacht.deliveryRecorded=true;g.cargo[6]=yacht;
+  g.rescue.barge.setup(g);Body b=g.rescue.barge.boat;
+  check(yacht.active && yacht.awaitingPickup && yacht.deliveryRecorded,"Completed yacht is retained and secured inside the loading bay");
+  float yachtX=yacht.x,yachtY=yacht.y;MontroseHarbor.collide(g,yacht,null);check(Physics.length(yacht.x-yachtX,yacht.y-yachtY)<.01f,"Stowed yacht clears the loading-bay quay and other marina boats");
+  for(int step=0;step<=110;step++){
+   b.x=RescueBarge.DOCK_X-step*(float)StrictMath.cos(RescueBarge.DOCK_ANGLE);b.y=RescueBarge.DOCK_Y-step*(float)StrictMath.sin(RescueBarge.DOCK_ANGLE);
+   float x=b.x,y=b.y;MontroseHarbor.collide(g,b,null);
+   check(Physics.length(b.x-x,b.y-y)<.01f && g.rescue.barge.blocker(g)==null,"Loading-bay pickup/return corridor clears docks, marina boats and retained yacht");
+  }
+ }
  static void rescueRules(){
   Game g=ReplayInput.montroseJob(Challenges.SWIMMER_RESCUE);MontroseRescue r=g.rescue;
   check(r.x.length==6 && g.quota()==6,"Six swimmer quota and population agree");
   check(g.weather.night()==1 && g.weather.rain(g)>=3 && g.weather.waves(g)==6,"Rescue starts fully rainy and night, not an evening ramp");
+  check(r.barge.boat.x==RescueBarge.DOCK_X && r.barge.boat.y==RescueBarge.DOCK_Y && r.barge.fits(),"Rescue barge starts in the large loading area with full water clearance");
+  check(!g.canTie(r.barge.boat),"Cannot finish or tie off before rescue");
   g.weather.reset();check(g.weather.waves(g)==g.settings.waveIntensity(),"Mission wave floor does not leak into other jobs");
   for(int i=0;i<r.x.length;i++){
    check(MontroseHarbor.planX(r.x[i])>1750 && MontroseHarbor.planY(r.y[i])>800,"Rescue group is outside southeast seawall");
@@ -45,7 +69,7 @@ public final class RescueBargeTest {
   check(g.lost==0 && g.delivered==1,"Occupied ring remains available through the return and boarding");
  }
  public static void run(){
-  rescueRules();
+  loadingBay();rescueRules();
   Game g=scene();MontroseRescue r=g.rescue;Body b=r.barge.boat;
   check(b.ability==BargeAbilities.RESCUE && g.weather.rain(g)>=3 && g.weather.fog(g)>=2,"Storm mission supplies a rescue barge");
   fling(g,r.x[0]+15,r.y[0]);check(r.barge.throwsMade==0,"Player must tow barge before operating rescue");
@@ -58,7 +82,7 @@ public final class RescueBargeTest {
   check(r.barge.celebrating(r) && r.barge.cheer(r,0)==0,"Boarding starts a visual cheer");
   ticks(g,150);check(!r.barge.celebrating(r),"Cheer ends after its bounded lifetime");check(g.delivered==1 && g.score==100,"Aboard reward happens once");
   for(int i=1;i<MontroseRescue.PEOPLE;i++){r.x[i]=b.x;r.y[i]=b.y-100;r.found[i]=true;fling(g,r.x[i]+12,r.y[i]);for(int t=0;t<1600 && r.state[i]!=4;t++)ticks(g,1);check(r.state[i]==4,"Every survivor can board");}
-  check(g.delivered==MontroseRescue.PEOPLE,"all six aboard");g.step();check(g.challengeId==Challenges.SWIMMER_RESCUE,"Final survivor has time to cheer before job transition");for(int i=0;i<RescueBarge.CHEER;i++)g.step();check(g.challengeId==Challenges.WATER_TAXI && g.career.bestStars(Challenges.SWIMMER_RESCUE)>0,"Only all six aboard completes rescue and starts the next job");
+  check(g.delivered==MontroseRescue.PEOPLE,"all six aboard");g.step();check(g.challengeId==Challenges.SWIMMER_RESCUE,"Final survivor has time to cheer before job transition");for(int i=0;i<RescueBarge.CHEER;i++)g.step();check(g.challengeId==Challenges.SWIMMER_RESCUE && !g.canTie(b),"All aboard offshore does not complete rescue or permit tying off");dock(g);check(g.challengeId==Challenges.WATER_TAXI && g.career.bestStars(Challenges.SWIMMER_RESCUE)>0,"Only return and dock tie-off completes rescue");
   g=scene();r=g.rescue;r.barge.towed=true;fling(g,b.x+190,b.y+40);ticks(g,RescueBarge.FLIGHT+10);check(r.state[0]==0,"Miss does not home in or rescue distant swimmer");
   g=scene();r=g.rescue;g.tug.x=r.x[0];g.tug.y=r.y[0];g.tug.vx=25;g.tug.vy=0;g.rescue.step(g);
   check(r.state[0]==5 && !g.goalFailed() && g.lost==1,"Impact starts visible injury instead of instant failure");
