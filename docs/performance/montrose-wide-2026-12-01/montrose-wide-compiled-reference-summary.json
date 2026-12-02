@@ -1,0 +1,21 @@
+{
+  "renderer": "vulkan",
+  "samples": 360,
+  "reuse_commands": false,
+  "minimal": false,
+  "exclude": 1024,
+  "interval_ms": {
+    "median": 33.413893,
+    "p95": 36.35052
+  },
+  "draw_ms": {
+    "median": 26.3267965,
+    "p95": 28.77862
+  },
+  "presentation_ms": {
+    "count": 359,
+    "median": 33.313452,
+    "p95": 41.665025,
+    "mean": 34.055749913649024
+  }
+}

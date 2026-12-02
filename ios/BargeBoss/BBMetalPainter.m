@@ -45,7 +45,7 @@ typedef struct { vector_float2 position,uv; vector_float4 color; uint32_t kind; 
 @property(nonatomic) BOOL waterShaders;
 @property(nonatomic) NSUInteger waterFoamPatches,waterReflectionPatches,smokePatches,ropePatches,materialPatches,surfacePatches;
 @property(nonatomic,strong) NSMutableDictionary<NSString *,id<MTLTexture>> *textures;
-@property(nonatomic,strong) NSMutableArray<NSString *> *textureOrder;
+@property(nonatomic,strong) NSMutableOrderedSet<NSString *> *textureOrder;
 @property(nonatomic,strong) NSMutableArray<BBMetalBatch *> *batches;
 @property(nonatomic,strong) NSMutableArray<NSData *> *clips;
 @property(nonatomic) NSUInteger textureBytes;
@@ -110,7 +110,7 @@ typedef struct { vector_float2 position,uv; vector_float4 color; uint32_t kind; 
         self.preparationResources=[[BBNativePainter alloc] init];
         self.preparationQueue=dispatch_queue_create("com.bargeboss.metal.prepare",dispatch_queue_attr_make_with_qos_class(DISPATCH_QUEUE_SERIAL,QOS_CLASS_USER_INITIATED,0));
         self.pending=[NSMutableSet set];self.visiblePending=[NSMutableSet set];self.residentKeys=[NSMutableSet set];self.residentLayerIds=[NSMutableSet set];
-        self.textures=[NSMutableDictionary dictionary];self.textureOrder=[NSMutableArray array];
+        self.textures=[NSMutableDictionary dictionary];self.textureOrder=[NSMutableOrderedSet orderedSet];
         self.textureBudget=160*1024*1024;self.frameTextureKeys=[NSMutableSet set];
         for(NSString *arg in NSProcessInfo.processInfo.arguments) if([arg hasPrefix:@"--ios-texture-mib="])
             self.textureBudget=MAX(16,MIN(192,[[arg substringFromIndex:18] integerValue]))*1024*1024;

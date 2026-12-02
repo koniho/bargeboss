@@ -1,0 +1,23 @@
+{
+  "device": "9A8B5387-AF92-48A8-960B-9957AB21693E",
+  "arguments": [
+    "--ios-profile",
+    "--ios-metal",
+    "--ios-replay",
+    "--ios-scene=montrose-docks",
+    "--ios-zoom=.45",
+    "--ios-warmup=120",
+    "--ios-frames=360"
+  ],
+  "frames": 360,
+  "mean_ms": 24.552825277777774,
+  "median_ms": 22.8351,
+  "p95_ms": 36.3189,
+  "max_ms": 42.4046,
+  "fps": 40.72851041322231,
+  "draw_median_ms": 19.0662,
+  "draw_p95_ms": 21.9923,
+  "draw_max_ms": 24.6012,
+  "gpu_median_ms": 0.1546,
+  "gpu_p95_ms": 0.2143
+}

@@ -7903,3 +7903,20 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   saved phone screenshot did not show FPS enabled, so native clipping has not
   been visually confirmed. Full checks and Android Vulkan build passed;
   APK installed successfully and launch requested. Prior display timeout restored.
+
+## 2026-12-01 — Zoomed-out Montrose, cache-hit CPU cost
+
+- Reproduced slow wide harbor on both Android Vulkan and iOS Metal simulator.
+  Initial phone run was ~18 FPS; subsequent latest-main runs ~30 FPS. GPU work
+  was low relative to main-thread rendering. See docs/performance/montrose-wide-2026-12-01.
+- Rejected a rope-occlusion snapshot candidate: same-build scalar/prepared runs
+  had no meaningful gain. Reverted its code, test and diagnostic switch. Package
+  speed compilation also did not resolve Android performance. No Android fix claimed.
+- Native iOS CPU sampling identified linear string scans in texture-hit recency
+  maintenance. Replaced the unique-key NSMutableArray with NSMutableOrderedSet,
+  preserving insertion/eviction order, resident exclusions and the 160 MiB budget.
+- Release simulator build passes. Same scene/replay/zoom, 120 warmup/360 samples:
+  mean FPS 40.73 before, 51.88 and 55.75 after; median draw 19.066 -> 14.545/13.991 ms.
+  Native comparison has 0/3,162,132 differing pixels. Uploads (4461), evictions
+  (1246) and retained bytes (167733716) match exactly. This remains below a locked
+  60 FPS and is not a physical-iPhone or Android result.
