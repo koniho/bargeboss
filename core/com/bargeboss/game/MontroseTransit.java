@@ -13,7 +13,7 @@ final class MontroseTransit {
     /** Boost pickups along the route, harbor mouth to beach (all open water outside the no-wake zone). */
     static final float[] BUOYS={250,860,670,876,1089,892,1507,868,1922,803,2301,666,2609,380,2822,33,2955,-365,3041,-775,
         3104,-1190,3130,-1609,3144,-2028,3142,-2448,3128,-2868,3064,-3279,2938,-3680,2621,-3893,2225,-3969,1837,-3807,1462,-3620};
-    static final float OPEN_WATER=1.3f,BOOST=1.35f,REACH=48,MIN_SPEED=45;
+    static final float OPEN_WATER=1.3f,BOOST=1.35f,TOW_BOOST=1.6f,REACH=48,MIN_SPEED=45;
     /** Travel within 35 degrees of either marked direction qualifies. */
     private static final float ALIGNMENT_COS=(float)StrictMath.cos(35*StrictMath.PI/180);
     private static final float[] AXES=axes();
@@ -45,9 +45,9 @@ final class MontroseTransit {
     private static boolean active(Game g){return g.montroseStage() && g.tutorial==null && g.mode==Game.PLAY && !g.dying() && !g.montroseArrival.active();}
     /** Drive multiplier for the tug right now. */
     float speedFactor(Game g){
-        // Free running only: a loaded towline keeps its careful pace.
-        if(!active(g) || g.tow.loadCount(g.tug)>0)return 1;
-        return (open?OPEN_WATER:1)*(boostTicks>0?BOOST:1);
+        if(!active(g))return 1;
+        boolean loaded=g.tow.loadCount(g.tug)>0;
+        return (open && !loaded?OPEN_WATER:1)*(boostTicks>0?(loaded?TOW_BOOST:BOOST):1);
     }
     void step(Game g){
         if(!active(g)){open=false;return;}
@@ -62,7 +62,10 @@ final class MontroseTransit {
         if(comboTicks>0 && --comboTicks==0){combo=0;}
         for(int i=0;i<spent.length;i++)if(spent[i]>0)spent[i]--;
         // Markers follow actual travel, including reverse, rather than the hull heading.
-        if(g.tug.speed()>=MIN_SPEED)for(int i=0;i<spent.length;i++){
+        // Connected-hull drag compounds with the loaded throttle cap. Heavy trains must
+        // qualify at their attainable cruise speed, without allowing stationary pickup.
+        float loadFactor=g.tow.speedFactor(g.tug);
+        if(g.tug.speed()>=MIN_SPEED*loadFactor*loadFactor)for(int i=0;i<spent.length;i++){
             if(spent[i]>0 || !aligned(i,g.tug.vx,g.tug.vy) || Physics.length(g.tug.x-BUOYS[i*2],g.tug.y-BUOYS[i*2+1])>REACH)continue;
             spent[i]=REARM_TICKS;boostTicks=BOOST_TICKS;combo=comboTicks>0?combo+1:1;comboTicks=COMBO_TICKS;
             int points=25*combo;g.score+=points;flash=40;flashBuoy=i;

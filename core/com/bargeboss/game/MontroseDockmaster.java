@@ -15,7 +15,7 @@ public final class MontroseDockmaster {
                 reply="COPY. TAKING THE TOW.";break;
             case Challenges.MONTROSE:
                 title="NEXT CALL: YACHT AT THE INLET";
-                detail="THE CREW IS SAFE. BRING THE YACHT TO DOCK N.";
+                detail="DAWN TRAFFIC IS HEAVY IN BOTH DIRECTIONS. BRING THE YACHT TO DOCK N AND WATCH YOUR TOW.";
                 reply="COPY. HEADING TO THE INLET.";break;
             case Challenges.RAFT_RESCUE:
                 title="TWO CRUISERS NEED A HAND";

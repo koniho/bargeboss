@@ -10,6 +10,7 @@ echo tools/RescueBoardingReview.java >> build/preview/sources.txt
 echo tools/RescueDockReview.java >> build/preview/sources.txt
 echo tools/MontroseBeachReview.java >> build/preview/sources.txt
 echo tools/MontroseReview.java >> build/preview/sources.txt
+echo tools/MontroseMorningReview.java >> build/preview/sources.txt
 echo tools/MontroseShoreReview.java >> build/preview/sources.txt
 echo tools/MontroseBoatHoistReview.java >> build/preview/sources.txt
 echo tools/MontroseEntranceShoreReview.java >> build/preview/sources.txt
@@ -133,6 +134,7 @@ java -Djava.awt.headless=true -cp build/preview com.bargeboss.game.MontroseRescu
 java -Djava.awt.headless=true -cp build/preview com.bargeboss.game.RescueBoardingReview
 java -Djava.awt.headless=true -cp build/preview com.bargeboss.game.RescueDockReview
 java -Djava.awt.headless=true -cp build/preview com.bargeboss.game.MontroseReview
+java -Djava.awt.headless=true -cp build/preview com.bargeboss.game.MontroseMorningReview
 java -Djava.awt.headless=true -cp build/preview com.bargeboss.game.MontroseBeachReview
 java -Djava.awt.headless=true -cp build/preview com.bargeboss.game.MontroseShoreReview
 java -Djava.awt.headless=true -cp build/preview com.bargeboss.game.MontroseBoatHoistReview

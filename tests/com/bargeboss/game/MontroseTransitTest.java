@@ -2,7 +2,33 @@ package com.bargeboss.game;
 /** Open-water speed, boost markers and the travel radio between the marina and the beach. */
 public final class MontroseTransitTest {
     private static void check(boolean ok,String why){if(!ok)throw new AssertionError(why);}
+    private static Game towScene(int loads,boolean yacht){
+        Game g=ReplayInput.montroseJob(Challenges.MONTROSE);g.dialogue.close(g);g.dialogue.clearQueue();g.harborTraffic.craft=new HarborTraffic.Craft[0];g.settings.adjustWaves(-12);g.weather.reset();
+        java.util.Arrays.fill(g.cargo,null);int marker=10;float dx=MontroseTransit.axisX(marker),dy=MontroseTransit.axisY(marker);
+        g.tug.x=MontroseTransit.BUOYS[marker*2]-dx*300;g.tug.y=MontroseTransit.BUOYS[marker*2+1]-dy*300;g.tug.angle=(float)StrictMath.atan2(dy,dx);g.tug.vx=g.tug.vy=0;
+        for(int i=0;i<loads;i++){Body b=new Body(g.nextId++,2,g.tug.x-dx*110*(i+1),g.tug.y-dy*110*(i+1),g.tug.angle,yacht);g.cargo[i]=b;check(g.tow.attach(g,b,i==0?g.tug:g.cargo[i-1]),"connect boost test train");}
+        return g;
+    }
+    private static float loadedSpeed(int loads,boolean yacht,boolean boosted){
+        Game g=towScene(loads,yacht);java.util.Arrays.fill(g.transit.spent,5000);
+        ReplayInput.throttle(g,MontroseTransit.axisX(10)*90,MontroseTransit.axisY(10)*90);
+        for(int i=0;i<360;i++)g.step();g.transit.boostTicks=boosted?MontroseTransit.BOOST_TICKS:0;
+        float speed=0;for(int i=0;i<90;i++){g.step();if(i>=30)speed+=g.cargo[loads-1].speed();}
+        check(g.tow.loadCount(g.tug)==loads,"boost preserves every towline");return speed/60;
+    }
+    private static void loadedBoosts(){
+        for(int loads:new int[]{1,3})for(boolean yacht:new boolean[]{false,true}){
+            Game g=towScene(loads,yacht);int marker=10;float normal=loadedSpeed(loads,yacht,false),boost=loadedSpeed(loads,yacht,true);
+            g.tug.x=MontroseTransit.BUOYS[marker*2];g.tug.y=MontroseTransit.BUOYS[marker*2+1];
+            for(int sign:new int[]{-1,1}){g.transit.reset();g.tug.vx=MontroseTransit.axisX(marker)*normal*sign;g.tug.vy=MontroseTransit.axisY(marker)*normal*sign;g.transit.step(g);
+                check(g.transit.boostTicks>0 && g.transit.speedFactor(g)==MontroseTransit.TOW_BOOST,"heavy tow can activate and receive either-direction boost");}
+            g.transit.boostTicks=0;check(g.transit.speedFactor(g)==1,"normal loaded speed returns after boost");
+            check(boost>normal*1.2f,"boost materially accelerates the last loaded hull: "+normal+" -> "+boost);
+            System.out.println("Loaded boost "+loads+(yacht?" yachts":" barges")+": "+normal+" -> "+boost);
+        }
+    }
     public static void run(){
+        loadedBoosts();
         for(int i=0;i<MontroseTransit.count();i++){float x=MontroseTransit.BUOYS[i*2],y=MontroseTransit.BUOYS[i*2+1];
             check(MontroseHarbor.contains(x,y) && !HarborTraffic.noWake(x,y),"marker "+i+" sits on open water outside the no-wake zone");}
         // Every bend and endpoint accepts either travel direction, with a 35-degree cone.

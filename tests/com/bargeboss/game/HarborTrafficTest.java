@@ -20,6 +20,17 @@ public final class HarborTrafficTest {
         return 60;
     }
     public static void run(){
+        Game morning=ReplayInput.montroseJob(Challenges.MONTROSE);
+        check(morning.lighting()==LightingProfile.DAWN && morning.weather.night()==0,"yacht mission starts at dawn without the earlier storm-night overlay");
+        check(morning.harborTraffic.craft.length==20,"yacht morning adds eight harbor arrivals/departures");
+        for(int dir:new int[]{-1,1})check(laneClearance(HarborTraffic.morningLane(dir),false)>=20,"morning passing lane has full hull clearance");
+        int inbound=0,outbound=0;for(int i=12;i<20;i++){HarborTraffic.Craft c=morning.harborTraffic.craft[i];if(c.dir>0)inbound++;else outbound++;for(int j=0;j<i;j++)check(Physics.length(c.body.x-morning.harborTraffic.craft[j].body.x,c.body.y-morning.harborTraffic.craft[j].body.y)>40,"morning traffic spawns without overlapping boats");}
+        check(inbound==4 && outbound==4,"morning additions travel in both directions");
+        morning.tug.x=-2000;morning.tug.y=-4000;
+        float[] startX=new float[20],startY=new float[20];for(int i=0;i<20;i++){startX[i]=morning.harborTraffic.craft[i].body.x;startY[i]=morning.harborTraffic.craft[i].body.y;}
+        for(int t=0;t<3600;t++){morning.harborTraffic.step(morning,morning.splashes);morning.harborTraffic.collide(morning,morning.splashes);morning.ticks++;}
+        for(int i=12;i<20;i++){Body b=morning.harborTraffic.craft[i].body;check(MontroseHarbor.contains(b.x,b.y),"morning craft stays on water");check(Physics.length(b.x-startX[i],b.y-startY[i])>60,"morning craft makes progress");}
+        Body retained=morning.harborTraffic.craft[0].body;morning.harborTraffic.endMorning();check(morning.harborTraffic.craft.length==12 && morning.harborTraffic.craft[0].body==retained,"other jobs retain the normal fleet without moving existing boats");
         float[][] lanes={HarborTraffic.INLET_RUN,HarborTraffic.NORTH_RUN,HarborTraffic.MOUTH,
             HarborTraffic.RACE_LOOP,HarborTraffic.SOUTH_LANE,HarborTraffic.EAST_LANE,HarborTraffic.NORTH_LANE,HarborTraffic.SHORE_LANE};
         for(int i=0;i<lanes.length;i++){float c=laneClearance(lanes[i],lanes[i]==HarborTraffic.RACE_LOOP);System.out.println("lane "+i+" clearance "+c);check(c>=20,"traffic lane "+i+" keeps clear of shore, docks and hulls ("+c+")");}

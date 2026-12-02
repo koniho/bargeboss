@@ -330,6 +330,7 @@ public final class MontroseHarbor {
         if(MontroseJob.is(g.challengeId)){g.job=MontroseJob.create(g.challengeId);g.job.setup(g);return;}
         if(MontroseHaulout.active(g)){g.haulout.setup(g);return;}
         if(MontroseRescue.active(g)){g.rescue.setup(g);return;}
+        g.yachtMorning();
         g.tug.x=mapX(453);g.tug.y=mapY(1340);g.tug.angle=-(float)Math.PI/2;
         g.cargo[0]=new Body(g.nextId++,2,mapX(453),mapY(1417),-(float)Math.PI/2,true);
         g.layout=Layout.focused(g.layout.width,g.layout.height,g.tug.x,g.tug.y+55,Game.TRANSIT_ZOOM*ZOOM_MULTIPLIER,g.layout.width*.5f,g.layout.height*.52f);

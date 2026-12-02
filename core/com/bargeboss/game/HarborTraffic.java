@@ -42,6 +42,32 @@ final class HarborTraffic {
             make(g,SOUTH_LANE,false,1,72,0),make(g,EAST_LANE,false,5,78,1),
             make(g,NORTH_LANE,false,2,70,1),make(g,SHORE_LANE,false,3,64,0)
         };
+        if(g.challengeId==Challenges.MONTROSE)beginMorning(g);
+    }
+    void endMorning(){if(craft.length==20)craft=java.util.Arrays.copyOf(craft,12);}
+    void beginMorning(Game g){
+        if(craft.length==12){
+            Craft[] morning=new Craft[20];System.arraycopy(craft,0,morning,0,craft.length);
+            for(int i=0;i<8;i++){
+                int segment=i/2,dir=i%2==0?1:-1;float fraction=i%2==0?.3f:.7f;
+                float[] route=morningLane(dir);Craft c=make(g,route,false,i%6,46+i*2,segment);
+                c.body.x=route[segment*2]+(route[segment*2+2]-route[segment*2])*fraction;
+                c.body.y=route[segment*2+1]+(route[segment*2+3]-route[segment*2+1])*fraction;
+                c.dir=dir;c.leg=dir>0?segment+1:segment;
+                c.body.angle=(float)StrictMath.atan2(c.targetY()-c.body.y,c.targetX()-c.body.x);
+                c.body.vx=(float)StrictMath.cos(c.body.angle)*NO_WAKE;c.body.vy=(float)StrictMath.sin(c.body.angle)*NO_WAKE;
+                morning[12+i]=c;
+            }
+            craft=morning;
+        }
+    }
+    /** Small lane offsets preserve dock clearance; skippers yield and steer around oncoming traffic. */
+    static float[] morningLane(int direction){
+        float[] route=new float[INLET_RUN.length];int n=route.length/2;
+        for(int i=0;i<n;i++){int a=Math.max(0,i-1),b=Math.min(n-1,i+1);
+            float dx=INLET_RUN[b*2]-INLET_RUN[a*2],dy=INLET_RUN[b*2+1]-INLET_RUN[a*2+1],d=Physics.length(dx,dy);
+            route[i*2]=INLET_RUN[i*2]-dy/d*8*direction;route[i*2+1]=INLET_RUN[i*2+1]+dx/d*8*direction;
+        }return route;
     }
     static boolean active(Game g){return g.montroseStage();}
     private static Craft hooligan(Craft c){c.hooligan=true;return c;}

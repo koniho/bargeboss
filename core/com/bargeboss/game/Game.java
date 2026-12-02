@@ -131,6 +131,8 @@ public final class Game {
     private int nextLighting=2;
     public LightingProfile lighting(){return mode==TITLE || mode==CHALLENGES || mode==CAPTAINS?LightingProfile.DUSK:stageLighting;}
     public int selectedLighting(){return nextLighting;}
+    /** A fresh morning starts the yacht job after the overnight raft rescue. */
+    void yachtMorning(){weather.reset();changeLighting(LightingProfile.DAWN.id);harborTraffic.beginMorning(this);}
     /** Explicit live control replaces only this stage snapshot; hosts rebuild before advancing. */
     public void changeLighting(int id){weather.manualLighting=true;stageLighting=LightingProfile.preset(id);nextLighting=id;}
     /** Selection only affects the next entry, never the live stage or a sibling practice. */
@@ -1164,12 +1166,13 @@ public final class Game {
             challengeId=Challenges.RAFT_RESCUE;rescue=new MontroseRescue();rescue.setupContinuation(this);rescue.touring=true;weather.evening=true;
         }else if(challengeId==Challenges.RAFT_RESCUE){
             for(int i=0;i<2;i++){Body boat=cargo[i];cargo[i]=null;int slot=cargo.length-1;while(slot>1 && cargo[slot]!=null)slot--;cargo[slot]=boat;}
-            challengeId=Challenges.MONTROSE;mission=new MontroseHarbor();
+            challengeId=Challenges.MONTROSE;mission=new MontroseHarbor();yachtMorning();
             cargo[0]=new Body(nextId++,2,MontroseHarbor.mapX(453),MontroseHarbor.mapY(1417),-(float)Math.PI/2,true);
             cargo[0].awaitingPickup=true;cargo[0].tiedX=cargo[0].x;cargo[0].tiedY=cargo[0].y;cargo[0].tiedAngle=cargo[0].angle;
         }else{
             Body yacht=cargo[0];cargo[0]=null;int slot=cargo.length-1;while(slot>1 && cargo[slot]!=null)slot--;
             if(slot<=1)throw new IllegalStateException("No retained yacht slot");cargo[slot]=yacht;challengeId=Challenges.SWIMMER_RESCUE;
+            stageLighting=LightingProfile.DUSK;nextLighting=LightingProfile.DUSK.id;harborTraffic.endMorning();
             rescue=new MontroseRescue();rescue.setupContinuation(this);
         }
         delivered=0;montroseJobScore=score;jobStartTick=ticks;cancelInputs();MontroseDockmaster.dispatch(this);MontroseDockmaster.debrief(this,finishedJob,jobStars,finishedSecs);tell(goalStatus());

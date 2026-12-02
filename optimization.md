@@ -8044,3 +8044,32 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   without a tie. Installed final APK over USB, verified cold MainActivity launch,
   and restored the 300000 ms timeout. Shared preview and geometry/input regressions
   are validated; full native towing playthrough/performance was not measured.
+
+## 2026-12-02 — Dawn yacht traffic and loaded boost chevrons
+
+- Yacht job now explicitly selects existing DAWN lighting and clears the preceding
+  storm overlay. Eight additional craft (four inbound, four outbound) bring the
+  fleet from 12 to 20, concentrated on the inlet/fairway. Existing craft retain
+  their identities/positions at handoff; the extra eight leave the simulation on
+  the swimmer-rescue handoff, which restores the existing nighttime ambience.
+- Reuses existing hulls, lighting and autopilot; no new textures or runtime caches.
+  Lane offsets reduced from an experimental 18 units to 8 after geometry tests
+  found only 8–12 units of clearance. Final routes retain at least 20 units against
+  shore, docks, moored hulls and buoys. All added boats make progress and remain on
+  water during a deterministic 60-second run. Public-input yacht delivery passes.
+- Removed the explicit loaded-tow boost exclusion. Loaded drive multiplier is 1.6
+  for the existing 100 ticks; trigger speed scales by squared tow speed factor to
+  account for connected-hull drag. Bidirectional 35-degree tolerance is unchanged.
+  One/three barge and yacht tests measure the last hull, not just the tug: baseline
+  -> boosted average speeds are 61.41 -> 76.33, 20.49 -> 24.99, 49.80 -> 61.77,
+  13.86 -> 16.90. Tow graphs remain intact; normal loaded speed returns on expiry.
+- Added montrose-yacht-dawn profiling fixture and actual-renderer overview/fairway
+  previews. Reviewed dawn water, hulls, warm dock lights and traffic spacing.
+- Full shared/asset/native-encoder checks and Android APK build pass. Existing
+  replay baseline remains state 12d12900 / draw 797f3ad3; no baseline update needed.
+  Native frame timing and installation are pending a reconnected development phone.
+  Extra live-boat rendering/collision cost is not established by the JVM tests.
+- JVM/J2ObjC gameplay and drawing parity also passes unchanged (12d12900 / 797f3ad3).
+  Added and passed explicit raft -> dawn yacht -> nighttime swimmer transition
+  assertions. adb still reports no connected devices; rish is unavailable on this
+  host, so phone installation/launch and native performance remain unverified.
