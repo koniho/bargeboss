@@ -8094,3 +8094,18 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   MainActivity launch, and restored the previous 300000 ms display timeout. This
   also installs the previously pending dawn harbor update. Shared render previews
   were reviewed; native animation capture/frame timing was not measured this round.
+
+## 2026-12-02 — Boost-chevron growth and white activation flash
+
+- Activated travel-facing chevrons scale smoothly from 1x toward 1.9x during
+  their existing outward sweep. Pair spacing, silhouette and glow width scale
+  together. Idle and opposite-pair geometry retain their previous scale.
+- Pickup begins white and blends back to cyan over eight simulation ticks.
+  Existing fade, direction capture, pause behavior and drawing budget remain.
+  No textures, particles or caches added. Reviewed actual-renderer white-flash
+  and expanded cyan frames; effect-budget regressions pass.
+- Full checks and Android build pass; final white-flash implementation also passes
+  the effect-budget check. JVM/J2ObjC parity remains state 12d12900 / draw c114171b.
+  Verified both growth and white mixing in packaged Android bytecode, installed
+  over wireless adb and cold-launched successfully. Restored 300000 ms timeout.
+  Native animation pixels/frame timing were not captured in this round.
