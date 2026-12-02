@@ -7887,3 +7887,9 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   cases. Replay retains `state=73dbbb31:2:1350`; intentional caption/prompt rendering
   gives `draw=aff27d45`. Additional real damage and completed-unload event tests
   passed after the full suite. iOS was not device-tested in this round.
+- Installed the completed Android APK successfully, requested normal game launch,
+  reopened the local editor, and restored the prior 300000 ms screen timeout.
+  Added the lifecycle/authoring contracts to AGENTS.md for future changes. The
+  editor message list is bounded on mobile as the catalog grows; long-body
+  readability guidance is displayed beside the form. Native pixels remain
+  unreviewed because keyguard was showing.

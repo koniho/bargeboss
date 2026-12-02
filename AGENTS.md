@@ -15,6 +15,12 @@ the same `Painter`. Do not add a second game implementation for any platform.
 - Follow [industrial UI styling](docs/art-direction/industrial-ui.md): navy plates,
   cream text, gold actions and restrained red edges derived from the approved
   wordmark. Preserve technical control geometry, semantic colors and tutorial space.
+- Follow [the dialogue lifecycle contract](docs/dialogue/lifecycle.md) and
+  [event authoring guide](docs/dialogue/authoring.md) for radio changes. Author
+  supported text/events in `assets/dialogue/dialogue.json`, regenerate the shared
+  Java export, and keep mission-owned choice indices stable. Use prompt ownership
+  tokens for new controllers and capture outgoing text at the radio event source;
+  never reuse a previous dialogue selection for an unrelated transmission.
 - Push completed, checked development increments as work progresses; do not hold
   unrelated completed changes until a large batch is finished.
 - Geographic levels implement `SurveyLevel` (geometry, bounds, markers, bridges, landmarks
