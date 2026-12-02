@@ -1,5 +1,32 @@
 # Developer profiling hooks
 
+## Choose a build mode
+
+Use the development/profiling build for everyday device work. It keeps the dev
+panel, FPS display and capture tools without Android debugger overhead.
+
+| Mode | Build command | Use it for |
+| --- | --- | --- |
+| Normal | `./build-android.sh` | Player-facing validation without developer controls or profiling hooks. |
+| Development/profiling | `BARGEBOSS_PROFILE=1 ./build-android.sh` | Daily playtesting, dev panel, FPS display, screenshots, frame timings and shell/simpleperf CPU sampling. |
+| Full debugging | `BARGEBOSS_PROFILE=1 BARGEBOSS_DEBUGGABLE=1 ./build-android.sh` | Attaching a debugger, breakpoints, stepping through code, inspecting live variables, and diagnostics requiring a debuggable app. |
+
+These commands assume the Android SDK and tools are configured as described in
+[the README](../../README.md#android). The `bargeboss-debug.apk` filename refers
+to the signing key; it does **not** mean Android debugging is enabled.
+
+After debugging, rebuild and reinstall the development/profiling build before
+judging performance. Changing an environment variable does not change the APK
+already installed on the phone. Keep timing captures separate from CPU sampling.
+
+The [Montrose investigation](montrose-wide-2026-12-01/README.md) measured about
+31 FPS with debugging enabled versus 58–59 FPS without it, using identical game
+code and artwork. Both builds retained the dev panel, and the native comparison
+frames were pixel-identical. This is measured evidence for that phone/scene,
+not a guarantee for every device or level.
+
+## Build the profiling APK
+
 Build an explicitly instrumented APK with the existing debug key:
 
 ```sh
@@ -20,7 +47,6 @@ Do not compare its timing to normal device play: the development phone's wide
 Montrose scene ran around 30 FPS with debugging enabled versus 59 FPS without it.
 Use shell/simpleperf sampling on the profileable build for lower-overhead CPU
 investigation, and collect timed runs separately from all sampling.
-
 
 ## Run and collect
 

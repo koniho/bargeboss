@@ -388,6 +388,11 @@ existing local DDDumpling SDK. Each checkout creates its own ignored debug key.
 Preserve `build/debug.keystore` for updates; CI builds have ephemeral keys.
 The app ID is `com.bargeboss.game` and does not replace DDDumpling.
 
+For daily device development, use `BARGEBOSS_PROFILE=1 ./build-android.sh` to keep
+the dev panel, FPS display and profiling tools without Android debugger overhead.
+Add `BARGEBOSS_DEBUGGABLE=1` only when attaching a debugger or using diagnostics
+that require it. See [build modes and when to use debugging](docs/performance/developer-profiling.md#choose-a-build-mode).
+
 ### iOS
 
 Requires a Mac with full Xcode, an iOS simulator runtime, JDK 21, Maven and
