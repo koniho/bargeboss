@@ -1,0 +1,24 @@
+Cmdline: /system/bin/simpleperf record --app com.bargeboss.game --add-meta-info app_type=debuggable --in-app --tracepoint-events /data/local/tmp/tracepoint_events --out-fd 3 --stop-signal-fd 4 -g --duration 8
+Arch: arm64
+Event: cpu-cycles (type 0, config 0x0, config1 0x0, config2: 0x0)
+Samples: 39373
+Event count: 28248161058
+
+Overhead  Command             Symbol
+24.02%    com.bargeboss.game  art_jni_trampoline
+6.48%     com.bargeboss.game  com.bargeboss.game.VulkanPainter.vertex
+3.25%     com.bargeboss.game  __ieee754_sqrt
+3.01%     com.bargeboss.game  artQuickGenericJniTrampoline
+2.38%     com.bargeboss.game  __memmove_aarch64_simd
+2.38%     com.bargeboss.game  art::JniDecodeReferenceResult(_jobject*, art::Thread*)
+1.41%     com.bargeboss.game  art::ArtMethod::GetShorty(unsigned int*)
+1.36%     com.bargeboss.game  void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*)
+1.30%     com.bargeboss.game  bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*)
+1.30%     com.bargeboss.game  java.util.DualPivotQuicksort.mixedInsertionSort
+1.28%     com.bargeboss.game  java.lang.Math.max
+1.27%     com.bargeboss.game  Bitmap_getAllocationByteCount(_JNIEnv*, _jobject*, long) (.__uniq.22137780384205925829283086506072032936)
+1.21%     com.bargeboss.game  __aarch64_cas4_acq
+1.20%     com.bargeboss.game  com.bargeboss.game.PolygonWater.edgeRaw
+1.13%     HeapTaskDaemon      madvise
+1.01%     com.bargeboss.game  art::jit::Jit::MaybeDoOnStackReplacement(art::Thread*, art::ArtMethod*, unsigned int, int, art::JValue*)
+1.00%     com.bargeboss.game  art::System_arraycopy(_JNIEnv*, _jclass*, _jobject*, int, _jobject*, int, int) (.__uniq.110717464938643750821353004938495288567)

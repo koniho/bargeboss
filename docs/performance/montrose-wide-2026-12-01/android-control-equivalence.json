@@ -1,0 +1,25 @@
+{
+  "frames": [
+    480,
+    480
+  ],
+  "different_rows": {
+    "phase": 0,
+    "lesson": 0,
+    "tick": 0,
+    "zoom": 0,
+    "tug_heading": 0,
+    "tug_speed": 0,
+    "barge_heading": 0,
+    "barge_speed": 0,
+    "tow_count": 0,
+    "tow_tension": 0,
+    "tug_x": 0,
+    "tug_y": 0
+  },
+  "different_apk_entries_excluding_signature": [
+    "AndroidManifest.xml"
+  ],
+  "different_native_pixels": 0,
+  "native_pixels": 2602800
+}

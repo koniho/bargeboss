@@ -12,10 +12,16 @@ for tool in javac aapt2 d8 apksigner zip keytool; do command -v "$tool" >/dev/nu
 rm -rf build/android/classes build/android/dex
 mkdir -p build/android/classes build/android/gen build/android/dex
 aapt2 compile --dir res -o build/android/resources.zip
-# Developer hooks are opt-in. The normal APK has neither debuggable flags nor scenario classes.
+# Developer hooks are opt-in. Keep normal ART optimization for daily device play/profiling.
+# Full debugger/ART tracing support is separately opt-in and can materially slow rendering.
 bargeboss_manifest=AndroidManifest.xml
 if [ "${BARGEBOSS_PROFILE:-0}" = 1 ]; then
-    sed 's/<application /<application android:debuggable="true" /' AndroidManifest.xml > build/android/profile-manifest.xml
+    bargeboss_debuggable=${BARGEBOSS_DEBUGGABLE:-0}
+    case "$bargeboss_debuggable" in 0) bargeboss_debuggable=false ;; 1) bargeboss_debuggable=true ;; *) echo 'BARGEBOSS_DEBUGGABLE must be 0 or 1' >&2; exit 1 ;; esac
+    sed -e "s/<application /<application android:debuggable=\"$bargeboss_debuggable\" /" \
+        -e '/<activity /i\
+        <profileable android:shell="true" />
+' AndroidManifest.xml > build/android/profile-manifest.xml
     bargeboss_manifest=build/android/profile-manifest.xml
 fi
 bargeboss_gpu_assets=
@@ -35,6 +41,10 @@ mkdir -p build/android/encoding-check
 javac -Xlint:-options --release 8 -cp "build/android/classes:$SDK_JAR" -d build/android/encoding-check tools/VulkanEncodingTest.java tools/VulkanClipEncodingTest.java
 java -cp "build/android/encoding-check:build/android/classes:$SDK_JAR" com.bargeboss.game.VulkanEncodingTest
 java -cp "build/android/encoding-check:build/android/classes:$SDK_JAR" com.bargeboss.game.VulkanClipEncodingTest
+javac -Xlint:-options --release 8 -cp "build/android/classes:$SDK_JAR" -d build/android/encoding-check tools/DeveloperHooksTest.java
+bargeboss_has_developer=false
+if [ "${BARGEBOSS_PROFILE:-0}" = 1 ]; then bargeboss_has_developer=true; fi
+java -cp "build/android/encoding-check:build/android/classes:$SDK_JAR" com.bargeboss.game.DeveloperHooksTest build/android/classes "$SDK_JAR" "$bargeboss_has_developer"
 find build/android/classes -name '*.class' | sort > build/android/classes.txt
 d8 --lib "$SDK_JAR" --min-api 24 --output build/android/dex @build/android/classes.txt
 (cd build/android/dex && zip -q -j ../base.apk classes*.dex)

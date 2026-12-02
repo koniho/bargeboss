@@ -7920,3 +7920,24 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   Native comparison has 0/3,162,132 differing pixels. Uploads (4461), evictions
   (1246) and retained bytes (167733716) match exactly. This remains below a locked
   60 FPS and is not a physical-iPhone or Android result.
+
+## 2026-12-01 — Android debugger overhead isolated and corrected
+
+- Valid foreground simpleperf (39,373 samples, no loss) identified heavy ART/JNI
+  overhead. Tested identical APK code/assets with only android:debuggable changed.
+  With dev controls present in both builds, mean compositor FPS improved 31.04 ->
+  57.95; median draw 24.287 -> 10.470 ms, p95 draw 26.921 -> 13.642 ms. Initial
+  non-debuggable diagnostic reached 59.22 FPS. Package speed compilation alone
+  did not resolve the debuggable build's slowdown.
+- BARGEBOSS_PROFILE=1 now enables the optional adapter/dev panel and shell
+  profiling without debugging. BARGEBOSS_DEBUGGABLE=1 explicitly restores full
+  debugging. DeveloperHooks gates on packaged adapter presence; normal builds
+  omit that adapter. Added a host test for packaged capability and release
+  isolation; full checks/APK/Vulkan transport and the capability check pass.
+- Reverse-order debug control has the same dex/assets/native library/resources;
+  only AndroidManifest.xml differs. All 480 replay/camera rows match. Native
+  frames match exactly, 0/2,602,800 differing pixels. No visual simplification.
+  p95 presentation still reaches 25 ms, so this is near-60 rather than locked-60.
+- Restored final-build repeat: 59.38 FPS, draw median 10.466 / p95 12.014 ms;
+  presentation p95 24.999 ms. Installed and launched normally on the phone;
+  restored its original 300000 ms timeout. Simulator returned to normal launch.

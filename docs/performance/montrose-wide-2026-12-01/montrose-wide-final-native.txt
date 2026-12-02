@@ -1,0 +1,10 @@
+--------- beginning of main
+12-01 21:33:47.768 19599 19599 I BargeBossVulkan: swapchain build=1 transform=2 extent=2238x1080
+12-01 21:33:51.037 19599 19703 I BargeBossVulkan: mean native ms wait=0.136 encode=2.781 present=0.259 presentCPU=0.237 gpu=3.273 vertexBytes=5251224 batches=1307 reuse=0 record=120 flags=0
+12-01 21:33:51.037 19599 19703 I BargeBossVulkan: frames submitted=120 completed=120 replaced=0
+12-01 21:33:53.172 19599 19703 I BargeBossVulkan: mean native ms wait=0.079 encode=2.566 present=0.265 presentCPU=0.235 gpu=3.169 vertexBytes=5294160 batches=1443 reuse=0 record=120 flags=0
+12-01 21:33:53.172 19599 19703 I BargeBossVulkan: frames submitted=240 completed=240 replaced=0
+12-01 21:33:55.190 19599 19703 I BargeBossVulkan: mean native ms wait=0.075 encode=2.892 present=0.306 presentCPU=0.261 gpu=3.193 vertexBytes=5700840 batches=1581 reuse=0 record=120 flags=0
+12-01 21:33:55.190 19599 19703 I BargeBossVulkan: frames submitted=360 completed=360 replaced=0
+12-01 21:33:57.249 19599 19703 I BargeBossVulkan: mean native ms wait=0.074 encode=3.598 present=0.325 presentCPU=0.300 gpu=3.132 vertexBytes=5656488 batches=1623 reuse=0 record=120 flags=0
+12-01 21:33:57.249 19599 19703 I BargeBossVulkan: frames submitted=480 completed=480 replaced=0

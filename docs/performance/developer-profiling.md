@@ -7,11 +7,20 @@ BARGEBOSS_PROFILE=1 ANDROID_JAR=/path/to/android.jar ./build-android.sh
 ```
 
 Install `build/bargeboss-debug.apk` through the usual authorized rish installation
-path. `BARGEBOSS_PROFILE=1` adds `android:debuggable` to a generated manifest and
-compiles `developer/shared`, `developer/android` and the existing test replay
-input driver. The checked-in manifest stays non-debuggable. A normal build omits
-these classes. Both generated class and dex directories are cleared on rebuild.
-The runtime adapter also checks `FLAG_DEBUGGABLE` before accepting extras.
+path. `BARGEBOSS_PROFILE=1` includes the developer panel, scenario runner and shell
+profiling support while keeping `android:debuggable="false"` for normal ART
+optimization. It compiles `developer/shared`, `developer/android` and the test
+replay input driver. Developer controls are gated by the presence of this optional
+adapter, independently of the Android debugger flag. Normal builds omit those
+classes, developer controls and shell profiling. Class/dex directories are cleared
+on rebuild; the checked-in manifest stays unchanged.
+
+Add `BARGEBOSS_DEBUGGABLE=1` only for an attached debugger or ART method tracing.
+Do not compare its timing to normal device play: the development phone's wide
+Montrose scene ran around 30 FPS with debugging enabled versus 59 FPS without it.
+Use shell/simpleperf sampling on the profileable build for lower-overhead CPU
+investigation, and collect timed runs separately from all sampling.
+
 
 ## Run and collect
 
