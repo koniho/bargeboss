@@ -13,7 +13,7 @@ public final class HarborMasterReview {
             int id=Challenges.menuId(location),atlas=HarborMasters.atlas(id);
             for(int job:Challenges.locationJobs(id))check(HarborMasters.atlas(job)==atlas,"Jobs retain location host");
             if(!HarborMasters.newPortrait(atlas))continue;
-            int count=0;for(int a:LevelAssets.challenge(id).preparationAtlases())if(HarborMasters.newPortrait(a)){check(a==atlas,"Unrelated host loaded");count++;}
+            int count=0;for(int a:LevelAssets.challenge(id).preparationAtlases())if(HarborMasters.newPortrait(a)){check(a==atlas || DialogueBook.requiredPortrait(a,DialogueBook.LOCATIONS[location]),"Unrelated host loaded");if(a==atlas)count++;}
             check(count==1,"Host prepared exactly once");
             check(SpriteAtlas.count(atlas)==6,"Six expression frames");
             BufferedImage sheet=ImageIO.read(new File("assets/sprites/"+SpriteAtlas.file(atlas)));
@@ -32,7 +32,7 @@ public final class HarborMasterReview {
             Game g=new Game();g.configureCanvas(1333,600);g.challengeId=id;g.reset();
             for(int i=0;i<80;i++)g.step();
             check(!g.dialogue.active,"Welcome must not pause control");
-            check(g.harborMasters.visible(),"Welcome panel must actually open");
+            check(DialogueBook.find("harbor.welcome",g)==null || g.harborMasters.visible(),"Enabled welcome panel must actually open");
             check(SpeakerPortrait.atlas(g,HarborMasters.name(id)+" / HARBOR CONTROL")==atlas,"Radio identity");
             BufferedImage image=new BufferedImage(1333,600,BufferedImage.TYPE_INT_RGB);Graphics2D p=image.createGraphics();p.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
             Renderer.draw(g,new DesktopPainter(p));p.dispose();ImageIO.write(image,"png",new File(dir,HarborMasters.name(id).toLowerCase()+"-welcome.png"));

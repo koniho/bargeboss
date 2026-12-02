@@ -37,6 +37,8 @@ final class InstructionPanel {
     }
     void reset(){phase=OPEN;ticks=shimmerTicks=0;content=pending=null;}
     void step(Content next){
+        // New content after a completed hide starts a fresh opening without caller bookkeeping.
+        if(next!=null && phase==HIDDEN)reset();
         pending=next;
         if(shimmerTicks>0)shimmerTicks--;
         if(next==null && phase!=CLOSE && phase!=HIDDEN){closeFrom=open();phase=CLOSE;ticks=shimmerTicks=0;}

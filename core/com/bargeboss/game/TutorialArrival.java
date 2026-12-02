@@ -39,7 +39,7 @@ final class TutorialArrival {
                 float u=t.entranceTicks/(float)APPROACH;
                 teacher.x=-1820+220*u*u*(3-2*u);teacher.vx=220*6*u*(1-u)*60/APPROACH;
                 teacher.engineLoad=Physics.clamp(teacher.vx/85,0,.85f);
-                if(t.entranceTicks==APPROACH)g.dialogue.show(g,"INSTRUCTOR / CHANNEL 08","CAPTAIN - DO YOU KNOW HOW TO DRIVE?","I'M ALONGSIDE IN THE GREEN TUG.",
+                if(t.entranceTicks==APPROACH && !DialogueBook.showOverride(g,"instructor.driving_question"))g.dialogue.show(g,"INSTRUCTOR / CHANNEL 08","CAPTAIN - DO YOU KNOW HOW TO DRIVE?","I'M ALONGSIDE IN THE GREEN TUG.",
                     "FIRST DAY AT THE HELM.","I COULD USE A REFRESHER.","YES. LET'S GET UNDER WAY.");
             } else if(g.dialogue.result()>=0){
                 replyTicks++;

@@ -31,3 +31,6 @@ fastlane/README.md
 /docs/audio/sources/tutmozis/
 /assets/audio/a-long-way-v1.wav
 /assets/audio/collision-metal-crack-*-v1.wav
+
+# Python authoring-tool bytecode is not source.
+__pycache__/

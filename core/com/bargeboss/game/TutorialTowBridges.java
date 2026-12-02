@@ -37,7 +37,7 @@ final class TutorialTowBridges {
     boolean move(Game g,int id,float x,float y){if(pointer<0)return false;if(id==pointer && !hit(g,current(g),x,y))pressed=false;return true;}
     boolean up(Game g,int id,float x,float y){
         if(pointer<0)return false;
-        if(id==pointer){int i=current(g);boolean send=pressed && contactable(g) && hit(g,i,x,y);cancelTouch();if(send){g.cancelInputs();calling=i;phase=1;ticks=0;g.radio.transmit(RadioAudio.REPLY);g.haptic(Game.HAPTIC_TICK);}}return true;
+        if(id==pointer){int i=current(g);boolean send=pressed && contactable(g) && hit(g,i,x,y);cancelTouch();if(send){g.cancelInputs();calling=i;phase=1;ticks=0;g.radio.reply("TOW BRIDGE, REQUESTING PASSAGE.");g.haptic(Game.HAPTIC_TICK);}}return true;
     }
     void cancel(int id){if(id==pointer)cancelTouch();}
     void cancelTouch(){pointer=-1;pressed=false;}

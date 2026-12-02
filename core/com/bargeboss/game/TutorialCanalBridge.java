@@ -40,7 +40,7 @@ public final class TutorialCanalBridge {
     boolean up(Game g,int id,float x,float y){
         if(pointer<0)return false;
         if(id==pointer){boolean send=pressed && hit(g,x,y) && contactable(g);cancelTouch();if(send){
-            g.cancelInputs();phase=CALLING;ticks=0;g.radio.transmit(RadioAudio.REPLY);g.haptic(Game.HAPTIC_TICK);
+            g.cancelInputs();phase=CALLING;ticks=0;g.radio.reply("BRIDGE CONTROL, REQUESTING PASSAGE.");g.haptic(Game.HAPTIC_TICK);
         }}return true;
     }
     void cancel(int id){if(id==pointer)cancelTouch();}

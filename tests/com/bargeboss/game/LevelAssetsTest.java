@@ -15,7 +15,11 @@ final class LevelAssetsTest {
             int[] scenery=plan.sceneryAtlases(),preparation=plan.preparationAtlases();
             boolean marina=Challenges.kind(id)==Challenges.MONTROSE || Challenges.kind(id)==Challenges.BOAT_TAG || Challenges.kind(id)==Challenges.ISLAND_TAG;
             check(scenery.length==(marina?13:0),"Level prepares its permanent scenery family");
-            check(preparation.length==plan.rotationAtlases().length+scenery.length+PlayerPortrait.COUNT+4+(HarborMasters.newPortrait(HarborMasters.atlas(id))?1:0),"Complete preparation includes scenery, rotations, captain portraits, location host, flames, cyclic foam, splashes and ripples");
+            int baseCount=plan.rotationAtlases().length+scenery.length+PlayerPortrait.COUNT+4+(HarborMasters.newPortrait(HarborMasters.atlas(id))?1:0);
+            check(preparation.length>=baseCount && preparation.length<=baseCount+DialogueScript.SPEAKERS.length,"Complete preparation includes world art, captains and bounded authored portraits");
+            String location=DialogueBook.LOCATIONS[Challenges.locationIndex(id)];
+            for(int i=baseCount-4;i<preparation.length-4;i++)check(DialogueBook.requiredPortrait(preparation[i],location),"Only enabled location dialogue adds portrait assets");
+            for(DialogueBook.Speaker actor:DialogueScript.SPEAKERS)if(DialogueBook.requiredPortrait(actor.atlas,location)){boolean found=false;for(int atlas:preparation)if(atlas==actor.atlas)found=true;check(found,"Authored speaker is prepared before its event");}
             for(int c=0;c<PlayerPortrait.COUNT;c++)check(preparation[plan.rotationAtlases().length+scenery.length+c]==SpriteAtlas.WHITNEY_PORTRAIT+c,"Every stage prepares the always-visible captain portraits");
             check(preparation[preparation.length-4]==SpriteAtlas.FLAME,"Every stage prepares shared flames for burning vessels");
             check(preparation[preparation.length-3]==SpriteAtlas.FOAM,"Cyclic foam is prepared before active draws");

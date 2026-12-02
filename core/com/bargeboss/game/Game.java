@@ -99,6 +99,7 @@ public final class Game {
     /** Open-water speed, boost markers and travel radio between the marina and the beach. */
     final MontroseTransit transit=new MontroseTransit();
     final HarborMasters harborMasters=new HarborMasters();
+    final EventDialogue eventDialogue=new EventDialogue();
     public Body teacherBoat(){return tutorial==null || tutorial.arrival==null?null:tutorial.arrival.teacher;}
     public boolean conversation(){return montroseArrival.active() || dialogue.active || MontroseHaulout.active(this) && haulout.radio.waiting() || tutorial!=null && (tutorial.entering || tutorial.instructorRadio.phase!=0);}
     public static final int HAPTIC_TICK=1, HAPTIC_CONTACT=2, HAPTIC_IMPACT=3, HAPTIC_SUCCESS=4;
@@ -517,7 +518,7 @@ public final class Game {
         if(developerStart>=0){challengeId=developerStart;developerStart=-1;}
         constructionYard=practiceYard?new ConstructionYard():null;
         weather.reset();if(Challenges.stageEntry(challengeId)==Challenges.MONTROSE){stageLighting=LightingProfile.DUSK;nextLighting=LightingProfile.DUSK.id;}
-        dialogue.close(this);dialogue.clearQueue();practice=null; tutorial=null; tow=new Towline(); towReleases=0; towAimBody=ropeTowTarget=null; ropeToTug=towAiming=false; pushing=false; ropeDragging=false; reversing=false; manualSteering=false; control=IDLE;
+        dialogue.reset(this);practice=null; tutorial=null; tow=new Towline(); towReleases=0; towAimBody=ropeTowTarget=null; ropeToTug=towAiming=false; pushing=false; ropeDragging=false; reversing=false; manualSteering=false; control=IDLE;
         mapPointer=-1; hapticPending=hapticCooldown=contactCooldown=0; contactId=-1;
         joystick.resetGuide();
         overview.reset();
@@ -528,9 +529,9 @@ public final class Game {
         bridge=new Bridge();if(tutorial==null)bridge.phase=Bridge.OPEN;lock=new Lock();lock.passive=!lockStage();mission=new MontroseHarbor();haulout=new MontroseHaulout();rescue=new MontroseRescue();buildingFades=new BuildingFades();
         water=new WaterSurface(); crew.reset(); smoke=new VesselSmoke();titleSmoke=new VesselSmoke(); trafficBoat=new Body(-1,-1,110,TRAFFIC_Y,0);
         visualTicks=0; visualAccumulator=0; ropePhase=ropeTicks=0; ropeBody=null;ropeTowTarget=null; ropeTargeted=false;
-        celebrationTicks=impactTicks=damageFlashTicks=0;hullDamagedTick=-1000;portrait.reset();
+        celebrationTicks=impactTicks=damageFlashTicks=0;hullDamagedTick=-1000;portrait.reset(this);
         damageCooldown=0; accumulator=0; selected=-1;
-        tug=new Body(0,-1,330,650,(float)Math.PI);deathTicks=0;transit.reset();harborMasters.reset();
+        tug=new Body(0,-1,330,650,(float)Math.PI);deathTicks=0;transit.reset();harborMasters.reset();eventDialogue.reset();
         for(int i=0;i<cargo.length;i++) cargo[i]=null;
         feeders=new Feeder[]{new Feeder(260),new Feeder(360)};
         if(calumetStage()){feeders=new Feeder[0];voyage.setup(this);spawnIndex=quota();}
@@ -1047,14 +1048,14 @@ public final class Game {
         if(mode!=PLAY) return;
         if(constructionYard!=null)constructionYard.step();
         if(tug.lineSnapTicks>0)tug.lineSnapTicks--;if(tug.tieBurstTicks>0)tug.tieBurstTicks--;
-        weather.step(this);crew.step(this);abilities.step(this);sounds.step();radio.step();dialogue.step();visualTicks++;portrait.step(this);harborMasters.step(this);
+        weather.step(this);crew.step(this);abilities.step(this);sounds.step();radio.step();dialogue.step();visualTicks++;portrait.step(this);harborMasters.step(this);eventDialogue.step(this);
         if(montroseStage())haulout.effects.step();
         if(MontroseHaulout.active(this))haulout.radio.step(this);
         if(montroseStage() && montroseArrival.active()){
             montroseArrival.step(this);water.step(this);mooredFleet.step(this);harborTraffic.step(this,splashes);smoke.step(this);buildingFades.step(this);return;
         }
         if(montroseStage())rescue.radioStep(this);
-        if(dialogue.dockmasterConversation() && dialogue.result()>=0){dialogue.close(this);dialogue.showQueued(this);}joystick.step(this);splashes.step(this);HullDamage.step(this);
+        if(dialogue.dockmasterConversation() && !eventDialogue.ownsPrompt(this) && dialogue.result()>=0){dialogue.close(this);dialogue.showQueued(this);}joystick.step(this);splashes.step(this);HullDamage.step(this);
         if(tutorial!=null){tutorial.fireworks.step(this);tutorial.feedback.step(this);tutorial.instructionPanel.step(TutorialView.instructionContent(this));}
         if(tutorial!=null && tutorial.entering){
             tutorial.update(this);buoys.step(this);water.step(this);smoke.step(this);buildingFades.step(this);updateCamera();return;
@@ -1103,7 +1104,7 @@ public final class Game {
             if(b.lineAttached) { if(!b.deliveryRecorded && correctOrder(b)) Mooring.step(this,b); }
             else { b.dockTime=0; b.lineAttached=false; }
             if(b.unloadingTicks>=UNLOAD_TICKS && !b.deliveryRecorded && berthEnabled(b.berth) && berthBlocker(b.berth,b)==null) {
-                b.deliveryRecorded=true;b.active=true; delivered++; combo++; int points=600+Math.min(4,combo)*50;
+                b.deliveryRecorded=true;b.active=true; delivered++;eventDialogue.emit(this,EventDialogue.CARGO_DELIVERED); combo++; int points=600+Math.min(4,combo)*50;
                 celebrationTicks=90; celebrationPoints=points; celebrationX=b.x; celebrationY=b.y;
                 score+=points; tell("DELIVERED +"+points+" / "+delivered+" OF "+quota());
                 haptic(HAPTIC_SUCCESS);
@@ -1447,14 +1448,14 @@ public final class Game {
     public static final int CARGO_HIT=9;
     private void cargoDamage(float speed) {
         if(speed<78 || tutorial!=null || damageCooldown>0) return;
-        lastHit=CARGO_HIT;ownDamage+=Math.min(CARGO_HIT,hull);hull=Math.max(0,hull-CARGO_HIT); combo=0; damageCooldown=75;damageFlashTicks=40;hullDamagedTick=ticks;portrait.mad(); tell("TOW SLAMMED!");
+        lastHit=CARGO_HIT;ownDamage+=Math.min(CARGO_HIT,hull);hull=Math.max(0,hull-CARGO_HIT); combo=0; damageCooldown=75;damageFlashTicks=40;hullDamagedTick=ticks;portrait.mad();eventDialogue.emit(this,EventDialogue.TUG_DAMAGED); tell("TOW SLAMMED!");
         impactX=tug.x; impactY=tug.y; impactTicks=45;haptic(HAPTIC_IMPACT);
     }
     /** One hard hit on the tug (cooldown-limited): walls, hulls, and smashing through traffic. */
     /** One hit on the tug's hull (cooldown-limited). */
     private void hit(int amount) {
         if(tutorial!=null || damageCooldown>0) return;
-        lastHit=amount;ownDamage+=Math.min(amount,hull);hull=Math.max(0,hull-amount); combo=0; damageCooldown=75;damageFlashTicks=40;hullDamagedTick=ticks;portrait.mad(); tell("HARD IMPACT!");
+        lastHit=amount;ownDamage+=Math.min(amount,hull);hull=Math.max(0,hull-amount); combo=0; damageCooldown=75;damageFlashTicks=40;hullDamagedTick=ticks;portrait.mad();eventDialogue.emit(this,EventDialogue.TUG_DAMAGED); tell("HARD IMPACT!");
         impactX=tug.x; impactY=tug.y; impactTicks=45;
         haptic(HAPTIC_IMPACT);
     }

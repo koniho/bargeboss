@@ -64,6 +64,7 @@ public final class Towline {
         slot.leaderEnd=parent==g.tug?-(parent.half+7):parentLine!=null?-parentLine.cargoEnd:(parentDot>=0?1:-1)*(parent.half+7);
         slot.length=Physics.clamp(Physics.length(slot.tugX(g.tug)-slot.cargoX(),slot.tugY(g.tug)-slot.cargoY()),32,85);
         slot.tension=0;slot.catchTicks=24;slot.releaseTicks=0;
+        g.eventDialogue.emit(g,EventDialogue.TOW_CONNECTED);
         g.tell(parent==g.tug?"TOWLINE CAUGHT / USE THROTTLE TO PULL":"BARGES LINKED / USE THROTTLE TO PULL THE TRAIN");return true;
     }
     public void release(Game g) {for(int i=0;i<CAPACITY;i++){Towline l=link(i);if(l!=null)l.releaseOne(g);}}

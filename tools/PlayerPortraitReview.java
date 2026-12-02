@@ -28,7 +28,7 @@ public final class PlayerPortraitReview {
                 for(int i=0;i<90;i++)g.step();
                 g.visualTicks=40;capture(g,w,h,"hud-idle-"+c+s);
                 g.visualTicks=0;capture(g,w,h,"hud-blink-"+c+s);
-                g.portrait.ackLine=0;g.portrait.ackTicks=40;g.visualTicks=5;capture(g,w,h,"hud-talk-"+c+s);
+                g.radio.reply("COPY THAT, CAPTAIN.");for(int tick=0;tick<12;tick++){g.radio.step();g.portrait.step(g);}g.visualTicks=5;capture(g,w,h,"hud-talk-"+c+s);
                 g.portrait.ackTicks=0;PlayerPortrait.wince(g);g.portrait.winceTicks=30;capture(g,w,h,"hud-wince-"+c+s);
                 g.portrait.winceTicks=0;g.portrait.mad();g.portrait.madTicks=44;capture(g,w,h,"hud-mad-"+c+s);
             }

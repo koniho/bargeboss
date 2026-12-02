@@ -115,7 +115,7 @@ final class CaptainTest {
     }
 
     private static void portraitStates(){
-        Game g=ReplayInput.veteran(new Game());g.reset();PlayerPortrait face=g.portrait;
+        Game g=ReplayInput.veteran(new Game());g.resetPracticeYard();PlayerPortrait face=g.portrait;
         check(face.state(g)==PlayerPortrait.IDLE,"starts idle");
         g.visualTicks=0;check(face.frame(g)==PlayerPortrait.BLINK,"idle blinks at the start of its period");
         g.visualTicks=PlayerPortrait.BLINK_TICKS;check(face.frame(g)==PlayerPortrait.NEUTRAL,"blink lasts BLINK_TICKS");
@@ -140,7 +140,7 @@ final class CaptainTest {
         PlayerPortrait.wince(g);steps(g,PlayerPortrait.WINCE_TICKS-1);check(face.state(g)==PlayerPortrait.WINCE,"wince holds for WINCE_TICKS");
         steps(g,1);check(face.state(g)!=PlayerPortrait.WINCE,"wince expires");
         // Acknowledgements answer finished incoming calls.
-        g=ReplayInput.veteran(new Game());g.reset();face=g.portrait;steps(g,2);
+        g=ReplayInput.veteran(new Game());g.resetPracticeYard();face=g.portrait;steps(g,2);
         g.radio.receiveBridge();
         steps(g,53);check(face.line(g)==null && face.state(g)!=PlayerPortrait.TALK,"no reply while the call is still incoming");
         steps(g,2);
@@ -152,10 +152,11 @@ final class CaptainTest {
         steps(g,PlayerPortrait.ACK_GAP);g.dialogue.show(g,"INSTRUCTOR","QUESTION?","DETAIL","YES.");steps(g,80);
         check(face.line(g)==null,"questions are answered by the player's own choice, not an automatic line");
         g.dialogue.close(g);steps(g,2);
-        check(face.line(g)!=null,"a pending call is acknowledged once the dialogue closes");
+        check(face.line(g)==null,"closing an unanswered question cannot replay an automatic acknowledgement");
+        g.radio.receiveBridge();steps(g,55);
         g.settings.setCaptain(PlayerPortrait.DOT);
         check(face.line(g).equals(PlayerPortrait.ACKS[PlayerPortrait.DOT][1]),"voice follows the current captain");
-        g.reset();check(face.line(g)==null && face.state(g)==PlayerPortrait.IDLE,"reset clears reactions");
+        g.resetPracticeYard();check(face.line(g)==null && face.state(g)==PlayerPortrait.IDLE,"reset clears reactions");
         // Drawing never mutates portrait state.
         g.portrait.mad();int mad=g.portrait.madTicks;Renderer.draw(g,new Parity());check(g.portrait.madTicks==mad,"rendering cannot advance the portrait");
     }

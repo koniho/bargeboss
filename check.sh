@@ -1,6 +1,8 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")"
+python3 tools/dialogue_catalog.py --check
+python3 tools/test_dialogue_editor.py
 rm -rf build/check
 mkdir -p build/check
 find core tests -name '*.java' | sort > build/check/sources.txt

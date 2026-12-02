@@ -42,19 +42,32 @@ public final class PlayerPortrait {
     int openTicks,reactTicks,reactCount,replyTicks;String reaction,reply;
 
     int madTicks,winceTicks,ackTicks,ackLine=-1,ackCount,sinceAck=ACK_GAP;
-    private int seenSequence;
+    private int seenSequence,resetSequence;
+    private static final int MESSAGE_REPLY=0,MESSAGE_ACK=1,MESSAGE_REACTION=2;
+    private String displayedText;
+    private int displayedKind;
     private boolean ackPending;
 
     static int atlas(int captain){return SpriteAtlas.WHITNEY_PORTRAIT+valid(captain);}
     static int valid(int captain){return captain<0 || captain>=COUNT?WHITNEY:captain;}
     public static String name(int captain){return NAMES[valid(captain)];}
 
-    void reset(){madTicks=winceTicks=ackTicks=openTicks=reactTicks=0;ackLine=-1;ackPending=false;sinceAck=ACK_GAP;reaction=reply=null;}
-    /** Own tug took hull damage. */
-    void mad(){madTicks=MAD_TICKS;reaction=MAD_LINES[reactCount++%MAD_LINES.length];reactTicks=REACT_TICKS;}
+    void reset(Game g){
+        madTicks=winceTicks=ackTicks=openTicks=reactTicks=replyTicks=ackCount=reactCount=0;
+        ackLine=-1;ackPending=false;sinceAck=ACK_GAP;reaction=reply=displayedText=null;
+        seenSequence=resetSequence=g.radio.transmission();displayedKind=MESSAGE_REPLY;
+    }
+    /** A new message replaces old content; it is retained while the plate folds shut. */
+    private void message(String text,int kind){displayedText=text;displayedKind=kind;}
+    private void reaction(String text){
+        reaction=text;reactTicks=REACT_TICKS;replyTicks=ackTicks=0;ackPending=false;
+        message(text,MESSAGE_REACTION);
+    }
+    /** Repeated contacts refresh the expression, not a carousel of reaction captions. */
+    void mad(){madTicks=MAD_TICKS;if(reactTicks==0)reaction(MAD_LINES[reactCount++%MAD_LINES.length]);}
     /** The player damaged someone else's vessel (called from HullDamage). */
     public static void wince(Game g){PlayerPortrait self=g.portrait;self.winceTicks=WINCE_TICKS;
-        if(self.reactTicks<REACT_TICKS/2){self.reaction=WINCE_LINES[self.reactCount++%WINCE_LINES.length];self.reactTicks=REACT_TICKS;}}
+        if(self.reactTicks==0)self.reaction(WINCE_LINES[self.reactCount++%WINCE_LINES.length]);}
 
     /** Fixed-step update: decay reactions and answer finished incoming radio calls. */
     void step(Game g){
@@ -62,26 +75,36 @@ public final class PlayerPortrait {
         if(winceTicks>0)winceTicks--;
         if(reactTicks>0)reactTicks--;
         if(replyTicks>0)replyTicks--;
-        // The panel opens while there is something to say, and folds away when there is not.
-        boolean show=g.mode==Game.PLAY && (talking(g) || reactTicks>0 || replyTicks>0);
-        openTicks=Math.max(0,Math.min(OPEN_TICKS,openTicks+(show?1:-1)));
         if(ackTicks>0)ackTicks--;
         if(sinceAck<ACK_GAP)sinceAck++;
         RadioAudio radio=g.radio;
         if(radio.transmission()!=seenSequence){
             seenSequence=radio.transmission();
-            ackPending=radio.transmitter()!=RadioAudio.REPLY;
-            if(radio.transmitter()==RadioAudio.REPLY){reply=g.dialogue.chosen();if(reply!=null)replyTicks=REPLY_HOLD;}
-            if(!ackPending)ackTicks=0;
+            ackTicks=0;
+            // A question is answered by a selected reply, never a delayed generic acknowledgement.
+            ackPending=radio.transmitter()!=RadioAudio.REPLY && !g.dialogue.active;
+            if(radio.transmitter()==RadioAudio.REPLY){
+                reply=radio.replyText();replyTicks=reply==null?0:REPLY_HOLD;
+                reactTicks=0;
+                message(reply,MESSAGE_REPLY);
+            }
         }
-        if(ackPending && radio.progress()>=1 && !g.dialogue.active && ackTicks==0){
+        if(ackPending && radio.progress()>=1){
             ackPending=false;
-            if(sinceAck>=ACK_GAP){ackLine=ackCount++%ACKS[0].length;ackTicks=ACK_TICKS;sinceAck=0;}
+            // Busy captions discard optional acknowledgements; they never queue for later playback.
+            if(!g.dialogue.active && replyTicks==0 && reactTicks==0 && sinceAck>=ACK_GAP){
+                ackLine=ackCount++%ACKS[0].length;ackTicks=ACK_TICKS;sinceAck=0;
+                message(line(g),MESSAGE_ACK);
+            }
         }
+        // Consume this tick's message before opening. Keep its text throughout the close animation.
+        boolean show=g.mode==Game.PLAY && (talking(g) || reactTicks>0 || replyTicks>0);
+        openTicks=Math.max(0,Math.min(OPEN_TICKS,openTicks+(show?1:-1)));
+        if(openTicks==0 && !show)displayedText=null;
     }
     /** The player is speaking: a radio reply in flight or a short acknowledgement. */
     boolean talking(Game g){
-        return ackTicks>0 || g.radio.transmitter()==RadioAudio.REPLY && g.radio.progress()<1;
+        return ackTicks>0 || g.radio.transmission()!=resetSequence && g.radio.transmitter()==RadioAudio.REPLY && g.radio.progress()<1;
     }
     int state(Game g){
         if(madTicks>0)return MAD;
@@ -103,11 +126,7 @@ public final class PlayerPortrait {
     }
     String line(Game g){return ackTicks>0 && ackLine>=0?ACKS[valid(g.settings.captain())][ackLine]:null;}
     /** What the panel says: the radio reply in flight, an acknowledgement, or a reaction line. */
-    String text(Game g){
-        if(replyTicks>0 && reply!=null)return reply;
-        String ack=line(g);if(ack!=null)return ack;
-        return reactTicks>0?reaction:null;
-    }
+    String text(Game g){return displayedText;}
     float open(){float t=openTicks/(float)OPEN_TICKS;return t*t*(3-2*t);}
 
     /** HUD draw: the mirrored transmission panel, hidden when the captain has nothing to say. */
@@ -134,7 +153,7 @@ public final class PlayerPortrait {
         ArcadeIcons.draw(p,ArcadeIcons.RADIO,tx+6,Y+22,.65f,state==MAD?0xffd8463c:PilotGlass.AMBER);
         String header=NAMES[captain]+" / YOUR TUG";
         Lettering.draw(p,header,tx+20,Y+18,Math.min(9,(tw-80)/Math.max(1,Lettering.width(header,1))),PilotGlass.AMBER);
-        String badge=self.talking(g)?"RADIO / TX":state==MAD?"HULL HIT":"OOPS";
+        String badge=self.talking(g)?"RADIO / TX":self.displayedKind!=MESSAGE_REACTION?"RADIO / SENT":state==MAD?"HULL HIT":"OOPS";
         float bw=Lettering.width(badge,9)+16;p.rect(X+W-14-bw,Y+12,bw,22,0xff26334a);Lettering.draw(p,badge,X+W-6-bw,Y+18,9,PilotGlass.MUTED);
         String text=self.text(g);
         if(text!=null)Lettering.heading(p,text,tx,Y+46,Math.min(17,17*tw/Math.max(1,Lettering.headingWidth(text,17))),PilotGlass.TEXT);

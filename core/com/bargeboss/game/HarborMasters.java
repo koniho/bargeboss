@@ -5,7 +5,6 @@ final class HarborMasters {
     static final String[] NAMES={"MARA","GAVIN","OTTO","JUNE","RICO","NELL"};
     private static final String[] FILES={"mara","otto","june","rico","nell"};
     private static final int[] ATLASES={SpriteAtlas.MARA_PORTRAIT,SpriteAtlas.GAVIN_PORTRAIT,SpriteAtlas.OTTO_PORTRAIT,SpriteAtlas.JUNE_PORTRAIT,SpriteAtlas.RICO_PORTRAIT,SpriteAtlas.NELL_PORTRAIT};
-    private static final String[] WELCOME={"KEEP YOUR TOW TIDY. THE STEELWORKS NEVER SLEEP.","", "WELCOME TO THE WORKING WATERFRONT, CAPTAIN.","MIND THE BRIDGES. THE CITY IS WATCHING.","WELCOME, CAPTAIN! LET'S SEE YOUR BEST LINE.","PLENTY OF ISLANDS. ONLY ONE OF YOU. TAKE CARE."};
     private final InstructionPanel panel=new InstructionPanel();
     private InstructionPanel.Content content;
     private int age;
@@ -27,9 +26,8 @@ final class HarborMasters {
         age++;
         if(age==46){
             panel.reset();
-            int location=Challenges.locationIndex(g.challengeId);
-            content=new InstructionPanel.Content("harbor-welcome","WELCOME, CAPTAIN",WELCOME[location],"",-1,0,name(g.challengeId)+" / HARBOR CONTROL","RADIO / RX");
-            g.radio.receiveDockmaster();
+            DialogueBook.Entry entry=DialogueBook.find("harbor.welcome",g);
+            if(entry!=null){content=new InstructionPanel.Content("harbor-welcome",DialogueBook.text(entry.title,g),DialogueBook.text(entry.body,g),DialogueBook.text(entry.detail,g),-1,0,name(g.challengeId)+" / HARBOR CONTROL","RADIO / RX");g.radio.receiveDockmaster();}
         }
         if(age==466)content=null;
         panel.step(content);

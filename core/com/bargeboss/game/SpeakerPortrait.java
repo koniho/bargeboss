@@ -10,7 +10,8 @@ final class SpeakerPortrait {
         return 0;
     }
     static int atlas(Game g,String header){
-        if(header.startsWith("POLICE CAPTAIN /"))return SpriteAtlas.POLICE_PORTRAIT;
+        if(g.dialogue.portrait()>=0)return g.dialogue.portrait();
+        if(g.dialogue.policeConversation() || header.startsWith("POLICE CAPTAIN /"))return SpriteAtlas.POLICE_PORTRAIT;
         if(g.montroseStage() && header.startsWith("ALEX /"))return SpriteAtlas.ALEX_PORTRAIT;
         if(g.montroseStage() && (g.dialogue.crewConversation() || header.startsWith("CHAS /")))return SpriteAtlas.CHAS_PORTRAIT;
         if(g.mode==Game.PLAY && g.montroseStage() && g.dialogue.dockmasterConversation())return SpriteAtlas.GAVIN_PORTRAIT;
@@ -31,7 +32,7 @@ final class SpeakerPortrait {
     static void draw(Game g,Painter p,float panelX,float panelY,float panelOpen,String header){
         if(!visible(g,header) || panelOpen<=0)return;
         int portrait=atlas(g,header);
-        boolean talking=portrait==SpriteAtlas.INSTRUCTOR_PORTRAIT?
+        boolean talking=g.dialogue.portrait()>=0?g.radio.transmitter()!=RadioAudio.REPLY && g.radio.progress()<1:portrait==SpriteAtlas.INSTRUCTOR_PORTRAIT?
                 g.radio.transmitter()==RadioAudio.TEACHER && g.radio.transmitting(g,g.teacherBoat()):
                 g.radio.transmitter()==(portrait==SpriteAtlas.POLICE_PORTRAIT?RadioAudio.POLICE:(portrait==SpriteAtlas.CHAS_PORTRAIT || portrait==SpriteAtlas.ALEX_PORTRAIT)?RadioAudio.CREW:(portrait==SpriteAtlas.GAVIN_PORTRAIT || HarborMasters.newPortrait(portrait))?RadioAudio.DOCKMASTER:RadioAudio.BRIDGE) && g.radio.progress()<1;
         float progress=g.radio.progress();

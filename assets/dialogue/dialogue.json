@@ -1,0 +1,196 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "id": "calumet.welcome",
+      "event": "harbor.welcome",
+      "enabled": true,
+      "locations": [
+        "calumet"
+      ],
+      "speaker": "host",
+      "title": "WELCOME, CAPTAIN",
+      "body": "KEEP YOUR TOW TIDY. THE STEELWORKS NEVER SLEEP.",
+      "detail": "",
+      "choices": [],
+      "once": true,
+      "cooldown_seconds": 30,
+      "expires_seconds": 30
+    },
+    {
+      "id": "indiana.welcome",
+      "event": "harbor.welcome",
+      "enabled": true,
+      "locations": [
+        "indiana"
+      ],
+      "speaker": "host",
+      "title": "WELCOME, CAPTAIN",
+      "body": "WELCOME TO THE WORKING WATERFRONT, CAPTAIN.",
+      "detail": "",
+      "choices": [],
+      "once": true,
+      "cooldown_seconds": 30,
+      "expires_seconds": 30
+    },
+    {
+      "id": "chicago.welcome",
+      "event": "harbor.welcome",
+      "enabled": true,
+      "locations": [
+        "chicago"
+      ],
+      "speaker": "host",
+      "title": "WELCOME, CAPTAIN",
+      "body": "MIND THE BRIDGES. THE CITY IS WATCHING.",
+      "detail": "",
+      "choices": [],
+      "once": true,
+      "cooldown_seconds": 30,
+      "expires_seconds": 30
+    },
+    {
+      "id": "tag.welcome",
+      "event": "harbor.welcome",
+      "enabled": true,
+      "locations": [
+        "tag"
+      ],
+      "speaker": "host",
+      "title": "WELCOME, CAPTAIN",
+      "body": "WELCOME, CAPTAIN! LET'S SEE YOUR BEST LINE.",
+      "detail": "",
+      "choices": [],
+      "once": true,
+      "cooldown_seconds": 30,
+      "expires_seconds": 30
+    },
+    {
+      "id": "islands.welcome",
+      "event": "harbor.welcome",
+      "enabled": true,
+      "locations": [
+        "islands"
+      ],
+      "speaker": "host",
+      "title": "WELCOME, CAPTAIN",
+      "body": "PLENTY OF ISLANDS. ONLY ONE OF YOU. TAKE CARE.",
+      "detail": "",
+      "choices": [],
+      "once": true,
+      "cooldown_seconds": 30,
+      "expires_seconds": 30
+    },
+    {
+      "id": "training.driving",
+      "event": "instructor.driving_question",
+      "enabled": true,
+      "locations": [
+        "training"
+      ],
+      "speaker": "instructor",
+      "title": "CAPTAIN - DO YOU KNOW HOW TO DRIVE?",
+      "body": "I'M ALONGSIDE IN THE GREEN TUG.",
+      "detail": "",
+      "choices": [
+        {
+          "text": "FIRST DAY AT THE HELM.",
+          "next": ""
+        },
+        {
+          "text": "I COULD USE A REFRESHER.",
+          "next": ""
+        },
+        {
+          "text": "YES. LET'S GET UNDER WAY.",
+          "next": ""
+        }
+      ],
+      "once": true,
+      "cooldown_seconds": 30,
+      "expires_seconds": 30
+    },
+    {
+      "id": "example.tow",
+      "event": "tow.connected",
+      "enabled": false,
+      "locations": [
+        "calumet",
+        "montrose",
+        "indiana",
+        "chicago",
+        "tag",
+        "islands"
+      ],
+      "speaker": "host",
+      "title": "NICE CATCH, {captain}!",
+      "body": "KEEP THE LINE TIDY AND THE COFFEE UPRIGHT.",
+      "detail": "",
+      "choices": [
+        {
+          "text": "COPY. EASY DOES IT.",
+          "next": ""
+        },
+        {
+          "text": "WHAT COFFEE?",
+          "next": ""
+        }
+      ],
+      "once": true,
+      "cooldown_seconds": 30,
+      "expires_seconds": 30
+    },
+    {
+      "id": "example.damage",
+      "event": "tug.damaged",
+      "enabled": false,
+      "locations": [
+        "calumet",
+        "montrose",
+        "indiana",
+        "chicago",
+        "tag",
+        "islands"
+      ],
+      "speaker": "host",
+      "title": "EASY, CAPTAIN!",
+      "body": "THE DOCK HAS RIGHT OF WAY.",
+      "detail": "",
+      "choices": [
+        {
+          "text": "COPY. MY PAINT AGREES.",
+          "next": ""
+        }
+      ],
+      "once": true,
+      "cooldown_seconds": 30,
+      "expires_seconds": 30
+    },
+    {
+      "id": "example.delivery",
+      "event": "cargo.delivered",
+      "enabled": false,
+      "locations": [
+        "calumet",
+        "montrose",
+        "indiana",
+        "chicago",
+        "tag",
+        "islands"
+      ],
+      "speaker": "host",
+      "title": "DELIVERY RECEIVED",
+      "body": "THAT MAKES {delivered}. NICE WORK.",
+      "detail": "",
+      "choices": [
+        {
+          "text": "THANKS, CHIEF.",
+          "next": ""
+        }
+      ],
+      "once": true,
+      "cooldown_seconds": 30,
+      "expires_seconds": 30
+    }
+  ]
+}

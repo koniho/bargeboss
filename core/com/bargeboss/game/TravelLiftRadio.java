@@ -17,7 +17,7 @@ final class TravelLiftRadio {
     boolean move(Game g,int id,float x,float y){if(pointer<0)return false;if(id==pointer && !hit(g,x,y))pressed=false;return true;}
     boolean up(Game g,int id,float x,float y){
         if(pointer<0)return false;
-        if(id==pointer){boolean call=pressed && hit(g,x,y) && available(g);cancelTouch();if(call){g.cancelInputs();phase=CALLING;ticks=0;panel.reset();g.radio.transmit(RadioAudio.REPLY);}}
+        if(id==pointer){boolean call=pressed && hit(g,x,y) && available(g);cancelTouch();if(call){g.cancelInputs();phase=CALLING;ticks=0;panel.reset();g.radio.reply("TRAVEL LIFT, REQUESTING THE STRAPS DOWN.");}}
         return true;
     }
     void cancel(int id){if(pointer==id)cancelTouch();}

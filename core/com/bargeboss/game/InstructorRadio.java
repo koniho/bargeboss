@@ -30,7 +30,7 @@ final class InstructorRadio {
     boolean up(Game g,int id,float x,float y){
         if(pointer<0)return false;
         if(id==pointer){boolean call=pressed && available(g) && hit(g,x,y);cancelTouch();if(call){
-            g.cancelInputs();taught=true;teach=false;phase=1;ticks=0;g.radio.transmit(RadioAudio.REPLY);
+            g.cancelInputs();taught=true;teach=false;phase=1;ticks=0;g.radio.reply("INSTRUCTOR, PRACTICE TUG CALLING.");
         }}return true;
     }
     void cancel(int id){if(id==pointer)cancelTouch();}

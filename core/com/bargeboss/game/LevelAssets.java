@@ -6,13 +6,14 @@ public final class LevelAssets {
     public static final class Plan {
         private final int[] rotations;
         private int host=-1;
+        private String dialogueLocation="";
         private final boolean marina,geometryScenery,swimmers,instructor,woodland;
         private Plan(int... sources){this(false,sources);}
         private Plan(boolean geometry,int... sources){this(0,geometry,sources);}
         private Plan(int rescue,boolean geometry,int... sources){swimmers=rescue==2;woodland=rescue==3;geometryScenery=geometry;rotations=SpriteAtlas.rotationAtlases(sources);boolean yacht=false,teacher=false;for(int source:sources){if(source==SpriteAtlas.YACHT)yacht=true;if(source==SpriteAtlas.TEACHER_TUG)teacher=true;}instructor=teacher;marina=yacht||rescue>0;}
         public int[] sceneryAtlases(){int[] base=baseSceneryAtlases();return SpotlightArt.prepare(base);}
         private int[] baseSceneryAtlases(){if(instructor)return new int[]{SpriteAtlas.TUTORIAL_SCENERY,SpriteAtlas.STATIC_HARBOR,SpriteAtlas.CHIMNEYS,SpriteAtlas.LAND_MARKER,SpriteAtlas.SHORE_BOLLARDS,SpriteAtlas.SHORE_LOADING,SpriteAtlas.SHORE_TRUCKS,SpriteAtlas.FACTORY,SpriteAtlas.INSTRUCTOR_PORTRAIT,SpriteAtlas.BRIDGE_OPERATOR_STEEL,SpriteAtlas.BRIDGE_OPERATOR_NIGHT};return geometryScenery?new int[0]:marina?new int[]{SpriteAtlas.POLICE_PORTRAIT,SpriteAtlas.POLICE_SHADOW,SpriteAtlas.RACING_SHADOW,SpriteAtlas.CHAS_PORTRAIT,SpriteAtlas.ALEX_PORTRAIT,SpriteAtlas.GAVIN_PORTRAIT,SpriteAtlas.MARINA,SpriteAtlas.MOORED_BIMINI,SpriteAtlas.MOORED_BOATS,SpriteAtlas.MOORED_NORMALS,SpriteAtlas.STATIC_HARBOR}:new int[]{SpriteAtlas.SHORE_BOLLARDS,SpriteAtlas.SHORE_LOADING,SpriteAtlas.SHORE_TRUCKS,SpriteAtlas.FACTORY};}
-        public int[] preparationAtlases(){int[] scenery=sceneryAtlases(),all=new int[rotations.length+scenery.length+4+PlayerPortrait.COUNT+(host>=0?1:0)];System.arraycopy(rotations,0,all,0,rotations.length);System.arraycopy(scenery,0,all,rotations.length,scenery.length);for(int i=0;i<PlayerPortrait.COUNT;i++)all[rotations.length+scenery.length+i]=PlayerPortrait.atlas(i);if(host>=0)all[all.length-5]=host;all[all.length-4]=SpriteAtlas.FLAME;all[all.length-3]=SpriteAtlas.FOAM;all[all.length-2]=SpriteAtlas.SPLASH;all[all.length-1]=SpriteAtlas.RIPPLES;return all;}
+        public int[] preparationAtlases(){int[] scenery=sceneryAtlases(),all=new int[rotations.length+scenery.length+4+PlayerPortrait.COUNT+(host>=0?1:0)];System.arraycopy(rotations,0,all,0,rotations.length);System.arraycopy(scenery,0,all,rotations.length,scenery.length);for(int i=0;i<PlayerPortrait.COUNT;i++)all[rotations.length+scenery.length+i]=PlayerPortrait.atlas(i);if(host>=0)all[all.length-5]=host;all[all.length-4]=SpriteAtlas.FLAME;all[all.length-3]=SpriteAtlas.FOAM;all[all.length-2]=SpriteAtlas.SPLASH;all[all.length-1]=SpriteAtlas.RIPPLES;return DialogueBook.prepare(all,dialogueLocation);}
         public StaticLayer[] residentLayers(){return instructor?new StaticLayer[]{SteamPuff.LAYER}:marina?MarinaPedestals.residentLayers():new StaticLayer[0];}
         public int[] rotationAtlases(){return rotations.clone();}
         public int rotationFrames(){int count=0;for(int atlas:rotations)count+=SpriteAtlas.count(atlas);return count;}
@@ -40,7 +41,7 @@ public final class LevelAssets {
             CHALLENGES[id]=new Plan(sources);
         }
     }
-    static {for(int id=0;id<CHALLENGES.length;id++){int host=HarborMasters.atlas(id);if(HarborMasters.newPortrait(host))CHALLENGES[id].host=host;}}
+    static {TUTORIAL.dialogueLocation="training";for(int id=0;id<CHALLENGES.length;id++){CHALLENGES[id].dialogueLocation=DialogueBook.LOCATIONS[Challenges.locationIndex(id)];int host=HarborMasters.atlas(id);if(HarborMasters.newPortrait(host))CHALLENGES[id].host=host;}}
     private LevelAssets(){}
     public static Plan tutorial(){return TUTORIAL;}
     public static Plan challenge(int id){return CHALLENGES[Challenges.valid(id)?id:0];}

@@ -7,7 +7,11 @@ public final class RadioAudio {
     RadioAudio(SoundEffects sounds){this.sounds=sounds;}
     private int sequence,cue,age=1000,transmitter;
     private Body crewBoat;
-    public void transmit(int cue){if(cue<0 || cue>=COUNT)throw new IllegalArgumentException("Unknown radio cue");this.cue=cue;transmitter=cue;sequence++;age=0;sounds.emit(cue);}
+    private String replyText;
+    /** Text belongs to this transmission, never to the last dialogue selection. */
+    void reply(String text){if(text==null || text.trim().isEmpty())throw new IllegalArgumentException("Reply needs text");transmit(REPLY);replyText=text;}
+    String replyText(){return replyText;}
+    public void transmit(int cue){if(cue<0 || cue>=COUNT)throw new IllegalArgumentException("Unknown radio cue");replyText=null;this.cue=cue;transmitter=cue;sequence++;age=0;sounds.emit(cue);}
     public void receivePolice(){transmit(TEACHER);transmitter=POLICE;}
     public void receiveBridge(){transmit(TEACHER);transmitter=BRIDGE;}
     public void receiveDockmaster(){transmit(TEACHER);transmitter=DOCKMASTER;}

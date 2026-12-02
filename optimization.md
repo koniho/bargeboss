@@ -7839,3 +7839,51 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
 - Streamed installation succeeded on the development phone and the launch intent
   reached the running activity. Restored its 300000 ms display timeout. No new
   device FPS or native visual comparison was performed for this integration.
+
+## 2026-12-01 — Player transmission caption lifecycle
+
+- Merged latest origin/main `e4e490ef` before investigating the reported portrait
+  caption bursts. Found every outgoing CB cue read `Dialogue.chosen()`, including
+  bridge/instructor/lift calls, so those calls reused a previous answer. Caption
+  selection also fell back through overlapping reply/acknowledgement/reaction
+  timers on closing, and repeated hull contacts rotated reaction lines each hit.
+- Radio events now own their reply text; explicit callers provide their actual
+  request. One displayed caption remains latched through close. New messages
+  replace it; expired/suppressed content is never replayed. Optional acknowledgements
+  do not answer cancelled modal questions or queue behind held replies/reactions.
+  Reset clears every portrait timer and ignores the already-existing radio event.
+- Contact bursts retain one caption. All changes remain fixed-step shared Java;
+  no new texture/cache or raster preparation. Existing radio/audio event timing is
+  preserved. Targeted regression tests and 153 captain checks pass; reviewed the
+  actual shared player panel at transmitting, sent and closing states in
+  `out/player-transmission-lifecycle.png`. No native FPS improvement is claimed.
+
+### Dialogue authoring and reusable lifecycle hardening
+
+- Added immutable validated prompts, idempotent repeated show calls, stable prompt
+  IDs, explicit portrait binding, proper police routing, and eight nested
+  interruption slots. IDs survive interruption and are never recycled by reset.
+  Old delayed pointer releases cannot answer replacement questions; invalid
+  requests/queue overflow leave the current conversation untouched. Cached prompt
+  content replaces per-tick content allocation. Hidden panels reopen safely.
+- Radio Workshop runs locally through `tools/dialogue-editor.sh` on loopback port
+  8767. JSON is the editable source; deterministic generated Java preserves host
+  parity and is checked before builds. Existing five harbor welcomes and the
+  first driving question now read authored data. New opt-in connections, unloading
+  and damage event hooks are verified at real shared-Java transitions.
+- Event dialogue uses eight coalesced pending slots plus one reserved continuation,
+  prompt ownership tokens, gesture/mission gating, visit/cooldown limits, job
+  expiry and a maximum validated 16-node acyclic chain. It never executes code or
+  changes mission progress. Only enabled, location-scoped speaker assets augment
+  level preparation; the existing native caches remain bounded.
+- Authoring validation and HTTP tests cover schema/branch errors, safe Java string
+  escaping, stale-save rejection, two-file rollback, ten-backup retention, request
+  limits, and loopback host/origin/session-token checks. All seven Python tests
+  pass, as do Java dialogue lifecycle, transmission and authored-event regressions.
+  JavaScript passes syntax validation; the running HTTP editor serves nine entries
+  and five registered event types. Phone Chrome launch succeeded, but keyguard
+  was showing and the capture was black, so no browser pixel approval is claimed.
+- Full shared checks and Android build passed, including all 40 Vulkan material
+  cases. Replay retains `state=73dbbb31:2:1350`; intentional caption/prompt rendering
+  gives `draw=aff27d45`. Additional real damage and completed-unload event tests
+  passed after the full suite. iOS was not device-tested in this round.
