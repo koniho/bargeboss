@@ -82,7 +82,7 @@ final class MontroseTransit {
         if(visible>0 && --visible==0)content=null;
         if(visible==0 && pending!=null && g.radio.progress()>=1){
             panel.reset();content=new InstructionPanel.Content("transit-"+(++serial),pending[0],pending[1],"",-1,0,"GAVIN / "+pending[2],"RADIO / RX");
-            pending=null;visible=SHOW_TICKS;g.radio.receiveDockmaster();
+            pending=null;visible=SHOW_TICKS;g.radio.receiveAmbientDockmaster();
         }
         panel.step(content);
     }

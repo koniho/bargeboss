@@ -13,6 +13,20 @@ public final class PlayerTransmissionTest {
         g.dialogue.close(g);tick(g,1);
     }
     static void run(){
+        Game ambient=scene();
+        for(int source=0;source<2;source++){
+            if(source==0)ambient.radio.receiveAmbientDockmaster();else ambient.radio.receiveAmbientCrew(null);
+            tick(ambient,600);
+            check(ambient.portrait.openTicks==0 && ambient.portrait.text(ambient)==null && ambient.portrait.ackCount==0,
+                    "Ambient harbor and crew calls never open a player response, even after cooldown");
+        }
+        ambient.radio.receiveBridge();tick(ambient,1);
+        ambient.radio.receiveAmbientDockmaster();tick(ambient,600);
+        check(ambient.portrait.ackCount==0,"Ambient replacement cancels an older pending acknowledgement");
+        ambient.radio.receiveBridge();tick(ambient,60);
+        check(ambient.portrait.ackTicks>0,"Ambient classification does not leak into mission radio");
+        answer(ambient,"MY CHOSEN RESPONSE.");
+        check("MY CHOSEN RESPONSE.".equals(ambient.portrait.text(ambient)),"Deliberate player replies still transmit");
         Game g=scene();answer(g,"I WILL FETCH THE FIRE BARGE.");
         check("I WILL FETCH THE FIRE BARGE.".equals(g.portrait.text(g)),"Selected reply appears");
         // A bare CB cue must not inherit the previous dialogue answer.

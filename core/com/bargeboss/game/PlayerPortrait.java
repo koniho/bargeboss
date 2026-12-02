@@ -82,7 +82,7 @@ public final class PlayerPortrait {
             seenSequence=radio.transmission();
             ackTicks=0;
             // A question is answered by a selected reply, never a delayed generic acknowledgement.
-            ackPending=radio.transmitter()!=RadioAudio.REPLY && !g.dialogue.active;
+            ackPending=!radio.ambient() && radio.transmitter()!=RadioAudio.REPLY && !g.dialogue.active;
             if(radio.transmitter()==RadioAudio.REPLY){
                 reply=radio.replyText();replyTicks=reply==null?0:REPLY_HOLD;
                 reactTicks=0;

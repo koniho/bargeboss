@@ -7953,3 +7953,16 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   Vulkan parity and packaged developer-capability checks passed. APK installed
   and launch requested; awake timeout restored. No native playthrough or iOS
   device verification in this round; no frame-rate improvement claimed.
+
+### Listen-only ambient radio (2026-12-01)
+
+- Shared radio events explicitly mark ambient harbor/crew transmissions as
+  listen-only. PlayerPortrait never schedules generic acknowledgements for them.
+  Harbor welcomes, transit notices and casual Chas/Alex lines use this path;
+  mission calls and deliberately selected replies retain existing behavior.
+- Regression verifies no delayed reply after 600 ticks, cancellation of a stale
+  pending acknowledgement, and classification reset for subsequent mission calls.
+  Transmission regressions, 153 captain checks, full shared/asset suite and Android
+  Vulkan/package checks passed. APK installed and launch requested; previous
+  display timeout restored. Native playthrough and iOS not verified this round.
+  No rendering/cache changes or frame-rate improvement claimed.
