@@ -21,7 +21,8 @@ public final class FrameRate {
     String label(){return label;}
     void draw(Game g,Painter p){
         if(!g.settings.developerTools || !g.settings.showFps)return;
-        float size=12,x=g.layout.width-12-Lettering.width(label,size),y=g.layout.height-22;
+        // Keep telemetry clear of rounded display corners, including the glyph shadow.
+        float size=12,x=g.layout.width-40-Lettering.width(label,size),y=g.layout.height-40;
         Lettering.changingNumbers(p,label,x+1,y+1,size,0xff07121c);
         Lettering.changingNumbers(p,label,x,y,size,0xffffff00);
     }

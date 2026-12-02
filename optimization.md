@@ -7893,3 +7893,13 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   editor message list is bounded on mobile as the catalog grows; long-body
   readability guidance is displayed beside the form. Native pixels remain
   unreviewed because keyguard was showing.
+
+### FPS overlay corner clearance (2026-12-01)
+
+- Shared telemetry now sits 40 logical pixels inward from the right/bottom
+  instead of 12/22, clearing rounded display corners and its text shadow.
+  No timing, cache or gameplay changes; no performance gain claimed.
+- Reviewed the actual shared draw in `out/fps-inset-review.png`. The latest
+  saved phone screenshot did not show FPS enabled, so native clipping has not
+  been visually confirmed. Full checks and Android Vulkan build passed;
+  APK installed successfully and launch requested. Prior display timeout restored.
