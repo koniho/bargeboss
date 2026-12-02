@@ -8073,3 +8073,24 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   Added and passed explicit raft -> dawn yacht -> nighttime swimmer transition
   assertions. adb still reports no connected devices; rish is unavailable on this
   host, so phone installation/launch and native performance remain unverified.
+
+## 2026-12-02 — Directional boost-chevron motion
+
+- Idle opposed chevrons breathe 0–3.5 world units outward over a 120-visual-tick
+  cycle. Pickup captures the actual velocity's sign along the route axis and
+  current idle offset; its facing pair eases outward 34 units over the existing
+  40-tick cyan fade. The opposite pair fades out within eight ticks. Turning the
+  tug afterward cannot reverse the captured event. Pause freezes both clocks.
+- Existing water-layer geometry, hull ordering and shore clipping remain; no new
+  textures/caches/particles. Idle retains four polygons. Trigger uses at most
+  four polygons/24 lines, dropping to two/12 after the opposite pair disappears.
+- Extended actual-renderer preview states for idle extremes, pickup, outward and
+  reverse sweeps at two zooms; reviewed both travel directions. Added direction,
+  cycle and updated draw-budget assertions. Native validation recorded below.
+- Full replay gameplay remains 12d12900; the intentional animated chevron draw
+  changes its advisory drawing signature from 797f3ad3 to c114171b.
+- Full checks and Android Vulkan/package build pass. JVM/J2ObjC parity matches
+  state 12d12900 / draw c114171b. Installed over wireless adb, verified cold
+  MainActivity launch, and restored the previous 300000 ms display timeout. This
+  also installs the previously pending dawn harbor update. Shared render previews
+  were reviewed; native animation capture/frame timing was not measured this round.

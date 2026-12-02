@@ -28,6 +28,7 @@ public final class MontroseTransitTest {
         }
     }
     public static void run(){
+        check(BoostPickupArt.idleOffset(0)==0 && BoostPickupArt.idleOffset(60)==3.5f && BoostPickupArt.idleOffset(120)==0,"idle chevrons breathe outward in a bounded cycle");
         loadedBoosts();
         for(int i=0;i<MontroseTransit.count();i++){float x=MontroseTransit.BUOYS[i*2],y=MontroseTransit.BUOYS[i*2+1];
             check(MontroseHarbor.contains(x,y) && !HarborTraffic.noWake(x,y),"marker "+i+" sits on open water outside the no-wake zone");}
@@ -48,6 +49,7 @@ public final class MontroseTransitTest {
             crossing.transit.reset();crossing.tug.vx=dx*20*sign;crossing.tug.vy=dy*20*sign;crossing.transit.step(crossing);
             check(crossing.transit.spent[marker]==0,"alignment alone is not enough below minimum speed");
             crossing.tug.vx=dx*80*sign;crossing.tug.vy=dy*80*sign;crossing.transit.step(crossing);
+            check(crossing.transit.flashDirection==sign,"activation animation captures actual travel direction");
             check(crossing.transit.spent[marker]>0 && crossing.transit.boostTicks>0 && crossing.transit.flashBuoy==marker,"either aligned direction awards the boost");
         }
         Game g=ReplayInput.montroseJob(Challenges.WATER_TAXI);g.mode=Game.PLAY;g.dialogue.close(g);g.dialogue.clearQueue();

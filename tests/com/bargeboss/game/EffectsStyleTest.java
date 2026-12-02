@@ -45,7 +45,10 @@ final class EffectsStyleTest {
         }
         for(int phase:new int[]{0,6,12,20,39}){g.transit.spent[3]=720;g.transit.flashBuoy=3;g.transit.flash=40-phase;
             Capture pickup=new Capture();BoostPickupArt.water(g,pickup,3);
-            check(pickup.clips==0 && pickup.stamps==0 && pickup.lines==24 && pickup.polys==4,"Triggered glow follows only the four chevrons with a fixed budget");}
+            check(pickup.clips==0 && pickup.stamps==0 && pickup.lines==(phase<8?24:12) && pickup.polys==(phase<8?4:2),"Triggered glow stays bounded and retires the opposite pair");}
+        g.transit.flash=20;g.transit.flashDirection=1;Capture forward=new Capture();BoostPickupArt.water(g,forward,3);
+        g.transit.flashDirection=-1;Capture reverse=new Capture();BoostPickupArt.water(g,reverse,3);
+        check(forward.hash!=reverse.hash && forward.polys==2 && reverse.polys==2,"Forward and reverse activations sweep opposite pairs");
         g.transit.flash=0;Capture empty=new Capture();BoostPickupArt.water(g,empty,3);check(empty.polys==0 && empty.lines==0,"Spent pickup stays hidden after its cyan highlight");
         g.transit.spent[3]=0;Capture rearmed=new Capture();BoostPickupArt.water(g,rearmed,3);check(rearmed.polys==4,"Water chevrons return when gameplay re-arms");
         Capture lane=new Capture();g.transit.water(g,lane);

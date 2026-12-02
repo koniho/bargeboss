@@ -31,7 +31,8 @@ final class MontroseTransit {
     }
     static final int BOOST_TICKS=100,COMBO_TICKS=420,REARM_TICKS=720,SHOW_TICKS=300;
     final int[] spent=new int[BUOYS.length/2];
-    int boostTicks,combo,comboTicks,flash,flashBuoy=-1;
+    int boostTicks,combo,comboTicks,flash,flashBuoy=-1,flashDirection=1;
+    float flashStartOffset;
     boolean open;
     private int job=-1;
     private boolean greeted,returned,rounded,lineCheered,flyingCheered,smokeWarned;
@@ -40,7 +41,7 @@ final class MontroseTransit {
     private int visible,serial;
     private String[] pending;
 
-    void reset(){java.util.Arrays.fill(spent,0);boostTicks=combo=comboTicks=flash=0;flashBuoy=-1;open=false;job=-1;greeted=returned=rounded=lineCheered=flyingCheered=smokeWarned=false;content=null;visible=0;pending=null;}
+    void reset(){java.util.Arrays.fill(spent,0);boostTicks=combo=comboTicks=flash=0;flashBuoy=-1;flashDirection=1;flashStartOffset=0;open=false;job=-1;greeted=returned=rounded=lineCheered=flyingCheered=smokeWarned=false;content=null;visible=0;pending=null;}
     static int count(){return BUOYS.length/2;}
     private static boolean active(Game g){return g.montroseStage() && g.tutorial==null && g.mode==Game.PLAY && !g.dying() && !g.montroseArrival.active();}
     /** Drive multiplier for the tug right now. */
@@ -69,6 +70,8 @@ final class MontroseTransit {
             if(spent[i]>0 || !aligned(i,g.tug.vx,g.tug.vy) || Physics.length(g.tug.x-BUOYS[i*2],g.tug.y-BUOYS[i*2+1])>REACH)continue;
             spent[i]=REARM_TICKS;boostTicks=BOOST_TICKS;combo=comboTicks>0?combo+1:1;comboTicks=COMBO_TICKS;
             int points=25*combo;g.score+=points;flash=40;flashBuoy=i;
+            flashDirection=g.tug.vx*axisX(i)+g.tug.vy*axisY(i)>=0?1:-1;
+            flashStartOffset=BoostPickupArt.idleOffset(g.visualTicks);
             g.haptic(Game.HAPTIC_TICK);g.sounds.splash(.35f);
             g.tell(combo>1?"BOOST! x"+combo+" +"+points:"BOOST! +"+points);
             if(combo>=4 && !lineCheered){lineCheered=true;say(g,new String[]{"NICE LINE ON THOSE MARKERS!","YOU'RE THREADING THEM LIKE A REGATTA PRO.","MONTROSE HARBOR / DOCKMASTER"});}
