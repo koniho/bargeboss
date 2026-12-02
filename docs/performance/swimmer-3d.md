@@ -97,3 +97,30 @@ The current maximum observed mesh cost is 45 calls per person.
 The `montrose-swimmers` / `montrose-swimmers-lit` fixtures now use the southeast
 search area, two boarded survivors and four in the water. Production-rendered pose
 and scene exports remain available through `SwimmerReview`.
+
+## Ring landings and visible boarding, 2026-12-02
+
+Ring touchdown draws a 0.6-second water crown and expanding textured ripple at the
+original landing coordinate. It reuses each ring's phase/age and existing water
+assets; there are no new particles, caches or textures. Rotation is continuous at
+touchdown: 0.018 radians/tick in flight, then 0.006 afloat. Pitch/roll are gentler.
+
+Boarding lasts 150 ticks (2.5 seconds). Alternating hands and bent legs climb the
+ladder for the first 80%, then the survivor walks to a spaced three-by-two deck
+arrangement. Full legs and feet remain visible aboard. Once feet reach deck height,
+the passenger joins the rescue-deck composition instead of sorting behind the hull.
+The shared model scratch capacity is 112 faces; the pose regression observes a
+maximum of 63 visible mesh calls across all five living states (7,200 poses).
+
+The mission sets a wave floor equivalent to the maximum 3x wave control. The
+existing full-storm multiplier makes the effective intensity 6x. This does not
+change saved settings, honors manual weather override, and clears on weather reset.
+
+`RescueBoardingReview`, included in `preview.sh`, exports actual shared-renderer
+climb/deck frames and a ring-touchdown frame. Reviewed outputs are
+`out/rescue-boarding.png` and `out/rescue-ring-landing.png` (untracked).
+
+Each arrival also triggers a short mint sparkle burst and a 90-tick raised-arms
+cheer with a small body bounce. No points pop-up is drawn. The final survivor's
+celebration finishes before the next job removes the rescue barge. Existing score
+accounting and rescue credit remain once per survivor; the visual clock is bounded.

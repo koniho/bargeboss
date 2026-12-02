@@ -12,8 +12,9 @@ final class StageWeather {
  float blizzard,freeze;
  /** Mission swell: wave intensity multiplier (0 = none) and its bearing, overriding the player's wave
   * direction while set (e.g. a random heavy swell for an arena round). */
+ float waveFloor;
  float swell;double swellCos=1,swellSin;
- void reset(){evening=storm=manualLighting=manualWeather=false;eveningTicks=stormTicks=towTicks=0;blizzard=freeze=0;swell=0;swellCos=1;swellSin=0;}
+ void reset(){evening=storm=manualLighting=manualWeather=false;eveningTicks=stormTicks=towTicks=0;blizzard=freeze=waveFloor=0;swell=0;swellCos=1;swellSin=0;}
  /** Gust strength 0..1 on top of the blizzard: slow swells with sharp peaks. */
  /** Blizzard in effect: the mission's or the standard weather setting's, whichever is heavier. */
  float blizzard(Game g){return Math.max(blizzard,g.settings.blizzardLevel()/3f);}
@@ -46,7 +47,7 @@ final class StageWeather {
  float onset(){return manualWeather?0:SeaWaves.smooth(0,STORM_TICKS,stormTicks);}
  float rain(Game g){return Math.max(g.settings.rainLevel(),onset()*(.35f+2.65f*returnStorm()));}
  float fog(Game g){return Math.max(Math.max(g.settings.fogLevel(),onset()*(1+returnStorm())),blizzard(g)*1.6f);}
- float waves(Game g){return g.settings.waveIntensity()*(1+returnStorm())*(1+blizzard(g)*.8f)*(swell>0?swell:1);}
+ float waves(Game g){return Math.max(g.settings.waveIntensity(),manualWeather?0:waveFloor)*(1+returnStorm())*(1+blizzard(g)*.8f)*(swell>0?swell:1);}
  /** Set a mission swell from a bearing in degrees. */
  void swell(float strength,float bearing){swell=strength;double a=bearing*StrictMath.PI/180;swellCos=StrictMath.cos(a);swellSin=StrictMath.sin(a);}
  /** Only background/terrain is darkened. Vessel pixels, lamps and UI draw afterward.

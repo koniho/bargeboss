@@ -2,7 +2,7 @@ package com.bargeboss.game;
 
 public final class CoreTest {
     /** Strict gameplay replay hash, and the advisory draw-command hash (see Parity). */
-    static final String STATE_BASELINE="state=34de7409:2:1350",DRAW_BASELINE="74c7bbb7";
+    static final String STATE_BASELINE="state=70b981a2:2:1350",DRAW_BASELINE="b4d1075c";
     private static int assertions;
     private static void check(boolean condition,String message) {
         assertions++; if(!condition) throw new AssertionError(message);
@@ -249,6 +249,9 @@ public final class CoreTest {
         // reproduces identical state ad6f723b and draw f774c6fa, isolating the intentional
         // rescue lifecycle change. All six board and the next job starts; native parity passes.
         // Merging ambient-radio suppression from 417d891c changes draw to 74c7bbb7; state is unchanged.
+        // Ring landing/slow spin, full-body 150-tick boarding and mission max waves: rescue-only change.
+        // Excluding rescue(p), before/after both give ad6f723b / 80154b94. Six survivors still board.
+        // Boarding cheer now holds final rescue handoff for 90 ticks, with no score text overlay.
         String signature=Parity.signature(),state=signature.substring(0,signature.indexOf(' ')),draw=signature.substring(signature.indexOf("draw=")+5);
         check(state.equals(STATE_BASELINE),"gameplay replay changed; bisect and document before updating STATE_BASELINE: "+state);
         if(!draw.equals(DRAW_BASELINE))System.out.println("NOTE: draw hash changed "+DRAW_BASELINE+" -> "+draw+" (visual-only; update DRAW_BASELINE if intended)");

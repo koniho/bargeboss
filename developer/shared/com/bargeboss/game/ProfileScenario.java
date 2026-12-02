@@ -155,7 +155,7 @@ public final class ProfileScenario {
                 root.tug.x=barge.x-90;root.tug.y=barge.y+100;root.tug.angle=-.9f;root.rescue.barge.towed=true;
                 root.spotlight.aim(root,-.9f);
                 for(int i=0;i<MontroseRescue.PEOPLE;i++){root.rescue.found[i]=true;
-                    if(i<2){root.rescue.state[i]=4;root.delivered++;}
+                    if(i<2){root.rescue.state[i]=4;root.rescue.barge.timer[i]=RescueBarge.CLIMB+RescueBarge.CHEER;root.delivered++;}
                     else{root.rescue.x[i]=barge.x+40+(i-2)*16;root.rescue.y[i]=barge.y-100;}}
                 root.rescue.barge.step(root);root.rescue.barge.launch(root,root.rescue.x[2],root.rescue.y[2]);
                 root.layout=Layout.focused(width,height,barge.x,barge.y-30,2.8f,width*.48f,height*.55f);

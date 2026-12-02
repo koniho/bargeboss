@@ -3,7 +3,7 @@ package com.bargeboss.game;
 /** Small continuous 3-D rescue skeleton. The water plane clips real geometry, not a rotated sprite.
  * One bounded scratch model belongs to each rescue; rendering never advances its animation clock. */
 public final class SwimmerModel {
-    private static final int MAX_FACES=80;
+    private static final int MAX_FACES=112;
     private final float[][] xy=new float[MAX_FACES][20];
     private final float[] depth=new float[MAX_FACES];
     private final int[] colors=new int[MAX_FACES],order=new int[MAX_FACES],size=new int[MAX_FACES];
@@ -21,10 +21,11 @@ public final class SwimmerModel {
     public void draw(Game g,Painter p,int id){
         MontroseRescue r=g.rescue;camera=g.layout.camera;wx=r.x[id];wy=r.y[id];bob=bob(g.visualTicks,id)+r.barge.rise(r,id)+(r.state[id]==3 || r.state[id]==4?WaterSurface.lift(g,r.barge.boat):0);count=0;
         lighting=g.lighting();lights=MooredBoatLight.lights(g,wx,wy,bob);
-        boolean hurt=r.state[id]==5;
+        boolean hurt=r.state[id]==5,climbing=r.state[id]==3,aboard=r.state[id]==4;
         // Struck: frantic, out-of-sync thrashing that bobs the whole body and spins it about.
         float phase=phase(hurt?g.visualTicks*7:g.visualTicks,id),wave=(float)StrictMath.sin(phase),other=(float)StrictMath.sin(phase*(hurt?1.37f:1)+1.7f);
         if(hurt){int t=r.barge.timer[id];bob+=.9f*Math.abs((float)StrictMath.sin(t*.45f))-.012f*t;wave*=1.6f;other*=1.6f;}
+        float cheer=r.barge.cheer(r,id);if(aboard && cheer<1)bob+=.55f*Math.abs((float)StrictMath.sin(cheer*StrictMath.PI*4))*(1-cheer);
         float relief=r.state[id]==2 || r.state[id]==4?1:0;
         // Gentle heading changes retain a stable rescue/hit anchor. Different phases avoid synchronized crowds.
         float heading=hurt?id*.71f+r.barge.timer[id]*.21f+.6f*(float)StrictMath.sin(r.barge.timer[id]*.5f):r.barge.swimming[id] || r.state[id]==1 || r.state[id]==2?r.barge.heading[id]:r.state[id]==3 || r.state[id]==4?r.barge.boat.angle:id*.71f+.16f*(float)StrictMath.sin(phase*.23f);
@@ -34,13 +35,22 @@ public final class SwimmerModel {
         box(0,-.05f,2.05f,.52f,.5f,.6f,skin);
         rounded(0,0,2.65f,.92f,.77f,1.5f,skin);
         rounded(0,-.05f,3.9f,.98f,.8f,.42f,id%2==0?0xffe3b548:0xff9ec9cd);
+        if(climbing || aboard)for(int side=-1;side<=1;side+=2){
+            float kick=climbing?(float)StrictMath.sin(r.barge.timer[id]*.16f+side*1.57f):0;
+            limb(side*.7f,0,-1.2f,side*.8f,.7f+kick*.4f,-2.8f+kick*.4f,.48f,suit);
+            limb(side*.8f,.7f+kick*.4f,-2.8f+kick*.4f,side*.8f,-.25f,-4.1f+kick*.5f,.4f,skin);
+            box(side*.8f,-.45f,-4.5f+kick*.5f,.5f,.8f,.45f,0xff31454b);
+        }
         // Upper/lower arms pivot continuously at shoulders and elbows. Secured swimmers hold their ring.
         for(int side=-1;side<=1;side+=2){
             float a=side<0?wave:other;
             float ex=side*((2.1f+.25f*a)*(1-relief)+2*relief),ez=(2.1f+1.15f*a)*(1-relief)+.65f*relief;
             float hx=side*((2.6f+.5f*a)*(1-relief)+2.35f*relief),hz=(3.25f+1.85f*a)*(1-relief)+.25f*relief;
-            limb(side*1.15f,0,1.65f,ex,.1f,ez,.42f,skin);
-            limb(ex,.1f,ez,hx,.15f+1.15f*relief,hz,.36f,skin);
+            float ey=.1f,hy=.15f+1.15f*relief;
+            if(climbing){float stroke=(float)StrictMath.sin(r.barge.timer[id]*.16f+side*1.57f);ex=side*1.5f;hx=side*1.35f;ez=2.1f+stroke*.6f;hz=3.5f+stroke*.8f;ey=-.6f;hy=-1.3f;}
+            if(aboard && cheer<1){float waveCheer=(float)StrictMath.sin(cheer*StrictMath.PI*6);ex=side*1.8f;hx=side*(2.1f+.2f*waveCheer);ez=3;hz=4.8f+.4f*waveCheer;hy=0;}
+            limb(side*1.15f,0,1.65f,ex,ey,ez,.42f,skin);
+            limb(ex,ey,ez,hx,hy,hz,.36f,skin);
         }
         // Sorting uses transformed 3-D face depths; local yaw never rotates an isometric bitmap.
         for(int i=0;i<count;i++){int j=i;while(j>0 && depth[order[j-1]]>depth[i]){order[j]=order[j-1];j--;}order[j]=i;}

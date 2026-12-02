@@ -17,7 +17,7 @@ public final class MontroseRescueView {
             }
         }
         if(MontroseRescue.swimmers(g)){
-            MontroseRescue r=g.rescue;
+            MontroseRescue r=g.rescue;r.barge.landingWater(p);
             for(int i=0;i<MontroseRescue.PEOPLE;i++){
                 if(!r.found[i] || r.state[i]>=3)continue;
                 SwimmerModel.water(g,p,i);
@@ -30,7 +30,7 @@ public final class MontroseRescueView {
     public static int[] ordered(Game g){
         if(!MontroseRescue.swimmers(g))return new int[0];MontroseRescue r=g.rescue;
         int[] ids=new int[MontroseRescue.PEOPLE+RescueBarge.RINGS];int count=0;
-        for(int i=0;i<MontroseRescue.PEOPLE;i++)if(r.found[i] && r.state[i]!=4 && (r.state[i]!=6 || r.barge.timer[i]<RescueBarge.HURT+RescueBarge.VANISH))ids[count++]=i;
+        for(int i=0;i<MontroseRescue.PEOPLE;i++)if(r.found[i] && !r.barge.onDeck(r,i) && (r.state[i]!=6 || r.barge.timer[i]<RescueBarge.HURT+RescueBarge.VANISH))ids[count++]=i;
         for(int i=0;i<RescueBarge.RINGS;i++)if(r.barge.phase[i]>0)ids[count++]=MontroseRescue.PEOPLE+i;
         for(int i=1;i<count;i++)for(int j=i;j>0 && depth(g,ids[j])<depth(g,ids[j-1]);j--){int n=ids[j];ids[j]=ids[j-1];ids[j-1]=n;}
         return java.util.Arrays.copyOf(ids,count);

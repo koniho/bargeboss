@@ -13,8 +13,9 @@ final class RescueDeck {
         return b.build();}
     static void draw(Game g,Painter p,Body b){if(!(p instanceof RiverPainter))return;Painter canvas=((RiverPainter)p).canvas();float rise=WaterSurface.lift(g,b)+8;
         GEAR.drawSolid(g,canvas,b.x,b.y,rise,b.angle,0,0);
-        if(MontroseRescue.swimmers(g) && g.rescue.barge.boat==b)for(int i=0;i<MontroseRescue.PEOPLE;i++)if(g.rescue.state[i]==4)g.rescue.swimmerModel.draw(g,canvas,i);
+        if(MontroseRescue.swimmers(g) && g.rescue.barge.boat==b)for(int i=0;i<MontroseRescue.PEOPLE;i++)if(g.rescue.barge.onDeck(g.rescue,i))g.rescue.swimmerModel.draw(g,canvas,i);
         for(int side=-1;side<=1;side+=2)RescueRingModel.draw(g,canvas,RescueBarge.localX(b,side*13,0),RescueBarge.localY(b,side*13,0),rise+2,b.angle,0,0);
+        if(MontroseRescue.swimmers(g) && g.rescue.barge.boat==b)for(int i=0;i<MontroseRescue.PEOPLE;i++)g.rescue.barge.boardingEffect(g,canvas,i);
     }
     static void prepare(){RescueRingModel.prepare();}
     private RescueDeck(){}

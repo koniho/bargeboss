@@ -7996,3 +7996,30 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   becomes 74c7bbb7. Repeated JVM/J2ObjC parity matches both values exactly.
 - Installed the merged APK and verified a successful cold MainActivity launch after
   retrying Android's package-update activity race. Restored the 300000 ms timeout.
+
+## 2026-12-02 — Ring touchdown, boarding readability and maximum rescue waves
+
+- Ring landing reuses phase/age for a 36-tick water crown and ripple, fixed at the
+  landing position. Existing textures/shaders only, two bounded water calls per
+  landing ring; no new runtime textures/caches. Slower yaw and gentler rocking.
+- Full-body ladder animation lasts 150 ticks, with a continuous final walk onto
+  deck and six spaced standing positions. Deck-height passengers compose with the
+  barge; underwater/ladder actors retain world depth sorting. Shared scratch mesh
+  bound grows from 80 to 112 faces; 7,200 pose checks observe at most 63 mesh calls.
+- Mission-only maximum wave floor is 3x (6x with existing full storm), resets on
+  job exit and does not mutate player settings. Reviewed actual rendered ladder,
+  aboard and ring-landing frames. No native FPS improvement claimed.
+- Replay isolation excluding rescue(p) gives identical before/after state ad6f723b
+  and draw 80154b94. Intentional longer boarding/max waves change full replay to
+  state 1fadadf3 / draw e30b28d5 before the cheer follow-up.
+
+- Boarding success now adds only a brief shared SoftCue sparkle burst and a
+  90-tick raised-arms/body-bounce animation, with no score-number overlay. Final
+  job handoff waits for that cheer so the barge does not vanish immediately.
+  Full replay becomes state 70b981a2 / draw b4d1075c; all six still board and hand off.
+  Updated complete-state fixtures mark their synthetic survivors past the cheer.
+- Final full checks and Android Vulkan/package build pass. JVM/J2ObjC state and
+  drawing parity match 70b981a2 / b4d1075c. Reviewed actual rendered climb, deck,
+  cheer/sparkle and touchdown frames. Installed the final APK over USB, verified
+  cold MainActivity launch, and restored the prior 300000 ms timeout. Native
+  playthrough/pixel capture and end-to-end performance remain unmeasured this round.

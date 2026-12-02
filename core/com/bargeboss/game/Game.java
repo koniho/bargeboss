@@ -1140,6 +1140,7 @@ public final class Game {
         boolean arcadeJob=job!=null && MontroseJob.is(challengeId);
         if(arcadeJob?!job.done(this):delivered<quota())return;
         if(challengeId==Challenges.RAFT_RESCUE && rescue.radio.pendingThanks())return;
+        if(challengeId==Challenges.SWIMMER_RESCUE && rescue.barge.celebrating(rescue))return;
         int jobStars=arcadeJob?job.stars(this):Challenges.stars(challengeId,delivered==0?0:delivered+Challenges.quota(challengeId)-quota(),lost,hull);
         arcade.complete(this,challengeId,jobStars,score-montroseJobScore);
         int before=career.rank();career.record(challengeId,jobStars,score-montroseJobScore);rankPromoted|=career.rank()>before;

@@ -2,7 +2,7 @@ package com.bargeboss.game;
 
 /** Flingable rings and swimmer return/boarding, independent of renderer/platform. */
 final class RescueBarge {
-    static final int RINGS=32,FLIGHT=48,CLIMB=75,HURT=90,VANISH=30;
+    static final int RINGS=32,FLIGHT=48,CLIMB=150,CHEER=90,HURT=90,VANISH=30;
     static final float RANGE=240,CATCH_RADIUS=38;
     static final int RING_LIFE=300,RING_FADE=60;
     static final float SWIM_SPEED=24,RETURN_SPEED=20,RUN_OVER_SPEED=14;
@@ -43,7 +43,7 @@ final class RescueBarge {
             }
         }
         for(int i=0;i<MontroseRescue.PEOPLE;i++){
-            if(r.state[i]==4){seat(r,i);continue;}
+            if(r.state[i]==4){if(timer[i]<CLIMB+CHEER)timer[i]++;seat(r,i);continue;}
             // A struck swimmer thrashes, then blinks out; the rescue carries on without them.
             if(r.state[i]==5){if(++timer[i]>=HURT){r.state[i]=6;g.tell("SWIMMER LOST / "+(g.quota()-g.delivered)+" STILL IN THE WATER");}continue;}
             if(r.state[i]==6){if(timer[i]<HURT+VANISH)timer[i]++;continue;}
@@ -61,7 +61,9 @@ final class RescueBarge {
             if(r.state[i]==1){int k=ring[i];if(move(g,r,i,x[k],y[k],SWIM_SPEED)<2){r.state[i]=2;r.flash[i]=60;}}
             if(r.state[i]==2){int k=ring[i];float d=move(g,r,i,boardX(),boardY(),RETURN_SPEED);x[k]=r.x[i];y[k]=r.y[i];
                 if(d<6 && boat.speed()<8){r.state[i]=3;timer[i]=0;}}
-            if(r.state[i]==3){float t=Math.min(1,++timer[i]/(float)CLIMB);r.x[i]=localX(boat,-12,boat.radius+5-13*t);r.y[i]=localY(boat,-12,boat.radius+5-13*t);
+            if(r.state[i]==3){float t=Math.min(1,++timer[i]/(float)CLIMB),ladder=Math.min(1,t/.8f),walk=Physics.clamp((t-.8f)/.2f,0,1);
+                float lx=-12+(seatX(i)+12)*walk,ly=(boat.radius+5)*(1-ladder)+11*ladder+(seatY(i)-11)*walk;
+                r.x[i]=localX(boat,lx,ly);r.y[i]=localY(boat,lx,ly);
                 if(ring[i]>=0){x[ring[i]]=r.x[i];y[ring[i]]=r.y[i];}
                 if(timer[i]>=CLIMB){r.state[i]=4;if(ring[i]>=0)phase[ring[i]]=0;g.delivered++;g.score+=100;g.haptic(Game.HAPTIC_SUCCESS);g.tell("SURVIVOR ABOARD / "+g.delivered+" OF "+g.quota());seat(r,i);}
             }
@@ -99,8 +101,30 @@ final class RescueBarge {
         }
         return d;
     }
-    private void seat(MontroseRescue r,int i){r.x[i]=localX(boat,-14+i%5*7,-8+i/5*5);r.y[i]=localY(boat,-14+i%5*7,-8+i/5*5);}
-    float rise(MontroseRescue r,int i){return r.state[i]==4?8:r.state[i]==3?8*Math.min(1,timer[i]/(float)CLIMB):0;}
-    void drawRing(Game g,Painter p,int i){float phaseTime=age[i]*.22f;float pitch=phase[i]==1?.65f*(float)StrictMath.sin(phaseTime):.12f*(float)StrictMath.sin(g.visualTicks*.07+i),roll=phase[i]==1?.5f*(float)StrictMath.cos(phaseTime*.8):.08f*(float)StrictMath.cos(g.visualTicks*.08+i);
-        RescueRingModel.draw(g,new OpacityPainter(p,ringAlpha(g.rescue,i)),x[i],y[i],z[i],phaseTime,pitch,roll);}
+    boolean celebrating(MontroseRescue r){for(int i=0;i<MontroseRescue.PEOPLE;i++)if(r.state[i]==4 && timer[i]<CLIMB+CHEER)return true;return false;}
+    float cheer(MontroseRescue r,int i){return r.state[i]==4?Physics.clamp((timer[i]-CLIMB)/(float)CHEER,0,1):1;}
+    void boardingEffect(Game g,Painter p,int i){
+        float t=cheer(g.rescue,i)*2;if(t>=1)return;
+        RiverCamera c=g.layout.camera;float xx=c.screenX(g.rescue.x[i],g.rescue.y[i]),yy=c.screenY(g.rescue.x[i],g.rescue.y[i])-(17+WaterSurface.lift(g,boat))*c.scale;
+        SoftCue.burst(p,xx,yy,4*c.scale,t,0xff9de3bd);
+    }
+    boolean onDeck(MontroseRescue r,int i){return r.state[i]==4 || r.state[i]==3 && timer[i]>=CLIMB*.8f;}
+    private static float seatX(int i){return -7+i%3*8;}
+    private static float seatY(int i){return -3+i/3*6;}
+    private void seat(MontroseRescue r,int i){r.x[i]=localX(boat,seatX(i),seatY(i));r.y[i]=localY(boat,seatX(i),seatY(i));}
+    float rise(MontroseRescue r,int i){return r.state[i]==4?12.5f:r.state[i]==3?12.5f*Math.min(1,timer[i]/(CLIMB*.8f)):0;}
+    float ringYaw(int i){return phase[i]==1?age[i]*.018f:FLIGHT*.018f+age[i]*.006f;}
+    /** Landing residue stays at splashdown even after a swimmer carries the ring away. */
+    void landingWater(Painter p){
+        for(int i=0;i<RINGS;i++)if(phase[i]==2 && age[i]<36){
+            float t=age[i]/36f,fade=(1-t)*(1-t),size=9+18*t;
+            p.spriteAffine(SpriteAtlas.RIPPLES,i%4,tx[i],ty[i],size,0,0,size,.65f*fade);
+            p.waterFoam(tx[i],ty[i],9+8*t,0,0,9+8*t,t,9,.8f*fade);
+        }
+    }
+    void drawRing(Game g,Painter p,int i){float time=age[i],yaw=ringYaw(i);
+        float pitch=phase[i]==1?.25f*(float)StrictMath.sin(time*.035f):.08f*(float)StrictMath.sin(g.visualTicks*.018+i);
+        float roll=phase[i]==1?.18f*(float)StrictMath.cos(time*.028f):.06f*(float)StrictMath.cos(g.visualTicks*.022+i);
+        RescueRingModel.draw(g,new OpacityPainter(p,ringAlpha(g.rescue,i)),x[i],y[i],z[i],yaw,pitch,roll);
+    }
 }

@@ -65,7 +65,7 @@ public final class MontroseRescue {
             // Lake side of the southeast harbor seawall, clear of the navigation channel.
             float[][] scatter={{1830,860},{1900,900},{1850,990},{1940,1035},{1785,1080},{1880,1160}};
             for(int i=0;i<PEOPLE;i++){x[i]=MontroseHarbor.mapX(scatter[i][0]);y[i]=MontroseHarbor.mapY(scatter[i][1]);}
-            barge.setup(g);g.weather.manualLighting=g.weather.manualWeather=false;g.weather.eveningTicks=StageWeather.EVENING_TICKS;g.weather.evening=g.weather.storm=true;g.weather.stormTicks=StageWeather.STORM_TICKS;g.weather.towTicks=StageWeather.TOW_TICKS;
+            barge.setup(g);g.weather.waveFloor=3;g.weather.manualLighting=g.weather.manualWeather=false;g.weather.eveningTicks=StageWeather.EVENING_TICKS;g.weather.evening=g.weather.storm=true;g.weather.stormTicks=StageWeather.STORM_TICKS;g.weather.towTicks=StageWeather.TOW_TICKS;
             if(reposition){g.tug.x=barge.boat.x;g.tug.y=barge.boat.y+85;g.tug.angle=-(float)Math.PI/2;}
 
         }

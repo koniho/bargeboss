@@ -59,7 +59,7 @@ public final class LocationVoyageTest {
         boolean a=false,b=false,c=false;for(Body boat:g.cargo){a|=boat==first;b|=boat==second;c|=boat==yacht;}
         check(a && b && c && yacht.active,"all delivered watercraft survive later Montrose job");
         check(g.rescue.x[0]!=0 && g.delivered==0,"new job initializes only its swimmer objectives and counter");
-        for(int i=0;i<MontroseRescue.PEOPLE;i++)g.rescue.state[i]=4;g.delivered=MontroseRescue.PEOPLE;g.step();
+        for(int i=0;i<MontroseRescue.PEOPLE;i++){g.rescue.state[i]=4;g.rescue.barge.timer[i]=RescueBarge.CLIMB+RescueBarge.CHEER;}g.delivered=MontroseRescue.PEOPLE;g.step();
         check(g.challengeId==Challenges.WATER_TAXI && !g.montroseComplete && g.mode==Game.PLAY,"swimmer rescue continues into the new day's jobs, starting at the beach");
         check(g.dialogue.active && g.dialogue.dockmasterConversation(),"the dockmaster debriefs the finished job");
         a=b=c=false;for(Body boat:g.cargo){a|=boat==first;b|=boat==second;c|=boat==yacht;}

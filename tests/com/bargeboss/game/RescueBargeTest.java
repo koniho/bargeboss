@@ -19,7 +19,8 @@ public final class RescueBargeTest {
  static void rescueRules(){
   Game g=ReplayInput.montroseJob(Challenges.SWIMMER_RESCUE);MontroseRescue r=g.rescue;
   check(r.x.length==6 && g.quota()==6,"Six swimmer quota and population agree");
-  check(g.weather.night()==1 && g.weather.rain(g)>=3,"Rescue starts fully rainy and night, not an evening ramp");
+  check(g.weather.night()==1 && g.weather.rain(g)>=3 && g.weather.waves(g)==6,"Rescue starts fully rainy and night, not an evening ramp");
+  g.weather.reset();check(g.weather.waves(g)==g.settings.waveIntensity(),"Mission wave floor does not leak into other jobs");
   for(int i=0;i<r.x.length;i++){
    check(MontroseHarbor.planX(r.x[i])>1750 && MontroseHarbor.planY(r.y[i])>800,"Rescue group is outside southeast seawall");
    for(int n=0;n<12;n++){double a=n*Math.PI/6;check(MontroseHarbor.contains(r.x[i]+35*(float)StrictMath.cos(a),r.y[i]+35*(float)StrictMath.sin(a)),"Swimmers have open water clearance");}
@@ -54,9 +55,10 @@ public final class RescueBargeTest {
   float before=r.x[0];ticks(g,30);check(r.x[0]>before,"Swimmer approaches off-center ring");
   boolean floating=false,climbing=false;for(int i=0;i<1600 && r.state[0]!=4;i++){ticks(g,1);floating|=r.state[0]==2;climbing|=r.state[0]==3;}
   check(floating && climbing && r.state[0]==4 && g.delivered==1,"Ring flotation, return, ladder climb and aboard credit occur in sequence");
-  ticks(g,150);check(g.delivered==1 && g.score==100,"Aboard reward happens once");
+  check(r.barge.celebrating(r) && r.barge.cheer(r,0)==0,"Boarding starts a visual cheer");
+  ticks(g,150);check(!r.barge.celebrating(r),"Cheer ends after its bounded lifetime");check(g.delivered==1 && g.score==100,"Aboard reward happens once");
   for(int i=1;i<MontroseRescue.PEOPLE;i++){r.x[i]=b.x;r.y[i]=b.y-100;r.found[i]=true;fling(g,r.x[i]+12,r.y[i]);for(int t=0;t<1600 && r.state[i]!=4;t++)ticks(g,1);check(r.state[i]==4,"Every survivor can board");}
-  check(g.delivered==MontroseRescue.PEOPLE,"all six aboard");g.step();check(g.challengeId==Challenges.WATER_TAXI && g.career.bestStars(Challenges.SWIMMER_RESCUE)>0,"Only all six aboard completes rescue and starts the next job");
+  check(g.delivered==MontroseRescue.PEOPLE,"all six aboard");g.step();check(g.challengeId==Challenges.SWIMMER_RESCUE,"Final survivor has time to cheer before job transition");for(int i=0;i<RescueBarge.CHEER;i++)g.step();check(g.challengeId==Challenges.WATER_TAXI && g.career.bestStars(Challenges.SWIMMER_RESCUE)>0,"Only all six aboard completes rescue and starts the next job");
   g=scene();r=g.rescue;r.barge.towed=true;fling(g,b.x+190,b.y+40);ticks(g,RescueBarge.FLIGHT+10);check(r.state[0]==0,"Miss does not home in or rescue distant swimmer");
   g=scene();r=g.rescue;g.tug.x=r.x[0];g.tug.y=r.y[0];g.tug.vx=25;g.tug.vy=0;g.rescue.step(g);
   check(r.state[0]==5 && !g.goalFailed() && g.lost==1,"Impact starts visible injury instead of instant failure");
