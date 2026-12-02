@@ -294,6 +294,34 @@ use the instruction panel and one to four Pilot Glass reply chevrons. See the
 [shared dialogue contract](docs/gameplay/radio-dialogue.md) for adding conversations,
 reply branches, palette variants and transmission sounds.
 
+### Radio Workshop dialogue editor
+
+Use **Radio Workshop** to edit event-driven dialogue, choose speakers, preview
+portraits, and create branching conversations with up to four answers.
+Requires Python 3 and a browser; run from this checkout:
+
+```sh
+./tools/dialogue-editor.sh
+```
+
+Open **http://127.0.0.1:8767** on the same phone or computer. Select or add a
+message, choose its event and locations, edit the conversation, then select
+**Save to game**. Stop the server with Ctrl-C.
+
+Current hooks cover harbor welcomes, the initial driving question, tow
+connections, cargo deliveries and tug damage. Mission-owned questions preserve
+their existing answer actions. New event examples are disabled by default;
+enable them when ready to use them.
+
+Saving validates branches and writes both
+[`assets/dialogue/dialogue.json`](assets/dialogue/dialogue.json) and its shared
+Java export. **Rebuild and install the game to play saved changes**; this is not
+live hot reload. Saves include conflict protection and local backups.
+
+See the [authoring guide](docs/dialogue/authoring.md) for event support, template
+variables, backups and adding new game-event hooks, and the
+[dialogue lifecycle contract](docs/dialogue/lifecycle.md) for safe integration.
+
 ## Build and run
 
 Use JDK 21 for building. No Gradle, npm, game engine or third-party gameplay library
