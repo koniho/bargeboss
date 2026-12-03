@@ -48,4 +48,4 @@ const attachmentData=[
 {id:'contact.tire.starboard.7',kind:'contact',x:61.00000000,y:18.24541816,z:13.50000000},
 {id:'light.aft.work.starboard',kind:'light',x:-8.00000000,y:14.00000000,z:27.75000000},
 {id:'tow.stern',kind:'tow',x:-59.00000000,y:0.00000000,z:12.00000000},
-{id:'contact.bow',kind:'contact',x:75.30000000,y:0.00000000,z:17.00000000}]; 
+{id:'contact.bow',kind:'contact',x:75.30000000,y:0.00000000,z:17.00000000}];
