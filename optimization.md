@@ -8269,3 +8269,26 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
 - Final tug export: 11,785 faces, 64 distinct poses with registered coverage and
   clear gutters. Reviewed full rotation atlas and painted comparison. Browser
   automation failed initialization; preview opened locally, JS checked separately.
+
+## 2026-12-02 — tug painted finish and directional silhouette v2
+
+- Offline authoring only. Added stepped chimney with a narrower upper pipe,
+  tapered pilothouse pedestal and larger bow push fenders. Moved cabin/roof and
+  associated fittings forward six source units without scaling their dimensions;
+  chimney stays aft. Relocated utility cabinet to the aft deck for clearance.
+- A shared assembly offset moves source faces and their attachments together.
+  All 43 IDs retained. Cabin/window lights, mast and work light follow their
+  assembly; four cleats and hull lamps remain fixed. Stack radius/normal and bow
+  contact positions are regenerated to match revised hardware.
+- Reused tracked generated paint/weather textures with deterministic object-space
+  material details: paint variation, roof chips, seams, soot, glass streaks and
+  rubber wear. First full render had excessive coarse mottling; reduced contrast
+  and increased grain frequency after comparison with the painted reference.
+- No production atlas, frame dimensions, cache budget or native draw path changed.
+  Study remains four bands: 64 MiB for all decoded poses, 2 MiB for two before
+  masks/driver storage. Native appearance/performance acceptance remains pending.
+- Shared checks and Android build passed; checked APK installed and cold-launched,
+  display timeout restored to 300000 ms. Material checks include fixture movement
+  against v1 registration, geometry proximity, all-heading projection invariants,
+  normal/AO coverage and deferred-shading equivalence. Final atlas review recorded
+  with the study. This does not constitute production art approval.

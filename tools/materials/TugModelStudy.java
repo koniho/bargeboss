@@ -9,9 +9,10 @@ import javax.imageio.ImageIO;
 public final class TugModelStudy implements BakeWatercraftMaterials.Surface {
     private final BufferedImage paint,weather;
     private final WatercraftMesh mesh;
+    private final double heightScale;
     private final WatercraftOcclusion occlusion;
-    TugModelStudy(WatercraftMesh mesh)throws IOException{
-        this.mesh=mesh;occlusion=new WatercraftOcclusion(mesh);
+    TugModelStudy(WatercraftMesh mesh,double heightScale)throws IOException{
+        this.mesh=mesh;this.heightScale=heightScale;occlusion=new WatercraftOcclusion(mesh);
         paint=ImageIO.read(new File("docs/art-studies/barge-model-v1/painted-steel.png"));weather=ImageIO.read(new File("docs/art-studies/barge-model-v4/weathered-steel.png"));
     }
     public double emission(int c){return c==0xffdd7d?1:c==0x71502e?.35:0;}
@@ -23,7 +24,7 @@ public final class TugModelStudy implements BakeWatercraftMaterials.Surface {
             case 0x71502e:base=0xa96c2d;break;
             case 0x24292b:base=0x55544f;break;
             case 0x97402d:case 0x79392e:base=0xa73527;break;
-            case 0xc6c6b4:case 0xcac9ba:base=0xd9d2bd;break;
+            case 0xc6c6b4:case 0xcac9ba:base=0xe8dfc8;break;
             case 0x9b3725:case 0xb94929:base=0xcb4d28;break;
             case 0x203641:case 0x263d43:base=0x243238;break;
             case 0xc27c36:case 0xd6a24c:base=0xe59c33;break;
@@ -35,7 +36,7 @@ public final class TugModelStudy implements BakeWatercraftMaterials.Surface {
         if(c==0x24292b){WatercraftMesh.Anchor a=tire(x,y,z);double d=Math.sqrt((x-a.x)*(x-a.x)+(z-a.z)*(z-a.z));variation=.35+.65*Math.max(0,Math.min(1,(d-2.25)/2.1));}
         int out=0;for(int shift:new int[]{16,8,0})out|=BakeWatercraftMaterials.clamp(((base>>shift)&255)*variation)<<shift;
         if(c==0x343b3e||c==0x303638||c==0x745040||c==0x693723){int stain=weather.getRGB(sx,sy);int blended=0;for(int shift:new int[]{16,8,0})blended|=BakeWatercraftMaterials.clamp(((out>>shift)&255)*.76+((stain>>shift)&255)*.3)<<shift;out=blended;}
-        return out;
+        return TugPaintFinish.apply(c,out,x,y,z/heightScale,nx,ny,nz,heightScale,c==0x24292b?tire(x,y,z):null);
     }
     private WatercraftMesh.Anchor tire(double x,double y,double z){WatercraftMesh.Anchor best=null;double d=Double.POSITIVE_INFINITY;for(WatercraftMesh.Anchor a:mesh.anchors)if(a.kind.equals("tire")){double q=(x-a.x)*(x-a.x)+(y-a.y)*(y-a.y)+(z-a.z)*(z-a.z);if(q<d){d=q;best=a;}}if(best==null)throw new IllegalStateException("Missing fender anchors");return best;}
     public void normal(int source,double x,double y,double z,double[] n){
@@ -57,12 +58,12 @@ public final class TugModelStudy implements BakeWatercraftMaterials.Surface {
     }
     public static void main(String[] args)throws Exception{
         boolean proof=args.length>0&&args[0].equals("--proof");int count=proof?4:64;
-        File dir=new File("docs/art-studies/tug-model-v1");dir.mkdirs();
-        WatercraftModelCatalog.Recipe recipe=WatercraftModelCatalog.load(new File("models/watercraft/hero-tug.properties"));WatercraftMesh mesh=WatercraftModelCatalog.build(recipe);if(args.length>0&&args[0].equals("--registration")){registration(mesh,dir);return;}TugModelStudy surface=new TugModelStudy(mesh);
+        File dir=new File("docs/art-studies/tug-model-v2");dir.mkdirs();
+        WatercraftModelCatalog.Recipe recipe=WatercraftModelCatalog.load(new File("models/watercraft/hero-tug.properties"));WatercraftMesh mesh=WatercraftModelCatalog.build(recipe);if(args.length>0&&args[0].equals("--registration")){registration(mesh,dir);return;}TugModelStudy surface=new TugModelStudy(mesh,recipe.heightScale);
         double span=100/.78;BufferedImage[] sheets=new BufferedImage[6];for(int i=0;i<6;i++)sheets[i]=new BufferedImage(2048,2048,BufferedImage.TYPE_INT_ARGB);
         BufferedImage shadows=new BufferedImage(1024,2048,BufferedImage.TYPE_INT_ARGB),comparison=new BufferedImage(1024,620,BufferedImage.TYPE_INT_RGB),painted=ImageIO.read(new File("assets/sprites/tug-isometric-v5-32.png"));
-        Graphics2D g=comparison.createGraphics();g.setColor(new Color(0x0c2631));g.fillRect(0,0,1024,620);g.setColor(new Color(0xeadcc4));g.setFont(new Font("SansSerif",Font.PLAIN,18));g.drawString("CONTROLLED MODEL / fixed equipment and lighting maps",20,30);g.drawString("ACCEPTED PAINTED TUG",20,330);
-        File frames=new File("build/materials/tug-model-v1-frames");frames.mkdirs();Set<Integer> hashes=new HashSet<Integer>();
+        Graphics2D g=comparison.createGraphics();g.setColor(new Color(0x0c2631));g.fillRect(0,0,1024,620);g.setColor(new Color(0xeadcc4));g.setFont(new Font("SansSerif",Font.PLAIN,18));g.drawString("TEXTURED MODEL / stepped stack and tapered pilothouse",20,30);g.drawString("ACCEPTED PAINTED TUG",20,330);
+        File frames=new File("build/materials/tug-model-v2-frames");frames.mkdirs();Set<Integer> hashes=new HashSet<Integer>();
         int lightCount=0;for(WatercraftMesh.Anchor a:mesh.anchors)if(a.kind.equals("light"))lightCount++;
         for(int i=0;i<count;i++){
             int h=proof?i*16:i;BufferedImage[] maps=BakeWatercraftMaterials.bake(mesh,h*.5,span,surface);

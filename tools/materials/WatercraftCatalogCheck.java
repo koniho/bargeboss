@@ -31,6 +31,14 @@ public final class WatercraftCatalogCheck {
         for(int i=0;i<barge.anchors.size();i++){WatercraftMesh.Anchor a=barge.anchors.get(i),b=longBarge.anchors.get(i);require(a.id.equals(b.id)&&a.radius==b.radius&&a.z==b.z,"Parametric fitting identity/size changed");require(Math.abs(b.x-longSpec.x(a.x))<1e-9,"Anchor not transformed with hull");}
         Set<String> tugIds=new HashSet<String>();for(WatercraftMesh.Anchor a:tug.anchors)tugIds.add(a.id);
         for(String line:Files.readAllLines(Paths.get("docs/art-studies/tug-isometric-v5-64-guide-anchors.csv")))if(line.startsWith("0,"))require(tugIds.contains(line.split(",")[1]),"Lost original tug anchor "+line);
+        // Moving the cabin carries only its own fixtures; hull lamps and cleats stay fixed.
+        Map<String,String[]> previous=new HashMap<String,String[]>();
+        for(String line:Files.readAllLines(Paths.get("docs/art-studies/tug-model-v1/model-anchors.csv"))){String[] row=line.split(",");previous.put(row[0],row);}
+        for(WatercraftMesh.Anchor a:tug.anchors)if(a.kind.equals("light")||a.kind.equals("mooring")){
+            String[] row=previous.get(a.id);require(row!=null,"Lost fixture identity "+a.id);
+            double forward=a.id.equals("light.mast")||a.id.equals("light.roof.work")||a.id.startsWith("light.cabin.")||a.id.startsWith("light.window.")?WatercraftModels.TUG_CABIN_FORWARD:0;
+            require(Math.abs(a.x-Double.parseDouble(row[3])-forward)<1e-6&&Math.abs(a.y-Double.parseDouble(row[4]))<1e-6&&Math.abs(a.z-Double.parseDouble(row[5]))<1e-6,"Fixture registration drift "+a.id);
+        }
         int lights=0,tires=0,cleats=0;for(WatercraftMesh.Anchor a:tug.anchors){if(a.kind.equals("light"))lights++;if(a.kind.equals("tire"))tires++;if(a.kind.equals("mooring"))cleats++;}
         require(lights==15&&tires==10&&cleats==4,"Tug fixture inventory");
         File registration=new File("build/materials/catalog-registration-check.csv");
