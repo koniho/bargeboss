@@ -8399,3 +8399,20 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
 - Reviewed actual shared renderer at hidden and reveal headings. Full build
   and native encoding checks pass. Installed and cold-launched on unlocked
   phone; previous300000ms timeout restored. No new frame-time measurement.
+
+## 2026-12-03 — shared perspective watercraft camera and barge v6
+
+- Centralized the600-unit perspective camera for model bakes, projected anchors
+  and light-visibility rays. Explicit orthographic comparison remains possible.
+  Existing tug pixels/visibility retain the same camera; future model exporters
+  inherit perspective without a vessel-specific override.
+- Regenerated64 barge views, four maps, anchors and shadows; installed192px
+  runtime frames with fresh lighting/glow/waterline masks. Superseded trial
+  runtime textures removed. All32 barge fixture IDs/XYZ/radii are unchanged.
+- Material and shared camera checks,128 shadow gutters, frame-pack freshness,
+  full shared/shoreline and Android/native encoding checks pass. Reviewed
+  multi-angle barge render and shared title convoy/cargo composite. Frame-pack
+  inventory remains139 MiB decoded; no new native frame-time claim.
+- Review photo is MediaStore18701. Phone installation and cold launch verified;
+  standard awake scope restores the prior timeout. Main production artwork is
+  unchanged; this remains codex/model-vessel-phone.

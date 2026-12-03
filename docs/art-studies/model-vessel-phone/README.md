@@ -5,7 +5,7 @@ the new models to production. Main retains its approved painted artwork.
 
 - Tug: v7, 64 headings, subtle perspective, glazed wheelhouse/interior, tapered
   roof, fitted two-tier rails and wider stepped stack.
-- Barge: v5, 64 headings, rounded worn hull and smooth fenders.
+- Barge: v6, shared subtle perspective,64 headings, rounded worn hull and smooth fenders.
 - Shared atlas selection uses192-square color, shadow, glow and lighting PNGs.
   Runtime uses shaded sprite renders, not live mesh geometry or a new PBR shader.
   Directional masks use actual model normals; existing native lighting remains.

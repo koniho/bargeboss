@@ -18,7 +18,7 @@ public final class BakeWatercraftMaterials {
         final int[][] pixels={new int[SIZE*SIZE],new int[SIZE*SIZE],new int[SIZE*SIZE],new int[SIZE*SIZE]};
         final double[] depth=new double[SIZE*SIZE];
         double[][] aoSamples;int[] aoSource;
-        double cameraDistance;
+        double cameraDistance=WatercraftCamera.DISTANCE;
         Frame(){Arrays.fill(depth,Double.NEGATIVE_INFINITY);}
     }
     static int clamp(double v){return Math.max(0,Math.min(255,(int)StrictMath.round(v)));}
@@ -48,7 +48,7 @@ public final class BakeWatercraftMaterials {
         for(int i=0;i<3;i++){
             double rx=v[i][0]*ca-v[i][1]*sa,ry=v[i][0]*sa+v[i][1]*ca;
             depth[i]=ry*H+v[i][2]*D;
-            double perspective=f.cameraDistance==0?1:f.cameraDistance/(f.cameraDistance-depth[i]);
+            double perspective=WatercraftCamera.factor(depth[i],f.cameraDistance);
             sx[i]=SIZE*PIVOT_X+rx*scale*perspective;sy[i]=SIZE*PIVOT_Y+(ry*D-v[i][2]*H)*scale*perspective;
         }
         double ux=v[1][0]-v[0][0],uy=v[1][1]-v[0][1],uz=v[1][2]-v[0][2];
@@ -128,7 +128,7 @@ public final class BakeWatercraftMaterials {
         return bake(mesh,heading,span,null);
     }
     static BufferedImage[] bake(WatercraftMesh mesh,double heading,double span,Surface surface){
-        return bake(mesh,heading,span,surface,0);
+        return bake(mesh,heading,span,surface,WatercraftCamera.DISTANCE);
     }
     static BufferedImage[] bake(WatercraftMesh mesh,double heading,double span,Surface surface,double cameraDistance){
         Frame f=new Frame();f.cameraDistance=cameraDistance;if(surface!=null){f.aoSamples=new double[6][SIZE*SIZE];f.aoSource=new int[SIZE*SIZE];}
@@ -174,6 +174,7 @@ public final class BakeWatercraftMaterials {
             }
             java.util.Properties metadata=new java.util.Properties();
             metadata.setProperty("status","prototype-not-production");
+            metadata.setProperty("cameraProjection","perspective");metadata.setProperty("cameraDistance",Double.toString(WatercraftCamera.DISTANCE));
             metadata.setProperty("format","watercraft-material-v1");
             metadata.setProperty("headings","32");metadata.setProperty("cell","256");
             metadata.setProperty("pivot","0.5,0.72");metadata.setProperty("worldSpan",Double.toString(span));

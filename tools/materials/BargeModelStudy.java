@@ -123,9 +123,9 @@ public final class BargeModelStudy implements BakeWatercraftMaterials.Surface {
         WatercraftModelCatalog.projectAnchors(WatercraftModels.barge(),new File(dir,"anchors-64.csv"),64,77.5/.78);
     }
     static void comparison(File dir,BufferedImage current)throws Exception{
-        BufferedImage old=ImageIO.read(new File(dir.getParentFile(),"barge-model-v4/lit-64.png")),painted=ImageIO.read(new File("assets/sprites/barge-isometric-v3-32.png"));
+        BufferedImage old=ImageIO.read(new File(dir.getParentFile(),"barge-model-v5/lit-64.png")),painted=ImageIO.read(new File("assets/sprites/barge-isometric-v3-32.png"));
         BufferedImage out=new BufferedImage(1024,810,BufferedImage.TYPE_INT_RGB);Graphics2D g=out.createGraphics();g.setColor(new Color(0x0c2631));g.fillRect(0,0,1024,810);g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BILINEAR);g.setFont(new Font("SansSerif",Font.PLAIN,18));
-        BufferedImage[] sources={old,current,painted};String[] labels={"Previous finish","Rounded edges / smooth tires / geometry occlusion","Accepted painted reference"};
+        BufferedImage[] sources={old,current,painted};String[] labels={"Previous orthographic model","Subtle perspective / shared watercraft camera","Accepted painted reference"};
         for(int row=0;row<3;row++){
             g.setColor(new Color(0xeadcc4));g.drawString(labels[row],20,row*270+28);
             BufferedImage im=sources[row];int rows=row==2?4:8;
@@ -136,13 +136,13 @@ public final class BargeModelStudy implements BakeWatercraftMaterials.Surface {
         }g.dispose();ImageIO.write(out,"png",new File(dir,"comparison.png"));
     }
     public static void main(String[] args)throws Exception{
-        File dir=new File(args.length>0?args[0]:"docs/art-studies/barge-model-v5");
+        File dir=new File(args.length>0?args[0]:"docs/art-studies/barge-model-v6");dir.mkdirs();
         BargeModelStudy surface=new BargeModelStudy(new File(dir.getParentFile(),"barge-model-v1/painted-steel.png"),new File(dir.getParentFile(),"barge-model-v4/weathered-steel.png"));WatercraftMesh mesh=WatercraftModels.barge();surface.occlusion=new WatercraftOcclusion(mesh);
         BufferedImage[] sheets=new BufferedImage[6];for(int i=0;i<6;i++)sheets[i]=new BufferedImage(2048,2048,BufferedImage.TYPE_INT_ARGB);
         BufferedImage shadows=new BufferedImage(1024,2048,BufferedImage.TYPE_INT_ARGB);
-        File frames=new File("build/materials/barge-model-v5-frames");frames.mkdirs();Set<Integer> hashes=new HashSet<Integer>();
+        File frames=new File("build/materials/barge-model-v6-frames");frames.mkdirs();Set<Integer> hashes=new HashSet<Integer>();
         BufferedImage review=new BufferedImage(1024,640,BufferedImage.TYPE_INT_RGB);Graphics2D g=review.createGraphics();g.setColor(new Color(0x0c2631));g.fillRect(0,0,1024,640);
-        g.setFont(new Font("SansSerif",Font.PLAIN,17));g.setColor(new Color(0xeadcc4));g.drawString("CONTROLLED BARGE / painted texture + fixed geometry / 64 headings",24,30);
+        g.setFont(new Font("SansSerif",Font.PLAIN,17));g.setColor(new Color(0xeadcc4));g.drawString("PERSPECTIVE BARGE / shared watercraft camera / 64 headings",24,30);
         for(int h=0;h<64;h++){
             BufferedImage[] maps=BakeWatercraftMaterials.bake(mesh,h*.5,77.5/.78,surface);BufferedImage lit=shade(maps,h,false);
             int hash=1;
@@ -164,6 +164,10 @@ public final class BargeModelStudy implements BakeWatercraftMaterials.Surface {
         String[] names={"albedo","normal-height","material","lit","lit-reverse","occlusion"};for(int m=0;m<6;m++)ImageIO.write(sheets[m],"png",new File(dir,names[m]+"-64.png"));
         ImageIO.write(review,"png",new File(dir,"review.png"));ImageIO.write(shadows,"png",new File(dir,"shadows-64.png"));
         anchors(dir);comparison(dir,sheets[3]);
+        java.util.Properties settings=new java.util.Properties();
+        try(java.io.FileInputStream in=new java.io.FileInputStream(new File(dir.getParentFile(),"barge-model-v5/model.properties"))){settings.load(in);}
+        settings.setProperty("cameraProjection","perspective");settings.setProperty("cameraDistance",Double.toString(WatercraftCamera.DISTANCE));
+        try(java.io.PrintWriter out=new java.io.PrintWriter(new File(dir,"model.properties"),"UTF-8")){for(String key:new java.util.TreeSet<String>(settings.stringPropertyNames()))out.println(key+"="+settings.getProperty(key));}
         System.out.println("PASS: 64 distinct rigid poses, matching material coverage, clear color/shadow gutters; "+mesh.faces.size()+" faces");
     }
 }

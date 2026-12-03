@@ -5,7 +5,7 @@ public final class WatercraftPerspectiveCheck {
     public static void main(String[] args) {
         final int[] samples={0};
         BakeWatercraftMaterials.Frame frame=new BakeWatercraftMaterials.Frame();
-        frame.cameraDistance=600;
+        if(frame.cameraDistance!=600)throw new AssertionError("Default watercraft camera lost perspective");
         BakeWatercraftMaterials.Surface surface=new BakeWatercraftMaterials.Surface(){
             public double roughness(int c){return .7;}
             public int color(int c,double x,double y,double z,double nx,double ny,double nz){

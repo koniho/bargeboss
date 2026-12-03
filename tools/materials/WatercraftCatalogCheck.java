@@ -52,9 +52,10 @@ public final class WatercraftCatalogCheck {
             require(Integer.parseInt(row[0])==h&&row[1].equals(a.id),"Heading attachment identity changed");
             double u=Double.parseDouble(row[11]),v=Double.parseDouble(row[12]);
             require(u>0&&u<1&&v>0&&v<1,"Attachment outside frame "+a.id);
-            int opposite=(h+32)%64;String[] back=projected.get(1+opposite*tug.anchors.size()+i).split(",");
-            require(Math.abs(u+Double.parseDouble(back[11])-1)<2e-7,"Opposite heading registration drift");
-            require(Math.abs(v+Double.parseDouble(back[12])-(1.44-2*a.z*Math.sqrt(2.0/3)/(100/.78)))<2e-7,"Height registration drift");
+            double angle=h*Math.PI/32,rx=a.x*Math.cos(angle)-a.y*Math.sin(angle),ry=a.x*Math.sin(angle)+a.y*Math.cos(angle);
+            double depth=ry*Math.sqrt(2.0/3)+a.z/Math.sqrt(3),factor=600/(600-depth);
+            require(Math.abs(u-(.5+rx/(100/.78)*factor))<1e-7,"Perspective horizontal registration drift");
+            require(Math.abs(v-(.72+(ry/Math.sqrt(3)-a.z*Math.sqrt(2.0/3))/(100/.78)*factor))<1e-7,"Perspective height registration drift");
         }
         boolean rejected=false;try{new WatercraftModelCatalog.Recipe("barge",Double.NaN,35,1);}catch(IllegalArgumentException ok){rejected=true;}require(rejected,"Invalid recipe accepted");
         System.out.println("Standard/long/wide barge recipes and tug: stable fixture IDs, rigid attachment radii, transformed registration, fixture-to-mesh proximity; tug15 lights/10 tires/4 cleats");

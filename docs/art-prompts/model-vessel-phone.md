@@ -1,7 +1,7 @@
 # In-game model trial
 
 User requested a build using the updated tug and barge models on the development
-phone. Use tug-model-v7 and barge-model-v5, with their fixed waterline pivots,
+phone. Use tug-model-v7 and barge-model-v6, with their fixed waterline pivots,
 64 true headings, and existing world hull dimensions. Keep the experiment on
 codex/model-vessel-phone rather than changing the accepted art on main.
 

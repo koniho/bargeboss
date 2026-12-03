@@ -11,7 +11,7 @@ public final class ModelVesselArt {
     static boolean family(int a){return source(a)>=0;}
     static boolean padded(int a){return a==21||a==22||a==23||a==24||a==25;}
     static int count(int a){return a==24||a==25?128:a==36||a==37?256:64;}
-    static String file(int a){String base=source(a)==0?"model-tug-v7":"model-barge-v5";
+    static String file(int a){String base=source(a)==0?"model-tug-v7":"model-barge-v6";
         return base+(a==24||a==25?"-shadow":a==36||a==37?"-surface":a==21||a==23?"-gold":a==22?"-mint":"")+".png";
     }
     static float offset(String id,float angle,boolean river,boolean vertical){

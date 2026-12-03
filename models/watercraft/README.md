@@ -45,3 +45,8 @@ surfaces across standard, long and wide barge recipes and the tug. It also check
 all 2,752 tug heading records, opposite-heading symmetry and frame bounds.
 The tug exporter refreshes `anchors.js` alongside CSVs so the preview overlay
 uses the same model registration, with no hand-maintained screen positions.
+
+Model-based exporters now share `WatercraftCamera`:35.264-degree elevation and
+600-unit perspective distance, centered on the fixed waterline pivot. Bake,
+projected anchors and light visibility use this camera. Orthographic output is
+only an explicit comparison option; new watercraft inherit the same perspective.

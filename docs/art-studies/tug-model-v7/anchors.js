@@ -1,3 +1,4 @@
+const cameraDistance=600.0;
 const attachmentData=[
 {id:'light.mast',kind:'light',x:13.000000000,y:0.000000000,z:78.360000000},
 {id:'light.bow.port',kind:'light',x:38.000000000,y:-14.000000000,z:23.160000000},

@@ -48,9 +48,10 @@ public final class TugModelStudy implements BakeWatercraftMaterials.Surface {
     }
     public double occlusion(int source,double x,double y,double z,double[] n){return occlusion.sample(source,x,y,z,n);}
     private static void registration(WatercraftMesh mesh,File dir,TugModelStudy surface)throws IOException{
-        WatercraftModelCatalog.projectAnchors(mesh,new File(dir,"anchors-64.csv"),64,100/.78,600);
+        WatercraftModelCatalog.projectAnchors(mesh,new File(dir,"anchors-64.csv"),64,100/.78,WatercraftCamera.DISTANCE);
         WatercraftModelCatalog.exportObj(mesh,new File(dir,"model.obj"),surface);
         try(PrintWriter out=new PrintWriter(new File(dir,"anchors.js"),"UTF-8")){
+            out.println("const cameraDistance="+WatercraftCamera.DISTANCE+";");
             out.println("const attachmentData=[");boolean first=true;
             for(WatercraftMesh.Anchor a:mesh.anchors)if(a.kind.equals("light")||a.kind.equals("mooring")){
                 if(!first)out.println(",");first=false;
@@ -68,7 +69,7 @@ public final class TugModelStudy implements BakeWatercraftMaterials.Surface {
         File frames=new File("build/materials/tug-model-v7-frames");frames.mkdirs();Set<Integer> hashes=new HashSet<Integer>();
         int lightCount=0;for(WatercraftMesh.Anchor a:mesh.anchors)if(a.kind.equals("light"))lightCount++;
         for(int i=0;i<count;i++){
-            int h=proof?i*16:i;BufferedImage[] maps=BakeWatercraftMaterials.bake(mesh,h*.5,span,surface,600);
+            int h=proof?i*16:i;BufferedImage[] maps=BakeWatercraftMaterials.bake(mesh,h*.5,span,surface,WatercraftCamera.DISTANCE);
             BufferedImage lit=BargeModelStudy.shade(maps,h,false),reverse=BargeModelStudy.shade(maps,h,true);
             int hash=1;for(int y=0;y<256;y++)for(int x=0;x<256;x++){int a=maps[0].getRGB(x,y)>>>24;hash=31*hash+maps[0].getRGB(x,y);for(int m=1;m<4;m++)if((maps[m].getRGB(x,y)>>>24)!=a)throw new AssertionError("Coverage mismatch");if(a>0&&(x==0||y==0||x==255||y==255))throw new AssertionError("Crop gutter "+h);}
             if(!hashes.add(hash))throw new AssertionError("Repeated pose");

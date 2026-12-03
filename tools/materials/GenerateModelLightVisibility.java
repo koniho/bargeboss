@@ -20,7 +20,7 @@ public final class GenerateModelLightVisibility {
   for(String id:ids){WatercraftMesh.Anchor lamp=null;for(WatercraftMesh.Anchor a:m.anchors)if(a.id.equals(id))lamp=a;if(lamp==null)throw new AssertionError(id);
    out.append("{");int visible=0;
    for(int h=0;h<64;h++){
-    double angle=h*Math.PI/32,eyeY=600*Math.sqrt(2.0/3),eyeZ=600/Math.sqrt(3);
+    double angle=h*Math.PI/32,eyeY=WatercraftCamera.DISTANCE*WatercraftCamera.HEIGHT,eyeZ=WatercraftCamera.DISTANCE*WatercraftCamera.DEPTH;
     double[] origin={lamp.x,lamp.y,lamp.z},dir={Math.sin(angle)*eyeY-lamp.x,Math.cos(angle)*eyeY-lamp.y,eyeZ-lamp.z};
     double len=Math.sqrt(dir[0]*dir[0]+dir[1]*dir[1]+dir[2]*dir[2]);for(int k=0;k<3;k++)dir[k]/=len;
     boolean blocked=false;

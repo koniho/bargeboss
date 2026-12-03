@@ -45,13 +45,13 @@ public final class WatercraftModelCatalog {
         return out;
     }
     public static void projectAnchors(WatercraftMesh mesh,File file,int headings,double span)throws IOException{
-        projectAnchors(mesh,file,headings,span,0);
+        projectAnchors(mesh,file,headings,span,WatercraftCamera.DISTANCE);
     }
     public static void projectAnchors(WatercraftMesh mesh,File file,int headings,double span,double cameraDistance)throws IOException{
         try(PrintWriter out=new PrintWriter(file,"UTF-8")){
             out.println("frame,id,kind,parent,x,y,z,nx,ny,nz,radius,u,v,visibility");
             for(int h=0;h<headings;h++)for(WatercraftMesh.Anchor a:mesh.anchors){double angle=h*Math.PI*2/headings,rx=a.x*Math.cos(angle)-a.y*Math.sin(angle),ry=a.x*Math.sin(angle)+a.y*Math.cos(angle);
-                double perspective=cameraDistance==0?1:cameraDistance/(cameraDistance-ry*Math.sqrt(2.0/3)-a.z/Math.sqrt(3));
+                double perspective=WatercraftCamera.factor(ry*WatercraftCamera.HEIGHT+a.z*WatercraftCamera.DEPTH,cameraDistance);
                 out.printf(Locale.ROOT,"%d,%s,%s,%s,%.7f,%.7f,%.7f,%.7f,%.7f,%.7f,%.7f,%.7f,%.7f,unverified%n",h,a.id,a.kind,a.parent,a.x,a.y,a.z,a.nx,a.ny,a.nz,a.radius,.5+rx/span*perspective,.72+(ry/Math.sqrt(3)-a.z*Math.sqrt(2.0/3))/span*perspective);
             }
         }
