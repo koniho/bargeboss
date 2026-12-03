@@ -31,7 +31,11 @@ public final class BakeWatercraftMaterials {
         if(r<85 && g<100 && b<105)return 0x292f32;
         return rgb;
     }
-    static void triangle(Frame f,double[][] v,int color,double heading,double span){
+    interface Surface {
+        int color(int source,double x,double y,double z,double nx,double ny,double nz);
+        double roughness(int source);
+    }
+    static void triangle(Frame f,double[][] v,int color,double heading,double span,Surface surface){
         double angle=heading*StrictMath.PI/16,ca=StrictMath.cos(angle),sa=StrictMath.sin(angle),scale=SIZE/span;
         double[] sx=new double[3],sy=new double[3],depth=new double[3];
         for(int i=0;i<3;i++){
@@ -52,8 +56,9 @@ public final class BakeWatercraftMaterials {
         int minX=Math.max(0,(int)StrictMath.floor(Math.min(sx[0],Math.min(sx[1],sx[2])))),maxX=Math.min(SIZE-1,(int)StrictMath.ceil(Math.max(sx[0],Math.max(sx[1],sx[2]))));
         int minY=Math.max(0,(int)StrictMath.floor(Math.min(sy[0],Math.min(sy[1],sy[2])))),maxY=Math.min(SIZE-1,(int)StrictMath.ceil(Math.max(sy[0],Math.max(sy[1],sy[2]))));
         double den=(sy[1]-sy[2])*(sx[0]-sx[2])+(sx[2]-sx[1])*(sy[0]-sy[2]);if(StrictMath.abs(den)<1e-9)return;
-        boolean emission=color==0xffdd7d;int albedo=material(color);
+        boolean emission=surface==null && color==0xffdd7d;int albedo=material(color);
         double roughness=emission?.25:albedo==0x203641?.22:albedo==0x292f32?.85:.67;
+        if(surface!=null)roughness=surface.roughness(color);
         for(int y=minY;y<=maxY;y++)for(int x=minX;x<=maxX;x++){
             double a=((sy[1]-sy[2])*(x+.5-sx[2])+(sx[2]-sx[1])*(y+.5-sy[2]))/den;
             double b=((sy[2]-sy[0])*(x+.5-sx[2])+(sx[0]-sx[2])*(y+.5-sy[2]))/den,c=1-a-b;if(a<0||b<0||c<0)continue;
@@ -64,13 +69,21 @@ public final class BakeWatercraftMaterials {
             double coarse=noise(StrictMath.floor(px*.65),StrictMath.floor(py*.65),StrictMath.floor(pz*.65));
             double variation=emission?1:.84+.13*grain+.10*coarse;
             int r=clamp(((albedo>>16)&255)*variation),g=clamp(((albedo>>8)&255)*variation),bb=clamp((albedo&255)*variation);
+            if(surface!=null){
+                // Return to object coordinates for texture projection; geometry owns the normal.
+                int painted=surface.color(color,px,py,pz,rx*ca+ry*sa,-rx*sa+ry*ca,nz);
+                r=(painted>>16)&255;g=(painted>>8)&255;bb=painted&255;
+            }
             f.pixels[0][at]=0xff000000|(r<<16)|(g<<8)|bb;
             f.pixels[1][at]=normal|clamp((pz-MIN_HEIGHT)*255/HEIGHT_RANGE);
             f.pixels[2][at]=0xff000000|(clamp(roughness*255)<<16)|(emission?0xff00:0);
         }
     }
     static BufferedImage[] bake(WatercraftMesh mesh,double heading,double span){
-        Frame f=new Frame();for(WatercraftMesh.Face face:mesh.faces)for(int i=1;i<face.xyz.length-1;i++)triangle(f,new double[][]{face.xyz[0],face.xyz[i],face.xyz[i+1]},face.color,heading,span);
+        return bake(mesh,heading,span,null);
+    }
+    static BufferedImage[] bake(WatercraftMesh mesh,double heading,double span,Surface surface){
+        Frame f=new Frame();for(WatercraftMesh.Face face:mesh.faces)for(int i=1;i<face.xyz.length-1;i++)triangle(f,new double[][]{face.xyz[0],face.xyz[i],face.xyz[i+1]},face.color,heading,span,surface);
         BufferedImage[] out={new BufferedImage(CELL,CELL,BufferedImage.TYPE_INT_ARGB),new BufferedImage(CELL,CELL,BufferedImage.TYPE_INT_ARGB),new BufferedImage(CELL,CELL,BufferedImage.TYPE_INT_ARGB)};
         for(int y=0;y<CELL;y++)for(int x=0;x<CELL;x++)for(int map=0;map<3;map++){
             int count=0,r=0,g=0,b=0;for(int j=0;j<AA;j++)for(int i=0;i<AA;i++){int p=f.pixels[map][(y*AA+j)*SIZE+x*AA+i];if((p>>>24)==0)continue;count++;r+=(p>>16)&255;g+=(p>>8)&255;b+=p&255;}

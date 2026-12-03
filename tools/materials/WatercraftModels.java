@@ -27,6 +27,46 @@ public final class WatercraftModels {
     }
     private void light(double x,double y,double z){vertical(x,y,z-2,2,.6,0x565b53);vertical(x,y,z,1.7,1,0xffdd7d);vertical(x,y,z+1.7,.4,1.25,0x9d7339);}
     public static WatercraftMesh tug(){WatercraftModels m=new WatercraftModels();m.tugGeometry();return m.mesh;}
+    private double[][] rounded(double l,double w,double r){
+        double[][] p=new double[32][2];for(int corner=0;corner<4;corner++)for(int j=0;j<8;j++){
+            double a=(corner*90+j*90.0/7)*Math.PI/180;
+            p[corner*8+j]=new double[]{(corner==0||corner==3?1:-1)*(l/2-r)+r*Math.cos(a),(corner<2?1:-1)*(w/2-r)+r*Math.sin(a)};
+        }return p;
+    }
+    private void band(double l,double w,double r,double l2,double w2,double r2,double z,double z2,int c){
+        double[][] a=rounded(l,w,r),b=rounded(l2,w2,r2);for(int i=0;i<a.length;i++){int j=(i+1)%a.length;
+            face(c,new double[]{a[i][0],a[i][1],z},new double[]{a[j][0],a[j][1],z},new double[]{b[j][0],b[j][1],z2},new double[]{b[i][0],b[i][1],z2});
+        }
+    }
+    private void annulus(double l,double w,double r,double il,double iw,double ir,double z,int c){band(l,w,r,il,iw,ir,z,z,c);}
+    /** Controlled barge study: accepted hold dimensions plus rounded caps and stiffeners. */
+    public static WatercraftMesh barge(){
+        WatercraftModels m=new WatercraftModels();
+        BargePoseGuide.materialModel((v,c)->{
+            switch(c){case 0x242d34:case 0x4b4740:case 0x5e3930:case 0x896048:case 0x8a412d:case 0xba6a3e:case 0xc88a37:case 0xd7a452:return;default:m.mesh.face(v,c);}
+        });
+        m.prism(m.rounded(76,33.5,4),0,3,0x4b4740);
+        m.band(76,33.5,4,77.5,35,4.5,0,1,0x242d34);
+        m.band(77.5,35,4.5,77.5,35,4.5,1,5.1,0x242d34);
+        m.band(77.5,35,4.5,76.2,33.7,4,5.1,5.8,0x896048);
+        m.annulus(76.2,33.7,4,62,24,1,5.8,0x896048);
+        m.band(62,24,1,62,24,1,3.05,10.5,0x8a412d);
+        m.band(66,28,2.5,66,28,2.5,5.8,10.5,0x8a412d);
+        m.band(66,28,2.5,65.5,27.5,2.3,10.5,11,0xd7a452);
+        m.annulus(65.5,27.5,2.3,62.5,24.5,1.2,11,0xd7a452);
+        m.band(62.5,24.5,1.2,62,24,1,11,10.5,0xd7a452);
+        for(int side:new int[]{-1,1}){
+
+
+            for(int i=-3;i<=3;i++){
+                m.box(i*9,side*14.12,5.8,.65,.55,4.5,.12,0x8a412d);
+                m.box(i*9,side*11.85,3.05,.85,.65,7.2,.18,0xba6a3e);
+                m.tube(new double[]{i*9,side*14.45,9.3},new double[]{i*9,side*14.6,9.3},.22,0x797973,8);
+            }
+            for(int i=0;i<4;i++)m.tube(new double[]{-27+i*18,side*17,5.7},new double[]{-27+i*18,side*18,4.8},.15,0x797973,6);
+        }
+        return m.mesh;
+    }
     private void tugGeometry(){
         double[][] hull=new double[64][2];for(int i=0;i<64;i++){double a=i*Math.PI/32;hull[i]=new double[]{Math.copySign(29,Math.cos(a))+21*Math.cos(a),20.5*Math.sin(a)};}
         prism(hull,-2,1,0x693723);prism(hull,1,8.5,0x343b3e);prism(hull,8.5,9.3,0xc27c36);

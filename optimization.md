@@ -8147,3 +8147,25 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   cold-launched rendering groundwork; restored300000ms timeout. Offline candidate
   review sheet copied to Pictures/BargeBoss/BargeBoss-barge64-intermediate-study-v1.png,
   MediaStore18682 verified. The installed game still uses accepted32-heading art.
+
+## 2026-12-02 — controlled barge model/material study
+
+- Offline Java only: one 2166-face rounded barge model generates 64 genuine
+  5.625-degree headings. Built-in imagegen supplied a painted steel swatch only;
+  local-coordinate mapping keeps wear attached, and geometry supplies normals.
+- Added optional authoring surface callback to the existing baker; legacy exports
+  retain their default path. New rounded shell, beveled rim, stiffeners and
+  inherited stable fittings remain outside production assets.
+- Delivered albedo/normal-height/material maps, both light directions, separate
+  contact/soft shadows and a side-by-side turntable. Regenerated files match
+  byte-for-byte. All 64 frames have matched coverage and transparent gutters;
+  existing material geometry/light response tests and full Android build pass.
+- Visual review: fixes pose/fitting drift but still cleaner and more geometric
+  than accepted painted art. Current production 32-heading art remains in use. No new
+  runtime textures or drawing work. Potential full 64-heading material storage is 48 MiB
+  decoded, excluding shadow/driver storage; this is not a measured native budget.
+- No native material shader or performance acceptance claimed. Cargo fit,
+  rounded-shell anchor occlusion and final art quality remain migration gates.
+- Installed/cold-launched checked Android APK; restored 300000 ms timeout.
+  Copied review to Pictures/BargeBoss/BargeBoss-barge-controlled-model-v1.png;
+  verified MediaStore entry 18683. Opened local HTML turntable for user review.
