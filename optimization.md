@@ -8306,3 +8306,28 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   2752 anchor records. Reviewed the full shaded turn and cardinal comparison.
   Shared checks/build pass; installed and cold-launched checked APK, restored
   300000 ms display timeout. Photos comparison verified as MediaStore18693.
+
+## 2026-12-02 — Montrose daytime beach wake patrol
+
+- Shared Java, isolated in `codex/montrose-wake-patrol`. Moved the six speeders
+  from marina fairways to hull-clear beach routes; dispatch selects daylight and
+  clears inherited mission weather. The following squall returns to dusk.
+- Loose speeders emit three-times-strength wake packets and wider foam using the
+  existing 192-packet / 160-decal pools, emission cadence and lifetimes. Ticketing
+  restores ordinary wake strength. No new textures, cache or platform draw API.
+- Added ten waving beachgoers using the existing articulated crew mesh, with
+  offscreen rejection, and an eleven-buoy open pen beside the lighthouse. Six
+  holding slots and every transfer path are checked against survey collision.
+- Inlet lights now sit ten world units inside their flat pier ends; the beach
+  lighthouse sits within the hooked breakwater. Whole foundation corners and
+  light/model registration are covered by shared checks.
+- Full `check.sh` (via Android build) passes, including dialogue schema/editor,
+  mission completion, scenery, rendering and bounded replay checks. Montrose
+  all-heading shoreline regression passes 4,037,082 production hull/cargo pixel
+  assertions, plus 42,460 cached wall probes. Java2D review includes beach chase,
+  empty/full pen and all three lighthouse foundations (`WakePatrolReview`).
+- Checked APK built with the existing debug key and installed over the development
+  phone app. Android accepted the launch, but keyguard/AOD prevented the mission
+  from becoming visible or producing samples. Native pixel/performance validation
+  awaits phone unlock; no claim of 60 FPS or iOS device parity. Review images and
+  logs remain ignored under this worktree's `out/` directory.

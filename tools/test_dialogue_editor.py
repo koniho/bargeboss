@@ -16,6 +16,13 @@ class CatalogTest(unittest.TestCase):
   self.bad(lambda d:d['entries'][5]['choices'].pop())
   self.bad(lambda d:d['entries'][5]['choices'][0].__setitem__('next','other'))
   self.bad(lambda d:d['entries'][6]['choices'][0].__setitem__('next','missing'))
+ def test_wake_dispatch_contract(self):
+  e=next(e for e in self.data['entries'] if e['event']=='montrose.wake_patrol')
+  self.assertEqual(e['speaker'],'gavin');self.assertEqual(len(e['choices']),1)
+  e['choices'].append({'text':'WRONG SECOND ACTION','next':''})
+  with self.assertRaisesRegex(ValueError,'replies'):c.validate(self.data)
+  e['choices'].pop();e['speaker']='instructor'
+  with self.assertRaisesRegex(ValueError,'speaker'):c.validate(self.data)
  def test_graph_validation(self):
   d=copy.deepcopy(self.data);root=d['entries'][6];root['enabled']=True
   a=copy.deepcopy(root);a.update(id='follow.a',event='',choices=[{'text':'Continue','next':'follow.b'}])

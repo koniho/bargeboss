@@ -37,8 +37,12 @@ public final class MontroseTest {
             check(along+craft.radius<0,"Whole starting hull lies lakeward of both breakwater tips");
             check(MontroseHarbor.contains(craft.discX(i),craft.discY(i)),"Starting hull lies in open lake");
         }
-        check(Math.abs(NavigationLights.anchorX(g,0)-MontroseHarbor.mapX(369))<.001f && Math.abs(NavigationLights.anchorY(g,0)-MontroseHarbor.mapY(1258))<.001f,"Port green tower is on western breakwater tip");
-        check(Math.abs(NavigationLights.anchorX(g,1)-MontroseHarbor.mapX(548))<.001f && Math.abs(NavigationLights.anchorY(g,1)-MontroseHarbor.mapY(1290))<.001f,"Starboard red tower is on eastern breakwater tip");
+        for(int id=0;id<2;id++){
+            float tx=MontroseHarbor.mapX(id==0?369:548),ty=MontroseHarbor.mapY(id==0?1258:1290);
+            float x=NavigationLights.anchorX(g,id),y=NavigationLights.anchorY(g,id);
+            check(Math.abs(Physics.length(x-tx,y-ty)-10)<.001f,"Inlet tower is inset ten units from the breakwater tip");
+            check(!MontroseHarbor.contains(x,y),"Inlet tower rests on its supporting pier");
+        }
         check(MontroseHarbor.PEDESTALS.length>100,"All fifteen dock rows and star hubs have pedestal fixtures");
         for(float[] fixture:MontroseHarbor.PEDESTALS){
             check(Math.abs(Physics.length(fixture[2],fixture[3])-1)<.0001f,"Pedestal has a unit dock direction");

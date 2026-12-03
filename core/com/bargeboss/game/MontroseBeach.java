@@ -4,7 +4,7 @@ package com.bargeboss.game;
  * Coordinates are a playable interpretation in the existing harbor survey frame. */
 final class MontroseBeach {
     static final int COUNT=4;
-    static final float BEACON_X=2264,BEACON_Y=-1410;
+    static final float BEACON_X=2274,BEACON_Y=-1410;
     private static final float[] SAND={-200,-1900,100,-1590,370,-1350,620,-1160,860,-1000,1100,-860,1320,-750,1520,-660,1710,-595,1870,-560,1990,-552,2070,-570,2107,-610,2070,-310,1910,-300,1700,-345,1490,-440,1260,-550,1030,-690,800,-845,570,-1020,320,-1220,60,-1470,-200,-1710};
     private static final float[] WALK={-200,-1640,120,-1380,440,-1110,770,-860,1080,-650,1390,-470,1680,-330,1900,-250,2100,-230,2150,0};
     private static final float[] SAND_WORLD=world(SAND);

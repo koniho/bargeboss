@@ -184,7 +184,7 @@ public final class WaterSurface {
         heading[i]=angle;
         float stern=b.radius+b.half*(float)StrictMath.abs(StrictMath.cos(angle-b.angle));
         x[i]=b.x-(float)StrictMath.cos(angle)*stern;y[i]=b.y-(float)StrictMath.sin(angle)*stern;
-        strength[i]=intensity*Math.min(1,b.speed()/50)*(b.berth>=0?1.15f:.9f);emitted++;
+        strength[i]=intensity*b.wakeScale*Math.min(1,b.speed()/50)*(b.berth>=0?1.15f:.9f);emitted++;
         if(wakeBoundsReady)includeWake(i);
     }
     public static float lift(Game g,Body b) {

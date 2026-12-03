@@ -12,6 +12,7 @@ final class DialogueScript {
         new DialogueBook.Entry("example.tow","tow.connected",false,new String[]{"calumet","montrose","indiana","chicago","tag","islands"},"host","NICE CATCH, {captain}!","KEEP THE LINE TIDY AND THE COFFEE UPRIGHT.","",new String[]{"COPY. EASY DOES IT.","WHAT COFFEE?"},new String[]{"",""},true,1800,1800),
         new DialogueBook.Entry("example.damage","tug.damaged",false,new String[]{"calumet","montrose","indiana","chicago","tag","islands"},"host","EASY, CAPTAIN!","THE DOCK HAS RIGHT OF WAY.","",new String[]{"COPY. MY PAINT AGREES."},new String[]{""},true,1800,1800),
         new DialogueBook.Entry("example.delivery","cargo.delivered",false,new String[]{"calumet","montrose","indiana","chicago","tag","islands"},"host","DELIVERY RECEIVED","THAT MAKES {delivered}. NICE WORK.","",new String[]{"THANKS, CHIEF."},new String[]{""},true,1800,1800),
+        new DialogueBook.Entry("montrose.wake-patrol","montrose.wake_patrol",true,new String[]{"montrose"},"gavin","WAKE CHASERS OFF THE BEACH","SIX SPEEDERS ARE SWAMPING THE BEACHGOERS. BUMP THEM, LASSO THEM AND TOW THEM TO THE PEN BY THE LIGHTHOUSE.","",new String[]{"COPY. CLEARING THE BEACH. TAKING THEM TO THE PEN."},new String[]{""},true,1800,1800),
     };
     static final DialogueBook.Speaker[] SPEAKERS={
         new DialogueBook.Speaker("instructor","INSTRUCTOR",RadioAudio.TEACHER,SpriteAtlas.INSTRUCTOR_PORTRAIT),

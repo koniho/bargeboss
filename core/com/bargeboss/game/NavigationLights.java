@@ -51,8 +51,8 @@ public final class NavigationLights {
     private static boolean practice(Game g,int i){return g.tutorial!=null && i>=entrances(g).length*2 && i<practiceMooring(g);}
     public static boolean land(Game g,int i){return g.montroseStage()?i<2:g.tutorial!=null && i<entrances(g).length*2;}
     private static int practiceIndex(Game g,int i){return i-entrances(g).length*2;}
-    public static float anchorX(Game g,int i){if(surveyed(g))return markers(g)[i][0];return mooring(g,i)?(g.montroseStage()?MontroseHarbor.MOORINGS[i-2][0]:PracticeMooring.X):practice(g,i)?Tutorial.DRIVE_X[practiceIndex(g,i)]:entrances(g)[i/2].markerX(i%2==1);}
-    public static float anchorY(Game g,int i){if(surveyed(g))return markers(g)[i][1];return mooring(g,i)?(g.montroseStage()?MontroseHarbor.MOORINGS[i-2][1]:PracticeMooring.Y):practice(g,i)?Tutorial.DRIVE_Y[practiceIndex(g,i)]:entrances(g)[i/2].markerY(i%2==1);}
+    public static float anchorX(Game g,int i){if(g.montroseStage() && i<2)return MontroseBeaconArt.x(i);if(surveyed(g))return markers(g)[i][0];return mooring(g,i)?(g.montroseStage()?MontroseHarbor.MOORINGS[i-2][0]:PracticeMooring.X):practice(g,i)?Tutorial.DRIVE_X[practiceIndex(g,i)]:entrances(g)[i/2].markerX(i%2==1);}
+    public static float anchorY(Game g,int i){if(g.montroseStage() && i<2)return MontroseBeaconArt.y(i);if(surveyed(g))return markers(g)[i][1];return mooring(g,i)?(g.montroseStage()?MontroseHarbor.MOORINGS[i-2][1]:PracticeMooring.Y):practice(g,i)?Tutorial.DRIVE_Y[practiceIndex(g,i)]:entrances(g)[i/2].markerY(i%2==1);}
     public static float x(Game g,int i){Buoys.Buoy b=g.buoys.get(g,i);return b==null?anchorX(g,i):b.x;}
     public static float y(Game g,int i){Buoys.Buoy b=g.buoys.get(g,i);return b==null?anchorY(g,i):b.y;}
     private static float roll(Game g,int i){Buoys.Buoy b=g.buoys.get(g,i);return b==null?0:b.roll;}

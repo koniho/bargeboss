@@ -23,7 +23,13 @@ public final class MontroseBeaconTest {
         for(int id=0;id<3;id++){
             if(id<2){float[] d=MontroseHarbor.DOCK_LINES[MontroseHarbor.DOCK_LINES.length-2+id];
                 float yaw=MontroseBeaconArt.yaw(id);check(Math.abs((d[2]-d[0])*StrictMath.sin(yaw)-(d[3]-d[1])*StrictMath.cos(yaw))<.001f,"Foundation axes follow the supporting dock");}
-            float x=MontroseBeaconArt.x(id),y=MontroseBeaconArt.y(id);float[] lamp=MontroseBeaconArt.lamp(id);
+            float x=MontroseBeaconArt.x(id),y=MontroseBeaconArt.y(id);
+            float yaw=MontroseBeaconArt.yaw(id),r=id==2?11.5f:7;
+            for(int a=-1;a<=1;a+=2)for(int b=-1;b<=1;b+=2){
+                float xx=x+r*(a*(float)StrictMath.cos(yaw)-b*(float)StrictMath.sin(yaw));
+                float yy=y+r*(a*(float)StrictMath.sin(yaw)+b*(float)StrictMath.cos(yaw));
+                check(!MontroseHarbor.contains(xx,yy),"entire lighthouse foundation is supported: "+id);
+            }float[] lamp=MontroseBeaconArt.lamp(id);
             check(lamp[0]==x && lamp[1]==y,"Lens remains registered to structure root");
             check(Math.abs(lamp[2]*ArticulatedModel.Z_SCALE-MontroseBeaconArt.rise(id)-76*ArticulatedModel.Z_SCALE)<.001f,"Lens and model use exactly one height transform");
             check(MontroseBeaconArt.faces(id)<300,"Static beacon geometry budget");

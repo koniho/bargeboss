@@ -191,6 +191,27 @@
       "once": true,
       "cooldown_seconds": 30,
       "expires_seconds": 30
+    },
+    {
+      "id": "montrose.wake-patrol",
+      "event": "montrose.wake_patrol",
+      "enabled": true,
+      "locations": [
+        "montrose"
+      ],
+      "speaker": "gavin",
+      "title": "WAKE CHASERS OFF THE BEACH",
+      "body": "SIX SPEEDERS ARE SWAMPING THE BEACHGOERS. BUMP THEM, LASSO THEM AND TOW THEM TO THE PEN BY THE LIGHTHOUSE.",
+      "detail": "",
+      "choices": [
+        {
+          "text": "COPY. CLEARING THE BEACH. TAKING THEM TO THE PEN.",
+          "next": ""
+        }
+      ],
+      "once": true,
+      "cooldown_seconds": 30,
+      "expires_seconds": 30
     }
   ]
 }

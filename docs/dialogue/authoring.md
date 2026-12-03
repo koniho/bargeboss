@@ -22,6 +22,7 @@ count and tow count to check supported substitutions.
 | --- | --- |
 | `harbor.welcome` | Existing arrival greeting for Calumet, Indiana, Chicago, Tag Circuit and Thousand Islands. No choices. Montrose still has its mission-owned arrival. |
 | `instructor.driving_question` | First training question. Three answers retain the existing actions: first lesson, refresher, experienced. Disabling the override restores built-in text. |
+| `montrose.wake_patrol` | Montrose beach patrol dispatch. One acknowledgement retains mission progression. |
 | `tow.connected` | A successful tow connection, including scripted attachments. Failed attempts emit nothing. |
 | `cargo.delivered` | A load newly finishes the existing unloading operation. |
 | `tug.damaged` | Actual tug hull damage from a hard impact or tow slam. |
