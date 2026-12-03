@@ -8352,3 +8352,20 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
 - All 64 poses, material coverage, shadow gutters, preview controls and unchanged
   local anchors pass. Reviewed cardinal proof; added end-on comparison. Shared
   Android checks/build pass. Native perspective art acceptance remains pending.
+
+## 2026-12-03 — tug wheelhouse, rail and stack detail v7
+
+- Replaced the solid wheelhouse window band with open geometry, three broad side
+  panes, separate glazing and modeled helm/console/seat/cabinet. Added matching
+  middle rails and mounting sockets, tapered roof edge and 20% wider stack.
+- Offline glass composites after opaque samples; AO excludes glazing. Interior
+  surface normals/height are retained under tint, an explicit stylized material
+  approximation. OBJ MTL records opacity. No runtime rendering/cache changes.
+- Material checks, glass/interior alpha checks, perspective interpolation and
+  rail containment pass. All64 distinct poses/four-map coverage/crop gutters,
+  128 shadow gutters and preview controls pass. Reviewed cardinal/end profiles
+  and full atlas. 13491 faces;43 anchor IDs and all positions retained; only
+  stack outlet normal/radius changed. Native material acceptance remains pending.
+- Shared Android build/checks pass. APK installed and cold-launched; original
+  300000 ms timeout restored. Local preview opened; comparison verified in
+  MediaStore18700. Prior v6 comparison is18699 and its APK launch also passed.

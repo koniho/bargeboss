@@ -37,6 +37,7 @@ public final class BakeWatercraftMaterials {
         int color(int source,double x,double y,double z,double nx,double ny,double nz);
         double roughness(int source);
         default double emission(int source){return 0;}
+        default double opacity(int source){return 1;}
         default void normal(int source,double x,double y,double z,double[] n) {}
         default double occlusion(int source,double x,double y,double z,double[] n){return 1;}
 
@@ -68,7 +69,7 @@ public final class BakeWatercraftMaterials {
         double roughness=emission?.25:albedo==0x203641?.22:albedo==0x292f32?.85:.67;
         if(surface!=null)roughness=surface.roughness(color);
         double localNx=rx*ca+ry*sa,localNy=-rx*sa+ry*ca,localNz=nz;
-        double[] smooth=new double[3];
+        double[] smooth=new double[3];double opacity=surface==null?1:surface.opacity(color);
         for(int y=minY;y<=maxY;y++)for(int x=minX;x<=maxX;x++){
             double a=((sy[1]-sy[2])*(x+.5-sx[2])+(sx[2]-sx[1])*(y+.5-sy[2]))/den;
             double b=((sy[2]-sy[0])*(x+.5-sx[2])+(sx[0]-sx[2])*(y+.5-sy[2]))/den,c=1-a-b;if(a<0||b<0||c<0)continue;
@@ -87,7 +88,7 @@ public final class BakeWatercraftMaterials {
             }
             int pixelNormal=normal;
             double ao=1;
-            if(surface!=null){
+            if(surface!=null&&opacity==1){
                 smooth[0]=localNx;smooth[1]=localNy;smooth[2]=localNz;
                 surface.normal(color,px,py,pz,smooth);
                 double sn=StrictMath.sqrt(smooth[0]*smooth[0]+smooth[1]*smooth[1]+smooth[2]*smooth[2]);
@@ -108,6 +109,15 @@ public final class BakeWatercraftMaterials {
                 if(az<0){double old=ex;ex=(1-StrictMath.abs(ey))*StrictMath.copySign(1,old);ey=(1-StrictMath.abs(old))*StrictMath.copySign(1,ey);}
                 pixelNormal=0xff000000|(clamp((ex+1)*127.5)<<16)|(clamp((ey+1)*127.5)<<8);
             }
+            if(opacity<1){
+                int behind=f.pixels[0][at];double ba=(behind>>>24)/255.0,alpha=opacity+ba*(1-opacity);
+                int[] front={r,g,bb};int blended=clamp(alpha*255)<<24;
+                for(int k=0;k<3;k++){int shift=16-k*8;blended|=clamp((front[k]*opacity+((behind>>shift)&255)*ba*(1-opacity))/alpha)<<shift;}
+                f.pixels[0][at]=blended;
+                if(ba==0){f.pixels[1][at]=(blended&0xff000000)|(pixelNormal&0xffff00)|clamp((pz-MIN_HEIGHT)*255/HEIGHT_RANGE);f.pixels[2][at]=(blended&0xff000000)|(clamp(roughness*255)<<16);f.pixels[3][at]=(blended&0xff000000)|0xffffff;}
+                else for(int m=1;m<4;m++)f.pixels[m][at]=(f.pixels[m][at]&0xffffff)|(blended&0xff000000);
+                continue;
+            }
             f.pixels[0][at]=0xff000000|(r<<16)|(g<<8)|bb;
             f.pixels[1][at]=pixelNormal|clamp((pz-MIN_HEIGHT)*255/HEIGHT_RANGE);
             int ambient=clamp(ao*255);f.pixels[3][at]=0xff000000|ambient<<16|ambient<<8|ambient;
@@ -122,7 +132,7 @@ public final class BakeWatercraftMaterials {
     }
     static BufferedImage[] bake(WatercraftMesh mesh,double heading,double span,Surface surface,double cameraDistance){
         Frame f=new Frame();f.cameraDistance=cameraDistance;if(surface!=null){f.aoSamples=new double[6][SIZE*SIZE];f.aoSource=new int[SIZE*SIZE];}
-        for(WatercraftMesh.Face face:mesh.faces)for(int i=1;i<face.xyz.length-1;i++)triangle(f,new double[][]{face.xyz[0],face.xyz[i],face.xyz[i+1]},face.color,heading,span,surface);
+        for(WatercraftMesh.Face face:mesh.faces)if(surface==null||surface.opacity(face.color)==1)for(int i=1;i<face.xyz.length-1;i++)triangle(f,new double[][]{face.xyz[0],face.xyz[i],face.xyz[i+1]},face.color,heading,span,surface);
         if(surface!=null){
             double[] n=new double[3];
             for(int at=0;at<SIZE*SIZE;at++)if(f.pixels[0][at]!=0){
@@ -132,11 +142,18 @@ public final class BakeWatercraftMaterials {
                 int ambient=clamp(ao*255);f.pixels[3][at]=0xff000000|ambient<<16|ambient<<8|ambient;
             }
         }
+        if(surface!=null){
+            java.util.List<WatercraftMesh.Face> glass=new java.util.ArrayList<WatercraftMesh.Face>();
+            for(WatercraftMesh.Face face:mesh.faces)if(surface.opacity(face.color)<1)glass.add(face);
+            final double ca=StrictMath.cos(heading*StrictMath.PI/16),sa=StrictMath.sin(heading*StrictMath.PI/16);
+            java.util.Collections.sort(glass,java.util.Comparator.comparingDouble(face->{double d=0;for(double[] p:face.xyz)d+=(p[0]*sa+p[1]*ca)*H+p[2]*D;return d/face.xyz.length;}));
+            for(WatercraftMesh.Face face:glass)for(int i=1;i<face.xyz.length-1;i++)triangle(f,new double[][]{face.xyz[0],face.xyz[i],face.xyz[i+1]},face.color,heading,span,surface);
+        }
         BufferedImage[] out=new BufferedImage[surface==null?3:4];
         for(int i=0;i<out.length;i++)out[i]=new BufferedImage(CELL,CELL,BufferedImage.TYPE_INT_ARGB);
         for(int y=0;y<CELL;y++)for(int x=0;x<CELL;x++)for(int map=0;map<out.length;map++){
-            int count=0,r=0,g=0,b=0;for(int j=0;j<AA;j++)for(int i=0;i<AA;i++){int p=f.pixels[map][(y*AA+j)*SIZE+x*AA+i];if((p>>>24)==0)continue;count++;r+=(p>>16)&255;g+=(p>>8)&255;b+=p&255;}
-            if(count>0)out[map].setRGB(x,y,(clamp(count*255.0/(AA*AA))<<24)|((r/count)<<16)|((g/count)<<8)|(b/count));
+            int count=0,r=0,g=0,b=0;double alphaSum=0;for(int j=0;j<AA;j++)for(int i=0;i<AA;i++){int p=f.pixels[map][(y*AA+j)*SIZE+x*AA+i];if((p>>>24)==0)continue;count++;alphaSum+=(p>>>24);r+=(p>>16)&255;g+=(p>>8)&255;b+=p&255;}
+            if(count>0)out[map].setRGB(x,y,(clamp(alphaSum/(AA*AA))<<24)|((r/count)<<16)|((g/count)<<8)|(b/count));
         }return out;
     }
     public static void main(String[] args)throws Exception{

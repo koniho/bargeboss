@@ -58,6 +58,9 @@ public final class WatercraftModelCatalog {
     }
     /** Portable editable geometry snapshot; Java recipes remain authoritative for materials. */
     public static void exportObj(WatercraftMesh mesh,File file)throws IOException{
+        exportObj(mesh,file,null);
+    }
+    public static void exportObj(WatercraftMesh mesh,File file,BakeWatercraftMaterials.Surface surface)throws IOException{
         try(PrintWriter out=new PrintWriter(new File(file.getParentFile(),file.getName().replace(".obj","-anchors.csv")),"UTF-8")){
             out.println("id,kind,parent,x,y,z,nx,ny,nz,radius");
             for(WatercraftMesh.Anchor a:mesh.anchors)out.printf(Locale.ROOT,"%s,%s,%s,%.7f,%.7f,%.7f,%.7f,%.7f,%.7f,%.7f%n",a.id,a.kind,a.parent,a.x,a.y,a.z,a.nx,a.ny,a.nz,a.radius);
@@ -66,7 +69,7 @@ public final class WatercraftModelCatalog {
         String mtl=file.getName().replace(".obj",".mtl");
         try(PrintWriter out=new PrintWriter(new File(file.getParentFile(),mtl),"UTF-8")){
             out.println("# Flat palette preview only. Object-space textures/AO are authored in Java.");
-            for(int c:materials){out.printf(Locale.ROOT,"newmtl m%06x%nKd %.6f %.6f %.6f%n",c,((c>>16)&255)/255.0,((c>>8)&255)/255.0,(c&255)/255.0);}
+            for(int c:materials){out.printf(Locale.ROOT,"newmtl m%06x%nKd %.6f %.6f %.6f%n",c,((c>>16)&255)/255.0,((c>>8)&255)/255.0,(c&255)/255.0);if(surface!=null)out.printf(Locale.ROOT,"d %.6f%n",surface.opacity(c));}
         }
         try(PrintWriter out=new PrintWriter(file,"UTF-8")){
             out.println("# Barge Boss model: local XYZ, Z up. No bitmap-inferred geometry.");out.println("mtllib "+mtl);int vertex=1;

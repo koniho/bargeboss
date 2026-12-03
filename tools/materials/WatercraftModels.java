@@ -175,16 +175,62 @@ public final class WatercraftModels {
         box(x,y*.973,9.2,2.1,.55,1.3,.1,0x50574f);
     }
     private void slantedStack(){
-        anchor("stack.main","smokestack",-18,0,53.5,-1.3/2.85,0,1,2.25);
+        anchor("stack.main","smokestack",-18,0,53.5,-1.3/3.42,0,1,2.70);
         for(int i=0;i<40;i++){
             double a=i*Math.PI/20,b=(i+1)*Math.PI/20;
-            double[] p={-18+2.85*Math.cos(a),2.85*Math.sin(a),53.5+1.3*Math.cos(a)},q={-18+2.85*Math.cos(b),2.85*Math.sin(b),53.5+1.3*Math.cos(b)};
-            double[] r={-18+2.25*Math.cos(a),2.25*Math.sin(a),53.5+1.3*Math.cos(a)},t={-18+2.25*Math.cos(b),2.25*Math.sin(b),53.5+1.3*Math.cos(b)};
+            double[] p={-18+3.42*Math.cos(a),3.42*Math.sin(a),53.5+1.3*Math.cos(a)},q={-18+3.42*Math.cos(b),3.42*Math.sin(b),53.5+1.3*Math.cos(b)};
+            double[] r={-18+2.70*Math.cos(a),2.70*Math.sin(a),53.5+1.3*Math.cos(a)},t={-18+2.70*Math.cos(b),2.70*Math.sin(b),53.5+1.3*Math.cos(b)};
             face(0x303638,new double[]{p[0],p[1],44.3},new double[]{q[0],q[1],44.3},q,p);
             face(0x747a72,p,q,t,r);
             face(0x10191b,r,t,new double[]{t[0],t[1],44.3},new double[]{r[0],r[1],44.3});
         }
-        vertical(-18,0,44.3,.01,2.25,0x10191b);
+        vertical(-18,0,44.3,.01,2.70,0x10191b);
+    }
+    /** Actual window opening, with a narrow frame ring instead of an opaque backing. */
+    private void glassPane(double x,double y,double z,double w,double h,int axis,int direction){
+        double[][] outer=rectangle(0,0,w+.65,h+.65,.35),inner=rectangle(0,0,w,h,.2);
+        double[][] glass=new double[inner.length][3];
+        for(int i=0;i<inner.length;i++){
+            int j=(i+1)%inner.length;
+            double[][] ring=new double[4][3];double[][] p={outer[i],outer[j],inner[j],inner[i]};
+            for(int k=0;k<4;k++)ring[k]=axis==0?new double[]{x,y+p[k][0],z+p[k][1]}:new double[]{x+p[k][0],y,z+p[k][1]};
+            face(0xcac9ba,ring);
+            glass[i]=axis==0?new double[]{x-direction*.06,y+inner[i][0],z+inner[i][1]}:new double[]{x+inner[i][0],y-direction*.06,z+inner[i][1]};
+        }
+        face(0x52747b,glass);
+    }
+    private void wheelhouse(){
+        pilotTaper=true;
+        box(12,0,32,30,23,3.1,2.5,0xcac9ba);
+        // Open window band: corner uprights, narrow intermediate mullions, upper lintel.
+        for(int side:new int[]{-1,1}){
+            for(double x:new double[]{-2.6,7,17,26.6})box(x,side*11.15,35,1,.5,9.2,.1,0xcac9ba);
+            for(double y:new double[]{-3.75,3.75})box(side<0?-2.7:26.7,y,35,.65,1,9.2,.1,0xcac9ba);
+        }
+        box(12,0,43.9,30,23,1.1,2.5,0xcac9ba);
+        pilotTaper=false;
+        // Solid low-detail fittings visible through the glazing from every heading.
+        box(12,0,35.15,25,18,.3,.3,0x68533e);
+        box(21,0,35.5,5,13,3.1,.7,0x424b47);
+        box(20.6,0,38.6,5.8,14,.55,.3,0x8d7957);
+        for(double y:new double[]{-4,4})box(20,y,39.15,2.5,2.7,.35,.2,0x526e65);
+        vertical(11,0,35.4,2.8,.65,0x747a72);
+        box(11,0,38.1,4.5,4.5,.9,.7,0x79543b);
+        box(8.8,0,38.7,.9,4.7,4.3,.6,0x79543b);
+        tube(new double[]{17,0,37.8},new double[]{18,0,40},.3,0x747a72,8);
+        for(int i=0;i<20;i++){double a=i*Math.PI/10,b=(i+1)*Math.PI/10;
+            tube(new double[]{17.5,1.6*Math.cos(a),40+1.6*Math.sin(a)},new double[]{17.5,1.6*Math.cos(b),40+1.6*Math.sin(b)},.17,0x9d7434,6);
+        }
+        for(int i=0;i<3;i++){double a=i*Math.PI*2/3;tube(new double[]{17.5,0,40},new double[]{17.5,1.6*Math.cos(a),40+1.6*Math.sin(a)},.13,0x747a72,6);}
+        box(3,-6,35.4,5,4,3,.4,0x68533e);
+    }
+    private void wheelhouseRoof(){
+        double[][] lower=rounded(33,26,2.7),upper=rounded(31,24,2.2);
+        double[][] top=new double[upper.length][3];
+        for(int i=0;i<lower.length;i++){int j=(i+1)%lower.length;
+            top[i]=new double[]{12+upper[i][0],upper[i][1],47};
+            face(0xb94929,new double[]{12+lower[i][0],lower[i][1],45},new double[]{12+lower[j][0],lower[j][1],45},new double[]{12+upper[j][0],upper[j][1],47},top[i]);
+        }face(0xb94929,top);
     }
     private void pane(double x,double y,double z,double w,double h,int axis,double direction,int color){
         for(int layer=0;layer<2;layer++){
@@ -217,19 +263,11 @@ public final class WatercraftModels {
                 double x=1+i*13;
                 pane(x,side*13.3,27.15,3.9,3.4,1,side,0x203641);
             }
-            // Window frames and glass share the tapered wall transform.
+            // Three broad panes match the painted wheelhouse rhythm.
             pilotTaper=true;
-            for(int i=0;i<4;i++){
-                double x=1+i*7.2;
-                pane(x,side*11.85,39.7,5.4,8.4,1,side,0x203641);
-            }
-            for(int i=0;i<3;i++){
-                double y=-7+i*7;
-                for(int end:new int[]{-1,1}){
-                    double x=end<0?-3.3:27.3;
-                    pane(x,y,39.7,5.6,8.4,0,end,0x203641);
-                }
-            }
+            for(int i=0;i<3;i++)glassPane(2+i*10,side*11.55,39.5,8.7,8.8,1,side);
+            if(side>0)for(int i=0;i<3;i++)for(int end:new int[]{-1,1})
+                glassPane(end<0?-3.05:27.05,-7.5+i*7.5,39.5,6.2,8.8,0,end);
             pilotTaper=false;
             for(double x:new double[]{-10,23}){
                 box(x,side*13.35,25.1,1.65,.65,2.1,.3,0x9d7339);
@@ -289,6 +327,7 @@ public final class WatercraftModels {
     private void deckRails(int side){
         for(int i=0;i<7;i++){
             double x=-39+i*13,y=side*tugRailY(x);vertical(x,y,9.7,6,.4,0xb4b8aa);
+            vertical(x,y,9.7,.55,.58,0x747a72);
             if(i>0){double px=x-13,py=side*tugRailY(px);
                 tube(new double[]{px,py,15.7},new double[]{x,y,15.7},.4,0xc4c6b7,8);
                 tube(new double[]{px,py,12.9},new double[]{x,y,12.9},.25,0xc4c6b7,6);
@@ -306,7 +345,7 @@ public final class WatercraftModels {
         box(0,0,9.7,detailed?50:53,detailed?26:28,13,2,0x97402d);box(0,0,22.7,detailed?50:53,detailed?26:28,7.8,2,0xc6c6b4);
         box(0,0,30.5,detailed?54:57,detailed?30:32,1.5,2.2,0x9b9d89);
         // Raised wheelhouse, with individually framed windows rather than a dark box band.
-        if(detailed){pilotTaper=true;box(12,0,32,30,23,13,2.5,0xcac9ba);pilotTaper=false;}
+        if(detailed){wheelhouse();}
         else box(12,0,32,32,25,13,3,0xcac9ba);
         partOffsetX=0;
         for(int side:new int[]{-1,1}){
@@ -329,14 +368,15 @@ public final class WatercraftModels {
                 tube(new double[]{-39,side*19.2,12.9},new double[]{39,side*19.2,12.9},.25,0xc4c6b7,6);
             }
             partOffsetX=detailed?TUG_CABIN_FORWARD:0;
-            for(int i=0;i<5;i++)vertical((detailed?-24:-23)+i*12,side*(detailed?14:15.6),32,4.7,.35,0xd1d0bd);
+            for(int i=0;i<5;i++){double x=(detailed?-24:-23)+i*12,y=side*(detailed?14:15.6);vertical(x,y,32,4.7,.35,0xd1d0bd);if(detailed)vertical(x,y,32,.5,.55,0x747a72);}
+            if(detailed)tube(new double[]{-24,side*14,34.3},new double[]{24,side*14,34.3},.25,0xd1d0bd,8);
             tube(new double[]{detailed?-24:-23,side*(detailed?14:15.6),36.7},new double[]{detailed?24:25,side*(detailed?14:15.6),36.7},.35,0xd1d0bd,8);
         }
         partOffsetX=detailed?TUG_CABIN_FORWARD:0;
-        if(detailed)softBox(12,0,45,33,26,2,2.7,0xb94929);
+        if(detailed)wheelhouseRoof();
         else {box(12,0,45,36,29,1.5,3.1,0x9b3725);box(12,0,46.5,34,27,.5,2.6,0xb94929);}
         partOffsetX=detailed?TUG_CABIN_FORWARD:0;
-        vertical(-18,0,9.7,detailed?34.3:41.5,4.3,0x303638);vertical(-18,0,40,3.2,4.34,0xbe6c2d);vertical(-18,0,detailed?43.7:50.4,detailed?.6:1,4.65,0x343939);
+        vertical(-18,0,9.7,detailed?34.3:41.5,detailed?5.16:4.3,0x303638);vertical(-18,0,40,3.2,detailed?5.21:4.34,0xbe6c2d);vertical(-18,0,detailed?43.7:50.4,detailed?.6:1,detailed?5.58:4.65,0x343939);
         if(detailed)slantedStack();else vertical(-18,0,51.4,.25,3.7,0x10191b);
         partOffsetX=0;
         // Stern capstan, spool cheeks and drum.
