@@ -8416,3 +8416,17 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
 - Review photo is MediaStore18701. Phone installation and cold launch verified;
   standard awake scope restores the prior timeout. Main production artwork is
   unchanged; this remains codex/model-vessel-phone.
+
+## 2026-12-03 — approved model vessels merged into main
+
+- User approved the phone-reviewed tug v7 and perspective barge v6. Fast-forwarded
+  main to the checked model-vessel branch; other painted fleet assets remain.
+- Full shared, asset freshness, shoreline pixel and Android/native encoding
+  checks passed in the merged build (`/tmp/merged-model-build.log`). Installed
+  with the existing signing key and verified cold launch. Phone keyguard was
+  showing, so this install does not establish a fresh native visual/performance
+  result. Restored the prior 300000 ms display timeout.
+- Documented decoded all-pose inventories: color 9 MiB per hull; complete tug
+  effects 30 MiB and barge effects 34 MiB. These are not resident measurements.
+  Existing Android texture-cache limits remain 160 MiB; native crowded-scene
+  frame intervals and memory peaks remain to be measured before fleet expansion.

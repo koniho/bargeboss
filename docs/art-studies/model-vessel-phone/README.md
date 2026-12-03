@@ -1,12 +1,14 @@
 # Model vessel phone trial
 
-Branch: `codex/model-vessel-phone`. This is a playable art trial, not promotion of
-the new models to production. Main retains its approved painted artwork.
+Originally reviewed on `codex/model-vessel-phone`; approved by the user and
+merged into `main` on 2026-12-03. The modeled tug and standard barge are now
+the selected runtime artwork. The remaining painted fleet is unchanged.
 
 - Tug: v7, 64 headings, subtle perspective, glazed wheelhouse/interior, tapered
   roof, fitted two-tier rails and wider stepped stack.
 - Barge: v6, shared subtle perspective,64 headings, rounded worn hull and smooth fenders.
-- Shared atlas selection uses192-square color, shadow, glow and lighting PNGs.
+- Shared atlas selection uses 192-square color, 128-square shadow/glow and
+  96-square lighting PNGs.
   Runtime uses shaded sprite renders, not live mesh geometry or a new PBR shader.
   Directional masks use actual model normals; existing native lighting remains.
 - Smoke, mast and two bow work lights use the model's projected registration.
@@ -41,3 +43,9 @@ Bow-light correction: removed always-visible trial lamps. Offline rays use the
 translucent glazing. Each bow lamp is occluded in15 of64 views; both are hidden
 in the stern-on view. The mast remains visible. All64 runtime heading reviews,
 visibility/blend/purity regressions, metadata freshness and Android build pass.
+
+Decoded RGBA memory for all 64 poses: color 9 MiB, shadows 8 MiB,
+four directional lighting masks 9 MiB, and each glow variant 4 MiB.
+Total: tug 30 MiB; barge 34 MiB (two glow variants). These are complete
+asset inventories, not measured resident peaks; GPU copies and cache overhead
+are additional. Runtime loads individual frame textures through bounded caches.

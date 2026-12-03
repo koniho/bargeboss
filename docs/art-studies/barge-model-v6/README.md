@@ -10,7 +10,7 @@ anchor export. Tug and future watercraft inherit it; explicit orthographic
 comparison remains available. The tug's camera and light occlusion are unchanged.
 The older painted fleet is not reprojected or replaced by this authoring change.
 
-This is installed through the isolated model-vessel phone trial. Runtime barge
+Approved after the model-vessel phone trial and merged into main on 2026-12-03. Runtime barge
 color frames remain192 square, with96/128 lighting/effect frames. Existing painted
 cargo is unchanged. Full fleet material acceptance is still separate.
 
