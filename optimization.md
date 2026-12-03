@@ -8189,3 +8189,15 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
 - Installed and cold-launched checked Android build; restored 300000 ms timeout.
   Copied comparison to Pictures/BargeBoss/BargeBoss-barge-painted-proportions-v2.png
   and verified MediaStore entry18684. Opened interactive comparison locally.
+
+## 2026-12-02 — barge color contrast study v3
+
+- Offline palette/light-only update: charcoal hull/rubber, rusty orange coaming,
+  brighter gold trim, stronger paint variation, lower ambient and stronger key.
+- All 64-pose coverage/uniqueness/gutter checks pass. Normal-height, material data,
+  separate shadows and all anchors match v2 byte-for-byte; geometry is unchanged.
+- Reviewed v2/v3/reference comparison. Color separation is stronger; retained as
+  study art. No runtime/native rendering or texture-memory changes.
+- Full checks/Android build passed; installed/cold-launched and restored 300000 ms
+  display timeout. Comparison copied to Pictures/BargeBoss/BargeBoss-barge-contrast-v3.png,
+  verified MediaStore18685. Opened updated preview locally.
