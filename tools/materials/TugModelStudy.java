@@ -41,7 +41,7 @@ public final class TugModelStudy implements BakeWatercraftMaterials.Surface {
     private WatercraftMesh.Anchor tire(double x,double y,double z){WatercraftMesh.Anchor best=null;double d=Double.POSITIVE_INFINITY;for(WatercraftMesh.Anchor a:mesh.anchors)if(a.kind.equals("tire")){double q=(x-a.x)*(x-a.x)+(y-a.y)*(y-a.y)+(z-a.z)*(z-a.z);if(q<d){d=q;best=a;}}if(best==null)throw new IllegalStateException("Missing fender anchors");return best;}
     public void normal(int source,double x,double y,double z,double[] n){
         if(source==0x24292b){WatercraftMesh.Anchor a=tire(x,y,z);double dx=x-a.x,dz=z-a.z,r=Math.sqrt(dx*dx+dz*dz);if(r>1e-8){n[0]=dx-3.8*dx/r;n[1]=y-a.y;n[2]=dz-3.8*dz/r;}}
-        else if(source==0x343b3e&&Math.abs(n[2])<.5){n[0]=Math.abs(x)>29?x-Math.copySign(29,x):0;n[1]=y;n[2]=0;}
+        else if(source==0x343b3e){double hx=Math.abs(x)>29?x-Math.copySign(29,x):0,hy=y,len=Math.sqrt(hx*hx+hy*hy),horizontal=Math.sqrt(n[0]*n[0]+n[1]*n[1]);if(len>1e-8){n[0]=hx/len*horizontal;n[1]=hy/len*horizontal;}}
         else if(source==0x303638&&Math.abs(n[2])<.5&&Math.abs(x+18-WatercraftModels.TUG_CABIN_FORWARD)<4.5&&Math.abs(y)<4.5){n[0]=x+18-WatercraftModels.TUG_CABIN_FORWARD;n[1]=y;n[2]=0;}
     }
     public double occlusion(int source,double x,double y,double z,double[] n){return occlusion.sample(source,x,y,z,n);}
@@ -58,12 +58,12 @@ public final class TugModelStudy implements BakeWatercraftMaterials.Surface {
     }
     public static void main(String[] args)throws Exception{
         boolean proof=args.length>0&&args[0].equals("--proof");int count=proof?4:64;
-        File dir=new File("docs/art-studies/tug-model-v3");dir.mkdirs();
+        File dir=new File("docs/art-studies/tug-model-v4");dir.mkdirs();
         WatercraftModelCatalog.Recipe recipe=WatercraftModelCatalog.load(new File("models/watercraft/hero-tug.properties"));WatercraftMesh mesh=WatercraftModelCatalog.build(recipe);if(args.length>0&&args[0].equals("--registration")){registration(mesh,dir);return;}TugModelStudy surface=new TugModelStudy(mesh,recipe.heightScale);
         double span=100/.78;BufferedImage[] sheets=new BufferedImage[6];for(int i=0;i<6;i++)sheets[i]=new BufferedImage(2048,2048,BufferedImage.TYPE_INT_ARGB);
         BufferedImage shadows=new BufferedImage(1024,2048,BufferedImage.TYPE_INT_ARGB),comparison=new BufferedImage(1024,620,BufferedImage.TYPE_INT_RGB),painted=ImageIO.read(new File("assets/sprites/tug-isometric-v5-32.png"));
-        Graphics2D g=comparison.createGraphics();g.setColor(new Color(0x0c2631));g.fillRect(0,0,1024,620);g.setColor(new Color(0xeadcc4));g.setFont(new Font("SansSerif",Font.PLAIN,18));g.drawString("RIGID CABIN ASSEMBLY / complete base shifted forward",20,30);g.drawString("ACCEPTED PAINTED TUG",20,330);
-        File frames=new File("build/materials/tug-model-v3-frames");frames.mkdirs();Set<Integer> hashes=new HashSet<Integer>();
+        Graphics2D g=comparison.createGraphics();g.setColor(new Color(0x0c2631));g.fillRect(0,0,1024,620);g.setColor(new Color(0xeadcc4));g.setFont(new Font("SansSerif",Font.PLAIN,18));g.drawString("ROUNDED HULL / raised bulwarks and tapered cabin",20,30);g.drawString("ACCEPTED PAINTED TUG",20,330);
+        File frames=new File("build/materials/tug-model-v4-frames");frames.mkdirs();Set<Integer> hashes=new HashSet<Integer>();
         int lightCount=0;for(WatercraftMesh.Anchor a:mesh.anchors)if(a.kind.equals("light"))lightCount++;
         for(int i=0;i<count;i++){
             int h=proof?i*16:i;BufferedImage[] maps=BakeWatercraftMaterials.bake(mesh,h*.5,span,surface);
@@ -75,6 +75,7 @@ public final class TugModelStudy implements BakeWatercraftMaterials.Surface {
             for(int soft=0;soft<2;soft++)shadows.getRaster().setRect(h%8*128,(h/8+soft*8)*128,BargeModelStudy.shadow(maps[0],soft==0?1:3.2).getRaster());
             if(h%16==0){int col=h/16,o=h/2;g.drawImage(lit,col*256,45,null);double size=256*TugArt.SCALE;int x0=(int)Math.round(o%8*painted.getWidth()/8.0),x1=(int)Math.round((o%8+1)*painted.getWidth()/8.0),y0=(int)Math.round(o/8*painted.getHeight()/4.0),y1=(int)Math.round((o/8+1)*painted.getHeight()/4.0);int dx=(int)(col*256+128-TugArt.pivotX(o)*size),dy=(int)(345+184-TugArt.pivotY(o)*size);g.drawImage(painted,dx,dy,dx+(int)size,dy+(int)size,x0,y0,x1,y1,null);}
         }
+        TugProfileReview.write(sheets[3],dir);
         g.dispose();ImageIO.write(comparison,"png",new File(dir,proof?"proof.png":"comparison.png"));
         if(!proof){String[] names={"albedo","normal-height","material","lit","lit-reverse","occlusion"};for(int m=0;m<6;m++)ImageIO.write(sheets[m],"png",new File(dir,names[m]+"-64.png"));ImageIO.write(shadows,"png",new File(dir,"shadows-64.png"));registration(mesh,dir);}
         System.out.println("PASS: "+count+" distinct poses, four-map coverage, crop gutters; "+mesh.faces.size()+" faces; "+mesh.anchors.size()+" stable anchors including "+lightCount+" lights");

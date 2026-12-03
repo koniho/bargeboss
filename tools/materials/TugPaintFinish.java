@@ -34,7 +34,7 @@ final class TugPaintFinish {
         color=scale(color,.90+.16*wash+.03*broad);
         color=mix(color,0x1e2424,.07*fine+.035*coarse);
         if(red||cream||roof){
-            double edge=roof?clamp((Math.max(Math.abs(x-12-WatercraftModels.TUG_CABIN_FORWARD)/17,Math.abs(y)/13.7)-.91)*11):cream?Math.max(clamp((33-z)*.7)*clamp((z-30)*2),clamp((24-z)*.7)):clamp((12-z)*.4);
+            double edge=roof?clamp((Math.max(Math.abs(x-12-WatercraftModels.TUG_CABIN_FORWARD)/15.5,Math.abs(y)/12.2)-.91)*11):cream?Math.max(clamp((33-z)*.7)*clamp((z-30)*2),clamp((24-z)*.7)):clamp((12-z)*.4);
             double grime=(.06+.13*streak)*(.3+.7*edge);
             color=mix(color,cream?0x716352:0x513e32,grime);
             double panel=seam(x+26,red?13:10,.12)*(Math.abs(nz)<.7?1:0);
@@ -42,7 +42,7 @@ final class TugPaintFinish {
             double chip=clamp((coarse-.70)*4)*edge;
             color=mix(color,roof?0xeaaa62:cream?0xb2aa93:0xba7757,chip*.65);
             color=mix(color,0x4c4941,clamp((fine-.965)*25)*edge*.5);
-            if(roof)color=mix(color,0xf6ad68,clamp((Math.max(Math.abs(x-12-WatercraftModels.TUG_CABIN_FORWARD)/17,Math.abs(y)/13.7)-.965)*25)*.35);
+            if(roof)color=mix(color,0xf6ad68,clamp((Math.max(Math.abs(x-12-WatercraftModels.TUG_CABIN_FORWARD)/15.5,Math.abs(y)/12.2)-.965)*25)*.35);
         }
         if(hull){
             color=mix(color,0x8a5b3e,.09*streak+.12*clamp((4-z)/4));

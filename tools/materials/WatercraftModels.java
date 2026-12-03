@@ -5,10 +5,14 @@ public final class WatercraftModels {
     private final WatercraftMesh mesh=new WatercraftMesh();
     private boolean detailed;
     private double partOffsetX;
+    private boolean pilotTaper;
     static final double TUG_CABIN_FORWARD=6;
     private void face(int c,double[]... p){
-        if(partOffsetX==0){mesh.face(p,c);return;}
-        double[][] moved=new double[p.length][3];for(int i=0;i<p.length;i++)moved[i]=new double[]{p[i][0]+partOffsetX,p[i][1],p[i][2]};mesh.face(moved,c);
+        if(partOffsetX==0&&!pilotTaper){mesh.face(p,c);return;}
+        double[][] moved=new double[p.length][3];for(int i=0;i<p.length;i++){
+            double taper=pilotTaper?.82+.18*Math.max(0,Math.min(1,(p[i][2]-32)/13)):1;
+            moved[i]=new double[]{12+(p[i][0]-12)*taper+partOffsetX,p[i][1]*taper,p[i][2]};
+        }mesh.face(moved,c);
     }
     private void anchor(String id,String kind,double x,double y,double z,double nx,double ny,double nz,double radius){
         mesh.anchor(id,kind,x+partOffsetX,y,z,nx,ny,nz,radius);
@@ -41,9 +45,9 @@ public final class WatercraftModels {
             tube(new double[]{x+1,y,z+1.2},new double[]{x+1.1,y,z+1.2},1.03,0xffdd7d,24);
             anchor(id,"light",x+1.1,y,z+1.2,1,0,0,1.03);return;
         }
-        double radius=detailed?1.3:1,height=detailed?2.2:1.7;
+        double radius=detailed?1.8:1,height=detailed?2.6:1.7;
         anchor(id,"light",x,y,z+height/2,0,0,1,radius);
-        vertical(x,y,z-2,2,.6,0x565b53);vertical(x,y,z,height,radius,0xffdd7d);vertical(x,y,z+height,.4,radius+.25,0x9d7339);
+        vertical(x,y,detailed&&z<30?9.7:z-2,detailed&&z<30?z-9.7:2,.6,0x565b53);vertical(x,y,z,height,radius,0xffdd7d);vertical(x,y,z+height,.4,radius+.25,0x9d7339);
         if(detailed){vertical(x,y,z-.25,.25,radius+.25,0x9d7339);for(int i=0;i<4;i++){double a=i*Math.PI/2;vertical(x+Math.cos(a)*radius,y+Math.sin(a)*radius,z,height,.09,0x9d7339);}}
     }
     public static WatercraftMesh detailedTug(){WatercraftModels m=new WatercraftModels();m.detailed=true;m.tugGeometry();m.tugDetails();return m.mesh;}
@@ -206,35 +210,37 @@ public final class WatercraftModels {
             partOffsetX=TUG_CABIN_FORWARD;
             for(int i=0;i<3;i++){
                 double x=-4+i*11;
-                pane(x,side*14.3,15.425,3.45,3.95,1,side,0x71502e);
-                anchor("light.window."+(side<0?"port":"starboard")+"."+i,"light",x,side*14.42,15.425,0,side,0,1.7);
+                pane(x,side*13.3,15.425,3.45,3.95,1,side,0x71502e);
+                anchor("light.window."+(side<0?"port":"starboard")+"."+i,"light",x,side*13.42,15.425,0,side,0,1.7);
             }
             for(int i=0;i<2;i++){
                 double x=1+i*13;
-                pane(x,side*14.3,27.15,3.9,3.4,1,side,0x203641);
+                pane(x,side*13.3,27.15,3.9,3.4,1,side,0x203641);
             }
-            // Rubber seals and cream mullions around the raised pilothouse glazing.
+            // Window frames and glass share the tapered wall transform.
+            pilotTaper=true;
             for(int i=0;i<4;i++){
                 double x=1+i*7.2;
-                pane(x,side*12.85,39.55,5.25,6.8,1,side,0x203641);
+                pane(x,side*11.85,39.7,5.4,8.4,1,side,0x203641);
             }
             for(int i=0;i<3;i++){
                 double y=-7+i*7;
                 for(int end:new int[]{-1,1}){
-                    double x=end<0?-4.3:28.3;
-                    pane(x,y,39.55,5.1,6.8,0,end,0x203641);
+                    double x=end<0?-3.3:27.3;
+                    pane(x,y,39.7,5.6,8.4,0,end,0x203641);
                 }
             }
+            pilotTaper=false;
             for(double x:new double[]{-10,23}){
-                box(x,side*14.35,25.1,1.65,.65,2.1,.3,0x9d7339);
-                box(x,side*14.73,25.45,1.05,.2,1.4,.2,0xffdd7d);
-                anchor("light.cabin."+(side<0?"port":"starboard")+"."+(x<0?"aft":"forward"),"light",x,side*14.83,26.15,0,side,0,.8);
+                box(x,side*13.35,25.1,1.65,.65,2.1,.3,0x9d7339);
+                box(x,side*13.73,25.45,1.05,.2,1.4,.2,0xffdd7d);
+                anchor("light.cabin."+(side<0?"port":"starboard")+"."+(x<0?"aft":"forward"),"light",x,side*13.83,26.15,0,side,0,.8);
             }
-            box(-22,side*14.3,25.4,3,.25,3.5,.15,0x9b9d89);
-            for(int i=0;i<5;i++)box(-22,side*14.5,25.7+i*.55,2.4,.12,.16,.03,0x303638);
-            box(5,side*14.2,10.1,5,.2,9,.25,0x79392e);
-            if(side>0)tube(new double[]{-24,side*15.6,36.7},new double[]{-24,-side*15.6,36.7},.35,0xd1d0bd,8);
-            if(side>0)tube(new double[]{-24,side*15.6,34.3},new double[]{-24,-side*15.6,34.3},.25,0xd1d0bd,8);
+            box(-22,side*13.3,25.4,3,.25,3.5,.15,0x9b9d89);
+            for(int i=0;i<5;i++)box(-22,side*13.5,25.7+i*.55,2.4,.12,.16,.03,0x303638);
+            box(5,side*13.2,10.1,5,.2,9,.25,0x79392e);
+            if(side>0)tube(new double[]{-24,side*(detailed?14.6:15.6),36.7},new double[]{-24,-side*(detailed?14.6:15.6),36.7},.35,0xd1d0bd,8);
+            if(side>0)tube(new double[]{-24,side*14.6,34.3},new double[]{-24,-side*14.6,34.3},.25,0xd1d0bd,8);
             partOffsetX=0;
             mooringBollard("mooring."+(side<0?"port":"starboard")+".stern",-43,side*10,9.7,2.5,1.15);
             mooringBollard("mooring."+(side<0?"port":"starboard")+".bow",39,side*7,9.7,2,1.1);
@@ -263,33 +269,40 @@ public final class WatercraftModels {
             tube(new double[]{-37+2.45*Math.cos(a),y,15+2.45*Math.sin(a)},new double[]{-37+2.45*Math.cos(b),y,15+2.45*Math.sin(b)},.22,0x9c896c,6);
         }
     }
+    private void roundedTugHull(double[][] hull){
+        double[] z={-2,0,1,3,5.5,8.5,10.5,12.2,13.3};
+        double[] scale={.89,.95,.97,.993,1,.998,.992,.986,.98};
+        for(int k=0;k<z.length-1;k++)for(int i=0;i<64;i++){
+            int j=(i+1)%64;
+            face(k<2?0x693723:0x343b3e,new double[]{hull[i][0]*scale[k],hull[i][1]*scale[k],z[k]},new double[]{hull[j][0]*scale[k],hull[j][1]*scale[k],z[k]},new double[]{hull[j][0]*scale[k+1],hull[j][1]*scale[k+1],z[k+1]},new double[]{hull[i][0]*scale[k+1],hull[i][1]*scale[k+1],z[k+1]});
+        }
+        for(int i=0;i<64;i++){
+            int j=(i+1)%64;
+            face(0x303f43,new double[]{hull[j][0]*.945,hull[j][1]*.945,9.7},new double[]{hull[i][0]*.945,hull[i][1]*.945,9.7},new double[]{hull[i][0]*.945,hull[i][1]*.945,13.3},new double[]{hull[j][0]*.945,hull[j][1]*.945,13.3});
+            face(0xc27c36,new double[]{hull[i][0]*.98,hull[i][1]*.98,13.3},new double[]{hull[j][0]*.98,hull[j][1]*.98,13.3},new double[]{hull[j][0]*.945,hull[j][1]*.945,13.3},new double[]{hull[i][0]*.945,hull[i][1]*.945,13.3});
+        }
+    }
     private void tugGeometry(){
         double[][] hull=new double[64][2];for(int i=0;i<64;i++){double a=i*Math.PI/32;hull[i]=new double[]{Math.copySign(29,Math.cos(a))+21*Math.cos(a),20.5*Math.sin(a)};}
-        prism(hull,-2,1,0x693723);prism(hull,1,8.5,0x343b3e);prism(hull,8.5,9.3,0xc27c36);
-        double[][] deck=new double[64][2];for(int i=0;i<64;i++)deck[i]=new double[]{hull[i][0]*.975,hull[i][1]*.975};prism(deck,9.3,9.7,0x745040);
+        if(detailed)roundedTugHull(hull);
+        else {prism(hull,-2,1,0x693723);prism(hull,1,8.5,0x343b3e);prism(hull,8.5,9.3,0xc27c36);}
+        double[][] deck=new double[64][2];for(int i=0;i<64;i++)deck[i]=new double[]{hull[i][0]*(detailed?.945:.975),hull[i][1]*(detailed?.945:.975)};prism(deck,9.3,9.7,0x745040);
         if(detailed)for(int i=0;i<64;i++){int j=(i+1)%64;tube(new double[]{hull[i][0],hull[i][1],4.3},new double[]{hull[j][0],hull[j][1],4.3},.48,0x343939,8);}
-        for(int i=0;i<64;i++){int j=(i+1)%64;tube(new double[]{hull[i][0],hull[i][1],8.7},new double[]{hull[j][0],hull[j][1],8.7},.48,0xd6a24c,6);}
+        for(int i=0;i<64;i++){int j=(i+1)%64;double scale=detailed?.98:1,z=detailed?13.3:8.7;tube(new double[]{hull[i][0]*scale,hull[i][1]*scale,z},new double[]{hull[j][0]*scale,hull[j][1]*scale,z},.48,0xd6a24c,8);}
         partOffsetX=detailed?TUG_CABIN_FORWARD:0;
-        box(0,0,9.7,53,28,13,2,0x97402d);box(0,0,22.7,53,28,7.8,2,0xc6c6b4);
-        box(0,0,30.5,57,32,1.5,2.2,0x9b9d89);
+        box(0,0,9.7,detailed?50:53,detailed?26:28,13,2,0x97402d);box(0,0,22.7,detailed?50:53,detailed?26:28,7.8,2,0xc6c6b4);
+        box(0,0,30.5,detailed?54:57,detailed?30:32,1.5,2.2,0x9b9d89);
         // Raised wheelhouse, with individually framed windows rather than a dark box band.
-        if(detailed){
-            // Narrow pedestal flares into the wider glazed wheelhouse, as in the painted tug.
-            double[][] bottom=rounded(27.5,20.5,2.5),top=rounded(32,25,3);
-            for(int i=0;i<bottom.length;i++){
-                int j=(i+1)%bottom.length;
-                face(0xcac9ba,new double[]{12+bottom[i][0],bottom[i][1],32},new double[]{12+bottom[j][0],bottom[j][1],32},new double[]{12+top[j][0],top[j][1],36},new double[]{12+top[i][0],top[i][1],36});
-            }
-            box(12,0,36,32,25,9,3,0xcac9ba);
-        }else box(12,0,32,32,25,13,3,0xcac9ba);
+        if(detailed){pilotTaper=true;box(12,0,32,30,23,13,2.5,0xcac9ba);pilotTaper=false;}
+        else box(12,0,32,32,25,13,3,0xcac9ba);
         partOffsetX=0;
         for(int side:new int[]{-1,1}){
             partOffsetX=detailed?TUG_CABIN_FORWARD:0;
             if(!detailed)for(int i=0;i<4;i++)box(1+i*7.2,side*12.55,36,5.6,.55,7.1,.2,0x203641);
             if(!detailed)for(int i=0;i<3;i++)box(side<0?28.05:-4.05,-7+i*7,36,.5,5.2,7.1,.2,0x203641);
-            box(-17,side*14.12,12.2,6.1,.4,10.3,.4,0x79392e);
-            box(-17,side*14.4,18.6,3.8,.25,3,.4,0x263d43);
-            vertical(-17,side*14.7,15.8,.65,.3,0xd1b06a);
+            box(-17,side*(detailed?13.12:14.12),12.2,6.1,.4,10.3,.4,0x79392e);
+            box(-17,side*(detailed?13.4:14.4),18.6,3.8,.25,3,.4,0x263d43);
+            vertical(-17,side*(detailed?13.7:14.7),15.8,.65,.3,0xd1b06a);
             if(!detailed)for(int i=0;i<3;i++){
                 double x=-4+i*10;tube(new double[]{x,side*14.1,17},new double[]{x,side*14.45,17},1.9,0xbda785,20);
                 tube(new double[]{x,side*14.46,17},new double[]{x,side*14.6,17},1.35,0x253a41,20);
@@ -300,11 +313,11 @@ public final class WatercraftModels {
             tube(new double[]{-39,side*19.2,15.7},new double[]{39,side*19.2,15.7},.4,0xc4c6b7,8);
             tube(new double[]{-39,side*19.2,12.9},new double[]{39,side*19.2,12.9},.25,0xc4c6b7,6);
             partOffsetX=detailed?TUG_CABIN_FORWARD:0;
-            for(int i=0;i<5;i++)vertical(-23+i*12,side*15.6,32,4.7,.35,0xd1d0bd);
-            tube(new double[]{-23,side*15.6,36.7},new double[]{25,side*15.6,36.7},.35,0xd1d0bd,8);
+            for(int i=0;i<5;i++)vertical(-23+i*12,side*(detailed?14.6:15.6),32,4.7,.35,0xd1d0bd);
+            tube(new double[]{-23,side*(detailed?14.6:15.6),36.7},new double[]{25,side*(detailed?14.6:15.6),36.7},.35,0xd1d0bd,8);
         }
         partOffsetX=detailed?TUG_CABIN_FORWARD:0;
-        if(detailed)softBox(12,0,45,36,29,2,3.1,0xb94929);
+        if(detailed)softBox(12,0,45,33,26,2,2.7,0xb94929);
         else {box(12,0,45,36,29,1.5,3.1,0x9b3725);box(12,0,46.5,34,27,.5,2.6,0xb94929);}
         partOffsetX=detailed?TUG_CABIN_FORWARD:0;
         vertical(-18,0,9.7,detailed?34.3:41.5,4.3,0x303638);vertical(-18,0,40,3.2,4.34,0xbe6c2d);vertical(-18,0,detailed?43.7:50.4,detailed?.6:1,4.65,0x343939);
@@ -318,7 +331,7 @@ public final class WatercraftModels {
         vertical(17,5,47,13,.2,0x747a72);vertical(21,-5,47,9,.2,0x747a72);
         light("light.mast",7,0,64);
         partOffsetX=0;
-        light("light.bow.port",38,-14,15);light("light.bow.starboard",38,14,15);light("light.stern",-42,0,16);
+        light("light.bow.port",38,-14,detailed?18:15);light("light.bow.starboard",38,14,detailed?18:15);light("light.stern",-42,0,detailed?19:16);
         partOffsetX=detailed?TUG_CABIN_FORWARD:0;light("light.roof.work",25,0,47.2);partOffsetX=0;
         for(int side:new int[]{-1,1}){if(detailed){
             box(49.6,side*10,1.5,5.2,7.2,12,1,0x2b3234);

@@ -37,7 +37,9 @@ public final class WatercraftCatalogCheck {
         for(WatercraftMesh.Anchor a:tug.anchors)if(a.kind.equals("light")||a.kind.equals("mooring")||a.id.equals("stack.main")){
             String[] row=previous.get(a.id);require(row!=null,"Lost fixture identity "+a.id);
             double forward=a.id.equals("stack.main")||a.id.equals("light.mast")||a.id.equals("light.roof.work")||a.id.startsWith("light.cabin.")||a.id.startsWith("light.window.")?WatercraftModels.TUG_CABIN_FORWARD:0;
-            require(Math.abs(a.x-Double.parseDouble(row[3])-forward)<1e-6&&Math.abs(a.y-Double.parseDouble(row[4]))<1e-6&&Math.abs(a.z-Double.parseDouble(row[5]))<1e-6,"Fixture registration drift "+a.id);
+            double raised=a.id.equals("light.mast")?.24:a.id.equals("light.bow.port")||a.id.equals("light.bow.starboard")||a.id.equals("light.stern")?3.84:0;
+            double inward=a.id.startsWith("light.cabin.")||a.id.startsWith("light.window.")?-Math.signum(a.y):0;
+            require(Math.abs(a.x-Double.parseDouble(row[3])-forward)<1e-6&&Math.abs(a.y-Double.parseDouble(row[4])-inward)<1e-6&&Math.abs(a.z-Double.parseDouble(row[5])-raised)<1e-6,"Fixture registration drift "+a.id);
         }
         int lights=0,tires=0,cleats=0;for(WatercraftMesh.Anchor a:tug.anchors){if(a.kind.equals("light"))lights++;if(a.kind.equals("tire"))tires++;if(a.kind.equals("mooring"))cleats++;}
         require(lights==15&&tires==10&&cleats==4,"Tug fixture inventory");

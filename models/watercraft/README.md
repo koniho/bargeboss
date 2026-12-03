@@ -6,7 +6,7 @@ Recipes here describe the standard barge, double-length barge and hero tug.
 The OBJ/MTL files are portable editable geometry snapshots (Z up, flat palette,
 no texture UVs). Java authoring sources plus the tracked study textures reproduce
 the painted material bake. The tug snapshot is at
-`docs/art-studies/tug-model-v3/model.obj`.
+`docs/art-studies/tug-model-v4/model.obj`.
 
 Barges support length 77.5–232.5 and beam 35–55. The central hold stretches;
 end caps translate. Tires and selected fittings retain their size and count.

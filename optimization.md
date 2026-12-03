@@ -8306,3 +8306,26 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   2752 anchor records. Reviewed the full shaded turn and cardinal comparison.
   Shared checks/build pass; installed and cold-launched checked APK, restored
   300000 ms display timeout. Photos comparison verified as MediaStore18693.
+
+## 2026-12-02 — hero tug raised bulwarks and profile matching v4
+
+- Added a hollow raised rim (deck Z9.7, rim Z13.3), dark inner walls, orange cap
+  and nine-ring rounded hull section. Taper now applies to the complete bridge
+  walls and glazing. Matched side-heading review led to modestly narrower cabin
+  and roof dimensions, larger windows and larger primary lanterns on full stems.
+- Geometry and registration stay coupled: all43 IDs retained; deck lamp centers
+  rise with their new posts, mast lamp center follows its increased height, and
+  cabin/window lamps move inward with their narrower walls. Cleats/tow/fenders
+  and whole-cabin forward placement stay fixed. New model has12394 faces.
+- All64 unique poses, material coverage/gutters,2752 heading registrations and
+  128 separate contact/cast mask gutters pass. Reviewed cardinal views, full atlas
+  and both side headings at identical hull scale against v3 and painted v5.
+  No native textures, runtime cache sizes or production artwork changed.
+- First app build hit MontroseJobsTest's police impound assertion in concurrent
+  gameplay edits. Left those untouched and built committed3d40e323 in an isolated
+  temporary checkout with the existing debug key. Those shared checks/build pass;
+  APK installed and launched, display timeout restored300000ms. Concurrent edits
+  subsequently left this checkout. Model-source/material checks ran on v4 here.
+- Phone comparisons registered as MediaStore18694/18695. Native material pipeline
+  and final art acceptance remain unvalidated. Long reference tug is separate on
+  codex/long-reference-tug in /private/tmp/bargeboss-long-reference-tug.
