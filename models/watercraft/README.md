@@ -45,3 +45,14 @@ surfaces across standard, long and wide barge recipes and the tug. It also check
 all 2,752 tug heading records, opposite-heading symmetry and frame bounds.
 The tug exporter refreshes `anchors.js` alongside CSVs so the preview overlay
 uses the same model registration, with no hand-maintained screen positions.
+
+## Separate long harbor tug
+
+`long-harbor-tug.properties` selects the fixed 145x40 photo-reference model
+through `WatercraftModelCatalog`. It is 45% longer than the hero at the same
+world conversion (.55). Source: `LongHarborTugModels.java`; material exporter:
+`LongHarborTugStudy.java`; independent fixture checks: `LongHarborTugCheck.java`.
+See `docs/art-studies/long-harbor-tug-v1/README.md` for rebuild and acceptance
+status. This is an offline authoring family; it is not a gameplay actor or a
+replacement for the hero tug. Runtime VehicleCatalog integration requires art
+and native validation first.
