@@ -58,12 +58,12 @@ public final class TugModelStudy implements BakeWatercraftMaterials.Surface {
     }
     public static void main(String[] args)throws Exception{
         boolean proof=args.length>0&&args[0].equals("--proof");int count=proof?4:64;
-        File dir=new File("docs/art-studies/tug-model-v4");dir.mkdirs();
+        File dir=new File("docs/art-studies/tug-model-v5");dir.mkdirs();
         WatercraftModelCatalog.Recipe recipe=WatercraftModelCatalog.load(new File("models/watercraft/hero-tug.properties"));WatercraftMesh mesh=WatercraftModelCatalog.build(recipe);if(args.length>0&&args[0].equals("--registration")){registration(mesh,dir);return;}TugModelStudy surface=new TugModelStudy(mesh,recipe.heightScale);
         double span=100/.78;BufferedImage[] sheets=new BufferedImage[6];for(int i=0;i<6;i++)sheets[i]=new BufferedImage(2048,2048,BufferedImage.TYPE_INT_ARGB);
         BufferedImage shadows=new BufferedImage(1024,2048,BufferedImage.TYPE_INT_ARGB),comparison=new BufferedImage(1024,620,BufferedImage.TYPE_INT_RGB),painted=ImageIO.read(new File("assets/sprites/tug-isometric-v5-32.png"));
-        Graphics2D g=comparison.createGraphics();g.setColor(new Color(0x0c2631));g.fillRect(0,0,1024,620);g.setColor(new Color(0xeadcc4));g.setFont(new Font("SansSerif",Font.PLAIN,18));g.drawString("ROUNDED HULL / raised bulwarks and tapered cabin",20,30);g.drawString("ACCEPTED PAINTED TUG",20,330);
-        File frames=new File("build/materials/tug-model-v4-frames");frames.mkdirs();Set<Integer> hashes=new HashSet<Integer>();
+        Graphics2D g=comparison.createGraphics();g.setColor(new Color(0x0c2631));g.fillRect(0,0,1024,620);g.setColor(new Color(0xeadcc4));g.setFont(new Font("SansSerif",Font.PLAIN,18));g.drawString("FITTED RAILS / posts follow the rounded deck",20,30);g.drawString("ACCEPTED PAINTED TUG",20,330);
+        File frames=new File("build/materials/tug-model-v5-frames");frames.mkdirs();Set<Integer> hashes=new HashSet<Integer>();
         int lightCount=0;for(WatercraftMesh.Anchor a:mesh.anchors)if(a.kind.equals("light"))lightCount++;
         for(int i=0;i<count;i++){
             int h=proof?i*16:i;BufferedImage[] maps=BakeWatercraftMaterials.bake(mesh,h*.5,span,surface);

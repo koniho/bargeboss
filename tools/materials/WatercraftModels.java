@@ -239,8 +239,8 @@ public final class WatercraftModels {
             box(-22,side*13.3,25.4,3,.25,3.5,.15,0x9b9d89);
             for(int i=0;i<5;i++)box(-22,side*13.5,25.7+i*.55,2.4,.12,.16,.03,0x303638);
             box(5,side*13.2,10.1,5,.2,9,.25,0x79392e);
-            if(side>0)tube(new double[]{-24,side*(detailed?14.6:15.6),36.7},new double[]{-24,-side*(detailed?14.6:15.6),36.7},.35,0xd1d0bd,8);
-            if(side>0)tube(new double[]{-24,side*14.6,34.3},new double[]{-24,-side*14.6,34.3},.25,0xd1d0bd,8);
+            if(side>0)tube(new double[]{-24,side*(detailed?14:15.6),36.7},new double[]{-24,-side*(detailed?14:15.6),36.7},.35,0xd1d0bd,8);
+            if(side>0)tube(new double[]{-24,side*(detailed?14:14.6),34.3},new double[]{-24,-side*(detailed?14:14.6),34.3},.25,0xd1d0bd,8);
             partOffsetX=0;
             mooringBollard("mooring."+(side<0?"port":"starboard")+".stern",-43,side*10,9.7,2.5,1.15);
             mooringBollard("mooring."+(side<0?"port":"starboard")+".bow",39,side*7,9.7,2,1.1);
@@ -282,6 +282,19 @@ public final class WatercraftModels {
             face(0xc27c36,new double[]{hull[i][0]*.98,hull[i][1]*.98,13.3},new double[]{hull[j][0]*.98,hull[j][1]*.98,13.3},new double[]{hull[j][0]*.945,hull[j][1]*.945,13.3},new double[]{hull[i][0]*.945,hull[i][1]*.945,13.3});
         }
     }
+    static double tugRailY(double x){
+        double cap=Math.max(0,Math.abs(x)/.945-29)/21;
+        return Math.min(18.4,.945*20.5*Math.sqrt(Math.max(0,1-cap*cap))-.7);
+    }
+    private void deckRails(int side){
+        for(int i=0;i<7;i++){
+            double x=-39+i*13,y=side*tugRailY(x);vertical(x,y,9.7,6,.4,0xb4b8aa);
+            if(i>0){double px=x-13,py=side*tugRailY(px);
+                tube(new double[]{px,py,15.7},new double[]{x,y,15.7},.4,0xc4c6b7,8);
+                tube(new double[]{px,py,12.9},new double[]{x,y,12.9},.25,0xc4c6b7,6);
+            }
+        }
+    }
     private void tugGeometry(){
         double[][] hull=new double[64][2];for(int i=0;i<64;i++){double a=i*Math.PI/32;hull[i]=new double[]{Math.copySign(29,Math.cos(a))+21*Math.cos(a),20.5*Math.sin(a)};}
         if(detailed)roundedTugHull(hull);
@@ -309,12 +322,15 @@ public final class WatercraftModels {
             }
             partOffsetX=0;
             for(int i=0;i<5;i++){if(detailed)tugFender("tire."+(side<0?"port":"starboard")+"."+i,-34+i*17,side*21.5);else tire(-34+i*17,side*21.2,4.7);}
-            for(int i=0;i<7;i++)vertical(-39+i*13,side*19.2,9.7,6,.4,0xb4b8aa);
-            tube(new double[]{-39,side*19.2,15.7},new double[]{39,side*19.2,15.7},.4,0xc4c6b7,8);
-            tube(new double[]{-39,side*19.2,12.9},new double[]{39,side*19.2,12.9},.25,0xc4c6b7,6);
+            if(detailed)deckRails(side);
+            else{
+                for(int i=0;i<7;i++)vertical(-39+i*13,side*19.2,9.7,6,.4,0xb4b8aa);
+                tube(new double[]{-39,side*19.2,15.7},new double[]{39,side*19.2,15.7},.4,0xc4c6b7,8);
+                tube(new double[]{-39,side*19.2,12.9},new double[]{39,side*19.2,12.9},.25,0xc4c6b7,6);
+            }
             partOffsetX=detailed?TUG_CABIN_FORWARD:0;
-            for(int i=0;i<5;i++)vertical(-23+i*12,side*(detailed?14.6:15.6),32,4.7,.35,0xd1d0bd);
-            tube(new double[]{-23,side*(detailed?14.6:15.6),36.7},new double[]{25,side*(detailed?14.6:15.6),36.7},.35,0xd1d0bd,8);
+            for(int i=0;i<5;i++)vertical((detailed?-24:-23)+i*12,side*(detailed?14:15.6),32,4.7,.35,0xd1d0bd);
+            tube(new double[]{detailed?-24:-23,side*(detailed?14:15.6),36.7},new double[]{detailed?24:25,side*(detailed?14:15.6),36.7},.35,0xd1d0bd,8);
         }
         partOffsetX=detailed?TUG_CABIN_FORWARD:0;
         if(detailed)softBox(12,0,45,33,26,2,2.7,0xb94929);

@@ -8329,3 +8329,17 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
 - Phone comparisons registered as MediaStore18694/18695. Native material pipeline
   and final art acceptance remain unvalidated. Long reference tug is separate on
   codex/long-reference-tug in /private/tmp/bargeboss-long-reference-tug.
+
+## 2026-12-02 — hero tug railing containment v5
+
+- Offline model only: lower rail segments follow the rounded deck with an inset;
+  upper posts/bars fit the beveled platform and rear returns meet their posts.
+  Added a containment regression covering all 3400 rail vertices, including
+  tube thickness. Model has 12554 faces; no runtime cache or artwork changes.
+- Material checks, 64 distinct poses/four-map coverage/gutters, 128 shadow mask
+  gutters and preview controls pass. All 2752 projected anchor records remain
+  byte-identical to v4. Reviewed the corrected cardinal comparison.
+- Shared Android build passed, APK installed and cold-launched on the phone;
+  display timeout restored to 300000 ms. Comparison registered as MediaStore
+  18698 and local preview opened. Native model lighting/performance acceptance
+  remains pending because this study is not installed as gameplay artwork.
