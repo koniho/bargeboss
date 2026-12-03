@@ -17,6 +17,7 @@ public final class BakeWatercraftMaterials {
     static final class Frame {
         final int[][] pixels={new int[SIZE*SIZE],new int[SIZE*SIZE],new int[SIZE*SIZE],new int[SIZE*SIZE]};
         final double[] depth=new double[SIZE*SIZE];
+        double[][] aoSamples;int[] aoSource;
         Frame(){Arrays.fill(depth,Double.NEGATIVE_INFINITY);}
     }
     static int clamp(double v){return Math.max(0,Math.min(255,(int)StrictMath.round(v)));}
@@ -34,6 +35,7 @@ public final class BakeWatercraftMaterials {
     interface Surface {
         int color(int source,double x,double y,double z,double nx,double ny,double nz);
         double roughness(int source);
+        default double emission(int source){return 0;}
         default void normal(int source,double x,double y,double z,double[] n) {}
         default double occlusion(int source,double x,double y,double z,double[] n){return 1;}
 
@@ -87,8 +89,15 @@ public final class BakeWatercraftMaterials {
                 double sn=StrictMath.sqrt(smooth[0]*smooth[0]+smooth[1]*smooth[1]+smooth[2]*smooth[2]);
                 if(!Double.isFinite(sn)||sn<1e-8)throw new IllegalArgumentException("Invalid authored normal");
                 for(int k=0;k<3;k++)smooth[k]/=sn;
-                ao=surface.occlusion(color,px,py,pz,smooth);
-                if(!Double.isFinite(ao)||ao<0||ao>1)throw new IllegalArgumentException("Invalid occlusion");
+                // Defer expensive ray queries until the depth buffer has its final surface.
+                if(f.aoSamples!=null){
+                    f.aoSamples[0][at]=px;f.aoSamples[1][at]=py;f.aoSamples[2][at]=pz;
+                    for(int k=0;k<3;k++)f.aoSamples[k+3][at]=smooth[k];
+                    f.aoSource[at]=color;
+                }else{
+                    ao=surface.occlusion(color,px,py,pz,smooth);
+                    if(!Double.isFinite(ao)||ao<0||ao>1)throw new IllegalArgumentException("Invalid occlusion");
+                }
                 double ax=smooth[0]*ca-smooth[1]*sa,ay=smooth[0]*sa+smooth[1]*ca,az=smooth[2];
                 double wx=(ax-ay)*Q,wy=(ax+ay)*Q,denom=StrictMath.abs(wx)+StrictMath.abs(wy)+StrictMath.abs(az);
                 double ex=wx/denom,ey=wy/denom;
@@ -98,14 +107,24 @@ public final class BakeWatercraftMaterials {
             f.pixels[0][at]=0xff000000|(r<<16)|(g<<8)|bb;
             f.pixels[1][at]=pixelNormal|clamp((pz-MIN_HEIGHT)*255/HEIGHT_RANGE);
             int ambient=clamp(ao*255);f.pixels[3][at]=0xff000000|ambient<<16|ambient<<8|ambient;
-            f.pixels[2][at]=0xff000000|(clamp(roughness*255)<<16)|(emission?0xff00:0);
+            f.pixels[2][at]=0xff000000|(clamp(roughness*255)<<16)|(surface==null?(emission?0xff00:0):(clamp(surface.emission(color)*255)<<8));
         }
     }
     static BufferedImage[] bake(WatercraftMesh mesh,double heading,double span){
         return bake(mesh,heading,span,null);
     }
     static BufferedImage[] bake(WatercraftMesh mesh,double heading,double span,Surface surface){
-        Frame f=new Frame();for(WatercraftMesh.Face face:mesh.faces)for(int i=1;i<face.xyz.length-1;i++)triangle(f,new double[][]{face.xyz[0],face.xyz[i],face.xyz[i+1]},face.color,heading,span,surface);
+        Frame f=new Frame();if(surface!=null){f.aoSamples=new double[6][SIZE*SIZE];f.aoSource=new int[SIZE*SIZE];}
+        for(WatercraftMesh.Face face:mesh.faces)for(int i=1;i<face.xyz.length-1;i++)triangle(f,new double[][]{face.xyz[0],face.xyz[i],face.xyz[i+1]},face.color,heading,span,surface);
+        if(surface!=null){
+            double[] n=new double[3];
+            for(int at=0;at<SIZE*SIZE;at++)if(f.pixels[0][at]!=0){
+                for(int k=0;k<3;k++)n[k]=f.aoSamples[k+3][at];
+                double ao=surface.occlusion(f.aoSource[at],f.aoSamples[0][at],f.aoSamples[1][at],f.aoSamples[2][at],n);
+                if(!Double.isFinite(ao)||ao<0||ao>1)throw new IllegalArgumentException("Invalid occlusion");
+                int ambient=clamp(ao*255);f.pixels[3][at]=0xff000000|ambient<<16|ambient<<8|ambient;
+            }
+        }
         BufferedImage[] out=new BufferedImage[surface==null?3:4];
         for(int i=0;i<out.length;i++)out[i]=new BufferedImage(CELL,CELL,BufferedImage.TYPE_INT_ARGB);
         for(int y=0;y<CELL;y++)for(int x=0;x<CELL;x++)for(int map=0;map<out.length;map++){

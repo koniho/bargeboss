@@ -37,7 +37,7 @@ final class WatercraftOcclusion {
     WatercraftOcclusion(WatercraftMesh mesh){ArrayList<Triangle> ts=new ArrayList<Triangle>();for(WatercraftMesh.Face f:mesh.faces)for(int i=1;i<f.xyz.length-1;i++)ts.add(new Triangle(f.xyz[0],f.xyz[i],f.xyz[i+1]));triangles=ts.toArray(new Triangle[0]);root=new Node(triangles,0,triangles.length);}
     double sample(int source,double x,double y,double z,double[] n){
         // Quantized object-space reuse, bounded and confined to offline export.
-        long key=(Math.round(x*6)+512)&1023;key=key<<9|((Math.round(y*6)+256)&511);key=key<<8|((Math.round(z*6)+64)&255);
+        long key=(Math.round(x*6)+1024)&2047;key=key<<10|((Math.round(y*6)+512)&1023);key=key<<10|((Math.round(z*6)+128)&1023);
         for(int k=0;k<3;k++)key=key<<5|((Math.round(n[k]*12)+16)&31);
         key=key*31+source;
         Double cached=cache.get(key);if(cached!=null)return cached;
@@ -57,7 +57,10 @@ final class WatercraftOcclusion {
         WatercraftMesh m=new WatercraftMesh();m.face(new double[][]{{-20,-20,0},{20,-20,0},{20,20,0},{-20,20,0}},0);
         double open=new WatercraftOcclusion(m).uncached(0,0,0,new double[]{0,0,1});
         m.face(new double[][]{{-20,-20,2},{20,-20,2},{20,20,2},{-20,20,2}},0);
-        double covered=new WatercraftOcclusion(m).uncached(0,0,0,new double[]{0,0,1});
+        WatercraftOcclusion bounded=new WatercraftOcclusion(m);
+        double covered=bounded.sample(0,0,0,0,new double[]{0,0,1});
+        double elevated=bounded.sample(0,0,0,256.0/6,new double[]{0,0,1});
+        if(elevated!=1)throw new AssertionError("Tall fixture AO cache alias");
         if(open!=1||covered>.15)throw new AssertionError("AO plane/occluder response "+open+" / "+covered);
         System.out.println("Geometry AO: open plane="+open+", overhead occluder="+covered+"; deterministic 48-ray hemisphere");
     }

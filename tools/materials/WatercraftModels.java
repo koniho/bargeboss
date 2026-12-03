@@ -3,6 +3,7 @@ package com.bargeboss.game;
 /** Authored material meshes. Dimensions use the same 100-unit tug datum as the pose guide. */
 public final class WatercraftModels {
     private final WatercraftMesh mesh=new WatercraftMesh();
+    private boolean detailed;
     private void face(int c,double[]... p){mesh.face(p,c);}
     private void prism(double[][] outline,double z,double top,int c){
         double[][] roof=new double[outline.length][3];
@@ -25,7 +26,19 @@ public final class WatercraftModels {
         }
         tube(new double[]{x,y,9.7},new double[]{x,y,z+2},.22,0x69594b,6);
     }
-    private void light(double x,double y,double z){vertical(x,y,z-2,2,.6,0x565b53);vertical(x,y,z,1.7,1,0xffdd7d);vertical(x,y,z+1.7,.4,1.25,0x9d7339);}
+    private void light(String id,double x,double y,double z){
+        if(detailed&&id.equals("light.roof.work")){
+            box(x,y,z,1.5,2,.7,.2,0x9d7339);
+            tube(new double[]{x-.7,y,z+1.2},new double[]{x+1,y,z+1.2},1.2,0x626450,24);
+            tube(new double[]{x+1,y,z+1.2},new double[]{x+1.1,y,z+1.2},1.03,0xffdd7d,24);
+            mesh.anchor(id,"light",x+1.1,y,z+1.2,1,0,0,1.03);return;
+        }
+        double radius=detailed?1.3:1,height=detailed?2.2:1.7;
+        mesh.anchor(id,"light",x,y,z+height/2,0,0,1,radius);
+        vertical(x,y,z-2,2,.6,0x565b53);vertical(x,y,z,height,radius,0xffdd7d);vertical(x,y,z+height,.4,radius+.25,0x9d7339);
+        if(detailed){vertical(x,y,z-.25,.25,radius+.25,0x9d7339);for(int i=0;i<4;i++){double a=i*Math.PI/2;vertical(x+Math.cos(a)*radius,y+Math.sin(a)*radius,z,height,.09,0x9d7339);}}
+    }
+    public static WatercraftMesh detailedTug(){WatercraftModels m=new WatercraftModels();m.detailed=true;m.tugGeometry();m.tugDetails();return m.mesh;}
     public static WatercraftMesh tug(){WatercraftModels m=new WatercraftModels();m.tugGeometry();return m.mesh;}
     private double[][] rounded(double l,double w,double r){
         double[][] p=new double[32][2];for(int corner=0;corner<4;corner++)for(int j=0;j<8;j++){
@@ -124,43 +137,155 @@ public final class WatercraftModels {
             }
             result.face(v,face.color);
         }
+        BargePoseGuide.materialAnchors((id,kind,x,y,z,nx,ny,nz,radius)->{
+            if(id.startsWith("mooring.")){x-=Math.copySign(.2,x);y+=Math.copySign(.8,y);z+=4.8;}
+            if(id.equals("tow.stern"))x-=1.5;
+            if(id.contains("tire.")){
+                radius=id.startsWith("contact.")?1.61:5.25;
+                if(id.startsWith("contact.")){if(id.contains("stern"))x=-39+(x+39)*2.3;else y=Math.copySign(18,y)+(y-Math.copySign(18,y))*2.3;}
+                z=5.5;
+            }else z*=BARGE_HEIGHT_SCALE;
+            result.anchor(id,kind,x,y,z,nx,ny,nz,radius);
+        });
+        for(int side:new int[]{-1,1})for(int end:new int[]{-1,1})result.anchor("hardware.deck."+(side<0?"port":"starboard")+"."+(end<0?"stern":"bow"),"decorative",end*18,side*16.3,7.61*BARGE_HEIGHT_SCALE,0,0,1,.85);
         return result;
+    }
+    private void tugFender(String id,double x,double y){
+        mesh.anchor(id,"tire",x,y,5.6,0,Math.signum(y),0,5.35);
+        mesh.anchor("contact."+id,"contact",x,y+Math.copySign(1.55,y),5.6,0,Math.signum(y),0,1.55);
+        for(int i=0;i<40;i++)for(int j=0;j<16;j++){
+            double[][] p=new double[4][3];int[][] ij={{i,j},{i+1,j},{i+1,j+1},{i,j+1}};
+            for(int k=0;k<4;k++){double a=ij[k][0]*Math.PI/20,b=ij[k][1]*Math.PI/8;
+                p[k]=new double[]{x+(3.8+1.55*Math.cos(b))*Math.cos(a),y+1.55*Math.sin(b),5.6+(3.8+1.55*Math.cos(b))*Math.sin(a)};
+            }face(0x24292b,p);
+        }
+        tube(new double[]{x,y,10},new double[]{x,y,8.8},.22,0x69594b,8);
+        box(x,y*.973,9.2,2.1,.55,1.3,.1,0x50574f);
+    }
+    private void slantedStack(){
+        mesh.anchor("stack.main","smokestack",-18,0,53.5,-.3,0,1,3.65);
+        for(int i=0;i<40;i++){
+            double a=i*Math.PI/20,b=(i+1)*Math.PI/20;
+            double[] p={-18+4.3*Math.cos(a),4.3*Math.sin(a),53.5+1.3*Math.cos(a)},q={-18+4.3*Math.cos(b),4.3*Math.sin(b),53.5+1.3*Math.cos(b)};
+            double[] r={-18+3.65*Math.cos(a),3.65*Math.sin(a),53.5+1.3*Math.cos(a)},t={-18+3.65*Math.cos(b),3.65*Math.sin(b),53.5+1.3*Math.cos(b)};
+            face(0x303638,new double[]{p[0],p[1],51.4},new double[]{q[0],q[1],51.4},q,p);
+            face(0x747a72,p,q,t,r);
+            face(0x10191b,r,t,new double[]{t[0],t[1],51.4},new double[]{r[0],r[1],51.4});
+        }
+        vertical(-18,0,51.4,.01,3.65,0x10191b);
+    }
+    private void pane(double x,double y,double z,double w,double h,int axis,double direction,int color){
+        for(int layer=0;layer<2;layer++){
+            double ww=w+(layer==0?.7:0),hh=h+(layer==0?.7:0),r=.55;
+            double[][] outline=rectangle(0,0,ww,hh,r),v=new double[outline.length][3];
+            for(int i=0;i<v.length;i++)v[i]=axis==0?new double[]{x+direction*layer*.12,y+outline[i][0],z+outline[i][1]}:new double[]{x+outline[i][0],y+direction*layer*.12,z+outline[i][1]};
+            face(layer==0?0x363b3e:color,v);
+        }
+    }
+    private void softBox(double x,double y,double z,double l,double w,double h,double r,int color){
+        double[][] lower=rounded(l,w,r),upper=rounded(l-.9,w-.9,Math.max(.2,r-.45));
+        for(double[] p:lower){p[0]+=x;p[1]+=y;}for(double[] p:upper){p[0]+=x;p[1]+=y;}
+        prism(lower,z,z+h-.45,color);double[][] top=new double[upper.length][3];
+        for(int i=0;i<upper.length;i++){int j=(i+1)%upper.length;top[i]=new double[]{upper[i][0],upper[i][1],z+h};face(color,new double[]{lower[i][0],lower[i][1],z+h-.45},new double[]{lower[j][0],lower[j][1],z+h-.45},new double[]{upper[j][0],upper[j][1],z+h},top[i]);}face(color,top);
+    }
+    private void mooringBollard(String id,double x,double y,double z,double h,double radius){
+        vertical(x,y,z,h,radius,0x50574f);vertical(x,y,z+h,.35,radius+.25,0xc59235);
+        mesh.anchor(id,"mooring",x,y,z+h,0,0,1,radius+.25);
+    }
+    private void tugDetails(){
+        // Recessed, individually framed windows in both lower red and upper cream bands.
+        for(int side:new int[]{-1,1}){
+            for(int i=0;i<3;i++){
+                double x=-4+i*11;
+                pane(x,side*14.3,15.425,3.45,3.95,1,side,0x71502e);
+                mesh.anchor("light.window."+(side<0?"port":"starboard")+"."+i,"light",x,side*14.42,15.425,0,side,0,1.7);
+            }
+            for(int i=0;i<2;i++){
+                double x=1+i*13;
+                pane(x,side*14.3,27.15,3.9,3.4,1,side,0x203641);
+            }
+            // Rubber seals and cream mullions around the raised pilothouse glazing.
+            for(int i=0;i<4;i++){
+                double x=1+i*7.2;
+                pane(x,side*12.85,39.55,5.25,6.8,1,side,0x203641);
+            }
+            for(int i=0;i<3;i++){
+                double y=-7+i*7;
+                for(int end:new int[]{-1,1}){
+                    double x=end<0?-4.3:28.3;
+                    pane(x,y,39.55,5.1,6.8,0,end,0x203641);
+                }
+            }
+            for(double x:new double[]{-10,23}){
+                box(x,side*14.35,25.1,1.65,.65,2.1,.3,0x9d7339);
+                box(x,side*14.73,25.45,1.05,.2,1.4,.2,0xffdd7d);
+                mesh.anchor("light.cabin."+(side<0?"port":"starboard")+"."+(x<0?"aft":"forward"),"light",x,side*14.83,26.15,0,side,0,.8);
+            }
+            box(-22,side*14.3,25.4,3,.25,3.5,.15,0x9b9d89);
+            for(int i=0;i<5;i++)box(-22,side*14.5,25.7+i*.55,2.4,.12,.16,.03,0x303638);
+            box(5,side*14.2,10.1,5,.2,9,.25,0x79392e);
+            if(side>0)tube(new double[]{-24,side*15.6,36.7},new double[]{-24,-side*15.6,36.7},.35,0xd1d0bd,8);
+            if(side>0)tube(new double[]{-24,side*15.6,34.3},new double[]{-24,-side*15.6,34.3},.25,0xd1d0bd,8);
+            mooringBollard("mooring."+(side<0?"port":"starboard")+".stern",-43,side*10,9.7,2.5,1.15);
+            mooringBollard("mooring."+(side<0?"port":"starboard")+".bow",39,side*7,9.7,2,1.1);
+        }
+        // Port rear access ladder with six rungs, utility cabinet and deck hatch.
+        for(int side:new int[]{-1,1})tube(new double[]{-27.2,-8+side*1.7,10},new double[]{-27.2,-8+side*1.7,31.5},.25,0x626450,8);
+        for(int i=0;i<7;i++)tube(new double[]{-27.4,-9.7,12+i*3},new double[]{-27.4,-6.3,12+i*3},.24,0x9b9d89,8);
+        box(34,-8,9.7,5.8,4.5,5.8,.45,0xc59235);
+        box(34,-10.3,10.2,4.8,.13,4.7,.25,0xbda785);
+        box(35.7,-10.4,12,.3,.15,1,.05,0x303638);
+        box(38,3,9.8,6,5,.2,.45,0x50574f);
+        // Roof radar, vent, horn and antenna feet visible in accepted art.
+        vertical(20,5,47,3.6,.9,0x626450);vertical(20,5,50.6,1.8,2.8,0xcac9ba);vertical(20,5,52.4,.35,2.5,0xe0d7bf);
+        vertical(-1,-6,47,2.6,1.2,0x303638);vertical(-1,-6,49.6,.4,1.8,0x50574f);
+        tube(new double[]{18,-7,48.7},new double[]{22,-7,48.7},.65,0xc59235,16);
+        for(double x:new double[]{7,17,21})vertical(x,x==17?5:x==21?-5:0,47,.7,1.1,0x50574f);
+        mesh.anchor("tow.stern","tow",-37,0,15,0,-1,0,2.45);
+        for(int side:new int[]{-1,1})mesh.anchor("contact.bow."+(side<0?"port":"starboard"),"contact",49.9,side*10,6,1,0,0,2.9);
+        // Coiled cable is geometry around the fixed stern drum, not a painted spiral.
+        for(int j=0;j<8;j++)for(int i=0;i<24;i++){
+            double a=i*Math.PI/12,b=(i+1)*Math.PI/12,y=-4.2+j*1.1;
+            tube(new double[]{-37+2.45*Math.cos(a),y,15+2.45*Math.sin(a)},new double[]{-37+2.45*Math.cos(b),y,15+2.45*Math.sin(b)},.22,0x9c896c,6);
+        }
     }
     private void tugGeometry(){
         double[][] hull=new double[64][2];for(int i=0;i<64;i++){double a=i*Math.PI/32;hull[i]=new double[]{Math.copySign(29,Math.cos(a))+21*Math.cos(a),20.5*Math.sin(a)};}
         prism(hull,-2,1,0x693723);prism(hull,1,8.5,0x343b3e);prism(hull,8.5,9.3,0xc27c36);
         double[][] deck=new double[64][2];for(int i=0;i<64;i++)deck[i]=new double[]{hull[i][0]*.975,hull[i][1]*.975};prism(deck,9.3,9.7,0x745040);
+        if(detailed)for(int i=0;i<64;i++){int j=(i+1)%64;tube(new double[]{hull[i][0],hull[i][1],4.3},new double[]{hull[j][0],hull[j][1],4.3},.48,0x343939,8);}
         for(int i=0;i<64;i++){int j=(i+1)%64;tube(new double[]{hull[i][0],hull[i][1],8.7},new double[]{hull[j][0],hull[j][1],8.7},.48,0xd6a24c,6);}
         box(0,0,9.7,53,28,13,2,0x97402d);box(0,0,22.7,53,28,7.8,2,0xc6c6b4);
         box(0,0,30.5,57,32,1.5,2.2,0x9b9d89);
         // Raised wheelhouse, with individually framed windows rather than a dark box band.
         box(12,0,32,32,25,13,3,0xcac9ba);
         for(int side:new int[]{-1,1}){
-            for(int i=0;i<4;i++)box(1+i*7.2,side*12.55,36,5.6,.55,7.1,.2,0x203641);
-            for(int i=0;i<3;i++)box(side<0?28.05:-4.05,-7+i*7,36,.5,5.2,7.1,.2,0x203641);
+            if(!detailed)for(int i=0;i<4;i++)box(1+i*7.2,side*12.55,36,5.6,.55,7.1,.2,0x203641);
+            if(!detailed)for(int i=0;i<3;i++)box(side<0?28.05:-4.05,-7+i*7,36,.5,5.2,7.1,.2,0x203641);
             box(-17,side*14.12,12.2,6.1,.4,10.3,.4,0x79392e);
             box(-17,side*14.4,18.6,3.8,.25,3,.4,0x263d43);
             vertical(-17,side*14.7,15.8,.65,.3,0xd1b06a);
-            for(int i=0;i<3;i++){
+            if(!detailed)for(int i=0;i<3;i++){
                 double x=-4+i*10;tube(new double[]{x,side*14.1,17},new double[]{x,side*14.45,17},1.9,0xbda785,20);
                 tube(new double[]{x,side*14.46,17},new double[]{x,side*14.6,17},1.35,0x253a41,20);
             }
-            for(int i=0;i<5;i++)tire(-34+i*17,side*21.2,4.7);
+            for(int i=0;i<5;i++){if(detailed)tugFender("tire."+(side<0?"port":"starboard")+"."+i,-34+i*17,side*21.5);else tire(-34+i*17,side*21.2,4.7);}
             for(int i=0;i<7;i++)vertical(-39+i*13,side*19.2,9.7,6,.4,0xb4b8aa);
             tube(new double[]{-39,side*19.2,15.7},new double[]{39,side*19.2,15.7},.4,0xc4c6b7,8);
             tube(new double[]{-39,side*19.2,12.9},new double[]{39,side*19.2,12.9},.25,0xc4c6b7,6);
             for(int i=0;i<5;i++)vertical(-23+i*12,side*15.6,32,4.7,.35,0xd1d0bd);
             tube(new double[]{-23,side*15.6,36.7},new double[]{25,side*15.6,36.7},.35,0xd1d0bd,8);
         }
-        box(12,0,45,36,29,1.5,3.1,0x9b3725);box(12,0,46.5,34,27,.5,2.6,0xb94929);
+        if(detailed)softBox(12,0,45,36,29,2,3.1,0xb94929);
+        else {box(12,0,45,36,29,1.5,3.1,0x9b3725);box(12,0,46.5,34,27,.5,2.6,0xb94929);}
         vertical(-18,0,9.7,41.5,4.3,0x303638);vertical(-18,0,40,3.2,4.34,0xbe6c2d);vertical(-18,0,50.4,1,4.65,0x343939);
-        vertical(-18,0,51.4,.25,3.7,0x10191b);
+        if(detailed)slantedStack();else vertical(-18,0,51.4,.25,3.7,0x10191b);
         // Stern capstan, spool cheeks and drum.
         box(-37,0,9.7,11,13,2.5,1,0x9d7434);tube(new double[]{-37,-5,15},new double[]{-37,5,15},2.3,0x675749,20);
         for(int side:new int[]{-1,1})tube(new double[]{-37,side*5,15},new double[]{-37,side*5.6,15},3.2,0xc59235,20);
         vertical(7,0,47,17,.65,0x626450);tube(new double[]{7,-6,59},new double[]{7,6,59},.38,0x626450,8);
         vertical(17,5,47,13,.2,0x747a72);vertical(21,-5,47,9,.2,0x747a72);
-        light(7,0,64);light(38,-14,15);light(38,14,15);light(-42,0,16);light(25,0,47.2);
-        for(int side:new int[]{-1,1}){box(48,side*10,1.8,3.8,5.8,8.5,.6,0x2b3234);vertical(39,side*7,9.7,2,1.1,0x50574f);tube(new double[]{37,side*7,11.7},new double[]{41,side*7,11.7},.6,0x50574f,8);}
+        light("light.mast",7,0,64);light("light.bow.port",38,-14,15);light("light.bow.starboard",38,14,15);light("light.stern",-42,0,16);light("light.roof.work",25,0,47.2);
+        for(int side:new int[]{-1,1}){box(48,side*10,1.8,3.8,5.8,8.5,.6,0x2b3234);if(!detailed){vertical(39,side*7,9.7,2,1.1,0x50574f);tube(new double[]{37,side*7,11.7},new double[]{41,side*7,11.7},.6,0x50574f,8);}}
     }
 }

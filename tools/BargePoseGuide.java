@@ -239,6 +239,12 @@ public final class BargePoseGuide {
         BargePoseGuide guide=new BargePoseGuide(0,false);guide.materialMesh=sink;
         guide.geometry();
     }
+    public interface AnchorSink {void accept(String id,String kind,double x,double y,double z,double nx,double ny,double nz,double radius);}
+    /** Local anchors from the same geometry constructors, before any projection. */
+    public static void materialAnchors(AnchorSink sink){
+        BargePoseGuide guide=new BargePoseGuide(0,false);guide.geometry();
+        for(Anchor a:guide.anchors)sink.accept(a.id,a.kind,a.x,a.y,a.z,a.nx,a.ny,a.nz,a.r);
+    }
     public static void main(String[] args) throws Exception {
         headingCount=32;headingOffset=0;headingStart=0;poseCount=32;columns=8;longHull=false;
         boolean proof=false;int quarter=-1,segment=-1;

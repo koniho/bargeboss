@@ -8241,3 +8241,31 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
 - Repeat export is byte-identical; v4/v5 anchor CSVs match exactly. Installed and
   cold-launched checked APK; restored300000 ms timeout. Copied comparison to
   Pictures/BargeBoss/BargeBoss-barge-rounded-ao-v5.png for Photos review.
+
+## 2026-12-02 — controlled tug and reusable watercraft registration
+
+- Offline Java authoring only; production sprites and all native drawing paths
+  are unchanged. Added detailed hero tug, reusable recipe catalog and portable
+  OBJ/MTL snapshots. Standard/long/wide barge recipes preserve fixture IDs and
+  selected rigid fitting dimensions. Cargo/physics integration remains separate.
+- Lights and cleats belong to the model geometry. Tug fixture constructors emit
+  their own anchors; source XYZ/normal/radius/parent and all 64 projected headings
+  export together. Original tug guide IDs retained; 43 total attachments include
+  15 lights and four cleats. Preview overlay reads generated registration.
+- Fixed offline AO cache coordinate packing to cover the taller tug and supported
+  longer barges; regression checks distinguish samples separated vertically by
+  the old packing period. Deferred ray queries until the final depth surface,
+  removing hidden-surface AO work without changing geometry/material rasterization.
+  Temporary per-frame sample storage is bounded (~13 MiB); this is export memory,
+  not a new runtime cache. Quantized AO can differ slightly with sample order.
+- Material checks, 5120 torus-normal probes, AO plane/occluder tests, attachment
+  proximity/identity/recipe checks and 2,752 heading registrations pass. Deferred
+  AO matches direct analytic-surface maps at four headings with one query per
+  visible sample. Full shared checks and Android build pass; APK installed and
+  cold-launched on phone, display timeout restored to 300000 ms.
+- Study packs remain four bands at 256x1024: 64 MiB for 64 decoded poses, 2 MiB
+  for two, before masks/driver storage. No native lighting/performance claim.
+  Anchor visibility, final painted quality and production acceptance are pending.
+- Final tug export: 11,785 faces, 64 distinct poses with registered coverage and
+  clear gutters. Reviewed full rotation atlas and painted comparison. Browser
+  automation failed initialization; preview opened locally, JS checked separately.

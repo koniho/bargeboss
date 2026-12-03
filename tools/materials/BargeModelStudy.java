@@ -103,7 +103,7 @@ public final class BargeModelStudy implements BakeWatercraftMaterials.Surface {
             int rgb=0;
             for(int shift:new int[]{16,8,0}){
                 double sky=shift==16?.85:shift==8?.94:1.08,key=shift==16?1.08:shift==8?1:.86;
-                double linear=Math.pow(((b>>shift)&255)/255.0,2.2)*((rough>.9?.31:.18)*sky+.88*dot*key)*ao+spec*key;
+                double linear=Math.pow(((b>>shift)&255)/255.0,2.2)*((rough>.9?.31:.18)*sky+.88*dot*key)*ao+spec*key+Math.pow(((b>>shift)&255)/255.0,2.2)*((maps[2].getRGB(x,y)>>8)&255)/255.0*1.2;
                 rgb|=BakeWatercraftMaterials.clamp(Math.pow(Math.max(0,linear),1/2.2)*255)<<shift;
             }
             out.setRGB(x,y,(a<<24)|rgb);
@@ -120,33 +120,7 @@ public final class BargeModelStudy implements BakeWatercraftMaterials.Surface {
         for(int y=0;y<size;y++)for(int x=0;x<size;x++){double a=0;for(int j=-r;j<=r;j++)if(y+j>=0&&y+j<size)a+=tmp[(y+j)*size+x]*k[j+r];int alpha=(int)Math.round(a);if((x==0||y==0||x==127||y==127)&&alpha!=0)throw new AssertionError("shadow gutter");out.setRGB(x,y,alpha<<24|0x01060d);}return out;
     }
     static void anchors(File dir)throws Exception{
-        java.util.List<String> lines=java.nio.file.Files.readAllLines(new File(dir.getParentFile(),"barge-isometric-v1-64-guide-anchors.csv").toPath(),java.nio.charset.StandardCharsets.UTF_8);
-        try(PrintWriter out=new PrintWriter(new File(dir,"anchors-64.csv"),"UTF-8")){
-            out.println(lines.get(0));
-            for(int i=1;i<lines.size();i++){
-                String[] f=lines.get(i).split(",",-1);String id=f[1];
-                double x=Double.parseDouble(f[3]),y=Double.parseDouble(f[4]),z=Double.parseDouble(f[5]),r=Double.parseDouble(f[9]);
-                if(id.startsWith("mooring.")){x-=Math.copySign(.2,x);y+=Math.copySign(.8,y);z+=4.8;}
-                if(id.equals("tow.stern"))x-=1.5;
-                if(id.contains("tire.")){
-                    r=id.startsWith("contact.")?1.61:5.25;
-                    if(id.startsWith("contact.")){
-                        if(id.contains("stern"))x=-39+(x+39)*2.3;
-                        else y=Math.copySign(18,y)+(y-Math.copySign(18,y))*2.3;
-                    }
-                }
-                z=id.contains("tire.")?5.5:z*WatercraftModels.BARGE_HEIGHT_SCALE;
-                double a=Integer.parseInt(f[0])*Math.PI/32,rx=x*Math.cos(a)-y*Math.sin(a),ry=x*Math.sin(a)+y*Math.cos(a),span=77.5/.78;
-                double[] values={x,y,z};for(int j=0;j<3;j++)f[j+3]=String.format(Locale.ROOT,"%.5f",values[j]);
-                f[9]=String.format(Locale.ROOT,"%.5f",r);f[10]=String.format(Locale.ROOT,"%.7f",.5+rx/span);f[11]=String.format(Locale.ROOT,"%.7f",.72+(ry/Math.sqrt(3)-z*Math.sqrt(2.0/3))/span);f[12]=String.format(Locale.ROOT,"%.7f",r/span);f[13]="unverified";
-                out.println(String.join(",",f));
-            }
-            for(int h=0;h<64;h++)for(int side:new int[]{-1,1})for(int end:new int[]{-1,1}){
-                double x=end*18,y=side*16.3,z=7.61*WatercraftModels.BARGE_HEIGHT_SCALE,a=h*Math.PI/32,span=77.5/.78;
-                double u=.5+(x*Math.cos(a)-y*Math.sin(a))/span,v=.72+((x*Math.sin(a)+y*Math.cos(a))/Math.sqrt(3)-z*Math.sqrt(2.0/3))/span;
-                out.printf(Locale.ROOT,"%d,hardware.deck.%s.%s,decorative,%.5f,%.5f,%.5f,0,0,1,.85,%.7f,%.7f,%.7f,unverified,%s,,non-interactive-deck-post%n",h,side<0?"port":"starboard",end<0?"stern":"bow",x,y,z,u,v,.85/span,side<0?"port":"starboard");
-            }
-        }
+        WatercraftModelCatalog.projectAnchors(WatercraftModels.barge(),new File(dir,"anchors-64.csv"),64,77.5/.78);
     }
     static void comparison(File dir,BufferedImage current)throws Exception{
         BufferedImage old=ImageIO.read(new File(dir.getParentFile(),"barge-model-v4/lit-64.png")),painted=ImageIO.read(new File("assets/sprites/barge-isometric-v3-32.png"));
