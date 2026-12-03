@@ -7,10 +7,11 @@ public final class WatercraftModelCatalog {
     public static final class Recipe {
         public final String family;public final double length,beam,heightScale;
         public Recipe(String family,double length,double beam,double heightScale){
-            if(!family.equals("barge")&&!family.equals("hero-tug"))throw new IllegalArgumentException("Unknown watercraft family");
+            if(!family.equals("barge")&&!family.equals("hero-tug")&&!family.equals("long-harbor-tug"))throw new IllegalArgumentException("Unknown watercraft family");
             if(!Double.isFinite(length)||!Double.isFinite(beam)||!Double.isFinite(heightScale))throw new IllegalArgumentException("Non-finite dimensions");
             if(family.equals("barge")&&(length<77.5||length>232.5||beam<35||beam>55||heightScale!=1))throw new IllegalArgumentException("Barge supported range: length77.5..232.5, beam35..55, heightScale1");
             if(family.equals("hero-tug")&&(length!=100||beam!=41||heightScale<.8||heightScale>1.3))throw new IllegalArgumentException("Tug hull fixed100x41; heightScale .8..1.3");
+            if(family.equals("long-harbor-tug")&&(length!=145||beam!=40||heightScale!=1))throw new IllegalArgumentException("Long harbor tug fixed145x40; heightScale1");
             this.family=family;this.length=length;this.beam=beam;this.heightScale=heightScale;
         }
         /** Stretch the central hold, translating rigid bow/stern caps without stretching them. */
@@ -22,6 +23,7 @@ public final class WatercraftModelCatalog {
         return new Recipe(p.getProperty("family"),Double.parseDouble(p.getProperty("length")),Double.parseDouble(p.getProperty("beam")),Double.parseDouble(p.getProperty("heightScale","1")));
     }
     public static WatercraftMesh build(Recipe r){
+        if(r.family.equals("long-harbor-tug"))return LongHarborTugModels.build();
         WatercraftMesh source=r.family.equals("barge")?WatercraftModels.barge():WatercraftModels.detailedTug(),out=new WatercraftMesh();
         for(WatercraftMesh.Face f:source.faces){
             double[][] v=new double[f.xyz.length][3];double mx=0,my=0;for(double[] p:f.xyz){mx+=p[0];my+=p[1];}mx/=f.xyz.length;my/=f.xyz.length;

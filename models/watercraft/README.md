@@ -50,3 +50,14 @@ Model-based exporters now share `WatercraftCamera`:35.264-degree elevation and
 600-unit perspective distance, centered on the fixed waterline pivot. Bake,
 projected anchors and light visibility use this camera. Orthographic output is
 only an explicit comparison option; new watercraft inherit the same perspective.
+
+## Separate long harbor tug
+
+`long-harbor-tug.properties` selects the fixed 145x40 photo-reference model
+through `WatercraftModelCatalog`. It is 45% longer than the hero at the same
+world conversion (.55). Source: `LongHarborTugModels.java`; material exporter:
+`LongHarborTugStudy.java`; independent fixture checks: `LongHarborTugCheck.java`.
+See `docs/art-studies/long-harbor-tug-v1/README.md` for rebuild and acceptance
+status. This is an offline authoring family; it is not a gameplay actor or a
+replacement for the hero tug. Runtime VehicleCatalog integration requires art
+and native validation first.
