@@ -8220,3 +8220,24 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
 - Added the accepted painted tug next to the model in the HTML preview, at shared
   world scale (55 vs77.5 hull units), registered production scale/pivots and matched
   heading. Accepted barge remains the third comparison. Preview JS syntax passes.
+
+## 2026-12-02 — rounded barge forms and geometric AO v5
+
+- Offline model adds curved rim/shoulder bevels (8116 faces). Analytic torus normals
+  give continuous tire lighting; rubber/metal roughness now differ explicitly.
+- Geometry AO casts48 cosine-weighted rays against a triangle BVH, reach8/bias.12.
+  Separate linear AO export; paint remains unlit. Bounded500000-entry authoring
+  cache uses1/6-unit positions and separate material keys. Finer cache and48 rays
+  removed the initial rib speckling observed with coarse shared bins.
+- All64 pose/coverage/gutter checks pass. 5120 analytic normal probes and an
+  open-plane/overhead-occluder AO test pass. Added these to material check script.
+  Material checks pass after rerunning sequentially: the first attempt raced with
+  Android cleaning build/check. Full Android/shared checks and APK build pass.
+- Study-only frame packs explicitly add a fourth AO band (256x1024). Full64 would
+  be64 MiB decoded; two poses2 MiB before masks/driver storage. Runtime unchanged;
+  this is not a claim of native shader support, performance or production readiness.
+- Reviewed all-heading AO and shaded comparisons, kept tug beside model, and added
+  an AO-only preview toggle. Cargo/anchor visibility/native acceptance still pending.
+- Repeat export is byte-identical; v4/v5 anchor CSVs match exactly. Installed and
+  cold-launched checked APK; restored300000 ms timeout. Copied comparison to
+  Pictures/BargeBoss/BargeBoss-barge-rounded-ao-v5.png for Photos review.

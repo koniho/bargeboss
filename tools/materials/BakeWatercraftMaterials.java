@@ -15,7 +15,7 @@ public final class BakeWatercraftMaterials {
     static final double PIVOT_X=.5,PIVOT_Y=.72;
     static final double MIN_HEIGHT=-8,HEIGHT_RANGE=96;
     static final class Frame {
-        final int[][] pixels={new int[SIZE*SIZE],new int[SIZE*SIZE],new int[SIZE*SIZE]};
+        final int[][] pixels={new int[SIZE*SIZE],new int[SIZE*SIZE],new int[SIZE*SIZE],new int[SIZE*SIZE]};
         final double[] depth=new double[SIZE*SIZE];
         Frame(){Arrays.fill(depth,Double.NEGATIVE_INFINITY);}
     }
@@ -34,6 +34,9 @@ public final class BakeWatercraftMaterials {
     interface Surface {
         int color(int source,double x,double y,double z,double nx,double ny,double nz);
         double roughness(int source);
+        default void normal(int source,double x,double y,double z,double[] n) {}
+        default double occlusion(int source,double x,double y,double z,double[] n){return 1;}
+
     }
     static void triangle(Frame f,double[][] v,int color,double heading,double span,Surface surface){
         double angle=heading*StrictMath.PI/16,ca=StrictMath.cos(angle),sa=StrictMath.sin(angle),scale=SIZE/span;
@@ -59,6 +62,8 @@ public final class BakeWatercraftMaterials {
         boolean emission=surface==null && color==0xffdd7d;int albedo=material(color);
         double roughness=emission?.25:albedo==0x203641?.22:albedo==0x292f32?.85:.67;
         if(surface!=null)roughness=surface.roughness(color);
+        double localNx=rx*ca+ry*sa,localNy=-rx*sa+ry*ca,localNz=nz;
+        double[] smooth=new double[3];
         for(int y=minY;y<=maxY;y++)for(int x=minX;x<=maxX;x++){
             double a=((sy[1]-sy[2])*(x+.5-sx[2])+(sx[2]-sx[1])*(y+.5-sy[2]))/den;
             double b=((sy[2]-sy[0])*(x+.5-sx[2])+(sx[0]-sx[2])*(y+.5-sy[2]))/den,c=1-a-b;if(a<0||b<0||c<0)continue;
@@ -74,8 +79,25 @@ public final class BakeWatercraftMaterials {
                 int painted=surface.color(color,px,py,pz,rx*ca+ry*sa,-rx*sa+ry*ca,nz);
                 r=(painted>>16)&255;g=(painted>>8)&255;bb=painted&255;
             }
+            int pixelNormal=normal;
+            double ao=1;
+            if(surface!=null){
+                smooth[0]=localNx;smooth[1]=localNy;smooth[2]=localNz;
+                surface.normal(color,px,py,pz,smooth);
+                double sn=StrictMath.sqrt(smooth[0]*smooth[0]+smooth[1]*smooth[1]+smooth[2]*smooth[2]);
+                if(!Double.isFinite(sn)||sn<1e-8)throw new IllegalArgumentException("Invalid authored normal");
+                for(int k=0;k<3;k++)smooth[k]/=sn;
+                ao=surface.occlusion(color,px,py,pz,smooth);
+                if(!Double.isFinite(ao)||ao<0||ao>1)throw new IllegalArgumentException("Invalid occlusion");
+                double ax=smooth[0]*ca-smooth[1]*sa,ay=smooth[0]*sa+smooth[1]*ca,az=smooth[2];
+                double wx=(ax-ay)*Q,wy=(ax+ay)*Q,denom=StrictMath.abs(wx)+StrictMath.abs(wy)+StrictMath.abs(az);
+                double ex=wx/denom,ey=wy/denom;
+                if(az<0){double old=ex;ex=(1-StrictMath.abs(ey))*StrictMath.copySign(1,old);ey=(1-StrictMath.abs(old))*StrictMath.copySign(1,ey);}
+                pixelNormal=0xff000000|(clamp((ex+1)*127.5)<<16)|(clamp((ey+1)*127.5)<<8);
+            }
             f.pixels[0][at]=0xff000000|(r<<16)|(g<<8)|bb;
-            f.pixels[1][at]=normal|clamp((pz-MIN_HEIGHT)*255/HEIGHT_RANGE);
+            f.pixels[1][at]=pixelNormal|clamp((pz-MIN_HEIGHT)*255/HEIGHT_RANGE);
+            int ambient=clamp(ao*255);f.pixels[3][at]=0xff000000|ambient<<16|ambient<<8|ambient;
             f.pixels[2][at]=0xff000000|(clamp(roughness*255)<<16)|(emission?0xff00:0);
         }
     }
@@ -84,8 +106,9 @@ public final class BakeWatercraftMaterials {
     }
     static BufferedImage[] bake(WatercraftMesh mesh,double heading,double span,Surface surface){
         Frame f=new Frame();for(WatercraftMesh.Face face:mesh.faces)for(int i=1;i<face.xyz.length-1;i++)triangle(f,new double[][]{face.xyz[0],face.xyz[i],face.xyz[i+1]},face.color,heading,span,surface);
-        BufferedImage[] out={new BufferedImage(CELL,CELL,BufferedImage.TYPE_INT_ARGB),new BufferedImage(CELL,CELL,BufferedImage.TYPE_INT_ARGB),new BufferedImage(CELL,CELL,BufferedImage.TYPE_INT_ARGB)};
-        for(int y=0;y<CELL;y++)for(int x=0;x<CELL;x++)for(int map=0;map<3;map++){
+        BufferedImage[] out=new BufferedImage[surface==null?3:4];
+        for(int i=0;i<out.length;i++)out[i]=new BufferedImage(CELL,CELL,BufferedImage.TYPE_INT_ARGB);
+        for(int y=0;y<CELL;y++)for(int x=0;x<CELL;x++)for(int map=0;map<out.length;map++){
             int count=0,r=0,g=0,b=0;for(int j=0;j<AA;j++)for(int i=0;i<AA;i++){int p=f.pixels[map][(y*AA+j)*SIZE+x*AA+i];if((p>>>24)==0)continue;count++;r+=(p>>16)&255;g+=(p>>8)&255;b+=p&255;}
             if(count>0)out[map].setRGB(x,y,(clamp(count*255.0/(AA*AA))<<24)|((r/count)<<16)|((g/count)<<8)|(b/count));
         }return out;

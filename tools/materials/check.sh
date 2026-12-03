@@ -9,3 +9,4 @@ javac -Xlint:-options --release 8 -cp build/check -d build/materials \
 java -Djava.awt.headless=true -cp build/materials:build/check com.bargeboss.game.BakeWatercraftMaterials
 java -Djava.awt.headless=true -cp build/materials:build/check com.bargeboss.game.WatercraftMaterialCheck
 java -Djava.awt.headless=true -cp build/materials:build/check com.bargeboss.game.WatercraftMaterialReview
+java -Djava.awt.headless=true -cp build/materials:build/check com.bargeboss.game.BargeSurfaceCheck

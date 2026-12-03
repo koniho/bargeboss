@@ -9,9 +9,19 @@ import javax.imageio.ImageIO;
 /** Offline controlled-source proof; deliberately not a production atlas exporter. */
 public final class BargeModelStudy implements BakeWatercraftMaterials.Surface {
     private final BufferedImage paint,weather;
+    private WatercraftOcclusion occlusion;
     BargeModelStudy(File file,File weatherFile)throws IOException{paint=ImageIO.read(file);weather=ImageIO.read(weatherFile);}
     private static boolean rubber(int c){return c==0x171f25||c==0x1e272d||c==0x46535b;}
-    public double roughness(int c){return rubber(c)?.94:.78;}
+    public double roughness(int c){return rubber(c)?.96:c==0xd7a452||c==0xc88a37?.48:c==0x746b5a?.56:.78;}
+    public void normal(int source,double x,double y,double z,double[] n){
+        if(source!=0x171f25)return;
+        boolean stern=x < -35;double cx=stern?-39:-27+18*Math.round((x+27)/18),cy=stern?Math.copySign(9,y):Math.copySign(18,y);
+        double across=stern?y-cy:x-cx,vertical=z-5.5,radial=Math.sqrt(across*across+vertical*vertical);
+        if(radial<1e-8)return;
+        double ringAcross=3.64*across/radial,ringZ=3.64*vertical/radial;
+        n[0]=stern?x-cx:across-ringAcross;n[1]=stern?across-ringAcross:y-cy;n[2]=vertical-ringZ;
+    }
+    public double occlusion(int source,double x,double y,double z,double[] n){return occlusion.sample(source,x,y,z,n);}
     public int color(int source,double x,double y,double z,double nx,double ny,double nz){
         // Object-space planar coordinates, mirrored at tile boundaries to avoid an unverified seam.
         double u=Math.abs(nz)>.6?x:Math.abs(nx)>.6?y:x;
@@ -85,11 +95,7 @@ public final class BargeModelStudy implements BakeWatercraftMaterials.Surface {
             double len=Math.sqrt(nx*nx+ny*ny+nz*nz);nx/=len;ny/=len;nz/=len;
             double dot=Math.max(0,nx*(reverse?.55:-.55)+ny*-.35+nz*.76);
             double height=(n&255)*96.0/255-8;
-            // Broad well occlusion for this proof, kept out of exported albedo.
-            double sx=((x+.5)/256-.5)*(77.5/.78),sy=(((y+.5)/256-.72)*(77.5/.78)+height*Math.sqrt(2.0/3))*Math.sqrt(3);
-            double angle=heading*Math.PI/32,localX=sx*Math.cos(angle)+sy*Math.sin(angle),localY=-sx*Math.sin(angle)+sy*Math.cos(angle);
-            double wallDistance=Math.min(31-Math.abs(localX),12-Math.abs(localY));
-            double ao=height<5.8?.94-.32*Math.exp(-Math.max(0,wallDistance)/2):1;
+            double ao=.2+.8*(maps[3].getRGB(x,y)&255)/255.0;
             // Linear-light diffuse with cool ambient and a warm broad key, then sRGB output.
             double hx=(reverse?.55:-.55)-.577,hy=-.35+.577,hz=.76+.577,hl=Math.sqrt(hx*hx+hy*hy+hz*hz);
             double rough=((maps[2].getRGB(x,y)>>16)&255)/255.0;
@@ -143,9 +149,9 @@ public final class BargeModelStudy implements BakeWatercraftMaterials.Surface {
         }
     }
     static void comparison(File dir,BufferedImage current)throws Exception{
-        BufferedImage old=ImageIO.read(new File(dir.getParentFile(),"barge-model-v3/lit-64.png")),painted=ImageIO.read(new File("assets/sprites/barge-isometric-v3-32.png"));
+        BufferedImage old=ImageIO.read(new File(dir.getParentFile(),"barge-model-v4/lit-64.png")),painted=ImageIO.read(new File("assets/sprites/barge-isometric-v3-32.png"));
         BufferedImage out=new BufferedImage(1024,810,BufferedImage.TYPE_INT_RGB);Graphics2D g=out.createGraphics();g.setColor(new Color(0x0c2631));g.fillRect(0,0,1024,810);g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BILINEAR);g.setFont(new Font("SansSerif",Font.PLAIN,18));
-        BufferedImage[] sources={old,current,painted};String[] labels={"Previous finish","Weathered steel / welds / pipe edging","Accepted painted reference"};
+        BufferedImage[] sources={old,current,painted};String[] labels={"Previous finish","Rounded edges / smooth tires / geometry occlusion","Accepted painted reference"};
         for(int row=0;row<3;row++){
             g.setColor(new Color(0xeadcc4));g.drawString(labels[row],20,row*270+28);
             BufferedImage im=sources[row];int rows=row==2?4:8;
@@ -156,11 +162,11 @@ public final class BargeModelStudy implements BakeWatercraftMaterials.Surface {
         }g.dispose();ImageIO.write(out,"png",new File(dir,"comparison.png"));
     }
     public static void main(String[] args)throws Exception{
-        File dir=new File(args.length>0?args[0]:"docs/art-studies/barge-model-v4");
-        BargeModelStudy surface=new BargeModelStudy(new File(dir.getParentFile(),"barge-model-v1/painted-steel.png"),new File(dir,"weathered-steel.png"));WatercraftMesh mesh=WatercraftModels.barge();
-        BufferedImage[] sheets=new BufferedImage[5];for(int i=0;i<5;i++)sheets[i]=new BufferedImage(2048,2048,BufferedImage.TYPE_INT_ARGB);
+        File dir=new File(args.length>0?args[0]:"docs/art-studies/barge-model-v5");
+        BargeModelStudy surface=new BargeModelStudy(new File(dir.getParentFile(),"barge-model-v1/painted-steel.png"),new File(dir.getParentFile(),"barge-model-v4/weathered-steel.png"));WatercraftMesh mesh=WatercraftModels.barge();surface.occlusion=new WatercraftOcclusion(mesh);
+        BufferedImage[] sheets=new BufferedImage[6];for(int i=0;i<6;i++)sheets[i]=new BufferedImage(2048,2048,BufferedImage.TYPE_INT_ARGB);
         BufferedImage shadows=new BufferedImage(1024,2048,BufferedImage.TYPE_INT_ARGB);
-        File frames=new File("build/materials/barge-model-v4-frames");frames.mkdirs();Set<Integer> hashes=new HashSet<Integer>();
+        File frames=new File("build/materials/barge-model-v5-frames");frames.mkdirs();Set<Integer> hashes=new HashSet<Integer>();
         BufferedImage review=new BufferedImage(1024,640,BufferedImage.TYPE_INT_RGB);Graphics2D g=review.createGraphics();g.setColor(new Color(0x0c2631));g.fillRect(0,0,1024,640);
         g.setFont(new Font("SansSerif",Font.PLAIN,17));g.setColor(new Color(0xeadcc4));g.drawString("CONTROLLED BARGE / painted texture + fixed geometry / 64 headings",24,30);
         for(int h=0;h<64;h++){
@@ -168,18 +174,20 @@ public final class BargeModelStudy implements BakeWatercraftMaterials.Surface {
             int hash=1;
             for(int y=0;y<256;y++)for(int x=0;x<256;x++){
                 int a=maps[0].getRGB(x,y)>>>24;hash=31*hash+maps[0].getRGB(x,y);
-                for(int m=1;m<3;m++)if((maps[m].getRGB(x,y)>>>24)!=a)throw new AssertionError("coverage");
+                for(int m=1;m<4;m++)if((maps[m].getRGB(x,y)>>>24)!=a)throw new AssertionError("coverage");
                 if((x==0||y==0||x==255||y==255)&&a!=0)throw new AssertionError("gutter");
             }if(!hashes.add(hash))throw new AssertionError("duplicate heading");
-            BufferedImage packed=new BufferedImage(256,768,BufferedImage.TYPE_INT_ARGB);
+            BufferedImage packed=new BufferedImage(256,1024,BufferedImage.TYPE_INT_ARGB);
             for(int m=0;m<3;m++){sheets[m].getRaster().setRect(h%8*256,h/8*256,maps[m].getRaster());packed.getRaster().setRect(0,m*256,maps[m].getRaster());}
+            packed.getRaster().setRect(0,768,maps[3].getRaster());
+            sheets[5].getRaster().setRect(h%8*256,h/8*256,maps[3].getRaster());
             sheets[4].getRaster().setRect(h%8*256,h/8*256,shade(maps,h,true).getRaster());
             sheets[3].getRaster().setRect(h%8*256,h/8*256,lit.getRaster());ImageIO.write(packed,"png",new File(frames,String.format(Locale.ROOT,"%02d.png",h)));
             for(int soft=0;soft<2;soft++)shadows.getRaster().setRect(h%8*128,(h/8+soft*8)*128,shadow(maps[0],soft==0?1:3.2).getRaster());
             if(h%8==4){int index=h/8;g.drawImage(lit,index%4*256,index/4*270+25,null);g.drawString(String.format(Locale.ROOT,"%.1f degrees",h*5.625),index%4*256+75,index/4*270+282);}
         }
         g.drawString("One model; fixed bow / stern / tires. Art study only; current game artwork retained.",24,615);g.dispose();
-        String[] names={"albedo","normal-height","material","lit","lit-reverse"};for(int m=0;m<5;m++)ImageIO.write(sheets[m],"png",new File(dir,names[m]+"-64.png"));
+        String[] names={"albedo","normal-height","material","lit","lit-reverse","occlusion"};for(int m=0;m<6;m++)ImageIO.write(sheets[m],"png",new File(dir,names[m]+"-64.png"));
         ImageIO.write(review,"png",new File(dir,"review.png"));ImageIO.write(shadows,"png",new File(dir,"shadows-64.png"));
         anchors(dir);comparison(dir,sheets[3]);
         System.out.println("PASS: 64 distinct rigid poses, matching material coverage, clear color/shadow gutters; "+mesh.faces.size()+" faces");

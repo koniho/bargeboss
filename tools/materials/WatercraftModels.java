@@ -62,13 +62,19 @@ public final class WatercraftModels {
         m.prism(m.rounded(76,33.5,4),0,3,0x4b4740);
         m.band(76,33.5,4,77.5,35,4.5,0,1,0x242d34);
         m.band(77.5,35,4.5,77.5,35,4.5,1,5.1,0x242d34);
-        m.band(77.5,35,4.5,76.2,33.7,4,5.1,5.8,0x896048);
+        for(int step=0;step<4;step++){
+            double a=step*Math.PI/8,b=(step+1)*Math.PI/8;
+            m.band(76.2+1.3*Math.cos(a),33.7+1.3*Math.cos(a),4+.5*Math.cos(a),76.2+1.3*Math.cos(b),33.7+1.3*Math.cos(b),4+.5*Math.cos(b),5.1+.7*Math.sin(a),5.1+.7*Math.sin(b),0x896048);
+        }
         m.annulus(76.2,33.7,4,63.7,24.6,1.37,5.8,0x896048);
         m.band(62,24,1,66.5,26.5,2.0,3.05,10.5,0x8a412d);
-        m.band(70,30,3.5,70,30,3.5,5.8,10.5,0x8a412d);
-        m.band(70,30,3.5,69.5,29.5,3.2,10.5,11,0xd7a452);
-        m.annulus(69.5,29.5,3.2,67,27,2.2,11,0xd7a452);
-        m.band(67,27,2.2,66.5,26.5,2,11,10.5,0xd7a452);
+        m.band(70,30,3.5,70,30,3.5,5.8,10.3,0x8a412d);
+        for(int step=0;step<4;step++){
+            double a=step*Math.PI/8,b=(step+1)*Math.PI/8;
+            m.band(68.8+1.2*Math.cos(a),28.8+1.2*Math.cos(a),2.9+.6*Math.cos(a),68.8+1.2*Math.cos(b),28.8+1.2*Math.cos(b),2.9+.6*Math.cos(b),10.3+.7*Math.sin(a),10.3+.7*Math.sin(b),0xd7a452);
+            m.band(67.2-.7*Math.cos(a),27.2-.7*Math.cos(a),2.35-.35*Math.cos(a),67.2-.7*Math.cos(b),27.2-.7*Math.cos(b),2.35-.35*Math.cos(b),10.5+.5*Math.sin(a),10.5+.5*Math.sin(b),0xd7a452);
+        }
+        m.annulus(68.8,28.8,2.9,67.2,27.2,2.35,11,0xd7a452);
         for(int side:new int[]{-1,1}){
             for(int i=-3;i<=3;i++){
                 m.box(i*9,side*15.12,5.8,.65,.55,4.5,.12,0x8a412d);
