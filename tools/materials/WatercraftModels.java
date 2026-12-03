@@ -39,33 +39,71 @@ public final class WatercraftModels {
         }
     }
     private void annulus(double l,double w,double r,double il,double iw,double ir,double z,int c){band(l,w,r,il,iw,ir,z,z,c);}
-    /** Controlled barge study: accepted hold dimensions plus rounded caps and stiffeners. */
+    private void bargeTire(double x,double y,double nx,double ny){
+        for(int i=0;i<40;i++)for(int j=0;j<16;j++){
+            double[][] p=new double[4][3];int[][] ij={{i,j},{i+1,j},{i+1,j+1},{i,j+1}};
+            for(int k=0;k<4;k++){double a=ij[k][0]*Math.PI/20,b=ij[k][1]*Math.PI/8;
+                double along=(2.6+1.15*Math.cos(b))*Math.cos(a),out=1.15*Math.sin(b);
+                p[k]=new double[]{x+along*ny+out*nx,y-along*nx+out*ny,3.7+(2.6+1.15*Math.cos(b))*Math.sin(a)};
+            }face(0x171f25,p);
+        }
+    }
+    /** Painted-proportion study; revised height requires cargo registration before integration. */
+    static final double BARGE_HEIGHT_SCALE=1.30, BARGE_TIRE_SCALE=1.4;
     public static WatercraftMesh barge(){
         WatercraftModels m=new WatercraftModels();
         BargePoseGuide.materialModel((v,c)->{
-            switch(c){case 0x242d34:case 0x4b4740:case 0x5e3930:case 0x896048:case 0x8a412d:case 0xba6a3e:case 0xc88a37:case 0xd7a452:return;default:m.mesh.face(v,c);}
+            switch(c){case 0x171f25:case 0x242d34:case 0x4b4740:case 0x5e3930:case 0x896048:case 0x8a412d:case 0xba6a3e:case 0xc88a37:case 0xd7a452:return;default:m.mesh.face(v,c);}
         });
+        for(int side:new int[]{-1,1}){
+            for(int i=0;i<4;i++)m.bargeTire(-27+i*18,side*18,0,side);
+            m.bargeTire(-39,side*9,-1,0);
+        }
         m.prism(m.rounded(76,33.5,4),0,3,0x4b4740);
         m.band(76,33.5,4,77.5,35,4.5,0,1,0x242d34);
         m.band(77.5,35,4.5,77.5,35,4.5,1,5.1,0x242d34);
         m.band(77.5,35,4.5,76.2,33.7,4,5.1,5.8,0x896048);
-        m.annulus(76.2,33.7,4,62,24,1,5.8,0x896048);
-        m.band(62,24,1,62,24,1,3.05,10.5,0x8a412d);
-        m.band(66,28,2.5,66,28,2.5,5.8,10.5,0x8a412d);
-        m.band(66,28,2.5,65.5,27.5,2.3,10.5,11,0xd7a452);
-        m.annulus(65.5,27.5,2.3,62.5,24.5,1.2,11,0xd7a452);
-        m.band(62.5,24.5,1.2,62,24,1,11,10.5,0xd7a452);
+        m.annulus(76.2,33.7,4,63.7,24.6,1.37,5.8,0x896048);
+        m.band(62,24,1,66.5,26.5,2.0,3.05,10.5,0x8a412d);
+        m.band(70,30,3.5,70,30,3.5,5.8,10.5,0x8a412d);
+        m.band(70,30,3.5,69.5,29.5,3.2,10.5,11,0xd7a452);
+        m.annulus(69.5,29.5,3.2,67,27,2.2,11,0xd7a452);
+        m.band(67,27,2.2,66.5,26.5,2,11,10.5,0xd7a452);
         for(int side:new int[]{-1,1}){
-
-
             for(int i=-3;i<=3;i++){
-                m.box(i*9,side*14.12,5.8,.65,.55,4.5,.12,0x8a412d);
-                m.box(i*9,side*11.85,3.05,.85,.65,7.2,.18,0xba6a3e);
-                m.tube(new double[]{i*9,side*14.45,9.3},new double[]{i*9,side*14.6,9.3},.22,0x797973,8);
+                m.box(i*9,side*15.12,5.8,.65,.55,4.5,.12,0x8a412d);
+                double x=i*9,y0=side*11.7,y1=side*12.95;
+                double[][] rib={{x-.45,y0,3.05},{x+.45,y0,3.05},{x+.45,y1,10.3},{x-.45,y1,10.3}};
+                m.face(0xba6a3e,rib);
+                m.face(0x8a412d,new double[]{x-.45,y0,3.05},new double[]{x-.45,y0+side*.55,3.05},new double[]{x-.45,y1+side*.55,10.3},new double[]{x-.45,y1,10.3});
+                m.face(0x8a412d,new double[]{x+.45,y0,3.05},new double[]{x+.45,y0+side*.55,3.05},new double[]{x+.45,y1+side*.55,10.3},new double[]{x+.45,y1,10.3});
+                m.tube(new double[]{i*9,side*15.45,9.3},new double[]{i*9,side*15.6,9.3},.22,0x797973,8);
             }
             for(int i=0;i<4;i++)m.tube(new double[]{-27+i*18,side*17,5.7},new double[]{-27+i*18,side*18,4.8},.15,0x797973,6);
         }
-        return m.mesh;
+        WatercraftMesh result=new WatercraftMesh();
+        for(WatercraftMesh.Face face:m.mesh.faces){
+            double[][] v=new double[face.xyz.length][3];
+            double cx=0,cy=0;
+            double avgX=0,avgY=0;for(double[] p:face.xyz){avgX+=p[0];avgY+=p[1];}avgX/=face.xyz.length;avgY/=face.xyz.length;
+            boolean fitting=face.color==0x313941||face.color==0x555b5b||face.color==0x343a3d||face.color==0x737774;
+            boolean cleat=fitting&&Math.abs(avgY)>8;
+            boolean tow=(fitting||face.color==0x363b3e||face.color==0x797973)&&avgX < -33&&Math.abs(avgY)<4;
+            if(face.color==0x171f25){
+                double mx=0,my=0;for(double[] p:face.xyz){mx+=p[0];my+=p[1];}mx/=face.xyz.length;my/=face.xyz.length;
+                if(mx < -35){cx=-39;cy=Math.copySign(9,my);}
+                else {cx=-27+18*Math.round((mx+27)/18);cy=Math.copySign(18,my);}
+            }
+            for(int i=0;i<v.length;i++){
+                double[] p=face.xyz[i];
+                if(face.color==0x171f25)v[i]=new double[]{cx+(p[0]-cx)*BARGE_TIRE_SCALE,cy+(p[1]-cy)*BARGE_TIRE_SCALE,5.5+(p[2]-3.7)*BARGE_TIRE_SCALE};
+                else if(cleat)v[i]=new double[]{p[0]-Math.copySign(.2,avgX),p[1]+Math.copySign(.8,avgY),(p[2]+4.8)*BARGE_HEIGHT_SCALE};
+                else if(tow)v[i]=new double[]{p[0]-1.5,p[1],p[2]*BARGE_HEIGHT_SCALE};
+                else v[i]=new double[]{p[0]+(face.color==0xefb844?1.5:0),p[1],p[2]*BARGE_HEIGHT_SCALE};
+            }
+            result.face(v,face.color);
+        }
+        return result;
     }
     private void tugGeometry(){
         double[][] hull=new double[64][2];for(int i=0;i<64;i++){double a=i*Math.PI/32;hull[i]=new double[]{Math.copySign(29,Math.cos(a))+21*Math.cos(a),20.5*Math.sin(a)};}

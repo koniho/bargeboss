@@ -8169,3 +8169,23 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
 - Installed/cold-launched checked Android APK; restored 300000 ms timeout.
   Copied review to Pictures/BargeBoss/BargeBoss-barge-controlled-model-v1.png;
   verified MediaStore entry 18683. Opened local HTML turntable for user review.
+
+## 2026-12-02 — painted barge proportion/finish experiment v2
+
+- Offline model only: deeper body (+30% vertical dimensions), larger rounded
+  fenders, wider coaming with tapered well, relocated cleats and tow fitting.
+  Added local surface wear, warm linear-light key, cool fill and broad highlights.
+  Reuses the v1 imagegen steel swatch; no pose generation or runtime changes.
+- Compared silhouette width/height at alpha>96. Painted broadside 2.514, v1 2.873,
+  v2 2.482; diagonal painted 1.345, v2 1.371. End-on remains different (painted
+  .759, v2 .699); do not claim exact all-heading fit. Actual comparison retained.
+- Regenerated 64 material poses, both review lights and separate alpha shadows.
+  All coverage/gutter/distinct-frame checks and byte-identical regeneration pass.
+  Checked all 1792 anchor projections (28 stable IDs); visibility remains unverified.
+- Existing material checks and full shared/Android build pass. Runtime assets
+  unchanged; no added native memory/draw cost. Model is 7202 offline faces.
+  Revised floor3.965/rim14.3 require cargo/coaming migration before runtime use.
+  Native material appearance/performance not validated by this offline study.
+- Installed and cold-launched checked Android build; restored 300000 ms timeout.
+  Copied comparison to Pictures/BargeBoss/BargeBoss-barge-painted-proportions-v2.png
+  and verified MediaStore entry18684. Opened interactive comparison locally.

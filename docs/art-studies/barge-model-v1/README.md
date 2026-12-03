@@ -42,7 +42,8 @@ UV. Lights=[] and smokestacks=[]; tire IDs remain unchanged. Its visibility
 labels are guide estimates, not newly certified occlusion for the rounded shell.
 New stiffeners and rounded caps are non-emissive and have no effect anchors.
 
-Reproduce after `./check.sh`:
+This version is preserved as the baseline. Reproduce at commit `81ca837a` after
+`./check.sh`; the current exporter defaults to the v2 study:
 
 ```sh
 PATH=/opt/homebrew/opt/openjdk@17/bin:$PATH sh tools/materials/check.sh

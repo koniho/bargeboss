@@ -22,19 +22,28 @@ public final class BargeModelStudy implements BakeWatercraftMaterials.Surface {
         double grain=(((sample>>16)&255)*.3+((sample>>8)&255)*.6+(sample&255)*.1)/112;
         int base;
         switch(source){
-            case 0x242d34:base=0x384047;break;
+            case 0x242d34:base=0x6c5c50;break;
             case 0x4b4740:base=0x9a8270;break;
             case 0x5e3930:case 0x896048:base=0x886044;break;
             case 0x8a412d:case 0xba6a3e:base=0xa46643;break;
-            case 0xc88a37:case 0xd7a452:base=0xe7aa30;break;
+            case 0xc88a37:case 0xd7a452:base=0xdca130;break;
             case 0xefb844:base=0xe4b755;break;
-            case 0x171f25:base=0x44484a;break;
+            case 0x171f25:base=0x66645e;break;
             case 0x302f2c:base=0x64594d;break;
             default:base=source;
         }
         double variation=rubber(source)?1:.55+.55*grain;
+        if(source==0x171f25){
+            double across=x < -35?y-Math.copySign(9,y):x-(-27+18*Math.round((x+27)/18));
+            double radial=Math.sqrt(across*across+(z-5.5)*(z-5.5));
+            // Charcoal inner sidewall, rubbed outer rubber; fixed material pattern, not a key light.
+            variation=.38+.62*Math.max(0,Math.min(1,(radial-2.1)/2));
+        }
         // Sparse rubbed upper edges, fixed in local coordinates, not a baked key light.
         if(z>10.7)variation+=.06;
+        // Broad local-space rubs and subtle brushed patches survive small sprite sizes.
+        if(!rubber(source))variation+=.025*Math.sin(x*.73+Math.sin(x*.217)+Math.sin(y*1.13+z*2));
+        if(source==0x242d34)variation+=.10*Math.exp(-Math.pow((z-6.8)/1.3,2));
         int out=0;for(int shift:new int[]{16,8,0})out|=BakeWatercraftMaterials.clamp(((base>>shift)&255)*variation)<<shift;
         return out;
     }
@@ -52,9 +61,17 @@ public final class BargeModelStudy implements BakeWatercraftMaterials.Surface {
             double sx=((x+.5)/256-.5)*(77.5/.78),sy=(((y+.5)/256-.72)*(77.5/.78)+height*Math.sqrt(2.0/3))*Math.sqrt(3);
             double angle=heading*Math.PI/32,localX=sx*Math.cos(angle)+sy*Math.sin(angle),localY=-sx*Math.sin(angle)+sy*Math.cos(angle);
             double wallDistance=Math.min(31-Math.abs(localX),12-Math.abs(localY));
-            double ao=height<4?.94-.32*Math.exp(-Math.max(0,wallDistance)/2):1;
-            double light=(.52+.60*dot)*ao;
-            int rgb=0;for(int shift:new int[]{16,8,0})rgb|=BakeWatercraftMaterials.clamp(((b>>shift)&255)*light)<<shift;
+            double ao=height<5.8?.94-.32*Math.exp(-Math.max(0,wallDistance)/2):1;
+            // Linear-light diffuse with cool ambient and a warm broad key, then sRGB output.
+            double hx=(reverse?.55:-.55)-.577,hy=-.35+.577,hz=.76+.577,hl=Math.sqrt(hx*hx+hy*hy+hz*hz);
+            double rough=((maps[2].getRGB(x,y)>>16)&255)/255.0;
+            double spec=.035*Math.pow(Math.max(0,(nx*hx+ny*hy+nz*hz)/hl),6+25*(1-rough));
+            int rgb=0;
+            for(int shift:new int[]{16,8,0}){
+                double sky=shift==16?.85:shift==8?.94:1.08,key=shift==16?1.08:shift==8?1:.86;
+                double linear=Math.pow(((b>>shift)&255)/255.0,2.2)*((rough>.9?.38:.24)*sky+.74*dot*key)*ao+spec*key;
+                rgb|=BakeWatercraftMaterials.clamp(Math.pow(Math.max(0,linear),1/2.2)*255)<<shift;
+            }
             out.setRGB(x,y,(a<<24)|rgb);
         }return out;
     }
@@ -68,12 +85,49 @@ public final class BargeModelStudy implements BakeWatercraftMaterials.Surface {
         BufferedImage out=new BufferedImage(size,size,BufferedImage.TYPE_INT_ARGB);
         for(int y=0;y<size;y++)for(int x=0;x<size;x++){double a=0;for(int j=-r;j<=r;j++)if(y+j>=0&&y+j<size)a+=tmp[(y+j)*size+x]*k[j+r];int alpha=(int)Math.round(a);if((x==0||y==0||x==127||y==127)&&alpha!=0)throw new AssertionError("shadow gutter");out.setRGB(x,y,alpha<<24|0x01060d);}return out;
     }
+    static void anchors(File dir)throws Exception{
+        java.util.List<String> lines=java.nio.file.Files.readAllLines(new File(dir.getParentFile(),"barge-isometric-v1-64-guide-anchors.csv").toPath(),java.nio.charset.StandardCharsets.UTF_8);
+        try(PrintWriter out=new PrintWriter(new File(dir,"anchors-64.csv"),"UTF-8")){
+            out.println(lines.get(0));
+            for(int i=1;i<lines.size();i++){
+                String[] f=lines.get(i).split(",",-1);String id=f[1];
+                double x=Double.parseDouble(f[3]),y=Double.parseDouble(f[4]),z=Double.parseDouble(f[5]),r=Double.parseDouble(f[9]);
+                if(id.startsWith("mooring.")){x-=Math.copySign(.2,x);y+=Math.copySign(.8,y);z+=4.8;}
+                if(id.equals("tow.stern"))x-=1.5;
+                if(id.contains("tire.")){
+                    r=id.startsWith("contact.")?1.61:5.25;
+                    if(id.startsWith("contact.")){
+                        if(id.contains("stern"))x=-39+(x+39)*2.3;
+                        else y=Math.copySign(18,y)+(y-Math.copySign(18,y))*2.3;
+                    }
+                }
+                z=id.contains("tire.")?5.5:z*WatercraftModels.BARGE_HEIGHT_SCALE;
+                double a=Integer.parseInt(f[0])*Math.PI/32,rx=x*Math.cos(a)-y*Math.sin(a),ry=x*Math.sin(a)+y*Math.cos(a),span=77.5/.78;
+                double[] values={x,y,z};for(int j=0;j<3;j++)f[j+3]=String.format(Locale.ROOT,"%.5f",values[j]);
+                f[9]=String.format(Locale.ROOT,"%.5f",r);f[10]=String.format(Locale.ROOT,"%.7f",.5+rx/span);f[11]=String.format(Locale.ROOT,"%.7f",.72+(ry/Math.sqrt(3)-z*Math.sqrt(2.0/3))/span);f[12]=String.format(Locale.ROOT,"%.7f",r/span);f[13]="unverified";
+                out.println(String.join(",",f));
+            }
+        }
+    }
+    static void comparison(File dir,BufferedImage current)throws Exception{
+        BufferedImage old=ImageIO.read(new File(dir.getParentFile(),"barge-model-v1/lit-64.png")),painted=ImageIO.read(new File("assets/sprites/barge-isometric-v3-32.png"));
+        BufferedImage out=new BufferedImage(1024,810,BufferedImage.TYPE_INT_RGB);Graphics2D g=out.createGraphics();g.setColor(new Color(0x0c2631));g.fillRect(0,0,1024,810);g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BILINEAR);g.setFont(new Font("SansSerif",Font.PLAIN,18));
+        BufferedImage[] sources={old,current,painted};String[] labels={"Previous model","Revised proportions / texture / warm lighting","Accepted painted reference"};
+        for(int row=0;row<3;row++){
+            g.setColor(new Color(0xeadcc4));g.drawString(labels[row],20,row*270+28);
+            BufferedImage im=sources[row];int rows=row==2?4:8;
+            for(int col=0;col<4;col++){
+                int h=col*(row==2?4:8),x0=(int)Math.round(h%8*im.getWidth()/8.0),x1=(int)Math.round((h%8+1)*im.getWidth()/8.0),y0=(int)Math.round(h/8*im.getHeight()/(double)rows),y1=(int)Math.round((h/8+1)*im.getHeight()/(double)rows);
+                g.drawImage(im,col*256,row*270+20,(col+1)*256,row*270+276,x0,y0,x1,y1,null);
+            }
+        }g.dispose();ImageIO.write(out,"png",new File(dir,"comparison.png"));
+    }
     public static void main(String[] args)throws Exception{
-        File dir=new File(args.length>0?args[0]:"docs/art-studies/barge-model-v1");
-        BargeModelStudy surface=new BargeModelStudy(new File(dir,"painted-steel.png"));WatercraftMesh mesh=WatercraftModels.barge();
+        File dir=new File(args.length>0?args[0]:"docs/art-studies/barge-model-v2");
+        BargeModelStudy surface=new BargeModelStudy(new File(dir.getParentFile(),"barge-model-v1/painted-steel.png"));WatercraftMesh mesh=WatercraftModels.barge();
         BufferedImage[] sheets=new BufferedImage[5];for(int i=0;i<5;i++)sheets[i]=new BufferedImage(2048,2048,BufferedImage.TYPE_INT_ARGB);
         BufferedImage shadows=new BufferedImage(1024,2048,BufferedImage.TYPE_INT_ARGB);
-        File frames=new File("build/materials/barge-model-v1-frames");frames.mkdirs();Set<Integer> hashes=new HashSet<Integer>();
+        File frames=new File("build/materials/barge-model-v2-frames");frames.mkdirs();Set<Integer> hashes=new HashSet<Integer>();
         BufferedImage review=new BufferedImage(1024,640,BufferedImage.TYPE_INT_RGB);Graphics2D g=review.createGraphics();g.setColor(new Color(0x0c2631));g.fillRect(0,0,1024,640);
         g.setFont(new Font("SansSerif",Font.PLAIN,17));g.setColor(new Color(0xeadcc4));g.drawString("CONTROLLED BARGE / painted texture + fixed geometry / 64 headings",24,30);
         for(int h=0;h<64;h++){
@@ -94,6 +148,7 @@ public final class BargeModelStudy implements BakeWatercraftMaterials.Surface {
         g.drawString("One model; fixed bow / stern / tires. Art study only; current game artwork retained.",24,615);g.dispose();
         String[] names={"albedo","normal-height","material","lit","lit-reverse"};for(int m=0;m<5;m++)ImageIO.write(sheets[m],"png",new File(dir,names[m]+"-64.png"));
         ImageIO.write(review,"png",new File(dir,"review.png"));ImageIO.write(shadows,"png",new File(dir,"shadows-64.png"));
+        anchors(dir);comparison(dir,sheets[3]);
         System.out.println("PASS: 64 distinct rigid poses, matching material coverage, clear color/shadow gutters; "+mesh.faces.size()+" faces");
     }
 }
