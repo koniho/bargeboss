@@ -16,3 +16,5 @@ java -Djava.awt.headless=true -cp build/materials:build/check com.bargeboss.game
 
 java -Djava.awt.headless=true -cp build/materials:build/check com.bargeboss.game.WatercraftPerspectiveCheck
 java -Djava.awt.headless=true -cp build/materials:build/check com.bargeboss.game.WatercraftGlassCheck
+
+java -cp build/materials:build/check com.bargeboss.game.GenerateModelLightVisibility --check

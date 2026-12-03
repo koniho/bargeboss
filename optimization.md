@@ -8387,3 +8387,15 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   expanded shoreline pixel review covers64 hull headings. APK installed with the
   existing debug key. Phone was asleep/locked, so native visual/performance
   validation awaits unlock. No crash/error evidence found; no timing claim.
+
+## 2026-12-03 — model bow light occlusion
+
+- Replaced always-visible trial bow lamps with offline camera-ray visibility
+  against the same opaque tug mesh and perspective camera. Each bow fixture
+  is hidden in15 of64 headings; stern-on hides both, bow-on retains both.
+- Shared64-frame opacity matches hull crossfades; no runtime ray casting or
+  gameplay changes. Expanded light budget/purity/bob checks to64 views and
+  added stern/bow regressions plus generated-metadata freshness checks.
+- Reviewed actual shared renderer at hidden and reveal headings. Full build
+  and native encoding checks pass. Installed and cold-launched on unlocked
+  phone; previous300000ms timeout restored. No new frame-time measurement.

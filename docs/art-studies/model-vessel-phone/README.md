@@ -10,8 +10,9 @@ the new models to production. Main retains its approved painted artwork.
   Runtime uses shaded sprite renders, not live mesh geometry or a new PBR shader.
   Directional masks use actual model normals; existing native lighting remains.
 - Smoke, mast and two bow work lights use the model's projected registration.
-  All source fixtures remain in study CSVs. Fixture occlusion is not yet fully
-  reviewed; this trial uses the existing three-light effect budget.
+  All source fixtures remain in study CSVs. The three enabled fixtures use64-heading camera-ray visibility against opaque
+  model geometry, with hull-matched transition fades. Other model fixtures remain
+  outside the existing three-light effect budget.
 - Gameplay dimensions and physics are unchanged. Existing painted cargo remains
   at32 authored views; cargo/coaming placement is checked, but a64-view cargo
   migration and full perspective-aware rope attachment migration remain future
@@ -34,3 +35,9 @@ Validation: full shared checks, mixed-heading rotation/attachment/cargo checks,
 encoding checks pass. Reviewed title convoy and shared scene render. Installed
 the APK using the existing signing key. Initial native profiling did not run
 because the development phone was asleep and locked; timing validation pending.
+
+Bow-light correction: removed always-visible trial lamps. Offline rays use the
+600-unit perspective camera and ignore only the lamp housing radius and
+translucent glazing. Each bow lamp is occluded in15 of64 views; both are hidden
+in the stern-on view. The mast remains visible. All64 runtime heading reviews,
+visibility/blend/purity regressions, metadata freshness and Android build pass.
