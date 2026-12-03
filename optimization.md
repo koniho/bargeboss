@@ -8292,3 +8292,17 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   against v1 registration, geometry proximity, all-heading projection invariants,
   normal/AO coverage and deferred-shading equivalence. Final atlas review recorded
   with the study. This does not constitute production art approval.
+
+## 2026-12-02 — whole cabin/base translation correction
+
+- Corrected the v2 interpretation: chimney now follows the same +6 source-unit
+  forward transform as the cabin/base and pilothouse, restoring their original
+  spacing. Stack geometry, smoke outlet, cylindrical normals and soot mask use
+  the same translated center. All light/cleat positions remain as v2.
+- Expanded the registration invariant to include the chimney's translation from
+  v1. Material checks pass. Full 64-heading maps, shadows and source-model
+  snapshots regenerated as tug-model-v3; no runtime artwork or caches changed.
+- Final export passes 64 distinct poses, matching coverage, clear gutters and
+  2752 anchor records. Reviewed the full shaded turn and cardinal comparison.
+  Shared checks/build pass; installed and cold-launched checked APK, restored
+  300000 ms display timeout. Photos comparison verified as MediaStore18693.

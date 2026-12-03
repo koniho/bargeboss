@@ -34,9 +34,9 @@ public final class WatercraftCatalogCheck {
         // Moving the cabin carries only its own fixtures; hull lamps and cleats stay fixed.
         Map<String,String[]> previous=new HashMap<String,String[]>();
         for(String line:Files.readAllLines(Paths.get("docs/art-studies/tug-model-v1/model-anchors.csv"))){String[] row=line.split(",");previous.put(row[0],row);}
-        for(WatercraftMesh.Anchor a:tug.anchors)if(a.kind.equals("light")||a.kind.equals("mooring")){
+        for(WatercraftMesh.Anchor a:tug.anchors)if(a.kind.equals("light")||a.kind.equals("mooring")||a.id.equals("stack.main")){
             String[] row=previous.get(a.id);require(row!=null,"Lost fixture identity "+a.id);
-            double forward=a.id.equals("light.mast")||a.id.equals("light.roof.work")||a.id.startsWith("light.cabin.")||a.id.startsWith("light.window.")?WatercraftModels.TUG_CABIN_FORWARD:0;
+            double forward=a.id.equals("stack.main")||a.id.equals("light.mast")||a.id.equals("light.roof.work")||a.id.startsWith("light.cabin.")||a.id.startsWith("light.window.")?WatercraftModels.TUG_CABIN_FORWARD:0;
             require(Math.abs(a.x-Double.parseDouble(row[3])-forward)<1e-6&&Math.abs(a.y-Double.parseDouble(row[4]))<1e-6&&Math.abs(a.z-Double.parseDouble(row[5]))<1e-6,"Fixture registration drift "+a.id);
         }
         int lights=0,tires=0,cleats=0;for(WatercraftMesh.Anchor a:tug.anchors){if(a.kind.equals("light"))lights++;if(a.kind.equals("tire"))tires++;if(a.kind.equals("mooring"))cleats++;}

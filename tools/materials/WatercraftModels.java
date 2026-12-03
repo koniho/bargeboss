@@ -306,9 +306,10 @@ public final class WatercraftModels {
         partOffsetX=detailed?TUG_CABIN_FORWARD:0;
         if(detailed)softBox(12,0,45,36,29,2,3.1,0xb94929);
         else {box(12,0,45,36,29,1.5,3.1,0x9b3725);box(12,0,46.5,34,27,.5,2.6,0xb94929);}
-        partOffsetX=0;
+        partOffsetX=detailed?TUG_CABIN_FORWARD:0;
         vertical(-18,0,9.7,detailed?34.3:41.5,4.3,0x303638);vertical(-18,0,40,3.2,4.34,0xbe6c2d);vertical(-18,0,detailed?43.7:50.4,detailed?.6:1,4.65,0x343939);
         if(detailed)slantedStack();else vertical(-18,0,51.4,.25,3.7,0x10191b);
+        partOffsetX=0;
         // Stern capstan, spool cheeks and drum.
         box(-37,0,9.7,11,13,2.5,1,0x9d7434);tube(new double[]{-37,-5,15},new double[]{-37,5,15},2.3,0x675749,20);
         for(int side:new int[]{-1,1})tube(new double[]{-37,side*5,15},new double[]{-37,side*5.6,15},3.2,0xc59235,20);

@@ -21,7 +21,7 @@ final class TugPaintFinish {
         boolean cream=source==0xc6c6b4||source==0xcac9ba;
         boolean roof=source==0xb94929||source==0x9b3725;
         boolean hull=source==0x343b3e||source==0x693723;
-        boolean stack=source==0x303638&&Math.abs(x+18)<4.8&&Math.abs(y)<4.8&&z>30;
+        boolean stack=source==0x303638&&Math.abs(x+18-WatercraftModels.TUG_CABIN_FORWARD)<4.8&&Math.abs(y)<4.8&&z>30;
         if(source==0xffdd7d)return color;
         if(source==0x203641||source==0x263d43){
             double u=Math.abs(nx)>.7?y:x;
