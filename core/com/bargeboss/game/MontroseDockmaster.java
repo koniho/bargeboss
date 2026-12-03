@@ -26,8 +26,9 @@ public final class MontroseDockmaster {
                 detail="PICK UP THE RESCUE BARGE AT DOCK N. RESCUE SIX OUTSIDE THE SOUTHEAST SEAWALL, THEN RETURN AND TIE OFF.";
                 reply="COPY. SEARCHLIGHT ON. BRINGING RINGS AND THE RESCUE BARGE.";break;
             case Challenges.WAKE_PATROL:
-                title="BACK IN THE MARINA. WE'VE GOT HOOLIGANS";
-                detail="SIX SPEEDERS IN THE NO-WAKE ZONE. BUMP 'EM, THEN TOW 'EM TO THE POLICE BOAT BY THE CANS.";
+                if(DialogueBook.showOverride(g,"montrose.wake_patrol"))return;
+                title="WAKE CHASERS OFF THE BEACH";
+                detail="SIX SPEEDERS ARE SWAMPING THE BEACHGOERS. BUMP THEM, LASSO THEM AND TOW THEM TO THE PEN BY THE LIGHTHOUSE.";
                 reply="COPY. TIME TO WRITE SOME TICKETS.";break;
             case Challenges.LOOSE_BOATS:
                 title="SQUALL JUST BLEW THROUGH";
@@ -109,7 +110,7 @@ public final class MontroseDockmaster {
                 new String[]{"COURSE PROVEN","SOLID RUN. THE RACERS WILL HAVE NO EXCUSES.","COPY. GOOD COURSE."},
                 new String[]{"YOU MADE IT ROUND","THE COMMITTEE TIMED YOU WITH A CALENDAR. BUT THE COURSE IS PROVEN.","HEY, A FINISH IS A FINISH."});
             case Challenges.WAKE_PATROL:return pick(tier,
-                new String[]{"NO-WAKE ZONE IS QUIET AS A CHURCH","EVERY LAST HOOLIGAN IS IN THE IMPOUND ROW. THE POLICE WANT TO DEPUTIZE YOU.","JUST KEEPING THE PEACE."},
+                new String[]{"THE BEACH IS QUIET AGAIN","EVERY LAST HOOLIGAN IS IN THE IMPOUND ROW. THE POLICE WANT TO DEPUTIZE YOU.","JUST KEEPING THE PEACE."},
                 new String[]{"SPEEDERS ARE IMPOUNDED","NICE WORK, SHERIFF. A FEW OF THEM GAVE YOU A RUN FOR IT.","COPY. MARINA'S QUIET."},
                 new String[]{"WELL, THEY'RE IMPOUNDED","THERE MAY HAVE BEEN MORE WAKE FROM YOU THAN FROM THEM. BUT THE JOB'S DONE.","ROGER. POINT TAKEN."});
             case Challenges.LOOSE_BOATS:return pick(tier,
