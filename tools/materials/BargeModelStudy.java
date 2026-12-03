@@ -8,8 +8,8 @@ import javax.imageio.ImageIO;
 
 /** Offline controlled-source proof; deliberately not a production atlas exporter. */
 public final class BargeModelStudy implements BakeWatercraftMaterials.Surface {
-    private final BufferedImage paint;
-    BargeModelStudy(File file)throws IOException{paint=ImageIO.read(file);}
+    private final BufferedImage paint,weather;
+    BargeModelStudy(File file,File weatherFile)throws IOException{paint=ImageIO.read(file);weather=ImageIO.read(weatherFile);}
     private static boolean rubber(int c){return c==0x171f25||c==0x1e272d||c==0x46535b;}
     public double roughness(int c){return rubber(c)?.94:.78;}
     public int color(int source,double x,double y,double z,double nx,double ny,double nz){
@@ -23,7 +23,7 @@ public final class BargeModelStudy implements BakeWatercraftMaterials.Surface {
         int base;
         switch(source){
             case 0x242d34:base=0x494039;break;
-            case 0x4b4740:base=0x9e8471;break;
+            case 0x4b4740:base=0x958779;break;
             case 0x5e3930:case 0x896048:base=0x704632;break;
             case 0x8a412d:case 0xba6a3e:base=0xb44e28;break;
             case 0xc88a37:case 0xd7a452:base=0xf3b52b;break;
@@ -45,6 +45,34 @@ public final class BargeModelStudy implements BakeWatercraftMaterials.Surface {
         if(!rubber(source))variation+=.025*Math.sin(x*.73+Math.sin(x*.217)+Math.sin(y*1.13+z*2));
         if(source==0x242d34)variation+=.10*Math.exp(-Math.pow((z-6.8)/1.3,2));
         int out=0;for(int shift:new int[]{16,8,0})out|=BakeWatercraftMaterials.clamp(((base>>shift)&255)*variation)<<shift;
+        if(!rubber(source)){
+            boolean hull=source==0x242d34,trim=source==0xd7a452||source==0xc88a37||source==0xb99135;
+            double wu=(Math.abs(nx)>.6?y+20:x+40)+(ny<0?7:0);
+            double wv=Math.abs(nz)>.6?(y+20)/40:(hull?(7.5-z)/7.5:(14.3-z)/7.0);
+            int wx=mirror((int)(wu/80*weather.getWidth()),weather.getWidth());
+            int wy=Math.max(0,Math.min(weather.getHeight()-1,(int)(wv*weather.getHeight())));
+            int rust=weather.getRGB(wx,wy);
+            double corrosion=Math.max(0,Math.min(1,(((rust>>16)&255)-((rust>>8)&255)-5)/35.0));
+            double mix=hull?.72:source==0x746b5a?.65:trim?.12+.52*corrosion:source==0x4b4740?.26:.18+.32*corrosion;
+            int painted=0;for(int shift:new int[]{16,8,0})painted|=BakeWatercraftMaterials.clamp(((out>>shift)&255)*(1-mix)+((rust>>shift)&255)*mix*1.25)<<shift;
+            out=painted;
+            if(hull){
+                double streak=0;
+                for(int i=0;i<7;i++){
+                    double center=-32+i*10.3+1.4*Math.sin(i*2.9+y*.1);
+                    double width=.45+.35*(1+Math.sin(i*3.1));
+                    double tail=Math.max(0,Math.min(1,(z-(.8+1.1*Math.sin(i*2.3)))/3));
+                    streak=Math.max(streak,Math.exp(-Math.pow((x-center)/width,2))*tail*.62);
+                }
+                int stained=0;int rustColor=0xa45a2e;
+                for(int shift:new int[]{16,8,0})stained|=BakeWatercraftMaterials.clamp(((out>>shift)&255)*(1-streak)+((rustColor>>shift)&255)*streak)<<shift;
+                out=stained;
+                // Dark wet waterline and subtle plate-to-plate variation follow the model.
+                double band=.65+.35*Math.min(1,Math.max(0,z/1.6));
+                double plate=.95+.05*Math.sin(Math.floor((x+36)/12)*2.7+y*.1);
+                int paintedBand=0;for(int shift:new int[]{16,8,0})paintedBand|=BakeWatercraftMaterials.clamp(((out>>shift)&255)*band*plate)<<shift;out=paintedBand;
+            }
+        }
         return out;
     }
     private static int mirror(int n,int size){int p=Math.floorMod(n,size*2);return p<size?p:size*2-1-p;}
@@ -107,12 +135,17 @@ public final class BargeModelStudy implements BakeWatercraftMaterials.Surface {
                 f[9]=String.format(Locale.ROOT,"%.5f",r);f[10]=String.format(Locale.ROOT,"%.7f",.5+rx/span);f[11]=String.format(Locale.ROOT,"%.7f",.72+(ry/Math.sqrt(3)-z*Math.sqrt(2.0/3))/span);f[12]=String.format(Locale.ROOT,"%.7f",r/span);f[13]="unverified";
                 out.println(String.join(",",f));
             }
+            for(int h=0;h<64;h++)for(int side:new int[]{-1,1})for(int end:new int[]{-1,1}){
+                double x=end*18,y=side*16.3,z=7.61*WatercraftModels.BARGE_HEIGHT_SCALE,a=h*Math.PI/32,span=77.5/.78;
+                double u=.5+(x*Math.cos(a)-y*Math.sin(a))/span,v=.72+((x*Math.sin(a)+y*Math.cos(a))/Math.sqrt(3)-z*Math.sqrt(2.0/3))/span;
+                out.printf(Locale.ROOT,"%d,hardware.deck.%s.%s,decorative,%.5f,%.5f,%.5f,0,0,1,.85,%.7f,%.7f,%.7f,unverified,%s,,non-interactive-deck-post%n",h,side<0?"port":"starboard",end<0?"stern":"bow",x,y,z,u,v,.85/span,side<0?"port":"starboard");
+            }
         }
     }
     static void comparison(File dir,BufferedImage current)throws Exception{
-        BufferedImage old=ImageIO.read(new File(dir.getParentFile(),"barge-model-v2/lit-64.png")),painted=ImageIO.read(new File("assets/sprites/barge-isometric-v3-32.png"));
+        BufferedImage old=ImageIO.read(new File(dir.getParentFile(),"barge-model-v3/lit-64.png")),painted=ImageIO.read(new File("assets/sprites/barge-isometric-v3-32.png"));
         BufferedImage out=new BufferedImage(1024,810,BufferedImage.TYPE_INT_RGB);Graphics2D g=out.createGraphics();g.setColor(new Color(0x0c2631));g.fillRect(0,0,1024,810);g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BILINEAR);g.setFont(new Font("SansSerif",Font.PLAIN,18));
-        BufferedImage[] sources={old,current,painted};String[] labels={"Previous finish","Higher contrast / rust orange / gold trim","Accepted painted reference"};
+        BufferedImage[] sources={old,current,painted};String[] labels={"Previous finish","Weathered steel / welds / pipe edging","Accepted painted reference"};
         for(int row=0;row<3;row++){
             g.setColor(new Color(0xeadcc4));g.drawString(labels[row],20,row*270+28);
             BufferedImage im=sources[row];int rows=row==2?4:8;
@@ -123,11 +156,11 @@ public final class BargeModelStudy implements BakeWatercraftMaterials.Surface {
         }g.dispose();ImageIO.write(out,"png",new File(dir,"comparison.png"));
     }
     public static void main(String[] args)throws Exception{
-        File dir=new File(args.length>0?args[0]:"docs/art-studies/barge-model-v3");
-        BargeModelStudy surface=new BargeModelStudy(new File(dir.getParentFile(),"barge-model-v1/painted-steel.png"));WatercraftMesh mesh=WatercraftModels.barge();
+        File dir=new File(args.length>0?args[0]:"docs/art-studies/barge-model-v4");
+        BargeModelStudy surface=new BargeModelStudy(new File(dir.getParentFile(),"barge-model-v1/painted-steel.png"),new File(dir,"weathered-steel.png"));WatercraftMesh mesh=WatercraftModels.barge();
         BufferedImage[] sheets=new BufferedImage[5];for(int i=0;i<5;i++)sheets[i]=new BufferedImage(2048,2048,BufferedImage.TYPE_INT_ARGB);
         BufferedImage shadows=new BufferedImage(1024,2048,BufferedImage.TYPE_INT_ARGB);
-        File frames=new File("build/materials/barge-model-v3-frames");frames.mkdirs();Set<Integer> hashes=new HashSet<Integer>();
+        File frames=new File("build/materials/barge-model-v4-frames");frames.mkdirs();Set<Integer> hashes=new HashSet<Integer>();
         BufferedImage review=new BufferedImage(1024,640,BufferedImage.TYPE_INT_RGB);Graphics2D g=review.createGraphics();g.setColor(new Color(0x0c2631));g.fillRect(0,0,1024,640);
         g.setFont(new Font("SansSerif",Font.PLAIN,17));g.setColor(new Color(0xeadcc4));g.drawString("CONTROLLED BARGE / painted texture + fixed geometry / 64 headings",24,30);
         for(int h=0;h<64;h++){

@@ -81,6 +81,21 @@ public final class WatercraftModels {
             }
             for(int i=0;i<4;i++)m.tube(new double[]{-27+i*18,side*17,5.7},new double[]{-27+i*18,side*18,4.8},.15,0x797973,6);
         }
+        // Reference-inspired rolled rubbing edge and raised steel weld beads.
+        double[][] edge=m.rounded(76.5,34.5,4.3);
+        for(int i=0;i<edge.length;i++){
+            double[] a=edge[i],b=edge[(i+1)%edge.length];
+            m.tube(new double[]{a[0],a[1],5.45},new double[]{b[0],b[1],5.45},.48,0x746b5a,10);
+        }
+        for(int side:new int[]{-1,1}){
+            for(int i=-2;i<=2;i++)m.tube(new double[]{i*12,side*17.52,1.05},new double[]{i*12,side*17.52,5.05},.09,0x605044,6);
+            for(int end:new int[]{-1,1}){
+                double x=end*18,y=side*16.3;
+                m.box(x,y,5.8,2.1,1.8,.22,.2,0x746b5a);
+                m.vertical(x,y,6.02,1.35,.65,0xb99135);
+                m.vertical(x,y,7.37,.24,.85,0xb99135);
+            }
+        }
         WatercraftMesh result=new WatercraftMesh();
         for(WatercraftMesh.Face face:m.mesh.faces){
             double[][] v=new double[face.xyz.length][3];

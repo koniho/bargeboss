@@ -8201,3 +8201,22 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
 - Full checks/Android build passed; installed/cold-launched and restored 300000 ms
   display timeout. Comparison copied to Pictures/BargeBoss/BargeBoss-barge-contrast-v3.png,
   verified MediaStore18685. Opened updated preview locally.
+
+## 2026-12-02 — photo-reference weathering and detail v4
+
+- Offline art model: generated weathered steel from the user's barge photo via
+  built-in imagegen. Added local-space rust drips, rubbed metal, paint chips and
+  waterline staining; kept orange/gold gameplay palette. Source/prompt retained.
+- Added rolled pipe edge, ten raised weld beads and four decorative deck posts;
+  7828 faces, +626 from v3. Existing anchors retained; four non-interactive hardware
+  IDs added. No native/runtime assets or drawing costs changed.
+- All64 pose/coverage/gutter checks, 2048 anchor projections and deterministic
+  regeneration pass. Existing material checks and full Android build pass.
+- Viewed actual game-size comparison and opened turntable. Geometry, cargo fit,
+  native material shader appearance/performance remain separate integration gates;
+  current production artwork stays in use.
+- Installed/cold-launched checked APK, restored 300000 ms timeout; copied weathered
+  comparison to Pictures/BargeBoss/BargeBoss-barge-weathered-v4.png, MediaStore18686.
+- Added the accepted painted tug next to the model in the HTML preview, at shared
+  world scale (55 vs77.5 hull units), registered production scale/pivots and matched
+  heading. Accepted barge remains the third comparison. Preview JS syntax passes.
