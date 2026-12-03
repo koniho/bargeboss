@@ -18,6 +18,7 @@ public final class BakeWatercraftMaterials {
         final int[][] pixels={new int[SIZE*SIZE],new int[SIZE*SIZE],new int[SIZE*SIZE],new int[SIZE*SIZE]};
         final double[] depth=new double[SIZE*SIZE];
         double[][] aoSamples;int[] aoSource;
+        double cameraDistance;
         Frame(){Arrays.fill(depth,Double.NEGATIVE_INFINITY);}
     }
     static int clamp(double v){return Math.max(0,Math.min(255,(int)StrictMath.round(v)));}
@@ -45,7 +46,9 @@ public final class BakeWatercraftMaterials {
         double[] sx=new double[3],sy=new double[3],depth=new double[3];
         for(int i=0;i<3;i++){
             double rx=v[i][0]*ca-v[i][1]*sa,ry=v[i][0]*sa+v[i][1]*ca;
-            sx[i]=SIZE*PIVOT_X+rx*scale;sy[i]=SIZE*PIVOT_Y+(ry*D-v[i][2]*H)*scale;depth[i]=ry*H+v[i][2]*D;
+            depth[i]=ry*H+v[i][2]*D;
+            double perspective=f.cameraDistance==0?1:f.cameraDistance/(f.cameraDistance-depth[i]);
+            sx[i]=SIZE*PIVOT_X+rx*scale*perspective;sy[i]=SIZE*PIVOT_Y+(ry*D-v[i][2]*H)*scale*perspective;
         }
         double ux=v[1][0]-v[0][0],uy=v[1][1]-v[0][1],uz=v[1][2]-v[0][2];
         double vx=v[2][0]-v[0][0],vy=v[2][1]-v[0][1],vz=v[2][2]-v[0][2];
@@ -69,6 +72,7 @@ public final class BakeWatercraftMaterials {
         for(int y=minY;y<=maxY;y++)for(int x=minX;x<=maxX;x++){
             double a=((sy[1]-sy[2])*(x+.5-sx[2])+(sx[2]-sx[1])*(y+.5-sy[2]))/den;
             double b=((sy[2]-sy[0])*(x+.5-sx[2])+(sx[0]-sx[2])*(y+.5-sy[2]))/den,c=1-a-b;if(a<0||b<0||c<0)continue;
+            if(f.cameraDistance!=0){a/=f.cameraDistance-depth[0];b/=f.cameraDistance-depth[1];c/=f.cameraDistance-depth[2];double sum=a+b+c;a/=sum;b/=sum;c/=sum;}
             int at=y*SIZE+x;double z=a*depth[0]+b*depth[1]+c*depth[2];if(z<=f.depth[at])continue;f.depth[at]=z;
             double px=a*v[0][0]+b*v[1][0]+c*v[2][0],py=a*v[0][1]+b*v[1][1]+c*v[2][1],pz=a*v[0][2]+b*v[1][2]+c*v[2][2];
             // Local-space paint wear stays attached through every heading. No directional lighting.
@@ -114,7 +118,10 @@ public final class BakeWatercraftMaterials {
         return bake(mesh,heading,span,null);
     }
     static BufferedImage[] bake(WatercraftMesh mesh,double heading,double span,Surface surface){
-        Frame f=new Frame();if(surface!=null){f.aoSamples=new double[6][SIZE*SIZE];f.aoSource=new int[SIZE*SIZE];}
+        return bake(mesh,heading,span,surface,0);
+    }
+    static BufferedImage[] bake(WatercraftMesh mesh,double heading,double span,Surface surface,double cameraDistance){
+        Frame f=new Frame();f.cameraDistance=cameraDistance;if(surface!=null){f.aoSamples=new double[6][SIZE*SIZE];f.aoSource=new int[SIZE*SIZE];}
         for(WatercraftMesh.Face face:mesh.faces)for(int i=1;i<face.xyz.length-1;i++)triangle(f,new double[][]{face.xyz[0],face.xyz[i],face.xyz[i+1]},face.color,heading,span,surface);
         if(surface!=null){
             double[] n=new double[3];

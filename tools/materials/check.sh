@@ -13,3 +13,5 @@ java -Djava.awt.headless=true -cp build/materials:build/check com.bargeboss.game
 java -Djava.awt.headless=true -cp build/materials:build/check com.bargeboss.game.WatercraftCatalogCheck
 java -Djava.awt.headless=true -cp build/materials:build/check com.bargeboss.game.WatercraftBakeCheck
 java -Djava.awt.headless=true -cp build/materials:build/check com.bargeboss.game.WatercraftRailCheck
+
+java -Djava.awt.headless=true -cp build/materials:build/check com.bargeboss.game.WatercraftPerspectiveCheck

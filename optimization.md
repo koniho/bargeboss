@@ -8343,3 +8343,12 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   display timeout restored to 300000 ms. Comparison registered as MediaStore
   18698 and local preview opened. Native model lighting/performance acceptance
   remains pending because this study is not installed as gameplay artwork.
+
+## 2026-12-03 — subtle perspective tug v6
+
+- Offline camera distance 600, unchanged elevation and pivot. Perspective-correct
+  samples preserve object-space material coordinates; 1670 raster-center checks
+  pass. Orthographic defaults and runtime assets remain unchanged.
+- All 64 poses, material coverage, shadow gutters, preview controls and unchanged
+  local anchors pass. Reviewed cardinal proof; added end-on comparison. Shared
+  Android checks/build pass. Native perspective art acceptance remains pending.
