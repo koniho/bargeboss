@@ -18,9 +18,9 @@ public final class TugLightArt {
         {0.00000000f,0.00000000f,0.32882883f,0.33333333f,0.34234234f,0.35135135f,0.36486486f,0.37837838f,0.37837838f,0.38288288f,0.37837838f,0.36936937f,0.36936937f,0.35585586f,0.35135135f,0.32882883f,0.00000000f,0.00000000f,0.00000000f,0.00000000f,0.22171946f,0.22171946f,0.21266968f,0.21719457f,0.24774775f,0.24774775f,0.23873874f,0.24324324f,0.25225225f,0.26576577f,0.28828829f,0.29279279f}
     };
     public static String id(int light) { return light==0?"mast-lantern":light==1?"roof-worklight-a":"roof-worklight-b"; }
-    public static float u(int light,int frame) { return U[light][frame]; }
-    public static float v(int light,int frame) { return V[light][frame]; }
-    public static boolean visible(int light,int frame) { return U[light][frame]>0; }
+    public static float u(int light,int frame) { return ModelVesselAnchors.values(modelId(light),false)[frame]; }
+    public static float v(int light,int frame) { return ModelVesselAnchors.values(modelId(light),true)[frame]; }
+    public static boolean visible(int light,int frame) { return true; }
     private static int frame(float angle,boolean river) {
         int a=(int)StrictMath.floor(angle/STEP)+(river?RiverCamera.DIRECTION_OFFSET:0);
         return (a%32+32)%32;
@@ -30,11 +30,14 @@ public final class TugLightArt {
         float mix=Physics.clamp((heading-(float)StrictMath.floor(heading)-.4f)*5,0,1);
         return mix*mix*(3-2*mix);
     }
-    public static float opacity(int light,float angle,boolean river) {
+    private static String modelId(int light){return light==0?"light.mast":light==1?"light.bow.port":"light.bow.starboard";}
+    public static float opacity(int light,float angle,boolean river) {return 1;}
+    private static float paintedOpacity(int light,float angle,boolean river) {
         int a=frame(angle,river),b=(a+1)%32;float t=blend(angle);
         return (visible(light,a)?1-t:0)+(visible(light,b)?t:0);
     }
-    public static float offset(int light,float angle,boolean river,boolean vertical) {
+    public static float offset(int light,float angle,boolean river,boolean vertical) {return ModelVesselArt.offset(modelId(light),angle,river,vertical);}
+    private static float paintedOffset(int light,float angle,boolean river,boolean vertical) {
         int a=frame(angle,river),b=(a+1)%32;float t=SpriteAtlas.attachmentBlend(angle);
         float wa=visible(light,a)?1-t:0,wb=visible(light,b)?t:0,total=wa+wb;
         if(total==0)return 0;

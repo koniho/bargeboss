@@ -8369,3 +8369,21 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
 - Shared Android build/checks pass. APK installed and cold-launched; original
   300000 ms timeout restored. Local preview opened; comparison verified in
   MediaStore18700. Prior v6 comparison is18699 and its APK launch also passed.
+
+## 2026-12-03 — isolated model vessel phone build
+
+- Branch codex/model-vessel-phone integrates tug-v7 and barge-v5 as64-heading
+  runtime sprites, with fixed model pivots, emitter registration and regenerated
+  waterline/opaque masks. World hull sizes and gameplay physics are unchanged.
+- Color frames are192px; effects remain96/128px. Complete frame-pack inventory
+  falls from160 to139 MiB decoded after this resolution adjustment. This is an
+  asset inventory, not a measured native peak. Existing cache budgets remain.
+- Surface response uses authored normals/emission with the current directional
+  lighting system. Reviewed title convoy and actual shared scene composites.
+  Legacy32-pose painted cargo remains; source-sector and coaming checks pass.
+  Full fleet/PBR/rope registration acceptance is not claimed for this phone trial.
+- Updated32-only tests for64 hull addressing, wrap, lights, shadows, preparation
+  and mixed legacy cargo. Shared checks and Android/native encoding checks pass;
+  expanded shoreline pixel review covers64 hull headings. APK installed with the
+  existing debug key. Phone was asleep/locked, so native visual/performance
+  validation awaits unlock. No crash/error evidence found; no timing claim.

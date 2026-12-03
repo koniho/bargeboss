@@ -24,6 +24,7 @@ public final class GenerateSurfaceLighting {
     public static void main(String[] args)throws Exception{
         boolean check=args.length>0 && args[0].equals("--check");int frames=0;
         for(int source:SurfaceLightArt.sources()){
+            if(ModelVesselArt.family(source)){InstallModelVessels.surface(source,check);frames+=256;continue;}
             int atlas=SurfaceLightArt.forSource(source),count=SpriteAtlas.count(source);
             BufferedImage sheet=new BufferedImage(8*N,SurfaceLightArt.rows(atlas)*N,BufferedImage.TYPE_INT_ARGB);
             BufferedImage image=null;String previous="";

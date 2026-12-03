@@ -23,7 +23,7 @@ public final class CargoDepthTest {
                 if(capture.count>0){
                     check(near(capture.x,capture.hullX) && near(capture.y,capture.hullY),"cargo and hull retain one fixed waterline anchor including heave");
                     check(near(capture.w,capture.hullW) && near(capture.h,capture.hullH),"quantity changes never shrink or stretch cargo placement");
-                    check(capture.first==capture.hullFirst && capture.next==capture.hullNext && near(capture.blend,capture.hullBlend),"cargo uses the same source-heading pair and blend as its hull");
+                    check(Math.abs(Physics.angle((capture.first/32f-capture.hullFirst/64f)*(float)(2*Math.PI)))<=(float)(Math.PI/16)+.00001f && (capture.next-capture.first+32)%32==1,"legacy painted cargo remains within one authored sector of the 64-heading test hull");
                     check(capture.alpha>0 && capture.alpha<=1 && capture.alpha<=previous,"load stays opaque until physical pickup");
                     check(tick!=0 || near(capture.alpha,1),"full load starts opaque");
                     check(near(capture.alpha,1),"cargo does not dissolve before pickup");

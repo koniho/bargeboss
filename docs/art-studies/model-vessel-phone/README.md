@@ -1,0 +1,36 @@
+# Model vessel phone trial
+
+Branch: `codex/model-vessel-phone`. This is a playable art trial, not promotion of
+the new models to production. Main retains its approved painted artwork.
+
+- Tug: v7, 64 headings, subtle perspective, glazed wheelhouse/interior, tapered
+  roof, fitted two-tier rails and wider stepped stack.
+- Barge: v5, 64 headings, rounded worn hull and smooth fenders.
+- Shared atlas selection uses192-square color, shadow, glow and lighting PNGs.
+  Runtime uses shaded sprite renders, not live mesh geometry or a new PBR shader.
+  Directional masks use actual model normals; existing native lighting remains.
+- Smoke, mast and two bow work lights use the model's projected registration.
+  All source fixtures remain in study CSVs. Fixture occlusion is not yet fully
+  reviewed; this trial uses the existing three-light effect budget.
+- Gameplay dimensions and physics are unchanged. Existing painted cargo remains
+  at32 authored views; cargo/coaming placement is checked, but a64-view cargo
+  migration and full perspective-aware rope attachment migration remain future
+  work. This is not the complete fleet/material-contract acceptance build.
+
+Recreate assets after compiling shared Java:
+
+```
+javac --release 8 -cp build/check -d build/check tools/InstallModelVessels.java tools/GenerateOcclusionMasks.java
+java -Djava.awt.headless=true -cp build/check com.bargeboss.game.InstallModelVessels
+java -Djava.awt.headless=true -cp build/check com.bargeboss.game.GenerateOcclusionMasks core/com/bargeboss/game/OcclusionMasks.java
+BARGEBOSS_PROFILE=1 ./build-android.sh
+```
+
+The normal Android signing key must be reused for installation over existing
+player progress. Review outputs go to untracked `out/model-*.png`.
+
+Validation: full shared checks, mixed-heading rotation/attachment/cargo checks,
+64-heading shoreline pixel probes, derivative freshness and Android native
+encoding checks pass. Reviewed title convoy and shared scene render. Installed
+the APK using the existing signing key. Initial native profiling did not run
+because the development phone was asleep and locked; timing validation pending.
