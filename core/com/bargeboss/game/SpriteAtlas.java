@@ -1,6 +1,6 @@
 package com.bargeboss.game;
 
-/** Shared atlas layout, per-view registration and continuous heading interpolation. */
+/** Shared atlas layout and pose selection: crisp 64-pose views, blended legacy views. */
 public final class SpriteAtlas {
     public static final int TUG=0, BARGE=1, STEEL=2, CONTAINER=3, BULK=4, WATER=5, NORTH_QUAY=6, SOUTH_QUAY=7, SCENERY=8, PIERS=9, BRIDGE=10,
             TITLE_BACKDROP=11, TITLE_HARBOR=12, TITLE_VESSELS=13, TITLE_WATER=14, TITLE_LAND=15, STATIC_HARBOR=16, TUTORIAL_SCENERY=17, CHIMNEYS=18, FACTORY=19, GROUND=20, BARGE_GOLD=21, BARGE_MINT=22, TUG_GOLD=23;
@@ -152,13 +152,24 @@ public final class SpriteAtlas {
     }
     public static int direction(float angle) { return (Math.round(angle/STEP)%32+32)%32; }
     public static float turn(float angle,int frame) { return Physics.angle(angle-frame*STEP); }
+    /** 64-pose vessels select one authored view; legacy 32-pose families retain crossfades. */
+    public static float poseBlend(int poses,float heading) {
+        float fraction=heading-(float)StrictMath.floor(heading);
+        if(poses==64)return fraction<.5f?0:1;
+        float t=Physics.clamp((fraction-.4f)*5,0,1);return t*t*(3-2*t);
+    }
+    public static int pose(int atlas,float angle,boolean river) {
+        int poses=rotationCount(atlas),f=(int)StrictMath.floor(angle/(poses==64?STEP*.5f:STEP)+.5f);
+        if(river)f+=RiverCamera.DIRECTION_OFFSET*(poses/32);
+        return (f%poses+poses)%poses;
+    }
     public static void draw(Painter p,int atlas,float angle,float cx,float cy,float width,float height,float alpha) {
         int poses=rotationCount(atlas);float heading=angle/(poses==64?STEP*.5f:STEP);
         int whole=(int)StrictMath.floor(heading),a=(whole%poses+poses)%poses,b=(a+1)%poses;
         // No residual bitmap rotation: every view shares one stationary world anchor.
-        // Hold crisp source views for most of each sector; soften only its central 20%.
-        float blend=Physics.clamp((heading-whole-.4f)*5,0,1);
-        blend=blend*blend*(3-2*blend);
+        // 64-pose craft use one nearest view; only legacy families crossfade.
+        float blend=poseBlend(poses,heading);
+        if(poses==64){p.sprite(atlas,blend==0?a:b,cx,cy,width,height,0,alpha);return;}
         p.spriteBlend(atlas,a,b,cx,cy,width,height,0,blend,alpha);
     }
 }

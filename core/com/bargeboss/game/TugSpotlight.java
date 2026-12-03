@@ -36,7 +36,7 @@ public final class TugSpotlight {
     }
     private float lampOffset(Game g,boolean vertical){
         float size=2*(g.tug.half+g.tug.radius)/TugArt.HULL_FRACTION;
-        return TugLightArt.offset(0,g.tug.angle,true,vertical)*size-(vertical?WaterSurface.lift(g,g.tug):0);
+        return ModelVesselArt.offset("light.roof.work",g.tug.angle,true,vertical)*size-(vertical?WaterSurface.lift(g,g.tug):0);
     }
     void water(Game g,Painter canvas){
         if(!on)return;float scale=g.layout.camera.scale;
@@ -46,8 +46,8 @@ public final class TugSpotlight {
     void lamp(Game g,Painter world){
         if(!on || !(world instanceof RiverPainter))return;RiverPainter r=(RiverPainter)world;RiverCamera c=r.camera;
         float size=2*(g.tug.half+g.tug.radius)/TugArt.HULL_FRACTION;
-        float x=c.screenX(g.tug.x,g.tug.y)+TugLightArt.offset(0,g.tug.angle,true,false)*size*c.scale;
-        float y=c.screenY(g.tug.x,g.tug.y)+(TugLightArt.offset(0,g.tug.angle,true,true)*size-WaterSurface.lift(g,g.tug))*c.scale;
+        float x=c.screenX(g.tug.x,g.tug.y)+ModelVesselArt.offset("light.roof.work",g.tug.angle,true,false)*size*c.scale;
+        float y=c.screenY(g.tug.x,g.tug.y)+(ModelVesselArt.offset("light.roof.work",g.tug.angle,true,true)*size-WaterSurface.lift(g,g.tug))*c.scale;
         SoftCue.dot(r.canvas(),x,y,3*c.scale,0xddfff3c8);
     }
 }

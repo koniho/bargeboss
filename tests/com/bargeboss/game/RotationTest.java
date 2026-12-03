@@ -22,6 +22,7 @@ public final class RotationTest {
                 check(d.width==128 && d.height==144 && d.rotation==0,"turning swaps directional art without rotating or resizing the sprite rectangle");
                 check(d.blend>=0 && d.blend<=1 && near(d.alpha,.37f),"blend keeps its supplied opacity, including semitransparent rendering");
                 check((d.frameB-d.frameA+poses)%poses<=1,"blend only combines neighboring headings including the 31-to-0 wrap");
+                if(poses==64)check(d.frameA==d.frameB && d.blend==0,"64-pose vessels submit exactly one frame without blending");
                 seen|=1L<<d.frameA; seen|=1L<<d.frameB;
             }
             check(seen==(poses==64?-1L:0xffffffffL),"full turn uses all 32 headings for atlas "+atlas);
@@ -31,7 +32,7 @@ public final class RotationTest {
             }
             // Short crossfades hold crisp views outside the center of a sector.
             // Check the hold-to-blend edges as well as the steepest midpoint.
-            for(int sector=0;sector<poses;sector++) for(float fraction:new float[]{.4f,.5f,.6f}) {
+            for(int sector=0;poses!=64 && sector<poses;sector++) for(float fraction:new float[]{.4f,.5f,.6f}) {
                 float angle=(sector+fraction)*step;
                 check(weightDifference(sample(atlas,angle-epsilon,1),sample(atlas,angle+epsilon,1))<.001f,
                         "short blend stays continuous at "+fraction+" of sector "+sector+" atlas "+atlas);

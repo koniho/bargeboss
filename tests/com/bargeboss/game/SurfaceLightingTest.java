@@ -55,7 +55,7 @@ public final class SurfaceLightingTest {
             if(!SurfaceLightArt.atlas(atlas)){a=first;b=second;x=xx;y=yy;w=width;h=height;mix=blend;return;}
             check(SurfaceLightArt.sourceFrame(atlas,first)==a && SurfaceLightArt.sourceFrame(atlas,second)==b && x==xx && y==yy && w==width && h==height && mix==blend,"light follows exact turn, blend and heave anchor");layers++;
         }
-        public void sprite(int a,int f,float x,float y,float w,float h,float r,float alpha){}
+        public void sprite(int a,int f,float x,float y,float w,float h,float r,float alpha){spriteBlend(a,f,f,x,y,w,h,r,0,alpha);}
         public void rect(float x,float y,float w,float h,int c){}public void line(float x,float y,float xx,float yy,float w,int c){}
         public void circle(float x,float y,float r,int c){}public void poly(float[] xy,int c){}
     }

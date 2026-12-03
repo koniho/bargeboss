@@ -16,7 +16,7 @@ public final class VesselLightingTest {
                 float wa=TugLightArt.visible(light,sprite.a)?1-sprite.blend:0,wb=TugLightArt.visible(light,sprite.b)?sprite.blend:0,total=wa+wb;
                 check(near(total,TugLightArt.opacity(light,angle,river)),"fixture visibility uses actual source frame weights");
                 if(total<=0)continue;
-                float positionBlend=SpriteAtlas.attachmentBlend(angle);
+                float positionBlend=0;
                 wa=TugLightArt.visible(light,sprite.a)?1-positionBlend:0;
                 wb=TugLightArt.visible(light,sprite.b)?positionBlend:0;total=wa+wb;
                 for(boolean vertical:new boolean[]{false,true}) {

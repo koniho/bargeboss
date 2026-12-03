@@ -105,12 +105,15 @@ public final class SurfaceLighting {
         int poses=SpriteAtlas.rotationCount(source);
         float heading=angle/(float)(Math.PI/(poses/2)),whole=(float)StrictMath.floor(heading);
         int a=(((int)whole+(river==null?0:RiverCamera.DIRECTION_OFFSET*(poses/32)))%poses+poses)%poses,b=(a+1)%poses;
-        float mix=Physics.clamp((heading-whole-.4f)*5,0,1);mix=mix*mix*(3-2*mix);
+        float mix=SpriteAtlas.poseBlend(poses,heading);
         float sx=river==null?x:c.screenX(x,y),sy=river==null?y:c.screenY(x,y),s=river==null?size:size*c.scale;
         float[] weights=sample(g,worldX,worldY,body);
         for(int d=0;d<4;d++){
             float shade=shade(weights,d)*ambience(g)*alpha;
-            if(shade>.004f)canvas.spriteBlend(atlas,SurfaceLightArt.frame(source,d,a),SurfaceLightArt.frame(source,d,b),sx,sy,s,s,0,mix,shade);
+            if(shade>.004f){
+                if(poses==64)canvas.sprite(atlas,SurfaceLightArt.frame(source,d,mix==0?a:b),sx,sy,s,s,0,shade);
+                else canvas.spriteBlend(atlas,SurfaceLightArt.frame(source,d,a),SurfaceLightArt.frame(source,d,b),sx,sy,s,s,0,mix,shade);
+            }
         }
     }
     /** Affine receiver path also supports future explicitly enabled static/rigid scenery. */

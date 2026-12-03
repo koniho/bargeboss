@@ -9,7 +9,7 @@ public final class TugAtlasTest {
     public static void run() {
         boolean[] occupied=new boolean[64];
         for(int frame=0;frame<64;frame++) {
-            check(SpriteAtlas.file(SpriteAtlas.TUG,frame).equals("frames/model-tug-v7/"+frame+".png"),"all headings use approved production sheet");
+            check(SpriteAtlas.file(SpriteAtlas.TUG,frame).equals("frames/model-long-tug-v1/"+frame+".png"),"all headings use approved production sheet");
             float l=SpriteAtlas.sourceLeft(0,frame),t=SpriteAtlas.sourceTop(0,frame),r=SpriteAtlas.sourceRight(0,frame),b=SpriteAtlas.sourceBottom(0,frame);
             check(l>=0 && t>=0 && r<=1 && b<=1 && near(r-l,1) && near(b-t,1),"source crop selects one 8 by 4 cell");
             int cell=frame;
@@ -22,9 +22,10 @@ public final class TugAtlasTest {
             float angle=i*(float)Math.PI/64;
             Capture capture=new Capture();Painter painter=river?new RiverPainter(capture):capture;
             SpriteAtlas.draw(painter,0,angle,300,500,90,90,1);
-            float blend=SpriteAtlas.attachmentBlend(angle);
+            float blend=0;
             float x=offset(capture.a,false)*(1-blend)+offset(capture.b,false)*blend;
             float y=offset(capture.a,true)*(1-blend)+offset(capture.b,true)*blend;
+            check(capture.a==capture.b,"64-pose tug is a single authored view");
             check(near(x,SpriteAtlas.stackOffset(angle,river,false)) && near(y,SpriteAtlas.stackOffset(angle,river,true)),
                     "smoke follows the rendered cell and registration through camera yaw and wrap");
         }

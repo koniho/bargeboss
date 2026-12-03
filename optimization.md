@@ -8430,3 +8430,40 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   effects 30 MiB and barge effects 34 MiB. These are not resident measurements.
   Existing Android texture-cache limits remain 160 MiB; native crowded-scene
   frame intervals and memory peaks remain to be measured before fleet expansion.
+
+## 2026-12-03 — long player tug and discrete 64-pose watercraft
+
+- Branch `codex/long-player-tug` incorporates the separate 145-unit harbor tug
+  model, rebaked at the shared 600-unit perspective camera. Runtime frames use
+  the same 192/128/96 sizes and 30 MiB complete decoded tug-family inventory.
+  Entire packed inventory remains 139 MiB; no new native cache is introduced.
+- Player hull length grows from 55 to 79.75 world units; conservative radius,
+  thrust and mass remain. Service tugs retain their compact footprint and use
+  the shared art family. Instructor passing clearance uses both hull lengths.
+  Training push assistance can use the eastern basin beyond the old corridor.
+  Title convoy fitting accounts for the longer hull. Haulout test-driving waits
+  for tighter load alignment before release; tutorial completion remains bounded.
+- Registered twin exhausts share the existing particle pool; mast and bridge
+  lamps preserve the three-light budget. Fresh offline geometry rays hide each
+  bridge lamp in 26/64 poses. Roof spotlight uses its model-owned fixture.
+- User reported frame-transition flicker. Every 64-pose watercraft now selects
+  one nearest frame, including equipment, glow, surface masks, shadows,
+  waterline clips, visibility and emitters. Legacy 32-pose art retains crossfade.
+  Draw-trace regressions reject any 64-pose spriteBlend submission and mismatched
+  layer frames across transitions and wraps.
+- Full check.sh and Android encoding/build checks pass. All-heading shore pixels,
+  source/mask freshness, model fixture proximity and light visibility pass.
+  Reverting only physical Body dimensions, Game/CanalEscort and ReplayInput in
+  a separate class directory reproduces main state 12d12900:2:1350 with new art.
+  Updated branch state 3e7bf4ed:2:1350/draw de8515bd matches J2ObjC exactly.
+- iPhone 17 Pro/iOS 26.5 simulator build installed and visually inspected in
+  montrose-tow-one. A 120-sample Metal run after 60 warmup frames measured median
+  16.66585 ms, p95 17.2727 ms. Texture bytes 167600836 against a 167772160 budget;
+  cumulative uploads 4875/evictions 1539, peak per-frame texture bytes 11506596.
+  This is a short simulator sample, not a device comparison or total app-memory
+  measurement; cache churn and crowded-harbor phone performance remain unmeasured.
+- Android APK installed with the existing key and cold launch verified. Keyguard
+  was showing, so final phone visual validation is pending. Awake scope restored
+  the previous 300000 ms timeout. Logs: /tmp/long-player-android.log,
+  /tmp/long-player-parity.log, /tmp/long-player-ios.log. Native screenshot:
+  /tmp/long-player-final-sim.png. Build/preview artifacts remain untracked.

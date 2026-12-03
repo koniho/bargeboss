@@ -36,7 +36,7 @@ public final class VesselWaterline {
         int poses=SpriteAtlas.rotationCount(b.yacht?SpriteAtlas.YACHT:tug?SpriteAtlas.TUG:SpriteAtlas.BARGE);
         float heading=b.angle/(float)(StrictMath.PI/(poses/2)),whole=(float)StrictMath.floor(heading);
         int a=(((int)whole+(c==null?0:RiverCamera.DIRECTION_OFFSET*(poses/32)))%poses+poses)%poses,bb=(a+1)%poses;
-        float mix=Physics.clamp((heading-whole-.4f)*5,0,1);mix=mix*mix*(3-2*mix);
+        float mix=SpriteAtlas.poseBlend(poses,heading);
         float[] from=EDGE[b.yacht?2:tug?0:1][a],to=EDGE[b.yacht?2:tug?0:1][bb];
         float[] edge=new float[(SEGMENTS+1)*2];
         for(int i=0;i<=SEGMENTS;i++) {

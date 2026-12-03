@@ -77,3 +77,34 @@ profiles. Existing standard/long/wide barge and hero catalog invariants, 5,120
 torus-normal probes, open-plane/occluder AO and deferred-shading checks pass
 using freshly compiled sources. Preview JavaScript was checked headlessly; no
 native draw or performance claim follows from these offline results.
+
+## Larger player branch (2026-12-03)
+
+`codex/long-player-tug` integrates this model as the player tug. All 64 views,
+projected anchors and masks were rebaked with the shared 600-unit perspective
+camera. Runtime uses 192px color, 128px shadows/glow and 96px directional masks,
+matching the previous tug's 30 MiB complete decoded texture inventory.
+The source geometry and all 50 model anchors remain tracked here.
+
+Player hull length is 79.75 world units (45% longer), with the existing conservative
+15-unit collision radius and unchanged thrust/mass. Service tugs use the same
+sprite family at their compact footprint so authored feeder/instructor routes
+remain navigable. The instructor passing route now accounts for both hull lengths.
+Twin exhausts alternate emissions within the existing bounded smoke pool. Mast
+and bridge lamps retain a three-light budget with fresh geometry-ray occlusion;
+the searchlight uses the registered roof fixture. Legacy semantic light IDs map
+to the bridge lamps. Full perspective-aware rope fitting migration remains
+separate, as on main. The training push assist can use the basin east of the old river corridor.
+The haulout replay waits for a centered load before releasing its line.
+The full tutorial replay has a bounded 300-second budget
+for the longer hull (the 960px route completes at tick 14664).
+
+Rebuild runtime: run `LongHarborTugStudy`, then
+`python3 tools/export-long-tug-runtime.py`, recompile shared Java, run
+`GenerateModelLightVisibility`, `InstallModelVessels` and `GenerateOcclusionMasks`.
+
+64-pose watercraft now draw a single nearest authored heading, including deck
+equipment, directional lighting masks, glow and shadows. Waterline clips, lamp
+visibility and projected emitters use the same pose. Legacy 32-pose artwork keeps
+its existing short crossfade. `WatercraftPoseTest` rejects blend submissions and
+checks registered layer poses through negative angles, sector transitions and wraps.

@@ -14,8 +14,8 @@ public final class GenerateModelLightVisibility {
  public static void main(String[] args)throws Exception{
   if(!hit(new double[]{0,0,0},new double[]{0,0,1},new double[]{-1,-1,5},new double[]{1,-1,5},new double[]{0,1,5},1,10))throw new AssertionError("Ray misses opaque wall");
   if(hit(new double[]{0,0,0},new double[]{0,0,-1},new double[]{-1,-1,5},new double[]{1,-1,5},new double[]{0,1,5},1,10))throw new AssertionError("Wall behind camera blocks light");
-  WatercraftMesh m=WatercraftModelCatalog.build(WatercraftModelCatalog.load(new File("models/watercraft/hero-tug.properties")));
-  String[] ids={"light.mast","light.bow.port","light.bow.starboard"};
+  WatercraftMesh m=WatercraftModelCatalog.build(WatercraftModelCatalog.load(new File("models/watercraft/long-harbor-tug.properties")));
+  String[] ids={"light.mast","light.bridge.port","light.bridge.starboard"};
   StringBuilder out=new StringBuilder("package com.bargeboss.game;\n/** Generated camera-ray visibility; opaque model geometry,64 headings. */\nfinal class ModelLightVisibility {\nstatic final boolean[][] V={\n");
   for(String id:ids){WatercraftMesh.Anchor lamp=null;for(WatercraftMesh.Anchor a:m.anchors)if(a.id.equals(id))lamp=a;if(lamp==null)throw new AssertionError(id);
    out.append("{");int visible=0;

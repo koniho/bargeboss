@@ -169,7 +169,7 @@ public final class ReplayInput {
             if(g.pointer)up(g,g.pointerX,g.pointerY);
             down(g,b.x,b.y);move(g,g.tug.x,g.tug.y);up(g,g.tug.x,g.tug.y);return;
         }
-        if(b.y<MontroseHaulout.APPROACH_Y+80 && Math.abs(b.x-MontroseHaulout.X)<45){
+        if(b.y<MontroseHaulout.APPROACH_Y+80 && Math.abs(b.x-MontroseHaulout.X)<10){
             throttle(g,0,0);if(b.speed()<6 && g.tug.speed()<6){if(g.pointer)up(g,g.pointerX,g.pointerY);releaseTow(g);}return;
         }
         float dx=MontroseHaulout.X-g.tug.x,dy=MontroseHarbor.mapY(279)-g.tug.y,len=Math.max(1,Physics.length(dx,dy));

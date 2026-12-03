@@ -18,3 +18,10 @@ the hero separate. Compare hulls at the same world scale, not equal screen size.
 Retain stable model-owned light/stack/cleat/tow/fender/contact registrations.
 Existing generated paint maps are reused from barge-model-v1 and barge-model-v4;
 their original prompts remain recorded with those studies.
+
+2026-12-03 runtime experiment: user requested a separate branch using this longer
+tug as the player, installed in the simulator. Rebuilt with the common subtle
+perspective camera, exported frame-sized runtime color/effects, and registered
+twin exhausts, roof spotlight and geometry-occluded bridge lamps. User then
+requested no frame blending for any 64-pose watercraft; shared rendering now
+selects a single nearest pose across the hull and registered derivatives.

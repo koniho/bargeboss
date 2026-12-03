@@ -16,7 +16,7 @@ public final class VehicleCatalog {
         BOAT_LIFT=entry("boat-travel-lift","Mobile boat lift",Family.BOAT_LIFT,0,-1,"BoatLiftModel"),
         CARGO_CRANE=entry("cargo-crane","Harbor cargo crane",Family.CRANE,0,-1,"HarborCrane"),
         BOAT_HOIST=entry("boat-hoist","Stationary boat hoist",Family.CRANE,1,-1,"HarborCrane"),
-        TUG=entry("tug","Working tug",Family.PAINTED_VESSEL,0,SpriteAtlas.TUG,"TugArt"),
+        TUG=entry("tug","Long harbor tug",Family.PAINTED_VESSEL,0,SpriteAtlas.TUG,"TugArt"),
         TEACHER=entry("instructor-tug","Instructor tug",Family.PAINTED_VESSEL,1,SpriteAtlas.TEACHER_TUG,"TugArt"),
         BARGE=entry("barge","Cargo barge",Family.PAINTED_VESSEL,0,SpriteAtlas.BARGE,"BargeArt"),
         YACHT=entry("yacht","Yacht",Family.PAINTED_VESSEL,0,SpriteAtlas.YACHT,"YachtArt"),
@@ -50,5 +50,7 @@ public final class VehicleCatalog {
         BoatLiftModel model=new BoatLiftModel(x,y,rise,scale,heading);LIFTS[nextLift]=model;nextLift=(nextLift+1)%LIFTS.length;return model;
     }
     public static BoatLiftModel.Rig boatLift(float x,float y,float rise,float scale,float heading){return boatLiftModel(x,y,rise,scale,heading).create();}
+    /** Service actors retain the compact footprint required by their authored routes. */
+    public static Body serviceTug(float x,float y,float angle){return new Body(0,-1,x,y,angle,false,false,false,false);}
     private VehicleCatalog(){}
 }

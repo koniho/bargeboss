@@ -2,7 +2,7 @@ package com.bargeboss.game;
 import java.awt.*;import java.awt.image.*;import java.io.*;import javax.imageio.*;
 /** Reproducible, frame-sized phone trial from the accepted-for-test model studies. */
 public final class InstallModelVessels {
-    static File study(int source){return new File("docs/art-studies/"+(source==0?"tug-model-v7":"barge-model-v6"));}
+    static File study(int source){return new File("docs/art-studies/"+(source==0?"long-harbor-tug-v1":"barge-model-v6"));}
     static BufferedImage cell(BufferedImage sheet,int frame,int size){return sheet.getSubimage(frame%8*size,frame/8*size,size,size);}
     static void write(BufferedImage im,int atlas,int frame)throws Exception{File f=new File("assets/sprites/"+SpriteAtlas.packedFile(atlas,frame));f.getParentFile().mkdirs();ImageIO.write(im,"png",f);}
     static void surface(int source,boolean check)throws Exception{

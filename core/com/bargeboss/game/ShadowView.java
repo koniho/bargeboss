@@ -63,7 +63,7 @@ public final class ShadowView {
         int poses=SpriteAtlas.rotationCount(src);
         float heading=b.angle/(float)(StrictMath.PI/(poses/2)),whole=(float)StrictMath.floor(heading);
         int f=((int)whole+RiverCamera.DIRECTION_OFFSET*(poses/32))%poses;if(f<0)f+=poses;
-        float blend=Physics.clamp((heading-whole-.4f)*5,0,1);blend=blend*blend*(3-2*blend);
+        float blend=SpriteAtlas.poseBlend(poses,heading);
         float[] light=new float[3];light(g,b.x,b.y,light);
         float lift=Math.max(0,WaterSurface.lift(g,b)),alpha=(.22f+.10f*light[2])/(1+lift*.08f);
         float x=c.screenX(b.x,b.y)+light[0]*3*c.scale,y=c.screenY(b.x,b.y)+light[1]*3*c.scale;
@@ -71,7 +71,7 @@ public final class ShadowView {
         if(blend<1)mask(canvas,src,f,x,y,size*c.scale,light[0]*.08f,0,.55f,alpha*(1-blend),true);
         if(blend>0)mask(canvas,src,(f+1)%poses,x,y,size*c.scale,light[0]*.08f,0,.55f,alpha*blend,true);
         if(b.ability!=BargeAbilities.NONE){int equipment=b.ability==BargeAbilities.FIRE?SpriteAtlas.FIRE_BARGE:SpriteAtlas.FIREWORKS;
-            float h=b.angle*64/(2*(float)StrictMath.PI),w=(float)StrictMath.floor(h),mix=Physics.clamp((h-w-.4f)*5,0,1);mix=mix*mix*(3-2*mix);
+            float h=b.angle*64/(2*(float)StrictMath.PI),w=(float)StrictMath.floor(h),mix=SpriteAtlas.poseBlend(64,h);
             int a=(((int)w+RiverCamera.DIRECTION_OFFSET*2)%64+64)%64;
             if(mix<1)mask(canvas,equipment,a,x,y,size*c.scale,light[0]*.1f,0,.45f,alpha*.35f*(1-mix),true);
             if(mix>0)mask(canvas,equipment,(a+1)%64,x,y,size*c.scale,light[0]*.1f,0,.45f,alpha*.35f*mix,true);
