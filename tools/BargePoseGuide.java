@@ -14,6 +14,7 @@ public final class BargePoseGuide {
     private static final int CELL=384;
     private static int headingCount=32,poseCount=32,columns=8;
     private static double headingOffset=0;
+    private static boolean longHull;
     private static int headingStart=0;
     private static final double DEPTH=1/StrictMath.sqrt(3),HEIGHT=StrictMath.sqrt(2.0/3);
     private static final class Face {
@@ -36,8 +37,8 @@ public final class BargePoseGuide {
     }
     private BargePoseGuide(int frame,boolean bulk) {
         this.frame=frame;this.bulk=bulk;
-        angle=(frame+headingStart+headingOffset)*StrictMath.PI*2/headingCount; cx=(frame%columns+.5)*CELL;
-        cy=(frame/columns+.72)*CELL; scale=CELL*.78/77.5;
+        angle=(frame*(longHull && poseCount==4?16:1)+headingStart+headingOffset)*StrictMath.PI*2/headingCount; cx=(frame%columns+.5)*CELL;
+        cy=(frame/columns+.72)*CELL; scale=CELL*.78/(longHull?155:77.5);
     }
     private void face(double[][] vertices,int rgb) {
         if(materialMesh!=null)materialMesh.accept(vertices,rgb);
@@ -105,7 +106,33 @@ public final class BargePoseGuide {
         anchors.add(new Anchor(id,"tire",x,y,z,r+t,nx,ny,0,side,"","fender"));
         anchors.add(new Anchor("contact."+id,"contact",x+nx*t,y+ny*t,z,t,nx,ny,0,side,"","fender-contact"));
     }
+    /** Double-length hull with unchanged beam, end fittings and coaming thickness. */
+    private void longGeometry(){
+        prism(new double[][]{{-77.5,-13.5},{-73.5,-17.5},{73.5,-17.5},{77.5,-13.5},
+            {77.5,13.5},{73.5,17.5},{-73.5,17.5},{-77.5,13.5}},0,3,0x242d34,0x4b4740);
+        ring(147,35,139.5,25,3,5.8,0x5e3930,0x896048);
+        for(int end:new int[]{-1,1})box(end*74.85,0,5.3,27,3,2.8,0x5e3930,0x896048);
+        ring(143.5,28,139.5,24,5.8,10.5,0x8a412d,0xba6a3e);
+        ring(144.1,28.6,138.9,23.4,10.5,11,0xc88a37,0xd7a452);
+        for(int i=-6;i<=6;i++)box(i*10,0,.28,23.5,3.01,.04,0x302f2c,0x302f2c);
+        box(0,0,139,.25,3.01,.04,0x302f2c,0x302f2c);
+        face(new double[][]{{72.75,-4,5.9},{75.75,0,5.9},{72.75,4,5.9},{73.45,0,5.9}},0xefb844);
+        for(int side:new int[]{-1,1}){
+            String name=side<0?"port":"starboard";
+            cleat("mooring."+name+".stern",-72.75,side*11.7);
+            cleat("mooring."+name+".bow",72.75,side*11.7);
+            for(int i=0;i<8;i++)tire("tire."+name+"."+i,-65.75+i*131.5/7,side*18,0,side,name);
+            tire("tire.stern."+name,-77.75,side*9,-1,0,"stern");
+            box(77.35,side*8,1,4,1,4.5,0x1e272d,0x46535b);
+            anchors.add(new Anchor("contact.bow."+name,"contact",77.85,side*8,3.25,2,1,0,0,"bow","","push-pad"));
+        }
+        cylinder(-74.25,0,1.5,5.8,1.5,0x363b3e,0x797973);
+        box(-74.25,0,1.6,5,7.3,.7,0x343a3d,0x737774);
+        anchors.add(new Anchor("tow.stern","tow",-74.25,0,7.3,1.5,0,0,1,"stern","","tow-line"));
+        anchors.add(new Anchor("cargo.origin","cargo-origin",0,0,3.05,1,0,0,1,"","","empty-hold-floor"));
+    }
     private void geometry() {
+        if(longHull){longGeometry();return;}
         double[][] hull={{-38.75,-13.5},{-34.75,-17.5},{34.75,-17.5},{38.75,-13.5},
                 {38.75,13.5},{34.75,17.5},{-34.75,17.5},{-38.75,13.5}};
         // The top of this low hull is the hold floor: no hidden solid deck over the well.
@@ -213,12 +240,13 @@ public final class BargePoseGuide {
         guide.geometry();
     }
     public static void main(String[] args) throws Exception {
-        headingCount=32;headingOffset=0;headingStart=0;poseCount=32;columns=8;
+        headingCount=32;headingOffset=0;headingStart=0;poseCount=32;columns=8;longHull=false;
         boolean proof=false;int quarter=-1;
         ArrayList<String> options=new ArrayList<String>();
         String suffix="";
         for(String arg:args) {
             if(arg.startsWith("--quarter=")){quarter=Integer.parseInt(arg.substring(10));if(quarter<0 || quarter>3)throw new IllegalArgumentException("Quarter must be 0..3");headingCount=64;headingStart=quarter*16;}
+            else if(arg.equals("--long-hull"))longHull=true;
             else if(arg.equals("--64")){headingCount=64;suffix="64-";}
             else if(arg.equals("--intermediate")){headingOffset=.5;suffix="intermediate-";}
             else if(arg.equals("--proof"))proof=true;
@@ -232,6 +260,7 @@ public final class BargePoseGuide {
         args=options.toArray(new String[options.size()]);
         int kind=args.length>0 && args[0].equals("--steel")?0:args.length>0 && args[0].equals("--containers")?1:args.length>0 && args[0].equals("--coal-v2")?3:2;
         boolean bulk=kind!=2 || args.length==1 && args[0].equals("--bulk");
+        if(longHull && (bulk || headingCount!=64))throw new IllegalArgumentException("Long hull requires --64 and a separately authored cargo family");
         if(args.length>0 && !bulk) throw new IllegalArgumentException("No args for empty barge; --bulk for separate coal pile");
         BufferedImage guide=new BufferedImage(CELL*columns,CELL*((poseCount+columns-1)/columns),BufferedImage.TYPE_INT_ARGB);
         double[] depth=new double[guide.getWidth()*guide.getHeight()];Arrays.fill(depth,Double.NEGATIVE_INFINITY);
@@ -243,7 +272,7 @@ public final class BargePoseGuide {
         }
         // The empty well must remain visible; a solid deck must not cover its origin.
         for(int frame=0;frame<poseCount;frame++) {
-            int px=(int)((frame%columns+.5)*CELL),py=(int)((frame/columns+.72)*CELL-3.05*HEIGHT*CELL*.78/77.5);
+            int px=(int)((frame%columns+.5)*CELL),py=(int)((frame/columns+.72)*CELL-3.05*HEIGHT*CELL*.78/(longHull?155:77.5));
             int rgb=guide.getRGB(px,py)&0xffffff;
             if(!bulk && rgb!=0x302f2c && rgb!=0x4b4740) throw new IllegalStateException("Hold floor occluded at frame "+frame);
             int left=frame%columns*CELL,top=frame/columns*CELL;
@@ -252,11 +281,12 @@ public final class BargePoseGuide {
                 throw new IllegalStateException("Guide crosses source-cell gutter: "+frame);
         }
         String prefix="docs/art-studies/"+(kind==0?"cargo-steel":kind==1?"cargo-container":kind==3?"cargo-coal":bulk?"bulk":"barge")+(kind==3?"-isometric-v2-":"-isometric-v1-");
+        if(longHull)prefix="docs/art-studies/long-barge-isometric-v1-";
         prefix+=suffix;
         ImageIO.write(guide,"png",new File(prefix+"pose-guide.png"));
         Files.write(new File(prefix+"guide-anchors.csv").toPath(),anchors.toString().getBytes(StandardCharsets.UTF_8));
         Files.write(new File(prefix+"guide-registration.csv").toPath(),registration.toString().getBytes(StandardCharsets.UTF_8));
-        System.out.println(prefix+"pose-guide.png — "+poseCount+" poses, "+guide.getWidth()+"x"+guide.getHeight()+", fixed 35.264-degree camera, "+(360.0/headingCount)+"-degree steps, offset "+((headingStart+headingOffset)*360/headingCount));
-        System.out.println(poseCount+" source-gutter checks passed; "+(bulk?"1 cargo origin per pose":"open holds checked; 28 named anchors per pose")+"; no lights or smoke outlets.");
+        System.out.println(prefix+"pose-guide.png — "+poseCount+" poses, "+guide.getWidth()+"x"+guide.getHeight()+", fixed 35.264-degree camera, "+(longHull && proof?90:360.0/headingCount)+"-degree steps, offset "+((headingStart+headingOffset)*360/headingCount));
+        System.out.println(poseCount+" source-gutter checks passed; "+(bulk?"1 cargo origin per pose":"open holds checked; "+(longHull?44:28)+" named anchors per pose")+"; no lights or smoke outlets.");
     }
 }

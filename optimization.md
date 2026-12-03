@@ -8109,3 +8109,22 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   Verified both growth and white mixing in packaged Android bytecode, installed
   over wireless adb and cold-launched successfully. Restored 300000 ms timeout.
   Native animation pixels/frame timing were not captured in this round.
+
+## 2026-12-02 — Extra-long barge authoring study
+
+- Added isolated 155x35 long-hull guide mode with64 rigid headings,44 anchors per
+  heading and a four-cardinal proof. Legacy32/64 guide outputs are unchanged.
+  Added painted four-view material study via built-in imagegen and separate
+  alpha-derived near/soft shadows. This is authoring only; no live hull replacement,
+  new runtime textures, collision changes or performance claims.
+- Production barges/cargo remain32 poses. Long-hull full-turn finished art/materials,
+  verified anchors, collision-disc coverage/broad-phase bounds and a playable corner
+  course remain outstanding. See the long-barge study README for concrete findings.
+- Guide open-floor/gutter checks pass at all64 headings. Candidate mask gutters pass;
+  existing production shadow freshness is checked separately. Concept copied to
+  Pictures/BargeBoss/BargeBoss-long-barge-v1-design.png; MediaStore entry18681 verified.
+  Phone timeout restored to300000ms after copying.
+- Full project checks and Android build pass. Reinstalled/cold-launched the
+  unchanged gameplay build and restored the300000ms timeout. User selected
+  Calumet industrial delivery for the long hull, then prioritized upgrading the
+  existing painted barge to64 headings before continuing long-hull integration.
