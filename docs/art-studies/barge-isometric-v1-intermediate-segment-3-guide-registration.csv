@@ -1,0 +1,5 @@
+frame,pivot_x,pivot_y,uniform_scale,raw_iou,registered_iou,shift_x,shift_y
+0,0.5,0.72,1,1,1,0,0
+1,0.5,0.72,1,1,1,0,0
+2,0.5,0.72,1,1,1,0,0
+3,0.5,0.72,1,1,1,0,0

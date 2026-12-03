@@ -241,22 +241,25 @@ public final class BargePoseGuide {
     }
     public static void main(String[] args) throws Exception {
         headingCount=32;headingOffset=0;headingStart=0;poseCount=32;columns=8;longHull=false;
-        boolean proof=false;int quarter=-1;
+        boolean proof=false;int quarter=-1,segment=-1;
         ArrayList<String> options=new ArrayList<String>();
         String suffix="";
         for(String arg:args) {
             if(arg.startsWith("--quarter=")){quarter=Integer.parseInt(arg.substring(10));if(quarter<0 || quarter>3)throw new IllegalArgumentException("Quarter must be 0..3");headingCount=64;headingStart=quarter*16;}
+            else if(arg.startsWith("--segment=")){segment=Integer.parseInt(arg.substring(10));if(segment<0 || segment>7)throw new IllegalArgumentException("Segment must be 0..7");}
             else if(arg.equals("--long-hull"))longHull=true;
             else if(arg.equals("--64")){headingCount=64;suffix="64-";}
             else if(arg.equals("--intermediate")){headingOffset=.5;suffix="intermediate-";}
             else if(arg.equals("--proof"))proof=true;
             else options.add(arg);
         }
+        if(segment>=0){if(headingCount!=32 || longHull || quarter>=0 || proof)throw new IllegalArgumentException("Segments require the standard32-heading intermediate guide");headingStart=segment*4;headingOffset=.5;}
         if(headingCount==64 && headingOffset!=0)throw new IllegalArgumentException("Choose --64 or --intermediate");
         if(quarter>=0 && proof)throw new IllegalArgumentException("Choose --quarter or --proof");
         poseCount=quarter>=0?16:proof?4:headingCount;columns=quarter>=0?4:proof?4:8;
         if(quarter>=0)suffix="64-quarter-"+quarter+"-";
         if(proof)suffix+="proof-";
+        if(segment>=0){poseCount=4;columns=4;suffix="intermediate-segment-"+segment+"-";}
         args=options.toArray(new String[options.size()]);
         int kind=args.length>0 && args[0].equals("--steel")?0:args.length>0 && args[0].equals("--containers")?1:args.length>0 && args[0].equals("--coal-v2")?3:2;
         boolean bulk=kind!=2 || args.length==1 && args[0].equals("--bulk");

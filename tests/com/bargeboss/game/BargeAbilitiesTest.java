@@ -25,7 +25,7 @@ public final class BargeAbilitiesTest {
         check(Math.abs(Physics.angle(fire.abilityAim-(float)StrictMath.atan2(30,-150)))<.05f,"screen drag aims in world space");
         g.pointerCancel(77);check(!g.abilities.spraying && g.abilities.owner==-1,"cancel immediately stops spray");
         x=g.abilities.buttonX(g,0);y=g.abilities.buttonY(g);g.pointerDown(78,x,y);steps(g,14);g.background();check(!g.abilities.spraying && g.abilities.owner==-1,"background cancels held nozzle");
-        for(int atlas:new int[]{SpriteAtlas.FIREWORKS,SpriteAtlas.FIRE_BARGE}){check(SpriteAtlas.count(atlas)==64,"equipment has 64 real source poses");for(int i=0;i<64;i++){check(SpriteAtlas.sourceBottom(atlas,i)<=1 && SpriteAtlas.sourceTop(atlas,i)>=0,"all source rectangles fit");check(SpriteAtlas.pivotY(atlas,i)==.72f,"waterline datum never moves");}}
+        for(int atlas:new int[]{SpriteAtlas.FIREWORKS,SpriteAtlas.FIRE_BARGE}){check(SpriteAtlas.count(atlas)==64,"equipment has 64 real source poses");check(SpriteAtlas.rotationCount(atlas)==64,"equipment rotation keeps64 sectors");for(int i=0;i<64;i++){check(SpriteAtlas.sourceBottom(atlas,i)<=1 && SpriteAtlas.sourceTop(atlas,i)>=0,"all source rectangles fit");check(SpriteAtlas.pivotY(atlas,i)==.72f,"waterline datum never moves");}}
         Game smoke=fixture();smoke.cargo[0].abilityTicks=180;
         int before=smoke.smoke.emitted,launchSounds=SoundEffects.sequence(smoke);
         int heardLaunches=0,heardBursts=0;

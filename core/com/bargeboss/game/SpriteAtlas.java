@@ -137,10 +137,20 @@ public final class SpriteAtlas {
         float next=vertical?(TugArt.stackY(b)-pivotY(TUG,b))*heightScale(TUG,b):(TugArt.stackX(b)-pivotX(TUG,b))*widthScale(TUG,b);
         return first+(next-first)*blend;
     }
+    /** Rotation sectors follow the source hull/load, including its derived effect atlases. */
+    public static int rotationCount(int atlas){
+        atlas=SpotlightArt.source(atlas);
+        if(BargeEquipment.family(atlas))return 64;
+        if(ShadowArt.atlas(atlas))atlas=ShadowArt.source(atlas);
+        if(SurfaceLightArt.atlas(atlas))atlas=SurfaceLightArt.source(atlas);
+        if(VesselHighlight.atlas(atlas))atlas=VesselHighlight.source(atlas);
+        if(atlas==TEACHER_TUG)atlas=TUG;
+        return atlas>=TUG && atlas<=BULK || atlas==YACHT?count(atlas):32;
+    }
     public static int direction(float angle) { return (Math.round(angle/STEP)%32+32)%32; }
     public static float turn(float angle,int frame) { return Physics.angle(angle-frame*STEP); }
     public static void draw(Painter p,int atlas,float angle,float cx,float cy,float width,float height,float alpha) {
-        int poses=BargeEquipment.family(atlas)?64:32;float heading=angle/(poses==64?STEP*.5f:STEP);
+        int poses=rotationCount(atlas);float heading=angle/(poses==64?STEP*.5f:STEP);
         int whole=(int)StrictMath.floor(heading),a=(whole%poses+poses)%poses,b=(a+1)%poses;
         // No residual bitmap rotation: every view shares one stationary world anchor.
         // Hold crisp source views for most of each sector; soften only its central 20%.

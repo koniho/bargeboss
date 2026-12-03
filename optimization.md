@@ -8128,3 +8128,22 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   unchanged gameplay build and restored the300000ms timeout. User selected
   Calumet industrial delivery for the long hull, then prioritized upgrading the
   existing painted barge to64 headings before continuing long-hull integration.
+
+## 2026-12-02 — Existing barge64-heading preparation, art still blocked
+
+- User prioritized existing painted barge64 headings before the extra-long
+  Calumet delivery. Added shared SpriteAtlas.rotationCount and routed hull draws,
+  camera heading offsets, waterline lookup, surface-light and hull-shadow phases
+  through source heading counts. Current32-pose art and64-pose equipment remain
+  unchanged. JVM replay is still12d12900 / c114171b.
+- Authored32 candidate half-angle views in eight four-view imagegen batches;
+  corrected two specific bow/background errors. Opposite-side batches still
+  reverse bow/stern equipment and change proportions. Rejected for runtime.
+  Offline guide/packing/registration evidence lives in barge-intermediate-64.
+  Outline IoU mean0.895/min0.785 is not hardware/heading validation. No new runtime
+  texture memory or frame-count expansion. Full64 production artwork, cargo,
+  material/anchor validation and native performance remain outstanding.
+- Full checks/Android build and JVM/J2ObjC parity pass unchanged. Installed and
+  cold-launched rendering groundwork; restored300000ms timeout. Offline candidate
+  review sheet copied to Pictures/BargeBoss/BargeBoss-barge64-intermediate-study-v1.png,
+  MediaStore18682 verified. The installed game still uses accepted32-heading art.
