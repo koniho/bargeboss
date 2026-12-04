@@ -8,6 +8,7 @@ public final class CollisionSplashes {
     final float[] originX=new float[CAPACITY],originY=new float[CAPACITY],direction=new float[CAPACITY],power=new float[CAPACITY],closing=new float[CAPACITY];
     final float[] x=new float[CAPACITY*STAMPS],y=new float[CAPACITY*STAMPS],z=new float[CAPACITY*STAMPS],
             vx=new float[CAPACITY*STAMPS],vy=new float[CAPACITY*STAMPS],vz=new float[CAPACITY*STAMPS];
+    private final boolean[] metalContact=new boolean[CAPACITY];
     private int cursor;
     public int emitted;
     /** Draw-only camera punch and rattle fed by new impacts. */
@@ -18,6 +19,10 @@ public final class CollisionSplashes {
     /** Contact velocities include angular motion and are captured BEFORE the collision impulse.
      * Use the faster incoming participant as striker so solver argument order cannot reverse spray. */
     public void contact(Watercraft a,Watercraft b,float px,float py,float ax,float ay,float bx,float by,float closing){
+        contact(a,b,px,py,ax,ay,bx,by,closing,ContactMaterial.of(b));
+    }
+    /** Static machinery supplies its physical material explicitly; null shores stay nonmetal. */
+    public void contact(Watercraft a,Watercraft b,float px,float py,float ax,float ay,float bx,float by,float closing,ContactMaterial other){
         if(closing<3 || !Float.isFinite(closing) || !Float.isFinite(px) || !Float.isFinite(py))return;
         for(int i=0;i<CAPACITY;i++)if(age[i]<COOLDOWN && (first[i]==a && second[i]==b || first[i]==b && second[i]==a))return;
         float aa=ax*ax+ay*ay,bb=bx*bx+by*by;
@@ -25,6 +30,7 @@ public final class CollisionSplashes {
         float dx=reverse?bx-ax:ax-bx,dy=reverse?by-ay:ay-by,len=Physics.length(dx,dy);
         if(len<.001f || !Float.isFinite(len))return;
         int i=cursor;cursor=(cursor+1)%CAPACITY;first[i]=a;second[i]=b;age[i]=0;emitted++;
+        metalContact[i]=ContactMaterial.of(a)==ContactMaterial.METAL && other==ContactMaterial.METAL;
         originX[i]=px;originY[i]=py;direction[i]=(float)StrictMath.atan2(dy,dx);
         power[i]=Physics.clamp(closing/70,.12f,1);this.closing[i]=closing;
         float spread=.16f+.48f*Physics.clamp(closing/len,0,1);
@@ -46,13 +52,14 @@ public final class CollisionSplashes {
     }
     /** Age at 60 real ticks, independent of the two motion/collision substeps and visibility. */
     public void step(Game g){
-        // Collisions are silent: feedback is shake, flash, spray, health bars and haptics.
+        // Only visible or player-involved metal pairs contribute contact Foley.
         shake.step();
         RiverCamera c=g.layout.camera;
         for(int i=0;i<CAPACITY;i++)if(age[i]==0 && first[i]!=null){
             HullDamage.contact(g,first[i],second[i],closing[i]);
             boolean player=involvesPlayer(g,first[i]) || involvesPlayer(g,second[i]);
             if(!player && !visible(g,originX[i],originY[i],0,40))continue;
+            if(metalContact[i])g.sounds.metalImpact(closing[i]);
             // Punch along the striker's projected travel: the view is shoved the way the hit went.
             float dx=(float)StrictMath.cos(direction[i]),dy=(float)StrictMath.sin(direction[i]);
             shake.hit(power[i],c.screenX(dx,dy)-c.screenX(0,0),c.screenY(dx,dy)-c.screenY(0,0),player);

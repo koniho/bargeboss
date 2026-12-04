@@ -8,14 +8,42 @@ public final class SoundEffectsTest {
         if(MusicAudio.available())try{javax.sound.sampled.AudioFileFormat f=javax.sound.sampled.AudioSystem.getAudioFileFormat(new java.io.File("assets/"+MusicAudio.asset()));
             check(f.getFrameLength()/f.getFormat().getFrameRate()>=10,"looped soundtrack lasts at least 10 s");}catch(Exception e){throw new AssertionError(e);}
         Game g=new Game();g.mode=Game.PLAY;
-        // Collisions make no sound: contacts of every strength, against hulls or walls, stay quiet.
-        for(float speed:new float[]{3,29.9f,30,64.9f,65,100,200}){
+        // Material pairs, closing speed and cooldown determine collision Foley.
+        for(float speed:new float[]{3,11.9f,12,64.9f,65,100,200}){
             Game tugs=new Game();tugs.resetPracticeYard();tugs.mode=Game.PLAY;
             Body other=new Body(0,-1,330,500,0);
-            tugs.splashes.contact(tugs.tug,other,300,500,speed,0,0,0,speed);tugs.splashes.contact(tugs.tug,null,300,520,speed,0,0,0,speed);
-            for(int t=0;t<80;t++)tugs.splashes.step(tugs);
-            check(tugs.splashes.emitted>0 && SoundEffects.sequence(tugs)==0,"collisions emit spray but no sound");
+            tugs.splashes.contact(tugs.tug,other,300,500,speed,0,0,0,speed);
+            tugs.splashes.step(tugs);
+            check(SoundEffects.sequence(tugs)==(speed>=12?1:0),"only forceful steel pairs sound");
+            if(speed>=12)check(SoundEffects.cue(tugs)==(speed>=65?SoundEffects.METAL_HEAVY:SoundEffects.METAL_SHORT),"strength chooses impact");
+            int before=SoundEffects.sequence(tugs);
+            tugs.splashes.step(tugs);check(SoundEffects.sequence(tugs)==before,"one sound per contact event");
         }
+        Body steel=new Body(1,0,300,500,0),plastic=new Body(2,-1,300,500,0,true);
+        check(ContactMaterial.of(steel)==ContactMaterial.METAL && ContactMaterial.of(plastic)==ContactMaterial.FIBERGLASS,"catalog hull materials");
+        Body police=new Body(3,-1,300,500,0,false,true);police.hullKind=7;
+        check(ContactMaterial.of(police)==ContactMaterial.METAL,"police aluminum hull overrides cruiser role");
+        for(boolean reverse:new boolean[]{false,true}){
+            Game mixed=new Game();mixed.mode=Game.PLAY;
+            mixed.splashes.contact(reverse?plastic:steel,reverse?steel:plastic,300,500,90,0,0,0,90);
+            mixed.splashes.step(mixed);check(SoundEffects.sequence(mixed)==0,"mixed hull pair stays nonmetal in either order");
+        }
+        Game gate=new Game();gate.mode=Game.PLAY;
+        gate.splashes.contact(gate.tug,null,300,500,90,0,0,0,90,ContactMaterial.METAL);
+        gate.splashes.step(gate);check(SoundEffects.cue(gate)==SoundEffects.METAL_HEAVY,"explicit steel machinery sounds");
+        int gateSequence=SoundEffects.sequence(gate);gate.sounds.metalImpact(100);
+        check(SoundEffects.sequence(gate)==gateSequence,"contact cooldown coalesces simultaneous hits");
+        for(int i=0;i<18;i++)gate.sounds.step();gate.sounds.metalImpact(20);
+        check(SoundEffects.cue(gate)==SoundEffects.METAL_SHORT,"light variant starts deterministically");
+        for(int i=0;i<18;i++)gate.sounds.step();gate.sounds.metalImpact(20);
+        check(SoundEffects.cue(gate)==SoundEffects.METAL_CLANG,"lighter impacts alternate");
+        gate.sounds.boost();check(SoundEffects.cue(gate)==SoundEffects.BOOST_REV,"boost has dedicated rev");
+        gateSequence=SoundEffects.sequence(gate);gate.sounds.metalImpact(100);
+        check(SoundEffects.sequence(gate)==gateSequence,"fresh boost is protected from contact chatter");
+        for(int i=0;i<6;i++)gate.sounds.step();check(!SoundEffects.audible(gate),"stale boost is discarded");
+        gate.radio.transmit(RadioAudio.TEACHER);gateSequence=SoundEffects.sequence(gate);
+        gate.sounds.boost();gate.sounds.metalImpact(100);
+        check(SoundEffects.sequence(gate)==gateSequence,"new Foley protects instructor radio");
         int sequence;
         for(int i=0;i<30;i++)g.sounds.step();g.sounds.splash(.3f);
         check(SoundEffects.cue(g)==SoundEffects.SPLASH_SMALL,"small spray return uses light splash");
@@ -54,6 +82,6 @@ public final class SoundEffectsTest {
         check(SoundEffects.sequence(launch)==launchSequence,"rocket cannot cut off instructor radio");
         for(int i=0;i<54;i++)launch.sounds.step();launch.sounds.firework();
         check(SoundEffects.cue(launch)==SoundEffects.FIREWORK_LAUNCH,"new rockets sound after radio grace period");
-        System.out.println("Silent collisions, splash/completion priority, cooldown and stale-event checks passed");
+        System.out.println("Material collisions, boost, splash/completion priority, cooldown and stale-event checks passed");
     }
 }

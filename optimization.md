@@ -8467,3 +8467,35 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   the previous 300000 ms timeout. Logs: /tmp/long-player-android.log,
   /tmp/long-player-parity.log, /tmp/long-player-ios.log. Native screenshot:
   /tmp/long-player-final-sim.png. Build/preview artifacts remain untracked.
+
+## 2026-12-04 — material collision Foley and boost rev
+
+- Shared Java classifies physical hull/float materials through the vehicle catalog
+  and explicit steel lock-door contact metadata. Only visible/player-relevant
+  metal pairs emit the approved container excerpts. Relative closing speed,
+  pair suppression and an 18-tick bus cooldown limit chatter. Recreational
+  fiberglass, soft mooring floats and default shore contacts remain silent.
+- Successful bidirectional Montrose boost crossings emit one 1.6-second recorded
+  diesel rev. Both source rev gestures are classified and exported for audition;
+  sources, edit ranges, recipes and licensing limits are in
+  docs/audio/container-and-boost-v1. Raw Downloads originals remain untouched.
+- Four mono 22,050 Hz PCM16 clips add 196244 bytes decoded (about 192 KiB),
+  excluding platform mixer overhead. Existing native preload loops discover
+  them through SoundEffects.COUNT; no audio decoding is added to active frames.
+- Full check.sh and Android APK/encoding checks pass. Material-pair, strength,
+  cooldown, radio priority, stale-event and real bidirectional boost tests pass.
+  Isolating just the two new sound emission sites reproduces prior state
+  3e7bf4ed:2:1350 and draw de8515bd exactly. Updated state ec838496:2:1350
+  and unchanged drawing match translated iOS/JVM parity. Runtime asset hashes,
+  PCM format and levels validated; no output clipping. Logs:
+  /tmp/metal-audio-build.log and /tmp/metal-audio-parity.log.
+- No frame-time performance claim or perceptual/native collision-mix validation
+  is made by these shared tests. Container asset-specific license capture remains
+  a release check; source pages blocked automated fetching. Runtime files are
+  incorporated game effects, not separately licensed stock samples.
+- Android standard streamed install succeeded with the existing debug key and
+  cold launch completed in 1682 ms; no startup audio-load errors were found in
+  the inspected log window. Incremental install falsely reported success and
+  left no package, so this round explicitly retried with --no-incremental.
+  Display timeout restored to its prior 300000 ms. Collision/boost balance still
+  needs listening during actual play; startup success is not a mix assessment.

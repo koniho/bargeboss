@@ -36,7 +36,7 @@ public final class LockDoors {
                     float vx=body!=null?body.vx:buoy.vx,vy=body!=null?body.vy:buoy.vy;
                     float cvx=body!=null?vx-body.spin*(y-body.y):vx,cvy=body!=null?vy+body.spin*(x-body.x):vy;
                     float inward=vx*nx+vy*ny;impact=Math.max(impact,-cvx*nx-cvy*ny);
-                    if(splashes!=null)splashes.contact(craft,null,qx+nx*(Lock.GATE_HALF+.75f),qy+ny*(Lock.GATE_HALF+.75f),cvx,cvy,0,0,-cvx*nx-cvy*ny);
+                    if(splashes!=null)splashes.contact(craft,null,qx+nx*(Lock.GATE_HALF+.75f),qy+ny*(Lock.GATE_HALF+.75f),cvx,cvy,0,0,-cvx*nx-cvy*ny,ContactMaterial.METAL);
                     float push=reach-d;
                     if(body!=null){
                         body.x+=nx*push;body.y+=ny*push;

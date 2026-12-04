@@ -2,8 +2,17 @@ package com.bargeboss.game;
 
 /** Bounded fixed-step one-shot bus. Radio has priority over contact chatter. */
 public final class SoundEffects {
-    public static final int COUNT=16,LASSO_WHOOSH=13,LASSO_HIT=14,SWIMMER_YELL=15,VOICES=5,FIREWORK_LAUNCH=9,FIREWORK_BURST=10,BUMP=2,THUD=3,CRUNCH=4,TUG_THUD=5,SPLASH_SMALL=6,SPLASH_LARGE=7,COMPLETE=8;
+    public static final int COUNT=20,METAL_SHORT=16,METAL_HEAVY=17,METAL_CLANG=18,BOOST_REV=19,LASSO_WHOOSH=13,LASSO_HIT=14,SWIMMER_YELL=15,VOICES=5,FIREWORK_LAUNCH=9,FIREWORK_BURST=10,BUMP=2,THUD=3,CRUNCH=4,TUG_THUD=5,SPLASH_SMALL=6,SPLASH_LARGE=7,COMPLETE=8;
     private int sequence,cue,age=1000,cooldown,pendingComplete,impactAge=1000,fireworkBursts;
+    private int metalVariants;
+    static boolean contactCue(int value){return value>=BUMP && value<=TUG_THUD || value>=METAL_SHORT && value<=METAL_CLANG;}
+    void metalImpact(float speed){
+        if(!Float.isFinite(speed) || speed<12 || cooldown>0 || cue<2 && age<54 || cue==BOOST_REV && age<18)return;
+        emit(speed>=65?METAL_HEAVY:(metalVariants++%2==0?METAL_SHORT:METAL_CLANG));
+        impactAge=0;cooldown=18;
+    }
+    /** A successful chevron crossing owns one rev, not every tick of the boost. */
+    void boost(){if(cue<2 && age<54)return;emit(BOOST_REV);impactAge=0;cooldown=18;}
     void step(){
         if(age<1000)age++;if(impactAge<1000)impactAge++;if(cooldown>0)cooldown--;
         if(pendingComplete>0){
@@ -21,7 +30,7 @@ public final class SoundEffects {
     }
     /** Real launch transient, emitted with the rocket; never interrupt instructor speech. */
     void firework(){
-        if(cue<2 && age<54 || cue>=BUMP && cue<=TUG_THUD && age<6)return;
+        if(cue<2 && age<54 || contactCue(cue) && age<6)return;
         emit(FIREWORK_LAUNCH);impactAge=0;
     }
     /** Lasso throw and catch: immediate player feedback; only a fresh radio chirp is protected. */
@@ -30,7 +39,7 @@ public final class SoundEffects {
     /** A struck swimmer's yell: player-caused, so it plays over contact chatter. */
     void yell(){if(cue<2 && age<12)return;emit(SWIMMER_YELL);}
     void fireworkBurst(){
-        if(cue<2 && age<54 || cue>=BUMP && cue<=TUG_THUD && age<6)return;
+        if(cue<2 && age<54 || contactCue(cue) && age<6)return;
         emit(FIREWORK_BURST+fireworkBursts++%3);impactAge=0;
     }
     public static boolean fireworkCue(int value){return value>=FIREWORK_LAUNCH && value<=FIREWORK_BURST+2;}
@@ -51,8 +60,8 @@ public final class SoundEffects {
     public static int sequence(Game root){return root.activeGame().sounds.sequence;}
     public static int cue(Game root){return root.activeGame().sounds.cue;}
     /** Drop stale contact events instead of replaying a late bump after host recovery. */
-    public static boolean audible(Game root){Game g=root.activeGame();return g.mode==Game.PLAY && gain(root)>0 && g.sounds.age<(g.sounds.cue>=BUMP && g.sounds.cue<=TUG_THUD || fireworkCue(g.sounds.cue) || lassoCue(g.sounds.cue) || g.sounds.cue==SWIMMER_YELL?6:30);}
+    public static boolean audible(Game root){Game g=root.activeGame();return g.mode==Game.PLAY && gain(root)>0 && g.sounds.age<(contactCue(g.sounds.cue) || g.sounds.cue==BOOST_REV || fireworkCue(g.sounds.cue) || lassoCue(g.sounds.cue) || g.sounds.cue==SWIMMER_YELL?6:30);}
     public static String asset(int cue){
-        return new String[]{"audio/radio-receive-recorded-v1.wav","audio/radio-reply-recorded-v1.wav","audio/collision-thunk-light-v1.wav","audio/collision-thunk-medium-v1.wav","audio/collision-thunk-heavy-v1.wav","audio/collision-thunk-medium-v1.wav","audio/water-splash-small-v1.wav","audio/water-splash-large-v1.wav","audio/step-clear-kenney-v1.wav","audio/firework-launch-recorded-v2.wav","audio/firework-burst-a-v1.wav","audio/firework-burst-b-v1.wav","audio/firework-burst-c-v1.wav","audio/lasso-whoosh-v1.wav","audio/lasso-hit-v1.wav","audio/swimmer-yell-v1.wav"}[cue];
+        return new String[]{"audio/radio-receive-recorded-v1.wav","audio/radio-reply-recorded-v1.wav","audio/collision-thunk-light-v1.wav","audio/collision-thunk-medium-v1.wav","audio/collision-thunk-heavy-v1.wav","audio/collision-thunk-medium-v1.wav","audio/water-splash-small-v1.wav","audio/water-splash-large-v1.wav","audio/step-clear-kenney-v1.wav","audio/firework-launch-recorded-v2.wav","audio/firework-burst-a-v1.wav","audio/firework-burst-b-v1.wav","audio/firework-burst-c-v1.wav","audio/lasso-whoosh-v1.wav","audio/lasso-hit-v1.wav","audio/swimmer-yell-v1.wav","audio/container-impact-short-v1.wav","audio/container-shunt-heavy-v1.wav","audio/container-steel-clang-v1.wav","audio/boost-diesel-rev-v1.wav"}[cue];
     }
 }

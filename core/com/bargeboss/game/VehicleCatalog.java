@@ -32,6 +32,12 @@ public final class VehicleCatalog {
     private static final Entry[] ALL={DUMP,EXCAVATOR,LOADER,TANKER,BOAT_LIFT,CARGO_CRANE,BOAT_HOIST,TUG,TEACHER,BARGE,YACHT,MOTOR_LAUNCH,CABIN_CRUISER,FLYBRIDGE,SAILBOAT,SAILBOAT_LONG,SAILBOAT_TALL,RACER,POLICE,PARKED_TRUCK};
     private static Entry entry(String id,String label,Family family,int variant,int atlas,String provider){return new Entry(id,label,family,variant,atlas,provider);}
     private static Entry marina(String id,String label,int variant,String provider){return entry(id,label,Family.MARINA_VESSEL,variant,SpriteAtlas.MOORED_BOATS,provider);}
+    /** Hull construction controls collision Foley; paint and cargo do not change it. */
+    static ContactMaterial contactMaterial(Body body){
+        if(body.hullKind==POLICE.variant)return ContactMaterial.METAL;
+        if(body.hullKind>=0 || body.yacht || body.cruiser || body.racing)return ContactMaterial.FIBERGLASS;
+        return ContactMaterial.METAL;
+    }
     public static Entry[] entries(){return ALL.clone();}
     public static Entry get(String id){for(Entry e:ALL)if(e.id.equals(id))return e;throw new IllegalArgumentException("Unknown vehicle: "+id);}
     public static Entry construction(int kind){for(Entry e:ALL)if(e.family==Family.CONSTRUCTION && e.variant==kind)return e;throw new IllegalArgumentException("Unknown construction vehicle");}
