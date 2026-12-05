@@ -100,12 +100,34 @@ the same `Painter`. Do not add a second game implementation for any platform.
 - Keep build artifacts, preview exports, credentials, signing keys and generated
   Objective-C untracked. Production PNG atlases in `assets/sprites/` are source
   assets; track them with their generation prompts in `docs/art-prompts/`.
+- Keep production assets in `assets/`, reproducible source models, generators,
+  prompts, registration/effect metadata, provenance, and design decisions in Git.
+  Retain approved visual references and one small representative preview of an
+  accepted design. Rejected-approach notes are useful; full rejected export sets
+  and every intermediate design revision are not required permanent source.
+- Put regenerated turntables, material-map exports, contact sheets, preview videos,
+  and superseded review candidates under ignored `out/` or `build/`. Do not commit
+  large review exports to `docs/art-studies/`. Move generator inputs out of review
+  directories into documented source locations before deleting them; never remove
+  a production asset, unique approved reference, source texture, or tool dependency
+  merely because it lives under an art-study path. Preserve relevant licenses.
+- Before adding binary assets, check their sizes and reuse existing canonical
+  files rather than copying them into studies. Link design notes to source inputs,
+  generation commands and a compact accepted preview. Keep disposable phone review
+  copies separate from the retained canonical source/reference.
+- Repository-history cleanup requires an exact reviewed path list, a verified
+  backup, an isolated rewrite rehearsal with measured size savings, protected-file
+  checks, and coordination with all active branches/developers. Get explicit
+  approval before force-pushing rewritten shared history. Never prune the original
+  backup or rewrite the live working checkout as part of a rehearsal.
 - When creating concept images or sprite sheets for user review on the development
   phone, also copy them to `/storage/emulated/0/Pictures/BargeBoss` with descriptive versioned
   names (for example `BargeBoss-tug-v5-design.png`) and register them with Android
   MediaStore (media scan) so Google Photos can find the BargeBoss device folder.
-  Verify the MediaStore entry; do not enable cloud backup without user instruction. Keep the canonical source in
-  the repository; do not leave the only copy in Downloads or the imagegen cache.
+  Verify the MediaStore entry; do not enable cloud backup without user instruction.
+  Keep accepted canonical references/source inputs in the repository and disposable
+  review exports in ignored `out/`; do not leave the only accepted source in Downloads
+  or the imagegen cache.
 - Preserve unrelated work. Do not modify the sibling DDDumpling repository.
 - When the user refers to a screenshot, check the phone's photos directory first:
   `/storage/emulated/0/Pictures/Screenshots` (newest files first), then
