@@ -6,10 +6,10 @@ public final class VesselWaterline {
     private static final float[][][] EDGE=edges();
     private VesselWaterline() {}
     private static float[][][] edges() {
-        float[][][] result=new float[3][][];
-        for(int slot=0;slot<3;slot++)result[slot]=new float[SpriteAtlas.rotationCount(slot==2?SpriteAtlas.YACHT:slot)][(SEGMENTS+1)*2];
-        for(int slot=0;slot<3;slot++)for(int frame=0;frame<result[slot].length;frame++) {
-            int atlas=slot==2?SpriteAtlas.YACHT:slot;
+        float[][][] result=new float[4][][];
+        for(int slot=0;slot<4;slot++)result[slot]=new float[SpriteAtlas.rotationCount(slot==3?SpriteAtlas.SHORT_TUG:slot==2?SpriteAtlas.YACHT:slot)][(SEGMENTS+1)*2];
+        for(int slot=0;slot<4;slot++)for(int frame=0;frame<result[slot].length;frame++) {
+            int atlas=slot==3?SpriteAtlas.SHORT_TUG:slot==2?SpriteAtlas.YACHT:slot;
             long[] rows=OcclusionMasks.rows(atlas)[frame];int[] bottom=new int[64];int first=64,last=-1;
             for(int x=0;x<64;x++) {
                 bottom[x]=-1;
@@ -33,11 +33,11 @@ public final class VesselWaterline {
     static float[] boundary(Game g,Painter p,Body b,boolean tug,float size) {
         RiverCamera c=p instanceof RiverPainter?((RiverPainter)p).camera:null;
         float scale=c==null?1:c.scale,x=c==null?b.x:c.screenX(b.x,b.y),y=c==null?b.y:c.screenY(b.x,b.y);
-        int poses=SpriteAtlas.rotationCount(b.yacht?SpriteAtlas.YACHT:tug?SpriteAtlas.TUG:SpriteAtlas.BARGE);
+        int poses=SpriteAtlas.rotationCount(b.yacht?SpriteAtlas.YACHT:tug?VehicleCatalog.tugAtlas(b):SpriteAtlas.BARGE);
         float heading=b.angle/(float)(StrictMath.PI/(poses/2)),whole=(float)StrictMath.floor(heading);
         int a=(((int)whole+(c==null?0:RiverCamera.DIRECTION_OFFSET*(poses/32)))%poses+poses)%poses,bb=(a+1)%poses;
         float mix=SpriteAtlas.poseBlend(poses,heading);
-        float[] from=EDGE[b.yacht?2:tug?0:1][a],to=EDGE[b.yacht?2:tug?0:1][bb];
+        float[] from=EDGE[b.yacht?2:tug?(b.longTug?0:3):1][a],to=EDGE[b.yacht?2:tug?(b.longTug?0:3):1][bb];
         float[] edge=new float[(SEGMENTS+1)*2];
         for(int i=0;i<=SEGMENTS;i++) {
             float px=x+offset(from,to,i,false,0,mix)*size*scale;

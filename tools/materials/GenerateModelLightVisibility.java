@@ -14,9 +14,11 @@ public final class GenerateModelLightVisibility {
  public static void main(String[] args)throws Exception{
   if(!hit(new double[]{0,0,0},new double[]{0,0,1},new double[]{-1,-1,5},new double[]{1,-1,5},new double[]{0,1,5},1,10))throw new AssertionError("Ray misses opaque wall");
   if(hit(new double[]{0,0,0},new double[]{0,0,-1},new double[]{-1,-1,5},new double[]{1,-1,5},new double[]{0,1,5},1,10))throw new AssertionError("Wall behind camera blocks light");
-  WatercraftMesh m=WatercraftModelCatalog.build(WatercraftModelCatalog.load(new File("models/watercraft/long-harbor-tug.properties")));
-  String[] ids={"light.mast","light.bridge.port","light.bridge.starboard"};
-  StringBuilder out=new StringBuilder("package com.bargeboss.game;\n/** Generated camera-ray visibility; opaque model geometry,64 headings. */\nfinal class ModelLightVisibility {\nstatic final boolean[][] V={\n");
+  boolean compact=Arrays.asList(args).contains("--short");
+  String className=compact?"ShortTugLightVisibility":"ModelLightVisibility";
+  WatercraftMesh m=WatercraftModelCatalog.build(WatercraftModelCatalog.load(new File(compact?"models/watercraft/hero-tug.properties":"models/watercraft/long-harbor-tug.properties")));
+  String[] ids=compact?new String[]{"light.mast","light.bow.port","light.bow.starboard"}:new String[]{"light.mast","light.bridge.port","light.bridge.starboard"};
+  StringBuilder out=new StringBuilder("package com.bargeboss.game;\n/** Generated camera-ray visibility; opaque model geometry,64 headings. */\nfinal class "+className+" {\nstatic final boolean[][] V={\n");
   for(String id:ids){WatercraftMesh.Anchor lamp=null;for(WatercraftMesh.Anchor a:m.anchors)if(a.id.equals(id))lamp=a;if(lamp==null)throw new AssertionError(id);
    out.append("{");int visible=0;
    for(int h=0;h<64;h++){
@@ -27,8 +29,8 @@ public final class GenerateModelLightVisibility {
     for(WatercraftMesh.Face f:m.faces){if(f.color==0x52747b)continue;for(int i=1;i<f.xyz.length-1;i++)if(hit(origin,dir,f.xyz[0],f.xyz[i],f.xyz[i+1],lamp.radius*2,len)){blocked=true;break;}if(blocked)break;}
     if(h>0)out.append(',');out.append(!blocked);if(!blocked)visible++;
    }out.append("},\n");System.out.println(id+": "+visible+" visible / "+(64-visible)+" occluded headings");
-  }out.append("};}\n");File target=new File("core/com/bargeboss/game/ModelLightVisibility.java");
-  if(args.length>0&&args[0].equals("--check")){if(!new String(java.nio.file.Files.readAllBytes(target.toPath()),"UTF-8").equals(out.toString()))throw new AssertionError("Stale light visibility; regenerate from model");}
+  }out.append("};}\n");File target=new File("core/com/bargeboss/game/"+className+".java");
+  if(Arrays.asList(args).contains("--check")){if(!new String(java.nio.file.Files.readAllBytes(target.toPath()),"UTF-8").equals(out.toString()))throw new AssertionError("Stale light visibility; regenerate from model");}
   else try(PrintWriter p=new PrintWriter(target,"UTF-8")){p.print(out);}
  }
 }

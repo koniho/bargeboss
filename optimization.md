@@ -8559,3 +8559,35 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   Restored the saved300000ms display timeout. Preparation tooling accidentally
   used user Python3.9 packages rather than its apparent temporary environment;
   NumPy2.0.2/SciPy1.13.1 installation side effect is documented in the audio README.
+
+### 2026-12-04 — selectable tugs and material-owned instructor livery
+
+- Worktree/branch: `.worktrees/tug-selection`, `codex/tug-selection`, based on
+  `421d5585`. Shared Java owns startup selection, BBG5 persistence (BBG1–4 still
+  load), player body creation in jobs/practice/towing challenge, and all effects.
+- Registered the existing compact tug separately. Instructor and service boats
+  use compact geometry with matching silhouette masks, shadows, normal response,
+  lights and stack anchors. Teacher green is baked from red/orange material IDs;
+  ivory, glass, rubber and metal retain their authored materials. Long hull,
+  bulwarks and deck now use saturated marine blues. No runtime color inference.
+- Preparation includes both player choices before departure. The added compact
+  family is bounded at 512 frames / 30 MiB decoded RGBA (64 hull, 128 shadow,
+  256 surface, 64 glow); existing renderer cache budgets remain unchanged.
+  Art is generated offline; no active-draw raster preparation was introduced.
+- Full `build-android.sh` / `check.sh` passed (`out/android-build.log`). Default
+  gameplay replay remains equivalent: restoring only BBG4 save serialization and
+  old teacher grading in isolated class overrides reproduces `b91dc514:2:1350`.
+  New state is `3830751e:2:1350`, draw `f5e5483b`. Short player completed the full
+  tutorial in 22470 fixed ticks. All-heading shoreline regression passed 3941610
+  assertions including both tug sizes; occlusion masks match production pixels.
+- Material validation: all 64 teacher poses have identical normal, material and
+  occlusion maps to compact player art; 12000 ivory-material samples unchanged,
+  268335 authored green pixels. Compact light visibility regenerated/checked from
+  model rays. Standard and wide shared title/practice previews reviewed; canonical
+  startup/instructor images are under `docs/art-studies/tug-livery-review-v1`.
+- Existing debug key reused. Streamed Android reinstall succeeded. Phone was
+  keyguard-locked at launch, so native pixels, touch latency and end-to-end frame
+  intervals could not yet be validated; JVM checks are not native parity evidence.
+- Cold launch confirmed (1716 ms). Both review images copied to
+  `/storage/emulated/0/Pictures/BargeBoss` and MediaStore entries verified (6159,
+  6160). Phone remained locked; no keyguard changes were made.

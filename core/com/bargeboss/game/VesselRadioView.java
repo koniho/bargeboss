@@ -6,8 +6,8 @@ final class VesselRadioView {
         if(!g.radio.transmitting(g,boat))return;
         boolean river=p instanceof RiverPainter;RiverCamera camera=river?((RiverPainter)p).camera:null;
         float scale=river?camera.scale:1,size=2*(boat.half+boat.radius)/TugArt.HULL_FRACTION;
-        float sx=(river?camera.screenX(boat.x,boat.y):boat.x)+TugLightArt.offset(0,boat.angle,river,false)*size*scale;
-        float sy=(river?camera.screenY(boat.x,boat.y):boat.y)+(TugLightArt.offset(0,boat.angle,river,true)*size-WaterSurface.lift(g,boat))*scale;
+        float sx=(river?camera.screenX(boat.x,boat.y):boat.x)+TugLightArt.offset(boat,0,boat.angle,river,false)*size*scale;
+        float sy=(river?camera.screenY(boat.x,boat.y):boat.y)+(TugLightArt.offset(boat,0,boat.angle,river,true)*size-WaterSurface.lift(g,boat))*scale;
         Painter canvas=river?((RiverPainter)p).canvas():p;
         float progress=g.radio.progress(),fade=(float)StrictMath.sin(Math.PI*progress);
         int color=boat==g.tug?PilotGlass.AMBER:0xffa8e9be;

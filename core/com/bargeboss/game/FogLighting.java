@@ -47,9 +47,9 @@ final class FogLighting {
         float bob=WaterSurface.lift(g,b);
         if(b.berth<0){
             float size=2*(b.half+b.radius)/TugArt.HULL_FRACTION;
-            for(int i=0;i<TugLightArt.COUNT;i++)out.add(g,c.screenX(b.x,b.y)+TugLightArt.offset(i,b.angle,true,false)*size*c.scale,
-                c.screenY(b.x,b.y)+(TugLightArt.offset(i,b.angle,true,true)*size-bob)*c.scale,
-                (90+fog*32)*c.scale,.65f*TugLightArt.opacity(i,b.angle,true)*SceneryEffects.workIntensity(g.visualTicks,b.id*.71f),0xffffbc6b);
+            for(int i=0;i<TugLightArt.COUNT;i++)out.add(g,c.screenX(b.x,b.y)+TugLightArt.offset(b,i,b.angle,true,false)*size*c.scale,
+                c.screenY(b.x,b.y)+(TugLightArt.offset(b,i,b.angle,true,true)*size-bob)*c.scale,
+                (90+fog*32)*c.scale,.65f*TugLightArt.opacity(b,i,b.angle,true)*SceneryEffects.workIntensity(g.visualTicks,b.id*.71f),0xffffbc6b);
         }
         for(int f=0;f<VesselNavigationLights.sourceCount(b);f++){
             float power=VesselNavigationLights.energy(g,b,b.berth<0,f);if(power<=0)continue;

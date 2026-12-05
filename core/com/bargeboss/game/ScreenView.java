@@ -48,7 +48,7 @@ public final class ScreenView {
         TitleView.background(g,p);TitleView.voyage(g,p);titleSettings(g,p);
         p.sprite(SpriteAtlas.TITLE_LOGO,0,230,116,400,200,0,1);
         float x=g.layout.width-356,y=130+g.layout.offsetY;
-        PilotGlass.panel(p,x,y,328,260,0xe8101c30);
+        PilotGlass.panel(p,x,y,328,346,0xe8101c30);
         text(p,"YOUR VOYAGE",x+24,y+21,10,GOLD);
         String harbor=g.trainingSelected?"TRAINING HARBOR":Challenges.locationTitle(g.challengeId);
         heading(p,harbor,x+24,y+49,24,284,PAPER);
@@ -57,6 +57,13 @@ public final class ScreenView {
         PilotGlass.button(p,choose.x,choose.y,choose.w,choose.h,false);
         text(p,"CHOOSE HARBOR",choose.x+16,choose.y+14,14,PAPER);
         PilotGlass.chevron(p,choose.x+choose.w-18,choose.centerY(),1,GOLD);
+        for(int choice=0;choice<2;choice++){
+            Layout.Box box=g.controlBox(choice==0?Layout.SHORT_TUG:Layout.LONG_TUG);
+            PilotGlass.button(p,box.x,box.y,box.w,box.h,g.settings.tugChoice()==choice);
+            int ink=g.settings.tugChoice()==choice?0xff101c30:PAPER;
+            heading(p,choice==0?"SHORT TUG":"LONG TUG",box.x+10,box.y+10,13,box.w-20,ink);
+            p.sprite(choice==0?SpriteAtlas.SHORT_TUG:SpriteAtlas.TUG,0,box.centerX(),box.y+65,choice==0?69:100,choice==0?69:100,0,1);
+        }
         titleAction(p,g.controlBox(Layout.START),"SET SAIL","BEGIN JOBS AT THIS HARBOR",true);
         PilotGlass.ribbon(p,28,g.layout.height-58,350,42);
         captainBadge(p,54,g.layout.height-37,.38f,g.career.stripes());

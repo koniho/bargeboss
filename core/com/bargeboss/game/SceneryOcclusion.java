@@ -50,7 +50,7 @@ public final class SceneryOcclusion implements Painter {
         float groundDepth=Float.NEGATIVE_INFINITY;
         float[] hidden=ShoreOcclusion.EMPTY;
         Sprite(int atlas,int frame,float x,float y,float w,float h,float rotation) {
-            this.rows=OcclusionMasks.rows(atlas)[frame];this.x=x;this.y=y;
+            this.rows=OcclusionMasks.rows(atlas==SpriteAtlas.TEACHER_TUG?SpriteAtlas.SHORT_TUG:atlas)[frame];this.x=x;this.y=y;
             this.w=w*SpriteAtlas.widthScale(atlas,frame);this.h=h*SpriteAtlas.heightScale(atlas,frame);
             px=SpriteAtlas.pivotX(atlas,frame);py=SpriteAtlas.pivotY(atlas,frame);
             c=(float)StrictMath.cos(rotation);s=(float)StrictMath.sin(rotation);
@@ -133,7 +133,7 @@ public final class SceneryOcclusion implements Painter {
         long key=((long)Float.floatToIntBits(wx)<<32)|(Float.floatToIntBits(wy)&0xffffffffL);
         WaterPlacement cached=placements.get(key);
         if(cached!=null && cached.rise==rise && cached.size==size)return cached.overlaps;
-        long[] rows=OcclusionMasks.rows(atlas)[frame];
+        long[] rows=OcclusionMasks.rows(atlas==SpriteAtlas.TEACHER_TUG?SpriteAtlas.SHORT_TUG:atlas)[frame];
         float px=SpriteAtlas.pivotX(atlas,frame),py=SpriteAtlas.pivotY(atlas,frame);
         boolean overlaps=false;
         for(int y=0;y<64 && !overlaps;y+=2)for(int x=0;x<64;x+=2)if((rows[y]&(1L<<x))!=0) {
@@ -168,7 +168,7 @@ public final class SceneryOcclusion implements Painter {
         Painter p=new RiverPainter(this,g.layout.camera);boolean tug=b.berth<0;
         float bob=WaterSurface.lift(g,b),x=b.x+RiverCamera.riseX(bob),y=b.y+RiverCamera.riseY(bob);
         float size=2*(b.half+b.radius)/(b.yacht?YachtArt.HULL_FRACTION:tug?TugArt.HULL_FRACTION:BargeArt.HULL_FRACTION);
-        SpriteAtlas.draw(p,b.yacht?SpriteAtlas.YACHT:tug?SpriteAtlas.TUG:SpriteAtlas.BARGE,b.angle,x,y,size,size,1);
+        SpriteAtlas.draw(p,b.yacht?SpriteAtlas.YACHT:tug?VehicleCatalog.tugAtlas(b):SpriteAtlas.BARGE,b.angle,x,y,size,size,1);
         if(tug || b.yacht)return;
         float fill=CargoArt.quantity(b);
         if(fill>0)SpriteAtlas.draw(p,b.berth==0?SpriteAtlas.STEEL:b.berth==2?SpriteAtlas.BULK:SpriteAtlas.CONTAINER,b.angle,x,y,size,size,fill);
@@ -216,7 +216,7 @@ public final class SceneryOcclusion implements Painter {
         public void spriteBlend(int a,int f,int ff,float x,float y,float w,float h,float r,float mix,float alpha){p.spriteBlend(a,f,ff,x,y,w,h,r,mix,alpha);}
     }
     private void remember(int atlas,int frame,float x,float y,float w,float h,float r,float alpha) {
-        if(nonVesselDepth==0 && (atlas==SpriteAtlas.YACHT || atlas>=SpriteAtlas.TUG && atlas<=SpriteAtlas.BULK) && alpha>=.15f && w>0 && h>0)
+        if(nonVesselDepth==0 && (atlas==SpriteAtlas.SHORT_TUG || atlas==SpriteAtlas.TEACHER_TUG || atlas==SpriteAtlas.YACHT || atlas>=SpriteAtlas.TUG && atlas<=SpriteAtlas.BULK) && alpha>=.15f && w>0 && h>0)
             {Sprite vessel=new Sprite(atlas,frame,x,y,w,h,r);vessel.groundDepth=recordingDepth;vessel.hidden=recordingClip;vessels.add(vessel);}
     }
     public void sprite(int a,int f,float x,float y,float w,float h,float r,float alpha){remember(a,f,x,y,w,h,r,alpha);target.sprite(a,f,x,y,w,h,r,alpha);}

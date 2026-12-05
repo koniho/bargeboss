@@ -8,7 +8,7 @@ public final class VesselSmoke {
     final int[] age=new int[CAPACITY];
     private int cursor;
     public int emitted;
-    private final Body titleTug=new Body(0,-1,300,230,0);
+    private Body titleTug=new Body(0,-1,300,230,0);
     public VesselSmoke(){for(int i=0;i<CAPACITY;i++)age[i]=LIFE;}
     public void step(Game g) {
         drift();emit(g,g.tug);
@@ -17,6 +17,7 @@ public final class VesselSmoke {
         if(g.trafficActive())emit(g,g.trafficBoat);
     }
     public void titleStep(Game g) {
+        if(titleTug.longTug!=(g.settings.tugChoice()==1))titleTug=VehicleCatalog.playerTug(g.settings,300,300,TitleView.HEADING);
         drift();TitleView.tugPose(titleTug,g.visualTicks);emit(g,titleTug);
     }
     /** Wind and buoyancy continue after an emitter stops, turns or leaves the scene. */
@@ -38,8 +39,8 @@ public final class VesselSmoke {
             int i=cursor;cursor=(cursor+1)%CAPACITY;emitted++;
             float size=2*(b.half+b.radius)/TugArt.HULL_FRACTION;
             String stack=(emitted&1)==1?"stack.port":"stack.starboard";
-            float ox=ModelVesselArt.offset(stack,b.angle,true,false)*size;
-            float oy=ModelVesselArt.offset(stack,b.angle,true,true)*size-WaterSurface.lift(g,b);
+            float ox=ModelVesselArt.offset(b,stack,b.angle,true,false)*size;
+            float oy=ModelVesselArt.offset(b,stack,b.angle,true,true)*size-WaterSurface.lift(g,b);
             // Invert the registered screen offset into a camera-independent world anchor.
             x[i]=b.x+(ox/RiverCamera.Q-oy/(RiverCamera.Q*RiverCamera.DEPTH))*.5f;
             y[i]=b.y+(ox/RiverCamera.Q+oy/(RiverCamera.Q*RiverCamera.DEPTH))*.5f;

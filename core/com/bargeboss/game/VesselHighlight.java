@@ -4,9 +4,9 @@ package com.bargeboss.game;
 public final class VesselHighlight {
     public static final int CELL=192,INNER=144,PAD=24;
     private VesselHighlight() {}
-    public static boolean atlas(int atlas) {return atlas==SpriteAtlas.YACHT_GOLD || atlas==SpriteAtlas.YACHT_MINT || atlas==SpriteAtlas.BARGE_GOLD || atlas==SpriteAtlas.BARGE_MINT || atlas==SpriteAtlas.TUG_GOLD;}
+    public static boolean atlas(int atlas) {return atlas==107 || atlas==SpriteAtlas.YACHT_GOLD || atlas==SpriteAtlas.YACHT_MINT || atlas==SpriteAtlas.BARGE_GOLD || atlas==SpriteAtlas.BARGE_MINT || atlas==SpriteAtlas.TUG_GOLD;}
     public static float pivot(float original) {return (PAD+INNER*original)/CELL;}
-    public static int source(int atlas) {return atlas==SpriteAtlas.YACHT_GOLD || atlas==SpriteAtlas.YACHT_MINT?SpriteAtlas.YACHT:atlas==SpriteAtlas.TUG_GOLD?SpriteAtlas.TUG:SpriteAtlas.BARGE;}
+    public static int source(int atlas) {if(atlas==107)return SpriteAtlas.SHORT_TUG;return atlas==SpriteAtlas.YACHT_GOLD || atlas==SpriteAtlas.YACHT_MINT?SpriteAtlas.YACHT:atlas==SpriteAtlas.TUG_GOLD?SpriteAtlas.TUG:SpriteAtlas.BARGE;}
     public static float scale(int atlas) {return (source(atlas)==SpriteAtlas.YACHT?YachtArt.SCALE:source(atlas)==SpriteAtlas.TUG?TugArt.SCALE:BargeArt.HULL_SCALE)*CELL/INNER;}
     static int style(Game g,Body b) {
         if(b.id<=0 || b.berth<0 || !b.active)return -1;
@@ -26,7 +26,7 @@ public final class VesselHighlight {
         if(!b.active || tug)return;
         int atlas=b.yacht?(g.mission.settledTicks>0?SpriteAtlas.YACHT_MINT:SpriteAtlas.YACHT_GOLD):style(g,b);
         float alpha=atlas>=0?opacity(g.visualTicks):.12f+.035f*SceneryEffects.intensity(g.visualTicks,b.id*.73f);
-        if(atlas<0)atlas=tug?SpriteAtlas.TUG_GOLD:SpriteAtlas.BARGE_GOLD;
+        if(atlas<0)atlas=tug?(b.longTug?SpriteAtlas.TUG_GOLD:107):SpriteAtlas.BARGE_GOLD;
         // Identical heading blend, waterline pivot and heave to the hull itself.
         // Draw with this vessel, before nearer scenery, never as a HUD overlay.
         SpriteAtlas.draw(p,atlas,b.angle,x,y,size,size,alpha);

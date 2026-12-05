@@ -2,7 +2,7 @@ package com.bargeboss.game;
 import java.awt.*;import java.awt.image.*;import java.io.*;import javax.imageio.*;
 /** Reproducible, frame-sized phone trial from the accepted-for-test model studies. */
 public final class InstallModelVessels {
-    static File study(int source){return new File("docs/art-studies/"+(source==0?"long-harbor-tug-v1":"barge-model-v6"));}
+    static File study(int source){return new File("docs/art-studies/"+(source==104?"tug-model-v7":source==61?"short-teacher-tug-v1":source==0?"long-harbor-tug-v1":"barge-model-v6"));}
     static BufferedImage cell(BufferedImage sheet,int frame,int size){return sheet.getSubimage(frame%8*size,frame/8*size,size,size);}
     static void write(BufferedImage im,int atlas,int frame)throws Exception{File f=new File("assets/sprites/"+SpriteAtlas.packedFile(atlas,frame));f.getParentFile().mkdirs();ImageIO.write(im,"png",f);}
     static void surface(int source,boolean check)throws Exception{
@@ -28,19 +28,20 @@ public final class InstallModelVessels {
         if(!check)ImageIO.write(sheet,"png",new File("assets/sprites/"+SpriteAtlas.file(atlas)));
     }
     public static void main(String[] args)throws Exception{
-        for(int source=0;source<2;source++){
+        for(int source:new int[]{0,1,104,61}){
             BufferedImage lit=ImageIO.read(new File(study(source),"lit-64.png")),shadows=ImageIO.read(new File(study(source),"shadows-64.png"));
             ImageIO.write(lit,"png",new File("assets/sprites/"+SpriteAtlas.file(source)));
             for(int h=0;h<64;h++){
                 BufferedImage runtime=new BufferedImage(192,192,BufferedImage.TYPE_INT_ARGB);Graphics2D painter=runtime.createGraphics();painter.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BICUBIC);painter.drawImage(cell(lit,h,256),0,0,192,192,null);painter.dispose();write(runtime,source,h);
+                if(source==61)continue;
                 for(int soft=0;soft<2;soft++)write(cell(shadows,h+soft*64,128),ShadowArt.forSource(source),h+soft*64);
-                for(int variant=0;variant<(source==0?1:2);variant++){
+                for(int variant=0;variant<(source==1?2:1);variant++){
                     BufferedImage glow=new BufferedImage(128,128,BufferedImage.TYPE_INT_ARGB),mask=cell(shadows,h+64,128),hard=cell(shadows,h,128);
                     for(int y=0;y<128;y++)for(int x=0;x<128;x++){int alpha=Math.max(0,Math.min(255,(int)((mask.getRGB(x,y)>>>24)*1.6-(hard.getRGB(x,y)>>>24)*1.45)));glow.setRGB(x,y,alpha<<24|(variant==0?0xffd464:0x80ffd2));}
-                    write(glow,source==0?23:variant==0?21:22,h);
+                    write(glow,source==104?107:source==0?23:variant==0?21:22,h);
                 }
             }
-            surface(source,false);
+            if(source!=61)surface(source,false);
         }
         for(int atlas:SpriteAtlas.rotationAtlases())if(ModelVesselArt.family(atlas)){
             BufferedImage first=ImageIO.read(new File("assets/sprites/"+SpriteAtlas.packedFile(atlas,0)));
