@@ -8582,3 +8582,15 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   Restored the saved300000ms display timeout. Preparation tooling accidentally
   used user Python3.9 packages rather than its apparent temporary environment;
   NumPy2.0.2/SciPy1.13.1 installation side effect is documented in the audio README.
+
+## 2026-12-04 — Quieter environmental ambience
+
+- Halved shared AmbienceAudio gain from 0.35 to 0.175 (about -6 dB), covering
+  all harbor, training and storm tracks on Android/iOS. Sound-volume scaling,
+  mute/pause behavior and radio ducking remain; engine, collision, music and
+  radio gains are unchanged. No asset/decoder/cache changes.
+- Full shared/asset and Android Vulkan/package checks passed. Built, installed
+  with the existing signing key and cold-launched; prior display timeout restored.
+  This build also includes the latest merged main assets and prior beacon and
+  brightness changes. Perceptual listening and iOS device validation are pending;
+  no performance improvement is claimed for a gain-only change.
