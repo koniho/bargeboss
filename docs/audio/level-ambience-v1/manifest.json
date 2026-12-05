@@ -1,0 +1,354 @@
+[
+  {
+    "level": "training",
+    "file": "ambience-training-v1.wav",
+    "duration_seconds": 36,
+    "bytes": 3175244,
+    "peak_dbfs": -13.970921911681152,
+    "rms_dbfs": -25.16631417202815,
+    "seam_jump": 0.021820068359375,
+    "seam_jump_dbfs": -33.22287786317275,
+    "ordinary_sample_delta_p99": 0.05047607421875,
+    "seam_delta_to_p99": 0.4322853688029021,
+    "seam_window_rms_change_db": -0.12921405860016932,
+    "minimum_100ms_rms_dbfs": -29.41189125589702,
+    "config": {
+      "seed": 101,
+      "air": -15,
+      "db": -25,
+      "layers": [
+        [
+          "lake",
+          8,
+          100,
+          2600,
+          0.45,
+          0
+        ],
+        [
+          "machine",
+          3,
+          70,
+          600,
+          0.25,
+          -14
+        ],
+        [
+          "industrial",
+          50,
+          90,
+          900,
+          0.45,
+          -20
+        ]
+      ]
+    },
+    "sha256": "af0e2d9a66f22cf0053fa054c59f7dd16c5c0f50a434f420844d386afb4fc653"
+  },
+  {
+    "level": "calumet",
+    "file": "ambience-calumet-v1.wav",
+    "duration_seconds": 36,
+    "bytes": 3175244,
+    "peak_dbfs": -13.620584625563708,
+    "rms_dbfs": -23.23739286211294,
+    "seam_jump": 0.020721435546875,
+    "seam_jump_dbfs": -33.671603213584326,
+    "ordinary_sample_delta_p99": 0.06884765625,
+    "seam_delta_to_p99": 0.30097517730496454,
+    "seam_window_rms_change_db": 0.21064345645850935,
+    "minimum_100ms_rms_dbfs": -28.16884781488838,
+    "config": {
+      "seed": 102,
+      "air": -12,
+      "db": -23,
+      "layers": [
+        [
+          "lake",
+          32,
+          65,
+          3000,
+          0.65,
+          0
+        ],
+        [
+          "industrial",
+          95,
+          65,
+          1300,
+          0.7,
+          -9
+        ],
+        [
+          "machine",
+          7,
+          60,
+          450,
+          0.3,
+          -19
+        ]
+      ]
+    },
+    "sha256": "154bd44a000fcd9a78af9359f70b7add2ba9d7b9fc91ddc679b927cc8a8795a7"
+  },
+  {
+    "level": "montrose",
+    "file": "ambience-montrose-v1.wav",
+    "duration_seconds": 36,
+    "bytes": 3175244,
+    "peak_dbfs": -13.484312789073538,
+    "rms_dbfs": -23.240297793946375,
+    "seam_jump": 0.012725830078125,
+    "seam_jump_dbfs": -37.9062775997192,
+    "ordinary_sample_delta_p99": 0.0947265625,
+    "seam_delta_to_p99": 0.13434278350515463,
+    "seam_window_rms_change_db": 0.4500207744061804,
+    "minimum_100ms_rms_dbfs": -28.167253571442686,
+    "config": {
+      "seed": 103,
+      "air": -11,
+      "db": -23,
+      "layers": [
+        [
+          "lake",
+          67,
+          100,
+          5200,
+          1.05,
+          0
+        ],
+        [
+          "islands",
+          9,
+          600,
+          3400,
+          1.0,
+          -21
+        ],
+        [
+          "traffic",
+          2,
+          100,
+          1100,
+          0.6,
+          -22
+        ]
+      ]
+    },
+    "sha256": "ce354191ee1bc5aa70c571e0402fd9781e5d54d2c83b2c7af7429097ab7c2e44"
+  },
+  {
+    "level": "indiana",
+    "file": "ambience-indiana-v1.wav",
+    "duration_seconds": 36,
+    "bytes": 3175244,
+    "peak_dbfs": -13.632037708571396,
+    "rms_dbfs": -23.232062331336788,
+    "seam_jump": 0.001861572265625,
+    "seam_jump_dbfs": -54.60240199897902,
+    "ordinary_sample_delta_p99": 0.0538330078125,
+    "seam_delta_to_p99": 0.03458049886621315,
+    "seam_window_rms_change_db": 1.0245026448607746,
+    "minimum_100ms_rms_dbfs": -27.842803684751644,
+    "config": {
+      "seed": 104,
+      "air": -14,
+      "db": -23,
+      "layers": [
+        [
+          "lake",
+          42,
+          65,
+          2200,
+          0.7,
+          0
+        ],
+        [
+          "machine",
+          4,
+          55,
+          750,
+          0.35,
+          -6
+        ],
+        [
+          "industrial",
+          168,
+          100,
+          1700,
+          0.7,
+          -12
+        ]
+      ]
+    },
+    "sha256": "3cd03860564fc675d8558b83b640920971b7dadd9aa8b5fccd29eb4dce0fcc0f"
+  },
+  {
+    "level": "chicago",
+    "file": "ambience-chicago-v1.wav",
+    "duration_seconds": 36,
+    "bytes": 3175244,
+    "peak_dbfs": -13.308333545398979,
+    "rms_dbfs": -23.23845851869352,
+    "seam_jump": 0.030059814453125,
+    "seam_jump_dbfs": -30.440274089242124,
+    "ordinary_sample_delta_p99": 0.08184814453125,
+    "seam_delta_to_p99": 0.36726323639075314,
+    "seam_window_rms_change_db": -0.9625815066415591,
+    "minimum_100ms_rms_dbfs": -27.668030742769755,
+    "config": {
+      "seed": 105,
+      "air": -15,
+      "db": -23,
+      "layers": [
+        [
+          "lake",
+          79,
+          90,
+          4100,
+          0.9,
+          0
+        ],
+        [
+          "traffic",
+          6,
+          90,
+          2000,
+          1.0,
+          -7
+        ],
+        [
+          "industrial",
+          234,
+          160,
+          1400,
+          0.6,
+          -22
+        ]
+      ]
+    },
+    "sha256": "5a4337b18a125e4cc2c3d16a26e9b1ac2789f48abc2c5662528d4f9fb8b484be"
+  },
+  {
+    "level": "canal",
+    "file": "ambience-canal-v1.wav",
+    "duration_seconds": 36,
+    "bytes": 3175244,
+    "peak_dbfs": -13.847342768538285,
+    "rms_dbfs": -24.196872629284215,
+    "seam_jump": 0.00323486328125,
+    "seam_jump_dbfs": -49.80288139389895,
+    "ordinary_sample_delta_p99": 0.049224853515625,
+    "seam_delta_to_p99": 0.0657160570365778,
+    "seam_window_rms_change_db": -1.160174047467251,
+    "minimum_100ms_rms_dbfs": -28.321121164346753,
+    "config": {
+      "seed": 106,
+      "air": -18,
+      "db": -24,
+      "layers": [
+        [
+          "lake",
+          17,
+          120,
+          2100,
+          0.32,
+          0
+        ],
+        [
+          "machine",
+          6,
+          90,
+          550,
+          0.2,
+          -12
+        ],
+        [
+          "industrial",
+          310,
+          90,
+          1000,
+          0.4,
+          -16
+        ]
+      ]
+    },
+    "sha256": "630a7c5b2049116cb4d9451c70ee28e03c32e2bae60fe1509922e623f659b019"
+  },
+  {
+    "level": "islands",
+    "file": "ambience-islands-v1.wav",
+    "duration_seconds": 36,
+    "bytes": 3175244,
+    "peak_dbfs": -12.683588620607209,
+    "rms_dbfs": -24.347683690752625,
+    "seam_jump": 0.02484130859375,
+    "seam_jump_dbfs": -32.09651060141034,
+    "ordinary_sample_delta_p99": 0.0965576171875,
+    "seam_delta_to_p99": 0.2572692793931732,
+    "seam_window_rms_change_db": 1.36230291570174,
+    "minimum_100ms_rms_dbfs": -29.83340808086112,
+    "config": {
+      "seed": 107,
+      "air": -17,
+      "db": -24,
+      "layers": [
+        [
+          "islands",
+          18,
+          70,
+          6000,
+          1.0,
+          0
+        ],
+        [
+          "lake",
+          55,
+          170,
+          3600,
+          0.85,
+          -9
+        ]
+      ]
+    },
+    "sha256": "7a784a385af5416097d255c61516e72ef3c3056e800359f324e55e661b34deb8"
+  },
+  {
+    "level": "montrose-storm",
+    "file": "ambience-montrose-storm-v1.wav",
+    "duration_seconds": 36,
+    "bytes": 3175244,
+    "peak_dbfs": -13.438114460281657,
+    "rms_dbfs": -22.270259907894697,
+    "seam_jump": 0.016998291015625,
+    "seam_jump_dbfs": -35.39189479571978,
+    "ordinary_sample_delta_p99": 0.092803955078125,
+    "seam_delta_to_p99": 0.1831634330812233,
+    "seam_window_rms_change_db": -0.43166128969278716,
+    "minimum_100ms_rms_dbfs": -26.157131189910512,
+    "config": {
+      "seed": 108,
+      "air": -2,
+      "db": -22,
+      "layers": [
+        [
+          "lake",
+          2,
+          60,
+          6200,
+          1.1,
+          0
+        ],
+        [
+          "lake",
+          71,
+          120,
+          4800,
+          0.9,
+          -8
+        ]
+      ]
+    },
+    "sha256": "5ef3014a1c77caaa0ad679d11b845e2836dd9063a2f84dcb13b0e2dae74563bc"
+  }
+]

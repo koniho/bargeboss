@@ -8529,3 +8529,33 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   development, then reconnected. Saved display timeout restored to 300000 ms.
   Native in-game sound balance still requires listening; install/launch and
   sample-level validation do not establish perceptual mix quality.
+
+## 2026-12-04 — streamed per-level environmental ambience
+
+- Eight distinct 36-second stereo22050Hz PCM16 loops cover six destinations,
+  training, and rainy Montrose rescue/loose-boats missions. Five verified CC0
+  field recordings plus original periodic wind/rain textures; licensed source
+  URLs, recipes, offsets, hashes and loop metrics are in
+  docs/audio/level-ambience-v1. Raw source previews are kept outside the repo.
+- Shared AmbienceAudio owns selection, sound-volume/mute, radio ducking and
+  play-mode gating. Music remains independent. Android prepares one MediaPlayer
+  asynchronously; iOS prepares one AVAudioPlayer off-thread, rejects stale
+  results and coalesces rapid changes. Desktop streams with an 8KiB transfer
+  buffer and16KiB line buffer, retaining continuity at same-track wraps.
+  No ambience enters SoundPool or the preloaded engine arrays. Eight assets
+  total25401952 bytes on disk; one full decoded loop would be3175200 bytes,
+  not a measurement of platform decoder/driver overhead.
+- Full Android/shared/asset/encoding checks pass (/tmp/ambience-android-build.log).
+  iOS host compiles (/tmp/ambience-ios-build.log). Shared location/mission,
+  nested training, pause/mute/radio, duration, PCM, levels and seam tests pass.
+  All eight packaged APK streams exactly match the final source WAV bytes.
+  Gameplay/draw replay stays b91dc514:2:1350/de8515bd.
+- Phone was locked during the attempted baseline capture, so no completed
+  frame-interval comparison is claimed. Programmatic seam/RMS checks do not
+  prove perceptual balance or device playback; listening/performance validation
+  remains pending an unlocked phone. No dynamic reverb was added this round.
+- Android APK installed with the existing debug key; cold launch succeeded in
+  1184ms. Keyguard was still showing, so this confirms installation/startup only.
+  Restored the saved300000ms display timeout. Preparation tooling accidentally
+  used user Python3.9 packages rather than its apparent temporary environment;
+  NumPy2.0.2/SciPy1.13.1 installation side effect is documented in the audio README.

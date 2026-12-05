@@ -12,6 +12,7 @@ import android.os.Build;
 /** Predecoded engine loops and shared radio events; no decoding during playback. */
 final class EngineSound implements AudioManager.OnAudioFocusChangeListener {
     private final SoundPool pool;
+    private final AmbienceStream ambience;
     private final boolean trace;
     private final AudioManager manager;
     private final int[] sounds=new int[EngineAudio.LAYERS+SoundEffects.COUNT],streams=new int[EngineAudio.LAYERS];
@@ -23,6 +24,7 @@ final class EngineSound implements AudioManager.OnAudioFocusChangeListener {
     private MediaPlayer music;
     private boolean musicReady;
     EngineSound(Context context){
+        ambience=new AmbienceStream(context);
         trace=(context.getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE)!=0 && context instanceof android.app.Activity && ((android.app.Activity)context).getIntent().getBooleanExtra("bb_audio_trace",false);
         manager=(AudioManager)context.getSystemService(Context.AUDIO_SERVICE);
         AudioAttributes attributes=new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build();
@@ -49,6 +51,7 @@ final class EngineSound implements AudioManager.OnAudioFocusChangeListener {
         if(!effectsAudible && (musicGain<=0 || !musicReady)){radioSequence=SoundEffects.sequence(game);stop();return;}
         if(!requested){requested=true;focused=(Build.VERSION.SDK_INT>=26?manager.requestAudioFocus(request):manager.requestAudioFocus(this,AudioManager.STREAM_MUSIC,AudioManager.AUDIOFOCUS_GAIN))==AudioManager.AUDIOFOCUS_REQUEST_GRANTED;}
         if(!focused){radioSequence=SoundEffects.sequence(game);return;}
+        ambience.update(AmbienceAudio.asset(game),AmbienceAudio.gain(game));
         if(musicReady){
             music.setVolume(musicGain,musicGain);
             if(musicGain>0 && !music.isPlaying()){music.start();if(trace)android.util.Log.i("BargeBossAudio","music started gain="+musicGain);}
@@ -73,7 +76,7 @@ final class EngineSound implements AudioManager.OnAudioFocusChangeListener {
     }
     private void silence(){for(int i=0;i<effects.length;i++){if(effects[i]!=0)pool.stop(effects[i]);effects[i]=0;}for(int i=0;i<streams.length;i++){if(streams[i]!=0)pool.stop(streams[i]);streams[i]=0;}}
     public void onAudioFocusChange(int change){focused=change==AudioManager.AUDIOFOCUS_GAIN;if(!focused){silence();pauseMusic();}}
-    private void pauseMusic(){if(musicReady && music.isPlaying())music.pause();}
+    private void pauseMusic(){ambience.pause();if(musicReady && music.isPlaying())music.pause();}
     void stop(){if(closed)return;silence();pauseMusic();if(requested){if(Build.VERSION.SDK_INT>=26)manager.abandonAudioFocusRequest(request);else manager.abandonAudioFocus(this);}requested=focused=false;}
-    void close(){stop();closed=true;pool.release();if(music!=null){music.release();music=null;}musicReady=false;}
+    void close(){stop();closed=true;ambience.close();pool.release();if(music!=null){music.release();music=null;}musicReady=false;}
 }

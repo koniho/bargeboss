@@ -26,6 +26,7 @@ public final class CoreTest {
         CameraCoverageTest.run();
         EngineAudioTest.run();
         AudioSettingsTest.run();
+        AmbienceAudioTest.run();
         MenuFeedbackTest.run();
         SoundEffectsTest.run();
         FireAudioVisualTest.run();

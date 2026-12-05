@@ -7,22 +7,30 @@ import javax.sound.sampled.*;
 /** Bounded PCM streaming on one daemon; no soundtrack-sized allocation or work on the UI thread. */
 final class MusicStream {
     private volatile float gain;
+    private volatile String asset;
     private volatile boolean closed;
     private volatile SourceDataLine line;
     private final Thread worker;
-    MusicStream(){worker=MusicAudio.available()?new Thread(this::play,"BargeBoss music"):null;if(worker!=null){worker.setDaemon(true);worker.start();}}
+    MusicStream(){this(false);}
+    MusicStream(boolean ambience){asset=ambience?null:MusicAudio.asset();worker=ambience || MusicAudio.available()?new Thread(this::play,"BargeBoss streamed audio"):null;if(worker!=null){worker.setDaemon(true);worker.start();}}
+    synchronized void update(String next,float value){asset=next;gain=value;notifyAll();}
     synchronized void gain(float value){gain=value;notifyAll();}
-    private AudioInputStream open()throws Exception{
-        InputStream input=MusicStream.class.getResourceAsStream("/assets/"+MusicAudio.asset());
-        if(input==null)input=new java.io.FileInputStream("assets/"+MusicAudio.asset());
+    private AudioInputStream open(String selected)throws Exception{
+        InputStream input=MusicStream.class.getResourceAsStream("/assets/"+selected);
+        if(input==null)input=new java.io.FileInputStream("assets/"+selected);
         BufferedInputStream buffered=new BufferedInputStream(input);
         try{return AudioSystem.getAudioInputStream(buffered);}catch(Exception e){buffered.close();throw e;}
     }
     private void play(){
-        byte[] bytes=new byte[8192];float previous=0;
+        byte[] bytes=new byte[8192];float previous=0;String playing=null;
         try{
             while(!closed){
-                try(AudioInputStream input=open()){
+                synchronized(this){while((asset==null || gain<=0) && !closed)wait();}
+                if(closed)break;
+                String selected=asset;
+                if(line!=null && !selected.equals(playing)){line.stop();line.flush();previous=0;}
+                playing=selected;
+                try(AudioInputStream input=open(selected)){
                     AudioFormat format=input.getFormat();
                     if(format.getSampleSizeInBits()!=16 || format.isBigEndian() || !format.getEncoding().equals(AudioFormat.Encoding.PCM_SIGNED))throw new IllegalArgumentException("Music must be little-endian 16-bit PCM");
                     if(line==null){
@@ -32,9 +40,9 @@ final class MusicStream {
                     while(!closed){
                         synchronized(this){
                             if(gain<=0){line.stop();line.flush();previous=0;}
-                            while(gain<=0 && !closed)wait();
+                            while(gain<=0 && !closed && selected.equals(asset))wait();
                         }
-                        if(closed)break;
+                        if(closed || !selected.equals(asset))break;
                         int count=input.read(bytes,0,bytes.length);if(count<0)break;
                         float target=gain;int samples=count/2;
                         for(int i=0;i<samples;i++){
