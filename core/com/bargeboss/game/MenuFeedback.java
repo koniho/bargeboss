@@ -60,10 +60,14 @@ final class MenuFeedback {
         if(g.dialogue.ready()){int choice=g.dialogue.hit(g,x,y);if(choice>=0)return PilotGlass.replyShape(b,choice%2==0);}
         if(g.mode==Game.CHALLENGES)for(Layout.Box card:Layout.CHALLENGE_CARDS)
             if(g.controlBox(card).contains(x,y))return PilotGlass.panelShape(b.x,b.y,b.w,b.h);
+        if(g.mode==Game.CAPTAINS)for(Layout.Box card:Layout.CAPTAIN_CARDS)
+            if(g.controlBox(card).contains(x,y))return PilotGlass.panelShape(b.x,b.y,b.w,b.h);
         if(g.mode==Game.SETTINGS && !g.controlBox(Layout.SETTINGS_BACK).contains(x,y))return rectangle(b);
         boolean primary=false;
         switch(g.mode){
-            case Game.TITLE:case Game.HELP:primary=g.controlBox(Layout.START).contains(x,y);break;
+            case Game.TITLE:primary=g.controlBox(Layout.START).contains(x,y);break;
+            case Game.HELP:primary=g.controlBox(Layout.START).contains(x,y);break;
+            case Game.CAPTAINS:primary=g.captainChoice>=0 && g.controlBox(Layout.CAPTAIN_CONFIRM).contains(x,y);break;
             case Game.CHALLENGES:primary=g.controlBox(Layout.CHALLENGE_START).contains(x,y)
                     || g.trainingSelected && g.controlBox(Layout.TRAINING_HARBOR).contains(x,y);break;
             case Game.SETTINGS:primary=true;break;

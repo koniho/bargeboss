@@ -101,8 +101,8 @@ The takeover call fires only after the replacement occupies the towing position
 and its whipped line connects. The old tug first retracts its line, accelerates
 ahead and clears to starboard, then waits there until takeover. The outgoing reply
 follows after 98 fixed ticks (about 1.63 seconds), independently of motion speed.
-Title motion runs seven physics substeps per fixed tick with tighter steering
-targets; the normal handoff takes 1.5 seconds. Retraction retains a 0.15-second beat and the throw about 0.18 seconds, and captions last 1.5 seconds.
+Title motion runs ten physics substeps per fixed tick with tighter steering
+targets; the normal handoff takes 1.5 seconds. Retraction retains a 0.15-second beat and the throw 0.25 seconds, and captions last 1.5 seconds.
 Reselecting cancels a pending obsolete reply.
 These hooks never open Dialogue or consume title selection input.
 
@@ -112,3 +112,7 @@ scales before use, avoiding first-transmission text rasterization stalls.
 Player and title radio messages use the incoming heading size (19), wrapping
 instead of shrinking. Player status badges/subtitles are omitted. Wrapped
 lines are cached and prepared at the same size used for drawing.
+
+The outgoing tug only turns into the passing lane after the other hull clears
+its forward route. Selection changes during an exchange queue until a safe
+handover beat; selecting a retiring tug resumes from its current pose.

@@ -59,7 +59,7 @@ public final class ScreenView {
         PilotGlass.chevron(p,choose.x+choose.w-18,choose.centerY(),1,GOLD);
         for(int choice=0;choice<2;choice++){
             Layout.Box box=g.controlBox(choice==0?Layout.SHORT_TUG:Layout.LONG_TUG);
-            PilotGlass.button(p,box.x,box.y,box.w,box.h,g.settings.tugChoice()==choice);
+            PilotGlass.selection(p,box.x,box.y,box.w,box.h,g.settings.tugChoice()==choice);
             int ink=g.settings.tugChoice()==choice?0xff101c30:PAPER;
             heading(p,choice==0?"SHORT TUG":"LONG TUG",box.x+18,box.y+13,18,box.w-36,ink);
             p.sprite(choice==0?SpriteAtlas.SHORT_TUG:SpriteAtlas.TUG,0,box.centerX(),box.y+80,choice==0?92:128,choice==0?92:128,0,1);
@@ -107,7 +107,7 @@ public final class ScreenView {
         for(int i=0;i<PlayerPortrait.COUNT;i++){
             Layout.Box b=Layout.CAPTAIN_CARDS[i];boolean selected=g.captainChoice==i;
             PilotGlass.panel(p,b.x,b.y,b.w,b.h,selected?0xf0202e43:0xe0101c30);
-            if(selected){p.rect(b.x+18,b.y,70,3,GOLD);p.rect(b.x,b.y+b.h-3,b.w,3,GOLD);}
+            if(selected){p.rect(b.x+18,b.y,70,3,GOLD);p.rect(b.x,b.y+b.h-3,b.w-18,3,GOLD);p.line(b.x+b.w-18,b.y+b.h-1,b.x+b.w-1,b.y+b.h-18,2,GOLD);}
             int t=(g.visualTicks+i*71)%PlayerPortrait.BLINK_PERIOD;
             p.sprite(PlayerPortrait.atlas(i),t<PlayerPortrait.BLINK_TICKS?PlayerPortrait.BLINK:PlayerPortrait.NEUTRAL,b.centerX(),b.y+88,168,168,0,1);
             p.rect(b.x+16,b.y+170,b.w-32,1,PilotGlass.TRACK);

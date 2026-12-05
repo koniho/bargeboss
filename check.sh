@@ -72,3 +72,7 @@ java -Djava.awt.headless=true -cp build/check com.bargeboss.game.ConstructionDep
 # Catalog lift placement/rotation must retain exact whole-world depth ordering.
 javac -Xlint:-options --release 8 -cp build/check -d build/check tools/BoatLiftCatalogReview.java
 java -Djava.awt.headless=true -cp build/check com.bargeboss.game.BoatLiftCatalogReview
+
+# Both production tug silhouettes stay disjoint through every title reversal beat.
+javac -Xlint:-options --release 8 -cp build/check -d build/check tools/TitleHandoffPixelTest.java
+java -Djava.awt.headless=true -cp build/check com.bargeboss.game.TitleHandoffPixelTest

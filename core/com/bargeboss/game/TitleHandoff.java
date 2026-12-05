@@ -2,20 +2,20 @@ package com.bargeboss.game;
 
 /** Two persistent title actors in the convoy's moving frame. Never reset an actor on selection. */
 final class TitleHandoff {
-    static final float SIDE=78,BACK=115,AHEAD=76;
+    static final float SIDE=112,BACK=115,AHEAD=76;
     static final int IDLE=0,RETRACT=1,CLEAR=2,ENTER=3,THROW=4;
     private static final String[] RADIO_EVENTS={"title.tug.request","title.tug.takeover","title.tug.released"};
-    static final int MOTION_STEPS=7,RETRACT_TICKS=63,THROW_TICKS=77;
+    static final int MOTION_STEPS=10,RETRACT_TICKS=90,THROW_TICKS=150;
     int phase,phaseTicks,lineOwner=1;
     final Body[] boats={VehicleCatalog.titleTug(0),VehicleCatalog.titleTug(1)};
-    int selected=1,leader=1,transfers;
+    int selected=1,leader=1,transfers,incomingChoice=1;
     private int outgoing=-1,replyTicks,captionTicks;
     private boolean requestPending;
     private Body speaker;
     private String caption="",heading="";
     TitleHandoff(){reset(1);}
     void reset(int choice){
-        selected=leader=lineOwner=choice;phase=IDLE;phaseTicks=0;outgoing=-1;replyTicks=captionTicks=0;speaker=null;requestPending=false;
+        selected=leader=lineOwner=incomingChoice=choice;phase=IDLE;phaseTicks=0;outgoing=-1;replyTicks=captionTicks=0;speaker=null;requestPending=false;
         for(int i=0;i<2;i++){Body b=boats[i];float along=i==choice?0:-BACK,side=i==choice?0:side(i);
             b.x=300+RiverCamera.Q*(along-side);b.y=300+RiverCamera.Q*(along+side);
             b.vx=b.vy=TitleView.SPEED*RiverCamera.Q;b.angle=TitleView.HEADING;b.spin=0;
@@ -26,31 +26,35 @@ final class TitleHandoff {
     static float lateral(Body b){return (b.y-b.x)*RiverCamera.Q;}
     void select(int choice){
         if(choice==selected)return;
-        selected=choice;outgoing=-1;replyTicks=captionTicks=0;speaker=null;requestPending=true;
-        // A live/partly thrown line reels home before either vessel changes roles.
-        if(phase==IDLE){lineOwner=leader;phase=RETRACT;phaseTicks=0;}
-        else if(phase==THROW){phase=RETRACT;phaseTicks=0;}
-        else if(phase!=RETRACT){phase=CLEAR;phaseTicks=0;}
+        selected=choice;
+        // Finish the current clearance beat before honoring another request.
+        // Reversals during retirement still start immediately from the live pose.
+        if(phase==IDLE)begin(choice);
     }
+    private void begin(int choice){
+        incomingChoice=choice;outgoing=-1;replyTicks=captionTicks=0;speaker=null;requestPending=true;
+        lineOwner=leader;phase=RETRACT;phaseTicks=0;
+    }
+    private float passingGap(){return boats[0].half+boats[0].radius+boats[1].half+boats[1].radius+22;}
     // Fast title-only motion; keep rope/caption beats readable at real frame cadence.
     void step(Game g){
         select(g.settings.tugChoice());
         if(captionTicks>0)captionTicks--;
         if(replyTicks>0 && --replyTicks==0 && outgoing>=0){call(g,outgoing,"title.tug.released");outgoing=-1;}
-        if(requestPending){requestPending=false;call(g,selected,"title.tug.request");}
+        if(requestPending){requestPending=false;call(g,incomingChoice,"title.tug.request");}
         for(int i=0;i<MOTION_STEPS;i++)stepSequence(g);
     }
-    private void stepSequence(Game g){
+    void stepSequence(Game g){
         phaseTicks++;
         if(phase==RETRACT && phaseTicks>=RETRACT_TICKS){phase=CLEAR;phaseTicks=0;g.sounds.emit(SoundEffects.BOOST_REV);}
-        Body leaving=boats[1-selected];
+        Body leaving=boats[1-incomingChoice];
         if(phase==CLEAR && along(leaving)>AHEAD-12 && lateral(leaving)>SIDE-12){phase=ENTER;phaseTicks=0;}
         for(int i=0;i<2;i++){
             Body b=boats[i];float targetAlong,targetSide;
             if(phase==IDLE){targetAlong=i==leader?0:-BACK;targetSide=i==leader?0:SIDE;}
             else if(phase==RETRACT){targetAlong=along(b);targetSide=lateral(b);}
-            else if(i!=selected){targetAlong=AHEAD;targetSide=along(b)>AHEAD*.55f?SIDE:0;}
-            else if(phase==CLEAR){targetAlong=Math.min(0,along(b));targetSide=lateral(b);}
+            else if(i!=incomingChoice){targetAlong=AHEAD;targetSide=phase!=CLEAR || along(b)>AHEAD*.55f && along(boats[incomingChoice])<AHEAD-passingGap()?SIDE:0;}
+            else if(phase==CLEAR){targetAlong=-BACK;targetSide=SIDE;}
             else {targetAlong=0;targetSide=0;}
 
             float forward=TitleView.SPEED+Physics.clamp((targetAlong-along(b))*1.25f,-16,70);
@@ -68,12 +72,13 @@ final class TitleHandoff {
             b.heave=(float)StrictMath.sin(g.visualTicks*.048+i*.3)*1.6f;
             b.wakeKickTicks=(int)(18*Math.max(0,StrictMath.sin(g.visualTicks*.048+Math.PI/2)));
         }
-        Body incoming=boats[selected];
+        Body incoming=boats[incomingChoice];
         if(phase==ENTER && Math.abs(along(incoming))<6 && Math.abs(lateral(incoming))<6
-                && Math.abs(incoming.speed()-TitleView.SPEED)<8){phase=THROW;phaseTicks=0;lineOwner=selected;}
+                && Math.abs(incoming.speed()-TitleView.SPEED)<8){phase=THROW;phaseTicks=0;lineOwner=incomingChoice;}
         if(phase==THROW && phaseTicks>=THROW_TICKS){
-            outgoing=1-selected;leader=selected;transfers++;phase=IDLE;phaseTicks=0;
+            outgoing=1-incomingChoice;leader=incomingChoice;transfers++;phase=IDLE;phaseTicks=0;
             replyTicks=98;call(g,leader,"title.tug.takeover");
+            if(selected!=leader)begin(selected);
         }
     }
     void line(Painter p,Body barge){

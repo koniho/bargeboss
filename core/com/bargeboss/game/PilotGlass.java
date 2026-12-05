@@ -46,6 +46,12 @@ public final class PilotGlass {
             p.line(x+1,y+8,x+1,y+h-8,2,0xbba92d37);
         }
     }
+    /** Selection changes color, never the card's chamfer orientation. */
+    public static void selection(Painter p,float x,float y,float w,float h,boolean selected){
+        p.poly(buttonShape(x,y,w,h,false),selected?AMBER:0xc00b1424);
+        p.line(x+12,y+h-1,x+w-12,y+h-1,1,selected?0x50775529:0x807e8590);
+        if(!selected)p.line(x+1,y+8,x+1,y+h-8,2,0xbba92d37);
+    }
     /** Segmented selectors are states, not departure actions. */
     public static void segment(Painter p,float x,float y,float w,float h,boolean selected){
         p.rect(x,y,w,h,selected?0xff29364a:0xc00b1424);

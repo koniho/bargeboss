@@ -8762,3 +8762,32 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   (NotificationShade), so live selector/audio/frame-gap verification could not
   proceed. Shared renders reviewed; no native stutter improvement claim made.
   Relaunched without opt-in diagnostics and restored original display timeout.
+
+## 2026-12-05 — collision-free title relief beats
+
+- Reproduced mid-sequence reversal collision: minimum signed collision-disc gap
+  -29.24 world units when reversing at frame 27. A normal un-reversed exchange
+  stayed physically clear, but the narrower lane could overlap tall silhouettes.
+- Made each active maneuver retain its incoming/outgoing roles until completion;
+  new selection intent queues for the next safe beat. A retiring tug still resumes
+  from its live position/velocity. Outgoing turn is gated by combined hull lengths
+  plus clearance, not merely its own progress along the path.
+- Widened starboard lane to112 world units and adjusted title composition to keep
+  the boats above bottom selectors. Ten bounded motion substeps retain the90-tick
+  normal exchange; retraction9 and throw15 display frames remain readable.
+- 1,423,200 substep checks across every reversal beat and rapid alternating taps
+  preserve at least20 units of collision-disc separation. Production color-mask
+  host regression checks cabins/masts as well as hulls; initially123,120 frames
+  had zero overlapping pixels. Added the pixel regression to check.sh.
+- Selection chamfers: selected/unselected tug cards now use the same secondary
+  card outline; selection only changes color. Press feedback follows that outline.
+  Captain-card press feedback uses the panel outline, and the static selected
+  underline follows the clipped bottom-right corner rather than crossing it.
+  Captain confirm feedback retains the actual primary-button outline.
+- Final full Android/shared/asset suite passed, including135,120 zero-overlap
+  production silhouette checks and1,423,200 hull-clearance substeps. JVM/J2ObjC
+  parity passed: state=3830751e:2:1350 draw=fd7b0ae9. Final pressed-card and both
+  viewport convoy previews reviewed; expected drawing baseline updated.
+- APK staged install succeeded and app cold-launched; original display timeout
+  restored. Phone was keyguard-locked during availability check, so these changes
+  have shared pixel/state evidence but no new live native motion/performance claim.

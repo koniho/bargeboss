@@ -6,7 +6,7 @@ final class TitleHandoffTest {
         float[] vx={g.titleHandoff.boats[0].vx,g.titleHandoff.boats[1].vx},vy={g.titleHandoff.boats[0].vy,g.titleHandoff.boats[1].vy};
         float[] x={g.titleHandoff.boats[0].x,g.titleHandoff.boats[1].x},y={g.titleHandoff.boats[0].y,g.titleHandoff.boats[1].y};
         g.advance(1.0/60);
-        for(int i=0;i<2;i++){Body b=g.titleHandoff.boats[i];check(Physics.length(b.vx-vx[i],b.vy-vy[i])<700*Physics.DT,"seven gameplay acceleration substeps, including drag");check(Physics.length(b.x-x[i],b.y-y[i])<12,"no teleporting actor");}
+        for(int i=0;i<2;i++){Body b=g.titleHandoff.boats[i];check(Physics.length(b.vx-vx[i],b.vy-vy[i])<1000*Physics.DT,"ten gameplay acceleration substeps, including drag");check(Physics.length(b.x-x[i],b.y-y[i])<16,"no teleporting actor");}
     }
     static void run(){
         Game warm=new Game();warm.configureCanvas(960,600);
@@ -80,6 +80,28 @@ final class TitleHandoffTest {
         check(elapsed>=85 && elapsed<=90,"handoff targets 1.5 seconds");
         check((stages&30)==30 && staged.titleHandoff.transfers==1,"retract, clear, enter, throw before handoff");
         check(Math.abs(TitleHandoff.along(staged.titleHandoff.boats[0]))<8 && Math.abs(TitleHandoff.lateral(staged.titleHandoff.boats[0]))<8,"replacement occupies original towing position");
+        int clearanceChecks=0;
+        for(int start=0;start<2;start++)for(int reverse=-1;reverse<180;reverse++){
+            Game sweep=new Game();sweep.titleHandoff.reset(start);sweep.titleHandoff.select(1-start);
+            for(int frame=0;frame<360;frame++){
+                if(frame==reverse)sweep.titleHandoff.select(start);
+                for(int sub=0;sub<TitleHandoff.MOTION_STEPS;sub++){
+                    sweep.titleHandoff.stepSequence(sweep);
+                    check(!Physics.touching(sweep.titleHandoff.boats[0],sweep.titleHandoff.boats[1],20),"hull clearance at every substep and reversal beat");clearanceChecks++;
+                }
+            }
+        }
+        for(int interval=1;interval<=20;interval++){
+            Game rapid=new Game();
+            for(int frame=0;frame<600;frame++){
+                if(frame%interval==0)rapid.titleHandoff.select(1-rapid.titleHandoff.selected);
+                for(int sub=0;sub<TitleHandoff.MOTION_STEPS;sub++){
+                    rapid.titleHandoff.stepSequence(rapid);
+                    check(!Physics.touching(rapid.titleHandoff.boats[0],rapid.titleHandoff.boats[1],20),"rapid reselection keeps hull clearance");clearanceChecks++;
+                }
+            }
+        }
+        System.out.println(clearanceChecks+" substep hull-clearance checks passed");
         Game a=new Game(),b=new Game();a.settings.setTugChoice(0);b.settings.setTugChoice(0);
         for(int i=0;i<120;i++)a.advance(1.0/60);for(int i=0;i<60;i++)b.advance(1.0/30);
         check(a.titleHandoff.boats[0].x==b.titleHandoff.boats[0].x && a.titleHandoff.boats[0].vx==b.titleHandoff.boats[0].vx,"fixed-step cadence independent of frame rate");
