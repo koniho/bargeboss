@@ -1,0 +1,21 @@
+const cameraDistance=600.0;
+const attachmentData=[
+{id:'light.mast',kind:'light',x:13.000000000,y:0.000000000,z:78.360000000},
+{id:'light.bow.port',kind:'light',x:38.000000000,y:-14.000000000,z:23.160000000},
+{id:'light.bow.starboard',kind:'light',x:38.000000000,y:14.000000000,z:23.160000000},
+{id:'light.stern',kind:'light',x:-42.000000000,y:0.000000000,z:24.360000000},
+{id:'light.roof.work',kind:'light',x:32.100000000,y:0.000000000,z:58.080000000},
+{id:'light.window.port.0',kind:'light',x:2.000000000,y:-13.420000000,z:18.510000000},
+{id:'light.window.port.1',kind:'light',x:13.000000000,y:-13.420000000,z:18.510000000},
+{id:'light.window.port.2',kind:'light',x:24.000000000,y:-13.420000000,z:18.510000000},
+{id:'light.cabin.port.aft',kind:'light',x:-4.000000000,y:-13.830000000,z:31.380000000},
+{id:'light.cabin.port.forward',kind:'light',x:29.000000000,y:-13.830000000,z:31.380000000},
+{id:'mooring.port.stern',kind:'mooring',x:-43.000000000,y:-10.000000000,z:14.640000000},
+{id:'mooring.port.bow',kind:'mooring',x:39.000000000,y:-7.000000000,z:14.040000000},
+{id:'light.window.starboard.0',kind:'light',x:2.000000000,y:13.420000000,z:18.510000000},
+{id:'light.window.starboard.1',kind:'light',x:13.000000000,y:13.420000000,z:18.510000000},
+{id:'light.window.starboard.2',kind:'light',x:24.000000000,y:13.420000000,z:18.510000000},
+{id:'light.cabin.starboard.aft',kind:'light',x:-4.000000000,y:13.830000000,z:31.380000000},
+{id:'light.cabin.starboard.forward',kind:'light',x:29.000000000,y:13.830000000,z:31.380000000},
+{id:'mooring.starboard.stern',kind:'mooring',x:-43.000000000,y:10.000000000,z:14.640000000},
+{id:'mooring.starboard.bow',kind:'mooring',x:39.000000000,y:7.000000000,z:14.040000000}]; 

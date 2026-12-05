@@ -47,6 +47,6 @@ public final class TutorialEntranceTest {
             Layout.Box choice=g.dialogue.choiceBox(g,count-1);root.pointerDown(10,choice.centerX(),choice.centerY());root.pointerUp(10,choice.centerX(),choice.centerY());ReplayInput.finishMenu(root);
             check(g.dialogue.result()==count-1,"one/two choices use the same release routing");
         }
-        for(int frame=0;frame<32;frame++)check(SpriteAtlas.pivotX(SpriteAtlas.TEACHER_TUG,frame)==TugArt.pivotX(frame) && SpriteAtlas.pivotY(SpriteAtlas.TEACHER_TUG,frame)==TugArt.pivotY(frame),"teacher preserves all registered poses");
+        for(int frame=0;frame<SpriteAtlas.count(SpriteAtlas.TUG);frame++)check(SpriteAtlas.pivotX(SpriteAtlas.TEACHER_TUG,frame)==TugArt.pivotX(frame) && SpriteAtlas.pivotY(SpriteAtlas.TEACHER_TUG,frame)==TugArt.pivotY(frame),"teacher preserves all registered poses");
     }System.out.println("Radio arrival, 1-4 choice routing, lifecycle and continuous handoff passed");}
 }

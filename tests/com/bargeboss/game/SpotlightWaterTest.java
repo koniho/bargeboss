@@ -8,7 +8,7 @@ final class SpotlightWaterTest {
   g.spotlight.aim(g,g.tug.angle);WaveView.surface(g,p);
   if(p.count!=160 || !p.visible)throw new AssertionError("Training/low-detail surface pass lost the searchlight");
   float size=2*(g.tug.half+g.tug.radius)/TugArt.HULL_FRACTION;
-  float lampY=g.layout.camera.screenY(g.tug.x,g.tug.y)+(TugLightArt.offset(0,g.tug.angle,true,true)*size-WaterSurface.lift(g,g.tug))*g.layout.camera.scale;
+  float lampY=g.layout.camera.screenY(g.tug.x,g.tug.y)+(ModelVesselArt.offset("light.roof.work",g.tug.angle,true,true)*size-WaterSurface.lift(g,g.tug))*g.layout.camera.scale;
   if(Math.abs(p.airOriginY-lampY)>.001f)throw new AssertionError("Descending cone must begin at the registered lamp");
   float reach=TugSpotlight.RANGE*g.layout.camera.scale*(float)StrictMath.sqrt(2f/3f)/g.layout.width;
   if(reach<.45f || reach>.65f)throw new AssertionError("Beam reach should be roughly half the screenshot width at close zoom");

@@ -1,0 +1,47 @@
+[
+  {
+    "key": "lake",
+    "author": "Anya_Media",
+    "id": 523392,
+    "page": "https://freesound.org/people/Anya_Media/sounds/523392/",
+    "preview": "https://cdn.freesound.org/previews/523/523392_2010973-hq.mp3",
+    "license": "CC0-1.0",
+    "sha256": "4d243c83a3d3d52db9154f7dabdfcaee3a2c95aa205be6e73dbe81679715bf11"
+  },
+  {
+    "key": "islands",
+    "author": "hedonfire",
+    "id": 647450,
+    "page": "https://freesound.org/people/hedonfire/sounds/647450/",
+    "preview": "https://cdn.freesound.org/previews/647/647450_12409941-hq.mp3",
+    "license": "CC0-1.0",
+    "sha256": "7bbf6046fd33ef3e0230e62315ed2af435585f0fec58deb27a2b5cd753c4c6d8"
+  },
+  {
+    "key": "industrial",
+    "author": "felix.blume",
+    "id": 667661,
+    "page": "https://freesound.org/people/felix.blume/sounds/667661/",
+    "preview": "https://cdn.freesound.org/previews/667/667661_1661766-hq.mp3",
+    "license": "CC0-1.0",
+    "sha256": "53a38405c8e553dd5ca5cc3ec2c16741503b2898352a2a2a737471f5b322b897"
+  },
+  {
+    "key": "traffic",
+    "author": "anjuoh",
+    "id": 189862,
+    "page": "https://freesound.org/people/anjuoh/sounds/189862/",
+    "preview": "https://cdn.freesound.org/previews/189/189862_2327772-hq.mp3",
+    "license": "CC0-1.0",
+    "sha256": "05235b6ea808f426a9a67ef895224564103bd6b4e5618f726e853bc018ece3bf"
+  },
+  {
+    "key": "machine",
+    "author": "sethlind",
+    "id": 332840,
+    "page": "https://freesound.org/people/sethlind/sounds/332840/",
+    "preview": "https://cdn.freesound.org/previews/332/332840_4101863-hq.mp3",
+    "license": "CC0-1.0",
+    "sha256": "a8518f21979832c9d3afc10fcebdd1e779e05f41efee5ccb96fc57f1c2aea177"
+  }
+]

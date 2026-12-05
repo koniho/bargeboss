@@ -17,7 +17,7 @@ public final class MontroseJobsTest {
         for(int t=0;t<120;t++)g.step();
         float moved=0;for(Body b:wake.speeders)moved=Math.max(moved,b.speed());check(moved>40,"speeders tear around the marina");
         for(int i=0;i<WakePatrolJob.SPEEDERS;i++)check(MontroseHarbor.contains(WakePatrolJob.SLOT_X[i],WakePatrolJob.SLOT_Y),"impound slot "+i+" is on the water");
-        for(int i=0;i<WakePatrolJob.SPEEDERS;i++){Body b=wake.speeders[i];at(g,b.x-b.half-g.tug.half,b.y);frames(g,1);
+        for(int i=0;i<WakePatrolJob.SPEEDERS;i++){Body b=wake.speeders[i];g.tug.angle=b.angle;float reach=b.half+g.tug.half;at(g,b.x-reach*(float)StrictMath.cos(b.angle),b.y-reach*(float)StrictMath.sin(b.angle));frames(g,1);
             check(wake.ticketed[i] && g.cargo[i]==b && b.awaitingPickup && g.delivered==i,"bumping speeder "+i+" tickets it; it waits dead in the water for a tow");
             check(g.tow.canAttach(g,b,g.tug) || Physics.length(b.x-g.tug.x,b.y-g.tug.y)>0,"a ticketed speeder takes a line");
             b.awaitingPickup=false;b.x=WakePatrolJob.RING_X;b.y=WakePatrolJob.RING_Y;b.vx=b.vy=0;frames(g,WakePatrolJob.WARP+2);

@@ -71,13 +71,17 @@ public final class VesselView {
         boolean river=p instanceof RiverPainter;
         float size=2*(b.half+b.radius)/TugArt.HULL_FRACTION;
         float scale=river?((RiverPainter)p).camera.scale:1;
-        float sx=river?((RiverPainter)p).camera.screenX(b.x,b.y):b.x;
-        float sy=river?((RiverPainter)p).camera.screenY(b.x,b.y):b.y;
-        sx+=SpriteAtlas.stackOffset(b.angle,river,false)*size*scale;
-        sy+=(SpriteAtlas.stackOffset(b.angle,river,true)*size-bob)*scale;
+        float baseX=river?((RiverPainter)p).camera.screenX(b.x,b.y):b.x;
+        float baseY=river?((RiverPainter)p).camera.screenY(b.x,b.y):b.y;
+
         if(river) p=((RiverPainter)p).canvas();
         power=Physics.clamp(power,0,1);
         // Only the fresh throat stays attached; the plume lives in VesselSmoke.
-        p.circle(sx,sy,(2+power)*scale,0xc02b3540);
+        for(int stack=0;stack<2;stack++){
+            String id=stack==0?"stack.port":"stack.starboard";
+            float sx=baseX+ModelVesselArt.offset(id,b.angle,river,false)*size*scale;
+            float sy=baseY+(ModelVesselArt.offset(id,b.angle,river,true)*size-bob)*scale;
+            p.circle(sx,sy,(.8f+power*.3f)*scale,0xc02b3540);
+        }
     }
 }

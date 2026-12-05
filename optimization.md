@@ -8133,3 +8133,452 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   lifecycle, not physical sensor luminance stability. iOS UIKit/device validation
   is unavailable on this Termux host; do not claim cross-platform sensor parity.
   See docs/platforms/display-brightness.md for API limitations and acceptance steps.
+## 2026-12-02 — Extra-long barge authoring study
+
+- Added isolated 155x35 long-hull guide mode with64 rigid headings,44 anchors per
+  heading and a four-cardinal proof. Legacy32/64 guide outputs are unchanged.
+  Added painted four-view material study via built-in imagegen and separate
+  alpha-derived near/soft shadows. This is authoring only; no live hull replacement,
+  new runtime textures, collision changes or performance claims.
+- Production barges/cargo remain32 poses. Long-hull full-turn finished art/materials,
+  verified anchors, collision-disc coverage/broad-phase bounds and a playable corner
+  course remain outstanding. See the long-barge study README for concrete findings.
+- Guide open-floor/gutter checks pass at all64 headings. Candidate mask gutters pass;
+  existing production shadow freshness is checked separately. Concept copied to
+  Pictures/BargeBoss/BargeBoss-long-barge-v1-design.png; MediaStore entry18681 verified.
+  Phone timeout restored to300000ms after copying.
+- Full project checks and Android build pass. Reinstalled/cold-launched the
+  unchanged gameplay build and restored the300000ms timeout. User selected
+  Calumet industrial delivery for the long hull, then prioritized upgrading the
+  existing painted barge to64 headings before continuing long-hull integration.
+
+## 2026-12-02 — Existing barge64-heading preparation, art still blocked
+
+- User prioritized existing painted barge64 headings before the extra-long
+  Calumet delivery. Added shared SpriteAtlas.rotationCount and routed hull draws,
+  camera heading offsets, waterline lookup, surface-light and hull-shadow phases
+  through source heading counts. Current32-pose art and64-pose equipment remain
+  unchanged. JVM replay is still12d12900 / c114171b.
+- Authored32 candidate half-angle views in eight four-view imagegen batches;
+  corrected two specific bow/background errors. Opposite-side batches still
+  reverse bow/stern equipment and change proportions. Rejected for runtime.
+  Offline guide/packing/registration evidence lives in barge-intermediate-64.
+  Outline IoU mean0.895/min0.785 is not hardware/heading validation. No new runtime
+  texture memory or frame-count expansion. Full64 production artwork, cargo,
+  material/anchor validation and native performance remain outstanding.
+- Full checks/Android build and JVM/J2ObjC parity pass unchanged. Installed and
+  cold-launched rendering groundwork; restored300000ms timeout. Offline candidate
+  review sheet copied to Pictures/BargeBoss/BargeBoss-barge64-intermediate-study-v1.png,
+  MediaStore18682 verified. The installed game still uses accepted32-heading art.
+
+## 2026-12-02 — controlled barge model/material study
+
+- Offline Java only: one 2166-face rounded barge model generates 64 genuine
+  5.625-degree headings. Built-in imagegen supplied a painted steel swatch only;
+  local-coordinate mapping keeps wear attached, and geometry supplies normals.
+- Added optional authoring surface callback to the existing baker; legacy exports
+  retain their default path. New rounded shell, beveled rim, stiffeners and
+  inherited stable fittings remain outside production assets.
+- Delivered albedo/normal-height/material maps, both light directions, separate
+  contact/soft shadows and a side-by-side turntable. Regenerated files match
+  byte-for-byte. All 64 frames have matched coverage and transparent gutters;
+  existing material geometry/light response tests and full Android build pass.
+- Visual review: fixes pose/fitting drift but still cleaner and more geometric
+  than accepted painted art. Current production 32-heading art remains in use. No new
+  runtime textures or drawing work. Potential full 64-heading material storage is 48 MiB
+  decoded, excluding shadow/driver storage; this is not a measured native budget.
+- No native material shader or performance acceptance claimed. Cargo fit,
+  rounded-shell anchor occlusion and final art quality remain migration gates.
+- Installed/cold-launched checked Android APK; restored 300000 ms timeout.
+  Copied review to Pictures/BargeBoss/BargeBoss-barge-controlled-model-v1.png;
+  verified MediaStore entry 18683. Opened local HTML turntable for user review.
+
+## 2026-12-02 — painted barge proportion/finish experiment v2
+
+- Offline model only: deeper body (+30% vertical dimensions), larger rounded
+  fenders, wider coaming with tapered well, relocated cleats and tow fitting.
+  Added local surface wear, warm linear-light key, cool fill and broad highlights.
+  Reuses the v1 imagegen steel swatch; no pose generation or runtime changes.
+- Compared silhouette width/height at alpha>96. Painted broadside 2.514, v1 2.873,
+  v2 2.482; diagonal painted 1.345, v2 1.371. End-on remains different (painted
+  .759, v2 .699); do not claim exact all-heading fit. Actual comparison retained.
+- Regenerated 64 material poses, both review lights and separate alpha shadows.
+  All coverage/gutter/distinct-frame checks and byte-identical regeneration pass.
+  Checked all 1792 anchor projections (28 stable IDs); visibility remains unverified.
+- Existing material checks and full shared/Android build pass. Runtime assets
+  unchanged; no added native memory/draw cost. Model is 7202 offline faces.
+  Revised floor3.965/rim14.3 require cargo/coaming migration before runtime use.
+  Native material appearance/performance not validated by this offline study.
+- Installed and cold-launched checked Android build; restored 300000 ms timeout.
+  Copied comparison to Pictures/BargeBoss/BargeBoss-barge-painted-proportions-v2.png
+  and verified MediaStore entry18684. Opened interactive comparison locally.
+
+## 2026-12-02 — barge color contrast study v3
+
+- Offline palette/light-only update: charcoal hull/rubber, rusty orange coaming,
+  brighter gold trim, stronger paint variation, lower ambient and stronger key.
+- All 64-pose coverage/uniqueness/gutter checks pass. Normal-height, material data,
+  separate shadows and all anchors match v2 byte-for-byte; geometry is unchanged.
+- Reviewed v2/v3/reference comparison. Color separation is stronger; retained as
+  study art. No runtime/native rendering or texture-memory changes.
+- Full checks/Android build passed; installed/cold-launched and restored 300000 ms
+  display timeout. Comparison copied to Pictures/BargeBoss/BargeBoss-barge-contrast-v3.png,
+  verified MediaStore18685. Opened updated preview locally.
+
+## 2026-12-02 — photo-reference weathering and detail v4
+
+- Offline art model: generated weathered steel from the user's barge photo via
+  built-in imagegen. Added local-space rust drips, rubbed metal, paint chips and
+  waterline staining; kept orange/gold gameplay palette. Source/prompt retained.
+- Added rolled pipe edge, ten raised weld beads and four decorative deck posts;
+  7828 faces, +626 from v3. Existing anchors retained; four non-interactive hardware
+  IDs added. No native/runtime assets or drawing costs changed.
+- All64 pose/coverage/gutter checks, 2048 anchor projections and deterministic
+  regeneration pass. Existing material checks and full Android build pass.
+- Viewed actual game-size comparison and opened turntable. Geometry, cargo fit,
+  native material shader appearance/performance remain separate integration gates;
+  current production artwork stays in use.
+- Installed/cold-launched checked APK, restored 300000 ms timeout; copied weathered
+  comparison to Pictures/BargeBoss/BargeBoss-barge-weathered-v4.png, MediaStore18686.
+- Added the accepted painted tug next to the model in the HTML preview, at shared
+  world scale (55 vs77.5 hull units), registered production scale/pivots and matched
+  heading. Accepted barge remains the third comparison. Preview JS syntax passes.
+
+## 2026-12-02 — rounded barge forms and geometric AO v5
+
+- Offline model adds curved rim/shoulder bevels (8116 faces). Analytic torus normals
+  give continuous tire lighting; rubber/metal roughness now differ explicitly.
+- Geometry AO casts48 cosine-weighted rays against a triangle BVH, reach8/bias.12.
+  Separate linear AO export; paint remains unlit. Bounded500000-entry authoring
+  cache uses1/6-unit positions and separate material keys. Finer cache and48 rays
+  removed the initial rib speckling observed with coarse shared bins.
+- All64 pose/coverage/gutter checks pass. 5120 analytic normal probes and an
+  open-plane/overhead-occluder AO test pass. Added these to material check script.
+  Material checks pass after rerunning sequentially: the first attempt raced with
+  Android cleaning build/check. Full Android/shared checks and APK build pass.
+- Study-only frame packs explicitly add a fourth AO band (256x1024). Full64 would
+  be64 MiB decoded; two poses2 MiB before masks/driver storage. Runtime unchanged;
+  this is not a claim of native shader support, performance or production readiness.
+- Reviewed all-heading AO and shaded comparisons, kept tug beside model, and added
+  an AO-only preview toggle. Cargo/anchor visibility/native acceptance still pending.
+- Repeat export is byte-identical; v4/v5 anchor CSVs match exactly. Installed and
+  cold-launched checked APK; restored300000 ms timeout. Copied comparison to
+  Pictures/BargeBoss/BargeBoss-barge-rounded-ao-v5.png for Photos review.
+
+## 2026-12-02 — controlled tug and reusable watercraft registration
+
+- Offline Java authoring only; production sprites and all native drawing paths
+  are unchanged. Added detailed hero tug, reusable recipe catalog and portable
+  OBJ/MTL snapshots. Standard/long/wide barge recipes preserve fixture IDs and
+  selected rigid fitting dimensions. Cargo/physics integration remains separate.
+- Lights and cleats belong to the model geometry. Tug fixture constructors emit
+  their own anchors; source XYZ/normal/radius/parent and all 64 projected headings
+  export together. Original tug guide IDs retained; 43 total attachments include
+  15 lights and four cleats. Preview overlay reads generated registration.
+- Fixed offline AO cache coordinate packing to cover the taller tug and supported
+  longer barges; regression checks distinguish samples separated vertically by
+  the old packing period. Deferred ray queries until the final depth surface,
+  removing hidden-surface AO work without changing geometry/material rasterization.
+  Temporary per-frame sample storage is bounded (~13 MiB); this is export memory,
+  not a new runtime cache. Quantized AO can differ slightly with sample order.
+- Material checks, 5120 torus-normal probes, AO plane/occluder tests, attachment
+  proximity/identity/recipe checks and 2,752 heading registrations pass. Deferred
+  AO matches direct analytic-surface maps at four headings with one query per
+  visible sample. Full shared checks and Android build pass; APK installed and
+  cold-launched on phone, display timeout restored to 300000 ms.
+- Study packs remain four bands at 256x1024: 64 MiB for 64 decoded poses, 2 MiB
+  for two, before masks/driver storage. No native lighting/performance claim.
+  Anchor visibility, final painted quality and production acceptance are pending.
+- Final tug export: 11,785 faces, 64 distinct poses with registered coverage and
+  clear gutters. Reviewed full rotation atlas and painted comparison. Browser
+  automation failed initialization; preview opened locally, JS checked separately.
+
+## 2026-12-02 — tug painted finish and directional silhouette v2
+
+- Offline authoring only. Added stepped chimney with a narrower upper pipe,
+  tapered pilothouse pedestal and larger bow push fenders. Moved cabin/roof and
+  associated fittings forward six source units without scaling their dimensions;
+  chimney stays aft. Relocated utility cabinet to the aft deck for clearance.
+- A shared assembly offset moves source faces and their attachments together.
+  All 43 IDs retained. Cabin/window lights, mast and work light follow their
+  assembly; four cleats and hull lamps remain fixed. Stack radius/normal and bow
+  contact positions are regenerated to match revised hardware.
+- Reused tracked generated paint/weather textures with deterministic object-space
+  material details: paint variation, roof chips, seams, soot, glass streaks and
+  rubber wear. First full render had excessive coarse mottling; reduced contrast
+  and increased grain frequency after comparison with the painted reference.
+- No production atlas, frame dimensions, cache budget or native draw path changed.
+  Study remains four bands: 64 MiB for all decoded poses, 2 MiB for two before
+  masks/driver storage. Native appearance/performance acceptance remains pending.
+- Shared checks and Android build passed; checked APK installed and cold-launched,
+  display timeout restored to 300000 ms. Material checks include fixture movement
+  against v1 registration, geometry proximity, all-heading projection invariants,
+  normal/AO coverage and deferred-shading equivalence. Final atlas review recorded
+  with the study. This does not constitute production art approval.
+
+## 2026-12-02 — whole cabin/base translation correction
+
+- Corrected the v2 interpretation: chimney now follows the same +6 source-unit
+  forward transform as the cabin/base and pilothouse, restoring their original
+  spacing. Stack geometry, smoke outlet, cylindrical normals and soot mask use
+  the same translated center. All light/cleat positions remain as v2.
+- Expanded the registration invariant to include the chimney's translation from
+  v1. Material checks pass. Full 64-heading maps, shadows and source-model
+  snapshots regenerated as tug-model-v3; no runtime artwork or caches changed.
+- Final export passes 64 distinct poses, matching coverage, clear gutters and
+  2752 anchor records. Reviewed the full shaded turn and cardinal comparison.
+  Shared checks/build pass; installed and cold-launched checked APK, restored
+  300000 ms display timeout. Photos comparison verified as MediaStore18693.
+
+## 2026-12-02 — hero tug raised bulwarks and profile matching v4
+
+- Added a hollow raised rim (deck Z9.7, rim Z13.3), dark inner walls, orange cap
+  and nine-ring rounded hull section. Taper now applies to the complete bridge
+  walls and glazing. Matched side-heading review led to modestly narrower cabin
+  and roof dimensions, larger windows and larger primary lanterns on full stems.
+- Geometry and registration stay coupled: all43 IDs retained; deck lamp centers
+  rise with their new posts, mast lamp center follows its increased height, and
+  cabin/window lamps move inward with their narrower walls. Cleats/tow/fenders
+  and whole-cabin forward placement stay fixed. New model has12394 faces.
+- All64 unique poses, material coverage/gutters,2752 heading registrations and
+  128 separate contact/cast mask gutters pass. Reviewed cardinal views, full atlas
+  and both side headings at identical hull scale against v3 and painted v5.
+  No native textures, runtime cache sizes or production artwork changed.
+- First app build hit MontroseJobsTest's police impound assertion in concurrent
+  gameplay edits. Left those untouched and built committed3d40e323 in an isolated
+  temporary checkout with the existing debug key. Those shared checks/build pass;
+  APK installed and launched, display timeout restored300000ms. Concurrent edits
+  subsequently left this checkout. Model-source/material checks ran on v4 here.
+- Phone comparisons registered as MediaStore18694/18695. Native material pipeline
+  and final art acceptance remain unvalidated. Long reference tug is separate on
+  codex/long-reference-tug in /private/tmp/bargeboss-long-reference-tug.
+
+## 2026-12-02 — hero tug railing containment v5
+
+- Offline model only: lower rail segments follow the rounded deck with an inset;
+  upper posts/bars fit the beveled platform and rear returns meet their posts.
+  Added a containment regression covering all 3400 rail vertices, including
+  tube thickness. Model has 12554 faces; no runtime cache or artwork changes.
+- Material checks, 64 distinct poses/four-map coverage/gutters, 128 shadow mask
+  gutters and preview controls pass. All 2752 projected anchor records remain
+  byte-identical to v4. Reviewed the corrected cardinal comparison.
+- Shared Android build passed, APK installed and cold-launched on the phone;
+  display timeout restored to 300000 ms. Comparison registered as MediaStore
+  18698 and local preview opened. Native model lighting/performance acceptance
+  remains pending because this study is not installed as gameplay artwork.
+
+## 2026-12-03 — subtle perspective tug v6
+
+- Offline camera distance 600, unchanged elevation and pivot. Perspective-correct
+  samples preserve object-space material coordinates; 1670 raster-center checks
+  pass. Orthographic defaults and runtime assets remain unchanged.
+- All 64 poses, material coverage, shadow gutters, preview controls and unchanged
+  local anchors pass. Reviewed cardinal proof; added end-on comparison. Shared
+  Android checks/build pass. Native perspective art acceptance remains pending.
+
+## 2026-12-03 — tug wheelhouse, rail and stack detail v7
+
+- Replaced the solid wheelhouse window band with open geometry, three broad side
+  panes, separate glazing and modeled helm/console/seat/cabinet. Added matching
+  middle rails and mounting sockets, tapered roof edge and 20% wider stack.
+- Offline glass composites after opaque samples; AO excludes glazing. Interior
+  surface normals/height are retained under tint, an explicit stylized material
+  approximation. OBJ MTL records opacity. No runtime rendering/cache changes.
+- Material checks, glass/interior alpha checks, perspective interpolation and
+  rail containment pass. All64 distinct poses/four-map coverage/crop gutters,
+  128 shadow gutters and preview controls pass. Reviewed cardinal/end profiles
+  and full atlas. 13491 faces;43 anchor IDs and all positions retained; only
+  stack outlet normal/radius changed. Native material acceptance remains pending.
+- Shared Android build/checks pass. APK installed and cold-launched; original
+  300000 ms timeout restored. Local preview opened; comparison verified in
+  MediaStore18700. Prior v6 comparison is18699 and its APK launch also passed.
+
+## 2026-12-03 — isolated model vessel phone build
+
+- Branch codex/model-vessel-phone integrates tug-v7 and barge-v5 as64-heading
+  runtime sprites, with fixed model pivots, emitter registration and regenerated
+  waterline/opaque masks. World hull sizes and gameplay physics are unchanged.
+- Color frames are192px; effects remain96/128px. Complete frame-pack inventory
+  falls from160 to139 MiB decoded after this resolution adjustment. This is an
+  asset inventory, not a measured native peak. Existing cache budgets remain.
+- Surface response uses authored normals/emission with the current directional
+  lighting system. Reviewed title convoy and actual shared scene composites.
+  Legacy32-pose painted cargo remains; source-sector and coaming checks pass.
+  Full fleet/PBR/rope registration acceptance is not claimed for this phone trial.
+- Updated32-only tests for64 hull addressing, wrap, lights, shadows, preparation
+  and mixed legacy cargo. Shared checks and Android/native encoding checks pass;
+  expanded shoreline pixel review covers64 hull headings. APK installed with the
+  existing debug key. Phone was asleep/locked, so native visual/performance
+  validation awaits unlock. No crash/error evidence found; no timing claim.
+
+## 2026-12-03 — model bow light occlusion
+
+- Replaced always-visible trial bow lamps with offline camera-ray visibility
+  against the same opaque tug mesh and perspective camera. Each bow fixture
+  is hidden in15 of64 headings; stern-on hides both, bow-on retains both.
+- Shared64-frame opacity matches hull crossfades; no runtime ray casting or
+  gameplay changes. Expanded light budget/purity/bob checks to64 views and
+  added stern/bow regressions plus generated-metadata freshness checks.
+- Reviewed actual shared renderer at hidden and reveal headings. Full build
+  and native encoding checks pass. Installed and cold-launched on unlocked
+  phone; previous300000ms timeout restored. No new frame-time measurement.
+
+## 2026-12-03 — shared perspective watercraft camera and barge v6
+
+- Centralized the600-unit perspective camera for model bakes, projected anchors
+  and light-visibility rays. Explicit orthographic comparison remains possible.
+  Existing tug pixels/visibility retain the same camera; future model exporters
+  inherit perspective without a vessel-specific override.
+- Regenerated64 barge views, four maps, anchors and shadows; installed192px
+  runtime frames with fresh lighting/glow/waterline masks. Superseded trial
+  runtime textures removed. All32 barge fixture IDs/XYZ/radii are unchanged.
+- Material and shared camera checks,128 shadow gutters, frame-pack freshness,
+  full shared/shoreline and Android/native encoding checks pass. Reviewed
+  multi-angle barge render and shared title convoy/cargo composite. Frame-pack
+  inventory remains139 MiB decoded; no new native frame-time claim.
+- Review photo is MediaStore18701. Phone installation and cold launch verified;
+  standard awake scope restores the prior timeout. Main production artwork is
+  unchanged; this remains codex/model-vessel-phone.
+
+## 2026-12-03 — approved model vessels merged into main
+
+- User approved the phone-reviewed tug v7 and perspective barge v6. Fast-forwarded
+  main to the checked model-vessel branch; other painted fleet assets remain.
+- Full shared, asset freshness, shoreline pixel and Android/native encoding
+  checks passed in the merged build (`/tmp/merged-model-build.log`). Installed
+  with the existing signing key and verified cold launch. Phone keyguard was
+  showing, so this install does not establish a fresh native visual/performance
+  result. Restored the prior 300000 ms display timeout.
+- Documented decoded all-pose inventories: color 9 MiB per hull; complete tug
+  effects 30 MiB and barge effects 34 MiB. These are not resident measurements.
+  Existing Android texture-cache limits remain 160 MiB; native crowded-scene
+  frame intervals and memory peaks remain to be measured before fleet expansion.
+
+## 2026-12-03 — long player tug and discrete 64-pose watercraft
+
+- Branch `codex/long-player-tug` incorporates the separate 145-unit harbor tug
+  model, rebaked at the shared 600-unit perspective camera. Runtime frames use
+  the same 192/128/96 sizes and 30 MiB complete decoded tug-family inventory.
+  Entire packed inventory remains 139 MiB; no new native cache is introduced.
+- Player hull length grows from 55 to 79.75 world units; conservative radius,
+  thrust and mass remain. Service tugs retain their compact footprint and use
+  the shared art family. Instructor passing clearance uses both hull lengths.
+  Training push assistance can use the eastern basin beyond the old corridor.
+  Title convoy fitting accounts for the longer hull. Haulout test-driving waits
+  for tighter load alignment before release; tutorial completion remains bounded.
+- Registered twin exhausts share the existing particle pool; mast and bridge
+  lamps preserve the three-light budget. Fresh offline geometry rays hide each
+  bridge lamp in 26/64 poses. Roof spotlight uses its model-owned fixture.
+- User reported frame-transition flicker. Every 64-pose watercraft now selects
+  one nearest frame, including equipment, glow, surface masks, shadows,
+  waterline clips, visibility and emitters. Legacy 32-pose art retains crossfade.
+  Draw-trace regressions reject any 64-pose spriteBlend submission and mismatched
+  layer frames across transitions and wraps.
+- Full check.sh and Android encoding/build checks pass. All-heading shore pixels,
+  source/mask freshness, model fixture proximity and light visibility pass.
+  Reverting only physical Body dimensions, Game/CanalEscort and ReplayInput in
+  a separate class directory reproduces main state 12d12900:2:1350 with new art.
+  Updated branch state 3e7bf4ed:2:1350/draw de8515bd matches J2ObjC exactly.
+- iPhone 17 Pro/iOS 26.5 simulator build installed and visually inspected in
+  montrose-tow-one. A 120-sample Metal run after 60 warmup frames measured median
+  16.66585 ms, p95 17.2727 ms. Texture bytes 167600836 against a 167772160 budget;
+  cumulative uploads 4875/evictions 1539, peak per-frame texture bytes 11506596.
+  This is a short simulator sample, not a device comparison or total app-memory
+  measurement; cache churn and crowded-harbor phone performance remain unmeasured.
+- Android APK installed with the existing key and cold launch verified. Keyguard
+  was showing, so final phone visual validation is pending. Awake scope restored
+  the previous 300000 ms timeout. Logs: /tmp/long-player-android.log,
+  /tmp/long-player-parity.log, /tmp/long-player-ios.log. Native screenshot:
+  /tmp/long-player-final-sim.png. Build/preview artifacts remain untracked.
+
+## 2026-12-04 — material collision Foley and boost rev
+
+- Shared Java classifies physical hull/float materials through the vehicle catalog
+  and explicit steel lock-door contact metadata. Only visible/player-relevant
+  metal pairs emit the approved container excerpts. Relative closing speed,
+  pair suppression and an 18-tick bus cooldown limit chatter. Recreational
+  fiberglass, soft mooring floats and default shore contacts remain silent.
+- Successful bidirectional Montrose boost crossings emit one 1.6-second recorded
+  diesel rev. Both source rev gestures are classified and exported for audition;
+  sources, edit ranges, recipes and licensing limits are in
+  docs/audio/container-and-boost-v1. Raw Downloads originals remain untouched.
+- Four mono 22,050 Hz PCM16 clips add 196244 bytes decoded (about 192 KiB),
+  excluding platform mixer overhead. Existing native preload loops discover
+  them through SoundEffects.COUNT; no audio decoding is added to active frames.
+- Full check.sh and Android APK/encoding checks pass. Material-pair, strength,
+  cooldown, radio priority, stale-event and real bidirectional boost tests pass.
+  Isolating just the two new sound emission sites reproduces prior state
+  3e7bf4ed:2:1350 and draw de8515bd exactly. Updated state ec838496:2:1350
+  and unchanged drawing match translated iOS/JVM parity. Runtime asset hashes,
+  PCM format and levels validated; no output clipping. Logs:
+  /tmp/metal-audio-build.log and /tmp/metal-audio-parity.log.
+- No frame-time performance claim or perceptual/native collision-mix validation
+  is made by these shared tests. Container asset-specific license capture remains
+  a release check; source pages blocked automated fetching. Runtime files are
+  incorporated game effects, not separately licensed stock samples.
+- Android standard streamed install succeeded with the existing debug key and
+  cold launch completed in 1682 ms; no startup audio-load errors were found in
+  the inspected log window. Incremental install falsely reported success and
+  left no package, so this round explicitly retried with --no-incremental.
+  Display timeout restored to its prior 300000 ms. Collision/boost balance still
+  needs listening during actual play; startup success is not a mix assessment.
+
+## 2026-12-04 — pitched Foley for remaining collision materials
+
+- Three distinct hits from the user-provided Hitting Metal recording are baked
+  down 3/4/5 semitones, with clean onset/tail fades. Nonmetal-pair contacts now
+  use the alternating A/B cuts, with deepest C above closing speed 65; below
+  speed 12 remains silent. Metal/metal keeps the approved container family.
+  Both families share cooldown, radio/boost protection and stale-event limits.
+- Three mono PCM16/22,050 Hz clips add 79308 decoded bytes, excluding native
+  mixer overhead. No runtime pitch processing, decoding or cache is introduced.
+  Original downloads remain untouched; preparation and license notes live in
+  docs/audio/pitched-collision-v1. Individual Pixabay license verified.
+- Full shared/asset/Android checks and native JVM/J2ObjC parity pass at
+  state b91dc514:2:1350, drawing unchanged de8515bd. Restoring only the former
+  CollisionSplashes emission site reproduces ec838496:2:1350 with the new sound
+  catalog retained, isolating audio events rather than gameplay changes.
+  Tests cover mixed pairs in both orders, shore/soft floats, alternating hits,
+  shared cooldown and stale-event rejection. Logs: /tmp/pitched-audio-build.log,
+  /tmp/pitched-audio-parity.log. No native mix/frame-time claim from these tests.
+- Follow-up in the same round: approved boost rev is also baked down three
+  semitones from its original excerpt, extending it to 1.902721 seconds. PCM
+  payload increases by 13350 bytes; original container outputs remain exactly
+  unchanged. Reproduction manifests record pitch and output hashes. Reverb and
+  environmental ambience were discussed as a future pass, not added here.
+- Final Android build including lowered boost passed all checks
+  (/tmp/pitched-audio-final-build.log), installed using --no-incremental and
+  cold-launched successfully in 551 ms. The phone briefly disconnected during
+  development, then reconnected. Saved display timeout restored to 300000 ms.
+  Native in-game sound balance still requires listening; install/launch and
+  sample-level validation do not establish perceptual mix quality.
+
+## 2026-12-04 — streamed per-level environmental ambience
+
+- Eight distinct 36-second stereo22050Hz PCM16 loops cover six destinations,
+  training, and rainy Montrose rescue/loose-boats missions. Five verified CC0
+  field recordings plus original periodic wind/rain textures; licensed source
+  URLs, recipes, offsets, hashes and loop metrics are in
+  docs/audio/level-ambience-v1. Raw source previews are kept outside the repo.
+- Shared AmbienceAudio owns selection, sound-volume/mute, radio ducking and
+  play-mode gating. Music remains independent. Android prepares one MediaPlayer
+  asynchronously; iOS prepares one AVAudioPlayer off-thread, rejects stale
+  results and coalesces rapid changes. Desktop streams with an 8KiB transfer
+  buffer and16KiB line buffer, retaining continuity at same-track wraps.
+  No ambience enters SoundPool or the preloaded engine arrays. Eight assets
+  total25401952 bytes on disk; one full decoded loop would be3175200 bytes,
+  not a measurement of platform decoder/driver overhead.
+- Full Android/shared/asset/encoding checks pass (/tmp/ambience-android-build.log).
+  iOS host compiles (/tmp/ambience-ios-build.log). Shared location/mission,
+  nested training, pause/mute/radio, duration, PCM, levels and seam tests pass.
+  All eight packaged APK streams exactly match the final source WAV bytes.
+  Gameplay/draw replay stays b91dc514:2:1350/de8515bd.
+- Phone was locked during the attempted baseline capture, so no completed
+  frame-interval comparison is claimed. Programmatic seam/RMS checks do not
+  prove perceptual balance or device playback; listening/performance validation
+  remains pending an unlocked phone. No dynamic reverb was added this round.
+- Android APK installed with the existing debug key; cold launch succeeded in
+  1184ms. Keyguard was still showing, so this confirms installation/startup only.
+  Restored the saved300000ms display timeout. Preparation tooling accidentally
+  used user Python3.9 packages rather than its apparent temporary environment;
+  NumPy2.0.2/SciPy1.13.1 installation side effect is documented in the audio README.

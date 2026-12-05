@@ -1,0 +1,154 @@
+[
+  {
+    "file": "container-impact-short-v1.wav",
+    "review_only": false,
+    "pitch_semitones_requested": 0,
+    "pitch_semitones_actual": 0.0,
+    "source": "jonathanslattermusic-heavy-industrial-steel-container-skips-2-warning-loud-547606.mp3",
+    "source_sha256": "b85071005776ef3cbc3db979a3c92ee3721a7ac89a0090999a1bcd74fe0373da",
+    "source_range_seconds": [
+      1.445,
+      2.225
+    ],
+    "duration_seconds": 0.78,
+    "frames": 17199,
+    "bytes": 34442,
+    "peak_dbfs": -2.0001827379579966,
+    "rms_dbfs": -11.789182605845145,
+    "processing": "highpass=f=35,lowpass=f=10500,afade=t=in:d=0.004,afade=t=out:st=0.620000:d=0.16",
+    "sha256": "ce3020d7694867eab2987ccc5b63da41c8d330b319c24c9f0e9c84533c3336af"
+  },
+  {
+    "file": "container-shunt-heavy-v1.wav",
+    "review_only": false,
+    "pitch_semitones_requested": 0,
+    "pitch_semitones_actual": 0.0,
+    "source": "jonathanslattermusic-heavy-industrial-steel-container-skips-3-being-shunted-547607.mp3",
+    "source_sha256": "2b6b60626effbbbccc6cf622556f59c7e0531b04c4a3382001dfa9ff87494e5a",
+    "source_range_seconds": [
+      72.105,
+      73.225
+    ],
+    "duration_seconds": 1.12,
+    "frames": 24696,
+    "bytes": 49436,
+    "peak_dbfs": -2.0001827379579966,
+    "rms_dbfs": -14.597730798092964,
+    "processing": "highpass=f=35,lowpass=f=10500,afade=t=in:d=0.004,afade=t=out:st=0.880000:d=0.24",
+    "sha256": "805a33101cd40966046f193ea7f353e22b9f53609270f5af9d5befdc93e28027"
+  },
+  {
+    "file": "container-steel-clang-v1.wav",
+    "review_only": false,
+    "pitch_semitones_requested": 0,
+    "pitch_semitones_actual": 0.0,
+    "source": "jonathanslattermusic-heavy-industrial-steel-container-skips-3-being-shunted-547607.mp3",
+    "source_sha256": "2b6b60626effbbbccc6cf622556f59c7e0531b04c4a3382001dfa9ff87494e5a",
+    "source_range_seconds": [
+      43.695,
+      44.645
+    ],
+    "duration_seconds": 0.9499773242630386,
+    "frames": 20947,
+    "bytes": 41938,
+    "peak_dbfs": -2.0001827379579966,
+    "rms_dbfs": -13.50886561124832,
+    "processing": "highpass=f=35,lowpass=f=10500,afade=t=in:d=0.004,afade=t=out:st=0.790000:d=0.16",
+    "sha256": "fa2e17aac022ce58c1777b39854f31e5b6839172c26354dff9e3314be8d90bc5"
+  },
+  {
+    "file": "boost-diesel-rev-v1.wav",
+    "review_only": false,
+    "pitch_semitones_requested": -3,
+    "pitch_semitones_actual": -2.9995830697712726,
+    "source": "freesound_community-truck-diesel-10dodge-rev-43784.mp3",
+    "source_sha256": "8b45f80a893d524480a027b264617a47b02a03b35b9e089edf7ddee6d4804c09",
+    "source_range_seconds": [
+      0.32,
+      1.92
+    ],
+    "duration_seconds": 1.9027210884353742,
+    "frames": 41955,
+    "bytes": 83954,
+    "peak_dbfs": -2.0001827379579966,
+    "rms_dbfs": -14.477489679426936,
+    "processing": "aresample=24000,asetrate=20182,aresample=22050,highpass=f=35,lowpass=f=8000,afade=t=in:d=0.004,afade=t=out:st=1.712686:d=0.19",
+    "sha256": "e71a3d6a4f150c1194ae3e1bc8f942d33585354c04d114fb8ede7db0149ba47b"
+  },
+  {
+    "file": "01-brief-rev-full.wav",
+    "review_only": true,
+    "pitch_semitones_requested": 0,
+    "pitch_semitones_actual": 0.0,
+    "source": "freesound_community-truck-diesel-10dodge-rev-43784.mp3",
+    "source_sha256": "8b45f80a893d524480a027b264617a47b02a03b35b9e089edf7ddee6d4804c09",
+    "source_range_seconds": [
+      0.28,
+      2.4
+    ],
+    "duration_seconds": 2.12,
+    "frames": 46746,
+    "bytes": 93536,
+    "peak_dbfs": -2.0001827379579966,
+    "rms_dbfs": -15.605179631364381,
+    "processing": "highpass=f=35,lowpass=f=8000,afade=t=in:d=0.004,afade=t=out:st=1.940000:d=0.18",
+    "sha256": "4d9606a574b476490ac284940fcd9325a0190f6bdcc1a6045f44a3c63f90b377"
+  },
+  {
+    "file": "02-long-rev-full.wav",
+    "review_only": true,
+    "pitch_semitones_requested": 0,
+    "pitch_semitones_actual": 0.0,
+    "source": "freesound_community-truck-diesel-10dodge-rev-43784.mp3",
+    "source_sha256": "8b45f80a893d524480a027b264617a47b02a03b35b9e089edf7ddee6d4804c09",
+    "source_range_seconds": [
+      3.3,
+      5.95
+    ],
+    "duration_seconds": 2.6500226757369614,
+    "frames": 58433,
+    "bytes": 116910,
+    "peak_dbfs": -2.0001827379579966,
+    "rms_dbfs": -13.948145572752878,
+    "processing": "highpass=f=35,lowpass=f=8000,afade=t=in:d=0.004,afade=t=out:st=2.430000:d=0.22",
+    "sha256": "7fd5be86662dc01610f19fab41ebb45ab66c2aa476c74e37969dd08a4a1737f7"
+  },
+  {
+    "file": "03-selected-boost-trim.wav",
+    "review_only": true,
+    "pitch_semitones_requested": 0,
+    "pitch_semitones_actual": 0.0,
+    "source": "freesound_community-truck-diesel-10dodge-rev-43784.mp3",
+    "source_sha256": "8b45f80a893d524480a027b264617a47b02a03b35b9e089edf7ddee6d4804c09",
+    "source_range_seconds": [
+      0.32,
+      1.92
+    ],
+    "duration_seconds": 1.6,
+    "frames": 35280,
+    "bytes": 70604,
+    "peak_dbfs": -2.0001827379579966,
+    "rms_dbfs": -14.403128255002855,
+    "processing": "highpass=f=35,lowpass=f=8000,afade=t=in:d=0.004,afade=t=out:st=1.410000:d=0.19",
+    "sha256": "764cd02955b2192ad5a72d58a663ae3177d54f5450a988ad25392b37708899be"
+  },
+  {
+    "file": "04-selected-boost-low.wav",
+    "review_only": true,
+    "pitch_semitones_requested": -3,
+    "pitch_semitones_actual": -2.9995830697712726,
+    "source": "freesound_community-truck-diesel-10dodge-rev-43784.mp3",
+    "source_sha256": "8b45f80a893d524480a027b264617a47b02a03b35b9e089edf7ddee6d4804c09",
+    "source_range_seconds": [
+      0.32,
+      1.92
+    ],
+    "duration_seconds": 1.9027210884353742,
+    "frames": 41955,
+    "bytes": 83954,
+    "peak_dbfs": -2.0001827379579966,
+    "rms_dbfs": -14.477489679426936,
+    "processing": "aresample=24000,asetrate=20182,aresample=22050,highpass=f=35,lowpass=f=8000,afade=t=in:d=0.004,afade=t=out:st=1.712686:d=0.19",
+    "sha256": "e71a3d6a4f150c1194ae3e1bc8f942d33585354c04d114fb8ede7db0149ba47b"
+  }
+]

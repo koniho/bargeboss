@@ -57,8 +57,8 @@ public final class TitleView {
     static RiverCamera camera(Game g){
         float menuLeft=g.layout.width-352,available=menuLeft-64;
         // Three loaded barges and the leading tug occupy one horizontal open-water lane.
-        float scale=Math.min(2.35f,available/360);
-        float tugX=menuLeft-32-34*scale,waterY=g.layout.height-148;
+        float scale=Math.min(2.35f,available/(360+(TugArt.PLAYER_LENGTH-55)));
+        float tugX=menuLeft-32-(34+(TugArt.PLAYER_LENGTH-55)*.5f)*scale,waterY=g.layout.height-148;
         RiverCamera origin=new RiverCamera(0,0,scale);
         return new RiverCamera(tugX-origin.screenX(300,300),waterY-origin.screenY(300,300),scale);
     }

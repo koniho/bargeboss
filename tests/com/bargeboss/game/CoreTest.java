@@ -2,7 +2,7 @@ package com.bargeboss.game;
 
 public final class CoreTest {
     /** Strict gameplay replay hash, and the advisory draw-command hash (see Parity). */
-    static final String STATE_BASELINE="state=12d12900:2:1350",DRAW_BASELINE="c114171b";
+    static final String STATE_BASELINE="state=b91dc514:2:1350",DRAW_BASELINE="de8515bd";
     private static int assertions;
     private static void check(boolean condition,String message) {
         assertions++; if(!condition) throw new AssertionError(message);
@@ -26,6 +26,7 @@ public final class CoreTest {
         CameraCoverageTest.run();
         EngineAudioTest.run();
         AudioSettingsTest.run();
+        AmbienceAudioTest.run();
         MenuFeedbackTest.run();
         SoundEffectsTest.run();
         FireAudioVisualTest.run();
@@ -175,6 +176,7 @@ public final class CoreTest {
         VesselNavigationLightsTest.run();
         VesselHighlightTest.run();
         RotationTest.run();
+        WatercraftPoseTest.run();
         TugAtlasTest.run();
         BargeAtlasTest.run();
         CargoDepthTest.run();
@@ -255,7 +257,18 @@ public final class CoreTest {
         // Boarding cheer now holds final rescue handoff for 90 ticks, with no score text overlay.
         // Rescue now starts at Dock N and requires a public dock-line catch after all aboard.
         // Excluding rescue(p), old/new remain exactly ad6f723b / 80154b94.
+        // 2026-12-03 long-player branch: 79.75-unit player hull changes physical replay.
+        // Restoring only compact Body dimensions, main Game/CanalEscort and ReplayInput
+        // in a separate class directory reproduces main state=12d12900:2:1350 with
+        // the new artwork still selected. Larger hull/clearance changes produce
+        // 3e7bf4ed:2:1350; bounded delivery remains two loads and 1350 points.
         String signature=Parity.signature(),state=signature.substring(0,signature.indexOf(' ')),draw=signature.substring(signature.indexOf("draw=")+5);
+        // 2026-12-04: metal-pair collision Foley and boost revs intentionally change audio events.
+        // Disabling only the two new emission sites in isolated class overrides reproduces
+        // 3e7bf4ed:2:1350 / de8515bd exactly. Physics and drawing remain unchanged.
+        // Additional pitched Foley for other materials changes only contact audio events.
+        // Restoring the prior CollisionSplashes emission site in an isolated class directory
+        // reproduces ec838496:2:1350 / de8515bd exactly with the new sound catalog retained.
         check(state.equals(STATE_BASELINE),"gameplay replay changed; bisect and document before updating STATE_BASELINE: "+state);
         if(!draw.equals(DRAW_BASELINE))System.out.println("NOTE: draw hash changed "+DRAW_BASELINE+" -> "+draw+" (visual-only; update DRAW_BASELINE if intended)");
         System.out.println(assertions+" assertions passed; bounded player delivered "+g.delivered+", score "+g.score+", hull "+g.hull);

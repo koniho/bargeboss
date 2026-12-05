@@ -7,6 +7,8 @@ public final class VesselLightingTest {
     private static boolean near(float a,float b){return Math.abs(a-b)<.0001f;}
     public static void main(String[] args){run();}
     public static void run() {
+        check(!TugLightArt.visible(1,48) && !TugLightArt.visible(2,48),"pilothouse hides both bow lamps in stern-on view");
+        check(TugLightArt.visible(1,16) && TugLightArt.visible(2,16),"bow-on view retains both unobstructed lamps");
         for(boolean river:new boolean[]{false,true})for(int n=-320;n<=640;n++) {
             float angle=n*(float)(Math.PI/160);Capture sprite=new Capture();
             SpriteAtlas.draw(river?new RiverPainter(sprite):sprite,SpriteAtlas.TUG,angle,300,500,80,80,1);
@@ -14,7 +16,7 @@ public final class VesselLightingTest {
                 float wa=TugLightArt.visible(light,sprite.a)?1-sprite.blend:0,wb=TugLightArt.visible(light,sprite.b)?sprite.blend:0,total=wa+wb;
                 check(near(total,TugLightArt.opacity(light,angle,river)),"fixture visibility uses actual source frame weights");
                 if(total<=0)continue;
-                float positionBlend=SpriteAtlas.attachmentBlend(angle);
+                float positionBlend=0;
                 wa=TugLightArt.visible(light,sprite.a)?1-positionBlend:0;
                 wb=TugLightArt.visible(light,sprite.b)?positionBlend:0;total=wa+wb;
                 for(boolean vertical:new boolean[]{false,true}) {
@@ -25,13 +27,13 @@ public final class VesselLightingTest {
             }
         }
         Game g=new Game();g.tug.x=300;g.tug.y=500;g.visualTicks=154;
-        for(int f=0;f<32;f++) {
-            g.tug.angle=f*(float)(Math.PI/16);Capture a=new Capture(),b=new Capture(),repeat=new Capture();
+        for(int f=0;f<64;f++) {
+            g.tug.angle=f*(float)(Math.PI/32);Capture a=new Capture(),b=new Capture(),repeat=new Capture();
             RiverCamera camera=new RiverCamera(0,0,2);
             VesselLighting.tug(g,new RiverPainter(a,camera),g.tug,0);
             VesselLighting.tug(g,new RiverPainter(b,camera),g.tug,3);
             VesselLighting.tug(g,new RiverPainter(repeat,camera),g.tug,0);
-            check(a.calls>=10 && a.calls<=15,"bounded fixture budget at every heading");
+            check(a.calls>=5 && a.calls<=15,"bounded fixture budget at every heading");
             check(a.hash==repeat.hash,"paused/repeated render is deterministic");
             check(a.calls==b.calls,"wave bob does not flicker lamp visibility");
             for(int i=0;i<a.calls;i++)check(near(a.x[i],b.x[i]) && near(a.y[i]-6,b.y[i]),"every glow/lens shares hull bob with no lateral drift");

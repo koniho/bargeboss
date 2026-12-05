@@ -38,6 +38,7 @@ final class CanalEscort {
         float speed=Math.min(limit,d*6f);
         // Only the instructor moves itself; a waiting player never gets displaced intentionally.
         float ux=dx/Math.max(1,d),uy=dy/Math.max(1,d);
+        float passReach=b.half+b.radius+g.tug.half+g.tug.radius+14;
         float ahead=ux*(g.tug.x-b.x)+uy*(g.tug.y-b.y),side=b.radius+g.tug.radius+6;
         if(passSide==0 && ahead>0 && Physics.touching(b,g.tug,40)){
             // Hold one passing direction through the whole maneuver, including corners.
@@ -45,7 +46,7 @@ final class CanalEscort {
             float ay=ax==0?Math.signum(uy):0;
             for(int choice=1;choice>=-1;choice-=2){
                 float sx=b.x-ay*side*choice,sy=b.y+ax*side*choice;
-                float ex=g.tug.x+ax*70-ay*side*choice,ey=g.tug.y+ay*70+ax*side*choice;
+                float ex=g.tug.x+ax*passReach-ay*side*choice,ey=g.tug.y+ay*passReach+ax*side*choice;
                 if(CalumetMap.clear(b.x,b.y,sx,sy,b.radius+2) && CalumetMap.clear(sx,sy,ex,ey,b.radius+2)){
                     passSide=choice;passStage=0;passX=ax;passY=ay;break;
                 }
@@ -54,13 +55,13 @@ final class CanalEscort {
         if(passSide!=0){
             float aheadOfPlayer=(b.x-g.tug.x)*passX+(b.y-g.tug.y)*passY;
             float lateral=(-(b.x-g.tug.x)*passY+(b.y-g.tug.y)*passX)*passSide;
-            if(aheadOfPlayer>=60){passSide=0;}
+            if(aheadOfPlayer>=passReach-4){passSide=0;}
             else{
                 float px,py;
                 if(passStage==0 && lateral<side-2){
                     px=b.x-passY*(side-lateral)*passSide;py=b.y+passX*(side-lateral)*passSide;
                 }else{
-                    passStage=1;px=g.tug.x+passX*70-passY*side*passSide;py=g.tug.y+passY*70+passX*side*passSide;
+                    passStage=1;px=g.tug.x+passX*passReach-passY*side*passSide;py=g.tug.y+passY*passReach+passX*side*passSide;
                 }
                 dx=px-b.x;dy=py-b.y;d=Physics.length(dx,dy);speed=Math.min(130,d*6);
                 b.angle=Physics.angle(b.angle+Physics.clamp(Physics.angle((float)StrictMath.atan2(passY,passX)-b.angle),-.11f,.11f));

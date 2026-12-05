@@ -11,7 +11,7 @@ public final class Feeder {
     public int destination;
     public boolean blocked;
     public String shout="";
-    public Feeder(float x) { this.x=x; boat=new Body(0,-1,x,START_Y+GAP,-(float)Math.PI/2); }
+    public Feeder(float x) { this.x=x; boat=VehicleCatalog.serviceTug(x,START_Y+GAP,-(float)Math.PI/2); }
     public void request(int berth) {
         if(phase!=IDLE) return;
         destination=berth;

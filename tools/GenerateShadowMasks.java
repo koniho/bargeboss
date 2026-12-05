@@ -17,7 +17,32 @@ public final class GenerateShadowMasks {
         for(int y=0;y<N;y++)for(int x=0;x<N;x++)for(int i=-r;i<=r;i++)if(y+i>=0 && y+i<N)out[y*N+x]+=tmp[(y+i)*N+x]*kernel[i+r];
         return out;
     }
+    /** Candidate-only alpha masks; preserve cell aspect ratio and keep out of runtime assets. */
+    private static void study(String input,String output)throws Exception{
+        BufferedImage source=ImageIO.read(new File(input));int w=source.getWidth()/4,h=source.getHeight();
+        if(source.getWidth()%4!=0)throw new IllegalArgumentException("Study requires four equal cardinal cells");
+        BufferedImage sheet=new BufferedImage(4*N,2*N,BufferedImage.TYPE_INT_ARGB);
+        double scale=ShadowArt.INNER/(double)Math.max(w,h);int dw=(int)Math.round(w*scale),dh=(int)Math.round(h*scale);
+        for(int f=0;f<4;f++){
+            BufferedImage cell=new BufferedImage(N,N,BufferedImage.TYPE_INT_ARGB);Graphics2D p=cell.createGraphics();
+            p.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            int left=(N-dw)/2,top=(N-dh)/2;
+            p.drawImage(source,left,top,left+dw,top+dh,f*w,0,(f+1)*w,h,null);p.dispose();
+            float[] mask=new float[N*N];for(int y=0;y<N;y++)for(int x=0;x<N;x++)mask[y*N+x]=Math.max(0,((cell.getRGB(x,y)>>>24)-64)/191f);
+            for(int soft=0;soft<2;soft++){
+                float[] alpha=blur(mask,soft==0?1:3.2);
+                for(int y=0;y<N;y++)for(int x=0;x<N;x++){
+                    int a=Math.round(alpha[y*N+x]*255);
+                    if((x==0 || y==0 || x==N-1 || y==N-1) && a!=0)throw new AssertionError("Study shadow gutter");
+                    sheet.setRGB(f*N+x,soft*N+y,(a<<24)|0x01060d);
+                }
+            }
+        }
+        ImageIO.write(sheet,"png",new File(output));
+        System.out.println("Eight candidate shadow masks; aspect preserved, transparent gutters; source pivots remain unverified");
+    }
     public static void main(String[] args)throws Exception {
+        if(args.length==3 && args[0].equals("--study")){study(args[1],args[2]);return;}
         boolean check=args.length>0 && args[0].equals("--check");int frames=0;
         for(int atlas:ShadowArt.atlases()) {
             int source=ShadowArt.source(atlas),count=SpriteAtlas.count(source),cols=ShadowArt.columns(atlas);

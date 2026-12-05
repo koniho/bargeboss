@@ -7,12 +7,12 @@ public final class BargeAtlasTest {
     private static boolean near(float a,float b) {return Math.abs(a-b)<.0001f;}
     public static void run() {
         for(int atlas:new int[]{SpriteAtlas.BARGE,SpriteAtlas.BULK}) {
-            boolean[] seen=new boolean[32];
-            for(int frame=0;frame<32;frame++) {
+            boolean[] seen=new boolean[SpriteAtlas.count(atlas)];
+            for(int frame=0;frame<SpriteAtlas.count(atlas);frame++) {
                 float l=SpriteAtlas.sourceLeft(atlas,frame),r=SpriteAtlas.sourceRight(atlas,frame);
                 float t=SpriteAtlas.sourceTop(atlas,frame),b=SpriteAtlas.sourceBottom(atlas,frame);
-                check(l>=0 && t>=0 && r<=1 && b<=1 && near(r-l,.125f) && near(b-t,.25f),"barge/coal crops address a single square cell");
-                int index=Math.round(t*4)*8+Math.round(l*8);
+                check(l>=0 && t>=0 && r<=1 && b<=1 && near(r-l,atlas==SpriteAtlas.BARGE?1:.125f) && near(b-t,atlas==SpriteAtlas.BARGE?1:.25f),"barge/coal crops address a single square cell");
+                int index=atlas==SpriteAtlas.BARGE?frame:Math.round(t*4)*8+Math.round(l*8);
                 check(!seen[index],"every source direction is distinct");seen[index]=true;
                 check(near(SpriteAtlas.widthScale(atlas,frame),SpriteAtlas.heightScale(atlas,frame))
                     && near(SpriteAtlas.widthScale(atlas,frame),SpriteAtlas.widthScale(atlas,0)),"registration never stretches individual headings");

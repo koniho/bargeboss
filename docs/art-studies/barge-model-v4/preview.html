@@ -1,0 +1,35 @@
+<!doctype html><meta charset="utf-8"><title>Barge controlled model study</title>
+<style>body{background:#0c2631;color:#eadcc4;font:17px system-ui;margin:32px}canvas{background:#173946;border-radius:12px;max-width:100%}button,input,select{margin:12px;padding:8px}p{max-width:850px;color:#a9bfc6}</style>
+<h1>Weathered industrial barge</h1><p>Reference-inspired rust trails, worn steel, welded plating, rounded pipe edging and deck posts. Left: new barge model. Center: current painted tug. Right: accepted painted barge. This is an offline study; it has not replaced game art.</p>
+<canvas width="1200" height="560"></canvas><br>
+<button id="play">Pause</button><input id="heading" type="range" min="0" max="63" value="0"><span id="angle"></span>
+<select id="bg"><option value="#173946">Water</option><option value="#07151e">Dark</option><option value="#dad6c9">Light</option></select>
+<button id="light">Reverse light</button><button id="finish">Show unlit albedo</button><p><a style="color:#e9bd62" href="comparison.png">Previous finish / weathered steel / painted reference</a></p><p>The tug uses the game’s 55-unit hull length against the barge’s 77.5 units, with registered sprite scale and waterline pivots. Light controls affect the model only. The larger views show edge treatment. The smaller views show readability at game scale. The source model determines the bow, stern, tires and wear positions through the wraparound.</p>
+<script>
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'),model=new Image(),old=new Image(),tug=new Image();tug.src='../../../assets/sprites/tug-isometric-v5-32.png';model.src='lit-64.png';old.src='../../../assets/sprites/barge-isometric-v3-32.png';let running=true,h=0,last=0;
+let reversed=false,unlit=false;function setArt(){model.src=unlit?'albedo-64.png':reversed?'lit-reverse-64.png':'lit-64.png'};light.onclick=()=>{reversed=!reversed;setArt()};finish.onclick=()=>{unlit=!unlit;finish.textContent=unlit?'Show lighting':'Show unlit albedo';setArt()};
+play.onclick=()=>{running=!running;play.textContent=running?'Pause':'Play'};heading.oninput=()=>{h=+heading.value;running=false;play.textContent='Play'};bg.onchange=()=>canvas.style.background=bg.value;
+const PX=[0.5087216, 0.5087216, 0.5174433, 0.5261649, 0.5348866, 0.5523298, 0.5697731, 0.5872164, 0.5087216, 0.5261649, 0.5348866, 0.5436082, 0.5610515, 0.5610515, 0.5697731, 0.5610515, 0.5348866, 0.5261649, 0.5348866, 0.5261649, 0.5436082, 0.5436082, 0.5523298, 0.5436082, 0.5348866, 0.5348866, 0.5087216, 0.5087216, 0.5, 0.5087216, 0.5087216, 0.5174433];
+const PY=[0.7112784, 0.7112784, 0.7112784, 0.7025567, 0.6938351, 0.6938351, 0.6938351, 0.6938351, 0.6938351, 0.6851134, 0.6763918, 0.6763918, 0.6763918, 0.6938351, 0.6938351, 0.6938351, 0.7112784, 0.6938351, 0.6938351, 0.7025567, 0.6938351, 0.6763918, 0.6763918, 0.6589485, 0.6676702, 0.6589485, 0.6676702, 0.6763918, 0.6851134, 0.6938351, 0.7025567, 0.6938351];
+const HULL_X=[0.52234, 0.5074467, 0.5, 0.5074467, 0.5074467, 0.5, 0.5, 0.5074467, 0.5074467, 0.5, 0.5, 0.5074467, 0.5148933, 0.5148933, 0.52234, 0.5148933, 0.5148933, 0.5074467, 0.5, 0.5074467, 0.5074467, 0.5074467, 0.5074467, 0.5148933, 0.5074467, 0.5, 0.5, 0.5074467, 0.5148933, 0.52234, 0.5297866, 0.52234];
+const HULL_Y=[0.7572333, 0.7572333, 0.7497866, 0.7572333, 0.76468, 0.76468, 0.7125533, 0.7051067, 0.7497866, 0.7497866, 0.7497866, 0.7497866, 0.74234, 0.7497866, 0.7572333, 0.7497866, 0.76468, 0.76468, 0.76468, 0.76468, 0.7721266, 0.76468, 0.76468, 0.76468, 0.6902134, 0.69766, 0.69766, 0.69766, 0.7051067, 0.7125533, 0.72, 0.7125533];
+function sprite(im,frame,rows,cx,cy,size,px,py){
+ const sw=im.naturalWidth/8,sh=im.naturalHeight/rows;
+ ctx.drawImage(im,frame%8*sw,Math.floor(frame/8)*sh,sw,sh,cx-px*size,cy-py*size,size,size);
+}
+function draw(t){
+ if(running&&t-last>100){h=(h+1)%64;last=t}
+ heading.value=h;angle.textContent=(h*5.625).toFixed(3)+'°';ctx.clearRect(0,0,1200,560);
+ ctx.fillStyle='#eadcc4';ctx.font='18px system-ui';ctx.textAlign='center';
+ ctx.fillText('Weathered barge model',200,32);ctx.fillText('Current painted tug',600,32);ctx.fillText('Accepted painted barge',1000,32);
+ if([model,old,tug].every(im=>im.complete&&im.naturalWidth)){
+  const o=Math.round(h/2)%32;
+  for(const [size,waterline] of [[384,320],[160,525]]){
+   sprite(model,h,8,200,waterline,size,.5,.72);
+   sprite(tug,o,4,600,waterline,size*55/77.5*.8957603,PX[o],PY[o]);
+   sprite(old,o,4,1000,waterline,size*1.0491282,HULL_X[o],HULL_Y[o]);
+  }
+ }
+ requestAnimationFrame(draw);
+}requestAnimationFrame(draw);
+</script>

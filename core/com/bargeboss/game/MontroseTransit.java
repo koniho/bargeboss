@@ -72,7 +72,7 @@ final class MontroseTransit {
             int points=25*combo;g.score+=points;flash=40;flashBuoy=i;
             flashDirection=g.tug.vx*axisX(i)+g.tug.vy*axisY(i)>=0?1:-1;
             flashStartOffset=BoostPickupArt.idleOffset(g.visualTicks);
-            g.haptic(Game.HAPTIC_TICK);g.sounds.splash(.35f);
+            g.haptic(Game.HAPTIC_TICK);g.sounds.boost();
             g.tell(combo>1?"BOOST! x"+combo+" +"+points:"BOOST! +"+points);
             if(combo>=4 && !lineCheered){lineCheered=true;say(g,new String[]{"NICE LINE ON THOSE MARKERS!","YOU'RE THREADING THEM LIKE A REGATTA PRO.","MONTROSE HARBOR / DOCKMASTER"});}
             else if(combo>=8 && !flyingCheered){flyingCheered=true;say(g,new String[]{"YOU'RE FLYING, CAPTAIN!","I CAN SEE YOUR ROOSTER TAIL FROM THE OFFICE.","MONTROSE HARBOR / DOCKMASTER"});}

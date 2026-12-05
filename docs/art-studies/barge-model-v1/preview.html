@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>Barge controlled model study</title>
+<style>body{background:#0c2631;color:#eadcc4;font:17px system-ui;margin:32px}canvas{background:#173946;border-radius:12px;max-width:100%}button,input,select{margin:12px;padding:8px}p{max-width:850px;color:#a9bfc6}</style>
+<h1>One barge, 64 real headings</h1><p>Controlled geometry with painted steel mapped in vessel coordinates. Left: new model. Right: accepted production artwork. This is an offline study; it has not replaced game art.</p>
+<canvas width="960" height="460"></canvas><br>
+<button id="play">Pause</button><input id="heading" type="range" min="0" max="63" value="0"><span id="angle"></span>
+<select id="bg"><option value="#173946">Water</option><option value="#07151e">Dark</option><option value="#dad6c9">Light</option></select>
+<button id="light">Reverse light</button><p>The larger views show edge treatment. The smaller views show readability at game scale. The source model determines the bow, stern, tires and wear positions through the wraparound.</p>
+<script>
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'),model=new Image(),old=new Image();model.src='lit-64.png';old.src='../../../assets/sprites/barge-isometric-v3-32.png';let running=true,h=0,last=0;
+let reversed=false;light.onclick=()=>{reversed=!reversed;model.src=reversed?'lit-reverse-64.png':'lit-64.png'};
+play.onclick=()=>{running=!running;play.textContent=running?'Pause':'Play'};heading.oninput=()=>{h=+heading.value;running=false;play.textContent='Play'};bg.onchange=()=>canvas.style.background=bg.value;
+function draw(t){if(running&&t-last>100){h=(h+1)%64;last=t}heading.value=h;angle.textContent=(h*5.625).toFixed(3)+'°';ctx.clearRect(0,0,960,460);ctx.fillStyle='#eadcc4';ctx.font='18px system-ui';ctx.fillText('Controlled model',150,32);ctx.fillText('Accepted painted barge (32 headings)',530,32);if(model.complete&&old.complete){const o=Math.round(h/2)%32;for(const [size,y] of [[384,0],[160,275]]){ctx.drawImage(model,(h%8)*256,Math.floor(h/8)*256,256,256,240-size/2,y,size,size);ctx.drawImage(old,o%8*(old.width/8),Math.floor(o/8)*(old.height/4),old.width/8,old.height/4,720-size/2,y,size,size)}}requestAnimationFrame(draw)}requestAnimationFrame(draw);
+</script>

@@ -6,9 +6,9 @@ public final class VesselHighlightTest {
     public static void run() {
         for(int atlas:new int[]{SpriteAtlas.BARGE_GOLD,SpriteAtlas.BARGE_MINT,SpriteAtlas.TUG_GOLD}) {
             int source=VesselHighlight.source(atlas);
-            check(SpriteAtlas.count(atlas)==32 && SpriteAtlas.columns(atlas)==8 && SpriteAtlas.rows(atlas)==4,"glow preserves every hull heading");
+            check(SpriteAtlas.count(atlas)==64 && SpriteAtlas.columns(atlas)==8 && SpriteAtlas.rows(atlas)==8,"glow preserves every hull heading");
             check(!SpriteGrade.applies(atlas),"gameplay glow retains saturated colors");
-            for(int frame=0;frame<32;frame++)for(float uv:new float[]{0,.25f,.5f,1}) {
+            for(int frame=0;frame<64;frame++)for(float uv:new float[]{0,.25f,.5f,1}) {
                 float mapped=(VesselHighlight.PAD+uv*VesselHighlight.INNER)/VesselHighlight.CELL;
                 float hx=(uv-SpriteAtlas.pivotX(source,frame))*SpriteAtlas.widthScale(source,frame);
                 float hy=(uv-SpriteAtlas.pivotY(source,frame))*SpriteAtlas.heightScale(source,frame);

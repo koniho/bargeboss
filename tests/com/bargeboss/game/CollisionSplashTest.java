@@ -10,7 +10,9 @@ public final class CollisionSplashTest {
     public static void run(){
         for(int f=0;f<32;f++)for(boolean swapped:new boolean[]{false,true}){
             CollisionSplashes s=new CollisionSplashes();float angle=(float)(f*StrictMath.PI/16),c=(float)StrictMath.cos(angle),sn=(float)StrictMath.sin(angle);
-            Body a=hull(0,300,500,angle),b=hull(1,300+c*64.25f,500+sn*64.25f,angle);
+            Body a=hull(0,300,500,angle),b=hull(1,300,500,angle);
+            float separation=a.half+a.radius+b.half+b.radius-2;
+            b.x+=c*separation;b.y+=sn*separation;
             a.vx=c*60;a.vy=sn*60;
             Body plainA=hull(0,a.x,a.y,angle),plainB=hull(1,b.x,b.y,angle);plainA.vx=a.vx;plainA.vy=a.vy;
             if(swapped)Physics.collide(plainB,plainA);else Physics.collide(plainA,plainB);
@@ -20,7 +22,7 @@ public final class CollisionSplashTest {
             check(s.emitted==1 && diff(s.direction[0],angle)<.001f,"32 headings use incoming collision direction regardless of argument order");
             for(int j=0;j<CollisionSplashes.STAMPS;j++)check(s.vx[j]*c+s.vy[j]*sn>0,"every spray stamp travels within forward collision fan");
             float contactX=s.originX[0],contactY=s.originY[0];
-            check(Physics.length(contactX-300,contactY-500)>20 && Physics.length(contactX-300,contactY-500)<32,"splash starts at hull contact rather than body center");
+            check(Math.abs(Physics.length(contactX-300,contactY-500)-(a.half+a.radius-1))<.1f,"splash starts at hull contact rather than body center");
         }
         CollisionSplashes s=new CollisionSplashes();Body a=hull(0,300,500,0),b=hull(1,340,500,0);
         s.contact(a,b,320,500,-35,0,0,0,35);check(diff(s.direction[0],(float)Math.PI)<.001f,"astern motion sprays astern even when heading is forward");
@@ -29,7 +31,7 @@ public final class CollisionSplashTest {
         float narrow=Math.abs(Physics.angle((float)StrictMath.atan2(s.vy[0],s.vx[0])-s.direction[0]));
         CollisionSplashes head=new CollisionSplashes();head.contact(a,b,320,500,50,0,0,0,50);
         check(narrow<Math.abs((float)StrictMath.atan2(head.vy[0],head.vx[0])) && s.power[0]<head.power[0],"glancing/light hits have narrower, weaker bursts");
-        CollisionSplashes rotating=new CollisionSplashes();Body spinner=hull(0,300,500,0),other=hull(1,312.5f,532,0);spinner.spin=1;
+        CollisionSplashes rotating=new CollisionSplashes();Body spinner=hull(0,300,500,0),other=hull(1,300+spinner.half,532,0);spinner.spin=1;
         Physics.collide(spinner,other,rotating);
         check(rotating.emitted==1 && diff(rotating.direction[0],(float)Math.PI/2)<.001f,"rotating hull tip supplies its actual contact velocity");
         CollisionSplashes departing=new CollisionSplashes();Body away=hull(0,300,500,0),still=hull(1,364.25f,500,0);away.vx=-30;

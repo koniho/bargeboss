@@ -16,7 +16,7 @@ public final class VehicleCatalog {
         BOAT_LIFT=entry("boat-travel-lift","Mobile boat lift",Family.BOAT_LIFT,0,-1,"BoatLiftModel"),
         CARGO_CRANE=entry("cargo-crane","Harbor cargo crane",Family.CRANE,0,-1,"HarborCrane"),
         BOAT_HOIST=entry("boat-hoist","Stationary boat hoist",Family.CRANE,1,-1,"HarborCrane"),
-        TUG=entry("tug","Working tug",Family.PAINTED_VESSEL,0,SpriteAtlas.TUG,"TugArt"),
+        TUG=entry("tug","Long harbor tug",Family.PAINTED_VESSEL,0,SpriteAtlas.TUG,"TugArt"),
         TEACHER=entry("instructor-tug","Instructor tug",Family.PAINTED_VESSEL,1,SpriteAtlas.TEACHER_TUG,"TugArt"),
         BARGE=entry("barge","Cargo barge",Family.PAINTED_VESSEL,0,SpriteAtlas.BARGE,"BargeArt"),
         YACHT=entry("yacht","Yacht",Family.PAINTED_VESSEL,0,SpriteAtlas.YACHT,"YachtArt"),
@@ -32,6 +32,12 @@ public final class VehicleCatalog {
     private static final Entry[] ALL={DUMP,EXCAVATOR,LOADER,TANKER,BOAT_LIFT,CARGO_CRANE,BOAT_HOIST,TUG,TEACHER,BARGE,YACHT,MOTOR_LAUNCH,CABIN_CRUISER,FLYBRIDGE,SAILBOAT,SAILBOAT_LONG,SAILBOAT_TALL,RACER,POLICE,PARKED_TRUCK};
     private static Entry entry(String id,String label,Family family,int variant,int atlas,String provider){return new Entry(id,label,family,variant,atlas,provider);}
     private static Entry marina(String id,String label,int variant,String provider){return entry(id,label,Family.MARINA_VESSEL,variant,SpriteAtlas.MOORED_BOATS,provider);}
+    /** Hull construction controls collision Foley; paint and cargo do not change it. */
+    static ContactMaterial contactMaterial(Body body){
+        if(body.hullKind==POLICE.variant)return ContactMaterial.METAL;
+        if(body.hullKind>=0 || body.yacht || body.cruiser || body.racing)return ContactMaterial.FIBERGLASS;
+        return ContactMaterial.METAL;
+    }
     public static Entry[] entries(){return ALL.clone();}
     public static Entry get(String id){for(Entry e:ALL)if(e.id.equals(id))return e;throw new IllegalArgumentException("Unknown vehicle: "+id);}
     public static Entry construction(int kind){for(Entry e:ALL)if(e.family==Family.CONSTRUCTION && e.variant==kind)return e;throw new IllegalArgumentException("Unknown construction vehicle");}
@@ -50,5 +56,7 @@ public final class VehicleCatalog {
         BoatLiftModel model=new BoatLiftModel(x,y,rise,scale,heading);LIFTS[nextLift]=model;nextLift=(nextLift+1)%LIFTS.length;return model;
     }
     public static BoatLiftModel.Rig boatLift(float x,float y,float rise,float scale,float heading){return boatLiftModel(x,y,rise,scale,heading).create();}
+    /** Service actors retain the compact footprint required by their authored routes. */
+    public static Body serviceTug(float x,float y,float angle){return new Body(0,-1,x,y,angle,false,false,false,false);}
     private VehicleCatalog(){}
 }

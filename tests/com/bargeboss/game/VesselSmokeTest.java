@@ -5,8 +5,8 @@ public final class VesselSmokeTest {
     private static void check(boolean ok,String why){checks++;if(!ok)throw new AssertionError(why);}
     public static void run() {
         Game g=new Game();g.reset();
-        for(int heading=0;heading<32;heading++) {
-            Body b=new Body(0,-1,300,500,(float)(heading*Math.PI/16));
+        for(int heading=0;heading<64;heading++) {
+            Body b=new Body(0,-1,300,500,(float)(heading*Math.PI/32));
             b.engineLoad=1;b.floatingInitialized=true;b.heave=1.3f;b.smokeCredit=1;
             VesselSmoke s=new VesselSmoke();s.emit(g,b);
             for(float zoom:new float[]{.7f,1,3}) {
@@ -15,6 +15,10 @@ public final class VesselSmokeTest {
                 check(Math.abs(c.screenX(s.x[0],s.y[0])-(c.screenX(b.x,b.y)+SpriteAtlas.stackOffset(b.angle,true,false)*size*zoom))<.001,"registered stack X survives projection");
                 check(Math.abs(c.screenY(s.x[0],s.y[0])-(c.screenY(b.x,b.y)+(SpriteAtlas.stackOffset(b.angle,true,true)*size-b.heave)*zoom))<.001,"registered stack Y survives projection");
             }
+            b.smokeCredit=1;s.emit(g,b);
+            RiverCamera c=new RiverCamera(0,0,1);
+            float size=2*(b.half+b.radius)/TugArt.HULL_FRACTION;
+            check(Math.abs(c.screenX(s.x[1],s.y[1])-(c.screenX(b.x,b.y)+ModelVesselArt.offset("stack.starboard",b.angle,true,false)*size))<.001,"second puff uses the starboard exhaust");
         }
         Body b=new Body(0,-1,300,500,0);b.engineLoad=1;b.vx=50;b.smokeCredit=1;
         VesselSmoke s=new VesselSmoke();s.emit(g,b);float x=s.x[0],y=s.y[0];

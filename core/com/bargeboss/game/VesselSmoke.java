@@ -37,8 +37,9 @@ public final class VesselSmoke {
             b.smokeCredit-=1;
             int i=cursor;cursor=(cursor+1)%CAPACITY;emitted++;
             float size=2*(b.half+b.radius)/TugArt.HULL_FRACTION;
-            float ox=SpriteAtlas.stackOffset(b.angle,true,false)*size;
-            float oy=SpriteAtlas.stackOffset(b.angle,true,true)*size-WaterSurface.lift(g,b);
+            String stack=(emitted&1)==1?"stack.port":"stack.starboard";
+            float ox=ModelVesselArt.offset(stack,b.angle,true,false)*size;
+            float oy=ModelVesselArt.offset(stack,b.angle,true,true)*size-WaterSurface.lift(g,b);
             // Invert the registered screen offset into a camera-independent world anchor.
             x[i]=b.x+(ox/RiverCamera.Q-oy/(RiverCamera.Q*RiverCamera.DEPTH))*.5f;
             y[i]=b.y+(ox/RiverCamera.Q+oy/(RiverCamera.Q*RiverCamera.DEPTH))*.5f;

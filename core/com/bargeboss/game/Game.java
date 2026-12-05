@@ -1415,7 +1415,8 @@ public final class Game {
             float sideSign=side>=0?1:-1;
             float sx=b.x-nx*(reach+14), sy=b.y-ny*(reach+14);
             if(along>-20) { sx-=ny*sideSign*78; sy+=nx*sideSign*78; }
-            boolean freeGuide=surveyStage() || montroseStage() || challengeHull(b);
+            // The training basin extends beyond the legacy 170..430 river corridor.
+            boolean freeGuide=surveyStage() || montroseStage() || challengeHull(b) || tutorial!=null && sx>Physics.RIGHT-28 && inWater(sx,sy);
             guideX=freeGuide?sx:Physics.clamp(sx,198,orderStage()?PhysicalBerths.RIGHT-20:402); guideY=freeGuide?sy:Physics.clamp(sy,channelTop()+30,787);
             control=steering?STEERING:ALIGNING;
             if(!steering && orderStage() && !calumetStage()) {

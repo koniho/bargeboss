@@ -4,6 +4,7 @@
 #import "com/bargeboss/game/Game.h"
 #import "com/bargeboss/game/SoundEffects.h"
 #import "com/bargeboss/game/MusicAudio.h"
+#import "com/bargeboss/game/AmbienceAudio.h"
 
 @implementation BBEngineSound {
     AVAudioEngine *_engine;
@@ -13,7 +14,10 @@
     NSArray<AVAudioPlayer *> *_radio;
     BBGame *_radioGame;
     jint _radioSequence;
-    AVAudioPlayer *_music;
+    AVAudioPlayer *_music,*_ambience;
+    NSString *_ambienceAsset,*_ambienceLoaded;
+    BOOL _ambienceLoading;
+    float _ambienceGain;
     BOOL _playing,_interrupted,_failed,_sessionActive;
 }
 - (instancetype)init {
@@ -56,6 +60,30 @@
     if([notification.userInfo[AVAudioSessionInterruptionTypeKey] integerValue]==AVAudioSessionInterruptionTypeBegan){_interrupted=YES;[self stop];}
     else _interrupted=([notification.userInfo[AVAudioSessionInterruptionOptionKey] unsignedIntegerValue]&AVAudioSessionInterruptionOptionShouldResume)==0;
 }
+// At most one file prepares off-thread. Rapid level changes coalesce to the latest asset.
+- (void)updateAmbience:(BBGame *)game {
+    NSString *asset=[BBAmbienceAudio assetWithBBGame:game];
+    _ambienceGain=[BBAmbienceAudio gainWithBBGame:game];
+    if(![_ambienceAsset isEqualToString:asset]){[_ambience stop];_ambience=nil;_ambienceLoaded=nil;_ambienceAsset=asset;}
+    if(!_ambienceLoading && ![_ambienceLoaded isEqualToString:asset] && _ambienceGain>0){
+        _ambienceLoading=YES;
+        NSURL *url=[NSBundle.mainBundle.resourceURL URLByAppendingPathComponent:[@"assets/" stringByAppendingString:asset]];
+        __weak BBEngineSound *owner=self;
+        dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY,0), ^{
+            NSError *error=nil;
+            AVAudioPlayer *prepared=[[AVAudioPlayer alloc] initWithContentsOfURL:url error:&error];
+            prepared.numberOfLoops=-1;prepared.volume=0;[prepared prepareToPlay];
+            if(!prepared)NSLog(@"Ambience unavailable: %@",error);
+            dispatch_async(dispatch_get_main_queue(), ^{
+                BBEngineSound *s=owner;if(!s)return;
+                s->_ambienceLoading=NO;
+                if([s->_ambienceAsset isEqualToString:asset]){s->_ambienceLoaded=asset;s->_ambience=prepared;}
+            });
+        });
+    }
+    _ambience.volume=_ambienceGain;
+    if(_ambienceGain>0){if(!_ambience.playing)[_ambience play];}else [_ambience pause];
+}
 - (void)update:(BBGame *)game {
     BBGame *active=[game activeGame];
     if(active!=_radioGame){[self silence];_radioGame=active;_radioSequence=0;}
@@ -69,6 +97,7 @@
         if(![session setCategory:AVAudioSessionCategoryAmbient error:&error] || ![session setActive:YES error:&error]){NSLog(@"Audio session failed: %@",error);return;}
         _sessionActive=YES;
     }
+    [self updateAmbience:game];
     _music.volume=musicGain;
     if(musicGain>0){if(!_music.playing){
         BOOL started=[_music play];
@@ -106,7 +135,7 @@
     [_engine pause];_playing=NO;
 }
 - (void)stop {
-    [self silence];[_music pause];
+    [self silence];[_music pause];_ambienceGain=0;[_ambience pause];
     if(_sessionActive)[AVAudioSession.sharedInstance setActive:NO withOptions:AVAudioSessionSetActiveOptionNotifyOthersOnDeactivation error:nil];
     _sessionActive=NO;
 }

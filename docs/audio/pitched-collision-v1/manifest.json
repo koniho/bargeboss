@@ -1,0 +1,56 @@
+[
+  {
+    "file": "collision-hit-low-a-v1.wav",
+    "source": "freesound_community-hitting-metal-31859.mp3",
+    "source_sha256": "a2942b1edab06e126ff46fbe07490d7a6fb7d7f576539b39a114892d1a064ac3",
+    "source_range_seconds": [
+      0.607916666667,
+      1.0279166666669999
+    ],
+    "pitch_semitones_requested": -3,
+    "pitch_semitones_actual": -2.9995830697712726,
+    "duration_seconds": 0.49945578231292515,
+    "frames": 11013,
+    "bytes": 22070,
+    "peak_dbfs": -2.0001827379579966,
+    "rms_dbfs": -18.843681055569462,
+    "processing": "aresample=24000,asetrate=20182,aresample=22050,highpass=f=35,lowpass=f=7500,afade=t=in:d=0.001,afade=t=out:st=0.414454960:d=0.085",
+    "sha256": "7ec03090221c9ba9936ec7adc05d1802b258876894178ead1ac12db4cb9559e7"
+  },
+  {
+    "file": "collision-hit-low-b-v1.wav",
+    "source": "freesound_community-hitting-metal-31859.mp3",
+    "source_sha256": "a2942b1edab06e126ff46fbe07490d7a6fb7d7f576539b39a114892d1a064ac3",
+    "source_range_seconds": [
+      5.790083333333,
+      6.270083333333
+    ],
+    "pitch_semitones_requested": -4,
+    "pitch_semitones_actual": -3.9998297055135232,
+    "duration_seconds": 0.6047619047619047,
+    "frames": 13335,
+    "bytes": 26714,
+    "peak_dbfs": -2.0001827379579966,
+    "rms_dbfs": -20.558776643579396,
+    "processing": "aresample=24000,asetrate=19049,aresample=22050,highpass=f=35,lowpass=f=7500,afade=t=in:d=0.001,afade=t=out:st=0.519756155:d=0.085",
+    "sha256": "c310e2536b6e3d4cb6c4566ac3337a8bedb946b5a93ba86e81f12e8a83151ddd"
+  },
+  {
+    "file": "collision-hit-low-c-v1.wav",
+    "source": "freesound_community-hitting-metal-31859.mp3",
+    "source_sha256": "a2942b1edab06e126ff46fbe07490d7a6fb7d7f576539b39a114892d1a064ac3",
+    "source_range_seconds": [
+      14.213375,
+      14.733374999999999
+    ],
+    "pitch_semitones_requested": -5,
+    "pitch_semitones_actual": -4.999696619777203,
+    "duration_seconds": 0.6941496598639456,
+    "frames": 15306,
+    "bytes": 30656,
+    "peak_dbfs": -2.0001827379579966,
+    "rms_dbfs": -18.528829865584758,
+    "processing": "aresample=24000,asetrate=17980,aresample=22050,highpass=f=35,lowpass=f=7500,afade=t=in:d=0.001,afade=t=out:st=0.609104561:d=0.085",
+    "sha256": "b6f7f94e5246b4ca59828ce514a63d49ee2347a46dce0115bbc9e60b76b86e37"
+  }
+]

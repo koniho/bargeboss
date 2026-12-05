@@ -48,7 +48,12 @@ public final class MontroseTransitTest {
         for(int sign:new int[]{-1,1}){
             crossing.transit.reset();crossing.tug.vx=dx*20*sign;crossing.tug.vy=dy*20*sign;crossing.transit.step(crossing);
             check(crossing.transit.spent[marker]==0,"alignment alone is not enough below minimum speed");
+            for(int tick=0;tick<54;tick++)crossing.sounds.step();
+            int soundBefore=SoundEffects.sequence(crossing);
             crossing.tug.vx=dx*80*sign;crossing.tug.vy=dy*80*sign;crossing.transit.step(crossing);
+            check(SoundEffects.sequence(crossing)==soundBefore+1 && SoundEffects.cue(crossing)==SoundEffects.BOOST_REV,"aligned crossing emits one engine rev");
+            crossing.transit.step(crossing);
+            check(SoundEffects.sequence(crossing)==soundBefore+1,"spent marker cannot retrigger engine rev");
             check(crossing.transit.flashDirection==sign,"activation animation captures actual travel direction");
             check(crossing.transit.spent[marker]>0 && crossing.transit.boostTicks>0 && crossing.transit.flashBuoy==marker,"either aligned direction awards the boost");
         }
