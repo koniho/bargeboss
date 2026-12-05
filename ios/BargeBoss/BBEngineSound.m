@@ -88,7 +88,8 @@
     BBGame *active=[game activeGame];
     if(active!=_radioGame){[self silence];_radioGame=active;_radioSequence=0;}
     if(_interrupted){_radioSequence=[BBSoundEffects sequenceWithBBGame:game];return;}
-    BOOL effectsAudible=([BBEngineAudio audibleWithBBGame:game] || [BBSoundEffects titleRadioActiveWithBBGame:game]) && !_failed;
+    BOOL enginesAudible=[BBEngineAudio audibleWithBBGame:game];
+    BOOL effectsAudible=(enginesAudible || [BBSoundEffects titleEffectsActiveWithBBGame:game]) && !_failed;
     float musicGain=[BBMusicAudio gainWithBBGame:game];
     if(!effectsAudible && (musicGain<=0 || !_music)){_radioSequence=[BBSoundEffects sequenceWithBBGame:game];[self stop];return;}
     NSError *error=nil;
@@ -106,7 +107,8 @@
 #endif
     }}else [_music pause];
     if(!effectsAudible){_radioSequence=[BBSoundEffects sequenceWithBBGame:game];[self silence];return;}
-    if(!_playing){
+    if(_playing && !enginesAudible){for(AVAudioPlayerNode *player in _players)[player stop];[_engine pause];_playing=NO;}
+    if(enginesAudible && !_playing){
         if(![_engine startAndReturnError:&error]){NSLog(@"Engine audio start failed: %@",error);_failed=YES;return;}
         for(int i=0;i<BBEngineAudio_LAYERS;i++){
             _players[i].volume=[BBEngineAudio gainWithBBGame:game withInt:i];
@@ -122,7 +124,7 @@
         _radioSequence=sequence;
         if(_radio.count==BBSoundEffects_COUNT && [BBSoundEffects audibleWithBBGame:game]){
             jint cue=[BBSoundEffects cueWithBBGame:game];
-            for(jint i=0;i<_radio.count;i++)if([BBSoundEffects interruptsWithInt:cue withInt:i])[_radio[i] stop];
+            for(jint i=0;i<_radio.count;i++)if([BBSoundEffects interruptsWithBBGame:game withInt:cue withInt:i])[_radio[i] stop];
             AVAudioPlayer *clip=_radio[cue];clip.currentTime=0;[clip play];
         }
     }

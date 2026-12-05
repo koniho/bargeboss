@@ -647,7 +647,11 @@ public final class Game {
         if(mapInRiver) move(layout.camera.worldX(x,y),layout.camera.worldY(x,y)); else move(x,y);
     }
     public void pointerUp(int id,float x,float y) {
-        if(menuFeedback.release(id,x,y))return;
+        boolean pendingMenu=menuFeedback.busy();
+        if(menuFeedback.release(id,x,y)){
+            if(!pendingMenu && mode==TITLE && (controlBox(Layout.SHORT_TUG).contains(x,y) || controlBox(Layout.LONG_TUG).contains(x,y)))sounds.emit(SoundEffects.TUG_SELECT);
+            return;
+        }
         if(developerPanel.up(this,id,x,y))return;
         if(practice!=null) { practice.pointerUp(id,x,y); finishPractice(); return; }
         if(abilities.up(this,id,x,y))return;

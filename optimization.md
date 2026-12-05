@@ -8744,3 +8744,21 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   This build also includes the latest merged main assets and prior beacon and
   brightness changes. Perceptual listening and iOS device validation are pending;
   no performance improvement is claimed for a gain-only change.
+- Merged latest origin/main, preserving brightness/beacon fixes and quieter
+  ambience; resolved only additive optimization-log entries by retaining both.
+- Larger bottom row now groups short tug, long tug and captain selection; removed
+  title rank display and lifted the convoy clear of the cards. Shared hit boxes
+  tested at 960/1300 widths and actual 960 renderer reviewed.
+- New original 0.23 s two-note selection chime fires on accepted card release;
+  existing boost-diesel-rev-v1 plays once when the outgoing tug begins clearance.
+  Shared title effect policy permits chime/radio/rev overlap without starting
+  idle engine loops. Android/iOS/desktop adapters consume that same policy.
+- Final shared/asset/Android checks passed; JVM/J2ObjC parity passed with
+  state=3830751e:2:1350 draw=f398694e. Updated intended drawing baseline.
+  iOS simulator build passed after combining main's duplicate didMoveToWindow
+  handlers, preserving both first-responder setup and brightness restoration.
+- Final APK installed successfully via staged/no-streaming transfer (152439072
+  bytes); Android cold launch succeeded. Device was dozing/keyguard-locked
+  (NotificationShade), so live selector/audio/frame-gap verification could not
+  proceed. Shared renders reviewed; no native stutter improvement claim made.
+  Relaunched without opt-in diagnostics and restored original display timeout.

@@ -47,7 +47,7 @@ final class EngineSound implements AudioManager.OnAudioFocusChangeListener {
         Game active=game.activeGame();
         if(radioGame!=active){silence();radioGame=active;radioSequence=0;}
         boolean enginesAudible=EngineAudio.audible(game);
-        boolean effectsAudible=enginesAudible || SoundEffects.titleRadioActive(game);
+        boolean effectsAudible=enginesAudible || SoundEffects.titleEffectsActive(game);
         float musicGain=MusicAudio.gain(game);
         if(!effectsAudible && (musicGain<=0 || !musicReady)){radioSequence=SoundEffects.sequence(game);stop();return;}
         if(!requested){requested=true;focused=(Build.VERSION.SDK_INT>=26?manager.requestAudioFocus(request):manager.requestAudioFocus(this,AudioManager.STREAM_MUSIC,AudioManager.AUDIOFOCUS_GAIN))==AudioManager.AUDIOFOCUS_REQUEST_GRANTED;}
@@ -71,7 +71,7 @@ final class EngineSound implements AudioManager.OnAudioFocusChangeListener {
         int sequence=SoundEffects.sequence(game);
         if(sequence!=radioSequence){radioSequence=sequence;if(SoundEffects.audible(game)){
             int cue=SoundEffects.cue(game);
-            for(int i=0;i<effects.length;i++)if(SoundEffects.interrupts(cue,i) && effects[i]!=0){pool.stop(effects[i]);effects[i]=0;}
+            for(int i=0;i<effects.length;i++)if(SoundEffects.interrupts(game,cue,i) && effects[i]!=0){pool.stop(effects[i]);effects[i]=0;}
             int radioStream=effects[cue]=pool.play(sounds[EngineAudio.LAYERS+cue],effectGain,effectGain,2,0,1);
             if(trace)android.util.Log.i("BargeBossAudio","cue="+SoundEffects.cue(game)+" stream="+radioStream+" tick="+active.ticks+" asset="+SoundEffects.asset(SoundEffects.cue(game)));
         }}

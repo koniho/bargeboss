@@ -165,7 +165,7 @@
 }
 - (void)didMoveToWindow {
     [super didMoveToWindow];
-    if(!self.window)[self releasePlayBrightness];
+    if(self.window)[self becomeFirstResponder];else [self releasePlayBrightness];
 }
 - (void)dealloc { [self releasePlayBrightness]; }
 - (void)frame:(CADisplayLink *)link {
@@ -201,7 +201,6 @@
 - (NSArray<UIKeyCommand *> *)keyCommands {
     return @[[UIKeyCommand keyCommandWithInput:UIKeyInputEscape modifierFlags:0 action:@selector(navigateBack)]];
 }
-- (void)didMoveToWindow {[super didMoveToWindow];if(self.window)[self becomeFirstResponder];}
 - (void)requestRedraw { [self.frames markDirty]; [self setNeedsDisplay]; }
 - (void)saveProgress:(BOOL)flush {
     if(self.profiling || self.liveScene) return;

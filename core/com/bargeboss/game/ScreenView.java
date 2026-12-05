@@ -48,7 +48,7 @@ public final class ScreenView {
         TitleView.background(g,p);TitleView.voyage(g,p);titleSettings(g,p);
         p.sprite(SpriteAtlas.TITLE_LOGO,0,230,116,400,200,0,1);
         float x=g.layout.width-356,y=130+g.layout.offsetY;
-        PilotGlass.panel(p,x,y,328,346,0xe8101c30);
+        PilotGlass.panel(p,x,y,328,262,0xe8101c30);
         text(p,"YOUR VOYAGE",x+24,y+21,10,GOLD);
         String harbor=g.trainingSelected?"TRAINING HARBOR":Challenges.locationTitle(g.challengeId);
         heading(p,harbor,x+24,y+49,24,284,PAPER);
@@ -61,23 +61,19 @@ public final class ScreenView {
             Layout.Box box=g.controlBox(choice==0?Layout.SHORT_TUG:Layout.LONG_TUG);
             PilotGlass.button(p,box.x,box.y,box.w,box.h,g.settings.tugChoice()==choice);
             int ink=g.settings.tugChoice()==choice?0xff101c30:PAPER;
-            heading(p,choice==0?"SHORT TUG":"LONG TUG",box.x+10,box.y+10,13,box.w-20,ink);
-            p.sprite(choice==0?SpriteAtlas.SHORT_TUG:SpriteAtlas.TUG,0,box.centerX(),box.y+65,choice==0?69:100,choice==0?69:100,0,1);
+            heading(p,choice==0?"SHORT TUG":"LONG TUG",box.x+18,box.y+13,18,box.w-36,ink);
+            p.sprite(choice==0?SpriteAtlas.SHORT_TUG:SpriteAtlas.TUG,0,box.centerX(),box.y+80,choice==0?92:128,choice==0?92:128,0,1);
         }
         titleAction(p,g.controlBox(Layout.START),"SET SAIL","BEGIN JOBS AT THIS HARBOR",true);
-        PilotGlass.ribbon(p,28,g.layout.height-58,350,42);
-        captainBadge(p,54,g.layout.height-37,.38f,g.career.stripes());
-        text(p,g.career.rankTitle(),80,g.layout.height-49,14,PAPER);
-        text(p,g.career.totalStars()+" STARS / CAPTAIN'S PROGRESS",80,g.layout.height-29,9,MUTED);
         titleCaptain(g,p);
     }
     /** Title shortcut to change the player captain; the bust pops out above its plate. */
     private static void titleCaptain(Game g,Painter p){
         Layout.Box b=g.controlBox(Layout.CAPTAIN);boolean chosen=g.settings.captainChosen();
         PilotGlass.button(p,b.x,b.y,b.w,b.h,false);
-        p.sprite(PlayerPortrait.atlas(g.settings.captain()),0,b.x+30,b.y+b.h-26,54,54,0,chosen?1:.55f);
-        heading(p,chosen?PlayerPortrait.name(g.settings.captain()):"YOUR CAPTAIN",b.x+62,b.y+9,13,b.w-90,PAPER);
-        text(p,chosen?"CHANGE CAPTAIN":"PICK ON FIRST SAIL",b.x+62,b.y+27,8,MUTED);
+        p.sprite(PlayerPortrait.atlas(g.settings.captain()),0,b.x+52,b.y+b.h-46,98,98,0,chosen?1:.55f);
+        heading(p,chosen?PlayerPortrait.name(g.settings.captain()):"YOUR CAPTAIN",b.x+110,b.y+22,20,b.w-146,PAPER);
+        text(p,chosen?"CHANGE CAPTAIN":"PICK ON FIRST SAIL",b.x+110,b.y+55,11,MUTED);
         PilotGlass.chevron(p,b.x+b.w-16,b.centerY(),1,GOLD);
     }
     private static String[][] stories;

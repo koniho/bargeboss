@@ -42,7 +42,7 @@ final class TitleHandoff {
     }
     private void stepSequence(Game g){
         phaseTicks++;
-        if(phase==RETRACT && phaseTicks>=RETRACT_TICKS){phase=CLEAR;phaseTicks=0;}
+        if(phase==RETRACT && phaseTicks>=RETRACT_TICKS){phase=CLEAR;phaseTicks=0;g.sounds.emit(SoundEffects.BOOST_REV);}
         Body leaving=boats[1-selected];
         if(phase==CLEAR && along(leaving)>AHEAD-12 && lateral(leaving)>SIDE-12){phase=ENTER;phaseTicks=0;}
         for(int i=0;i<2;i++){

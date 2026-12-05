@@ -2,7 +2,7 @@ package com.bargeboss.game;
 
 /** Bounded fixed-step one-shot bus. Radio has priority over contact chatter. */
 public final class SoundEffects {
-    public static final int COUNT=23,OTHER_HIT_A=20,OTHER_HIT_B=21,OTHER_HIT_C=22,METAL_SHORT=16,METAL_HEAVY=17,METAL_CLANG=18,BOOST_REV=19,LASSO_WHOOSH=13,LASSO_HIT=14,SWIMMER_YELL=15,VOICES=5,FIREWORK_LAUNCH=9,FIREWORK_BURST=10,BUMP=2,THUD=3,CRUNCH=4,TUG_THUD=5,SPLASH_SMALL=6,SPLASH_LARGE=7,COMPLETE=8;
+    public static final int COUNT=24,TUG_SELECT=23,OTHER_HIT_A=20,OTHER_HIT_B=21,OTHER_HIT_C=22,METAL_SHORT=16,METAL_HEAVY=17,METAL_CLANG=18,BOOST_REV=19,LASSO_WHOOSH=13,LASSO_HIT=14,SWIMMER_YELL=15,VOICES=5,FIREWORK_LAUNCH=9,FIREWORK_BURST=10,BUMP=2,THUD=3,CRUNCH=4,TUG_THUD=5,SPLASH_SMALL=6,SPLASH_LARGE=7,COMPLETE=8;
     private int sequence,cue,age=1000,cooldown,pendingComplete,impactAge=1000,fireworkBursts;
     private int metalVariants,otherVariants;
     static boolean contactCue(int value){return value>=BUMP && value<=TUG_THUD || value>=METAL_SHORT && value<=METAL_CLANG || value>=OTHER_HIT_A && value<=OTHER_HIT_C;}
@@ -65,8 +65,15 @@ public final class SoundEffects {
     public static int cue(Game root){return root.activeGame().sounds.cue;}
     /** Drop stale contact events instead of replaying a late bump after host recovery. */
     public static boolean titleRadioActive(Game root){Game g=root.activeGame();return g.mode==Game.TITLE && g.titleHandoff.transmitting() && g.sounds.cue<2 && g.sounds.age<54 && gain(root)>0;}
-    public static boolean audible(Game root){Game g=root.activeGame();return (g.mode==Game.PLAY || titleRadioActive(root)) && gain(root)>0 && g.sounds.age<(contactCue(g.sounds.cue) || g.sounds.cue==BOOST_REV || fireworkCue(g.sounds.cue) || lassoCue(g.sounds.cue) || g.sounds.cue==SWIMMER_YELL?6:30);}
+    public static boolean titleEffectsActive(Game root){Game g=root.activeGame();return titleRadioActive(root) || g.mode==Game.TITLE && gain(root)>0 && (g.sounds.cue==BOOST_REV && g.sounds.age<120 || g.sounds.cue==TUG_SELECT && g.sounds.age<30);}
+    /** Title chime, radio and acceleration are separate overlapping voices. */
+    public static boolean interrupts(Game root,int incoming,int playing){
+        if(root.activeGame().mode==Game.TITLE && incoming!=playing && titleCue(incoming) && titleCue(playing))return false;
+        return interrupts(incoming,playing);
+    }
+    private static boolean titleCue(int cue){return cue<2 || cue==BOOST_REV || cue==TUG_SELECT;}
+    public static boolean audible(Game root){Game g=root.activeGame();return (g.mode==Game.PLAY || titleEffectsActive(root)) && gain(root)>0 && g.sounds.age<(contactCue(g.sounds.cue) || g.sounds.cue==BOOST_REV || fireworkCue(g.sounds.cue) || lassoCue(g.sounds.cue) || g.sounds.cue==SWIMMER_YELL?6:30);}
     public static String asset(int cue){
-        return new String[]{"audio/radio-receive-recorded-v1.wav","audio/radio-reply-recorded-v1.wav","audio/collision-thunk-light-v1.wav","audio/collision-thunk-medium-v1.wav","audio/collision-thunk-heavy-v1.wav","audio/collision-thunk-medium-v1.wav","audio/water-splash-small-v1.wav","audio/water-splash-large-v1.wav","audio/step-clear-kenney-v1.wav","audio/firework-launch-recorded-v2.wav","audio/firework-burst-a-v1.wav","audio/firework-burst-b-v1.wav","audio/firework-burst-c-v1.wav","audio/lasso-whoosh-v1.wav","audio/lasso-hit-v1.wav","audio/swimmer-yell-v1.wav","audio/container-impact-short-v1.wav","audio/container-shunt-heavy-v1.wav","audio/container-steel-clang-v1.wav","audio/boost-diesel-rev-v1.wav","audio/collision-hit-low-a-v1.wav","audio/collision-hit-low-b-v1.wav","audio/collision-hit-low-c-v1.wav"}[cue];
+        return new String[]{"audio/radio-receive-recorded-v1.wav","audio/radio-reply-recorded-v1.wav","audio/collision-thunk-light-v1.wav","audio/collision-thunk-medium-v1.wav","audio/collision-thunk-heavy-v1.wav","audio/collision-thunk-medium-v1.wav","audio/water-splash-small-v1.wav","audio/water-splash-large-v1.wav","audio/step-clear-kenney-v1.wav","audio/firework-launch-recorded-v2.wav","audio/firework-burst-a-v1.wav","audio/firework-burst-b-v1.wav","audio/firework-burst-c-v1.wav","audio/lasso-whoosh-v1.wav","audio/lasso-hit-v1.wav","audio/swimmer-yell-v1.wav","audio/container-impact-short-v1.wav","audio/container-shunt-heavy-v1.wav","audio/container-steel-clang-v1.wav","audio/boost-diesel-rev-v1.wav","audio/collision-hit-low-a-v1.wav","audio/collision-hit-low-b-v1.wav","audio/collision-hit-low-c-v1.wav","audio/tug-select-chime-v1.wav"}[cue];
     }
 }

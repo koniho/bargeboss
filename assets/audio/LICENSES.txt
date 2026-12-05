@@ -113,3 +113,7 @@ Swimmer yell v1 (2026-11-26)
 swimmer-yell-v1.wav: original deterministic synthesis for this project (jittered
 glottal pulses through formant resonators, chirped gurgle blips); no sampled
 recordings. Reproducible: tools/generate_yell_audio.py.
+
+Tug selection chime v1 (2026-12-05)
+tug-select-chime-v1.wav: original deterministic two-note synthesis for this
+project; no sampled recordings. Reproducible: tools/generate-tug-selection-chime.py.

@@ -24,6 +24,20 @@ final class TitleHandoffTest {
         for(int n=0;n<300;n++){warm.titleHandoff.radio(warm,cache);tick(warm);}
         warm.settings.setTugChoice(1);warm.titleHandoff.select(1);
         for(int n=0;n<300;n++){tick(warm);warm.titleHandoff.radio(warm,cache);}
+        Game selection=new Game();selection.configureCanvas(960,600);
+        Layout.Box card=selection.controlBox(Layout.SHORT_TUG);
+        selection.pointerDown(99,card.centerX(),card.centerY());selection.pointerUp(99,card.centerX(),card.centerY());
+        check(SoundEffects.cue(selection)==SoundEffects.TUG_SELECT && SoundEffects.audible(selection),"selection emits immediate chime before menu acknowledgement");
+        ReplayInput.finishMenu(selection);
+        for(int i=0;i<30 && selection.titleHandoff.phase!=TitleHandoff.CLEAR;i++)tick(selection);
+        check(SoundEffects.cue(selection)==SoundEffects.BOOST_REV && SoundEffects.audible(selection) && !EngineAudio.audible(selection),"clearing tug emits existing rev without idle engine loops");
+        check(!SoundEffects.interrupts(selection,SoundEffects.BOOST_REV,0) && !SoundEffects.interrupts(selection,0,SoundEffects.TUG_SELECT),"title chime, radio and rev may overlap");
+        int revSequence=SoundEffects.sequence(selection);for(int i=0;i<3;i++)tick(selection);
+        check(SoundEffects.sequence(selection)==revSequence,"acceleration rev emitted once per departure");
+        for(int width:new int[]{960,1300}){
+            selection.configureCanvas(width,600);Layout.Box shortBox=selection.controlBox(Layout.SHORT_TUG),longBox=selection.controlBox(Layout.LONG_TUG),captain=selection.controlBox(Layout.CAPTAIN);
+            check(shortBox.y==longBox.y && longBox.y==captain.y && shortBox.x>=0 && shortBox.x+shortBox.w<longBox.x && longBox.x+longBox.w<captain.x && captain.x+captain.w<=width,"large bottom selectors remain separate and on screen");
+        }
         Game g=new Game();g.configureCanvas(960,600);
         for(int i=0;i<8;i++){int choice=i%2;tap(g,choice,i+1);check(g.settings.tugChoice()==choice && !g.pointer,"repeated alternating selection releases pointer");}
         tap(g,0,20);check(g.titleHandoff.leader==1,"old leader identity retained until replacement line connects");
