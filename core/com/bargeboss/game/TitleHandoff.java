@@ -2,7 +2,9 @@ package com.bargeboss.game;
 
 /** Two persistent title actors in the convoy's moving frame. Never reset an actor on selection. */
 final class TitleHandoff {
-    static final float SIDE=46,BACK=115;
+    static final float SIDE=78,BACK=115,AHEAD=76;
+    static final int IDLE=0,RETRACT=1,CLEAR=2,ENTER=3,THROW=4;
+    int phase,phaseTicks,lineOwner=1;
     final Body[] boats={VehicleCatalog.titleTug(0),VehicleCatalog.titleTug(1)};
     int selected=1,leader=1,transfers;
     private int outgoing=-1,replyTicks,captionTicks;
@@ -10,30 +12,46 @@ final class TitleHandoff {
     private String caption="",heading="";
     TitleHandoff(){reset(1);}
     void reset(int choice){
-        selected=leader=choice;outgoing=-1;replyTicks=captionTicks=0;speaker=null;
+        selected=leader=lineOwner=choice;phase=IDLE;phaseTicks=0;outgoing=-1;replyTicks=captionTicks=0;speaker=null;
         for(int i=0;i<2;i++){Body b=boats[i];float along=i==choice?0:-BACK,side=i==choice?0:side(i);
             b.x=300+RiverCamera.Q*(along-side);b.y=300+RiverCamera.Q*(along+side);
             b.vx=b.vy=TitleView.SPEED*RiverCamera.Q;b.angle=TitleView.HEADING;b.spin=0;
             b.floatingInitialized=true;}
     }
-    static float side(int i){return i==0?-SIDE:SIDE;}
+    static float side(int i){return SIDE;}
     static float along(Body b){return ((b.x-300)+(b.y-300))*RiverCamera.Q;}
     static float lateral(Body b){return (b.y-b.x)*RiverCamera.Q;}
-    void select(int choice){if(choice==selected)return;selected=choice;outgoing=-1;replyTicks=0;captionTicks=0;speaker=null;}
+    void select(int choice){
+        if(choice==selected)return;
+        selected=choice;outgoing=-1;replyTicks=captionTicks=0;speaker=null;
+        // A live/partly thrown line reels home before either vessel changes roles.
+        if(phase==IDLE){lineOwner=leader;phase=RETRACT;phaseTicks=0;}
+        else if(phase==THROW){phase=RETRACT;phaseTicks=0;}
+        else if(phase!=RETRACT){phase=CLEAR;phaseTicks=0;}
+    }
     // Two unchanged physics substeps play the title sequence at twice normal speed.
     void step(Game g){stepSequence(g);stepSequence(g);}
     private void stepSequence(Game g){
         select(g.settings.tugChoice());
         if(captionTicks>0)captionTicks--;
         if(replyTicks>0 && --replyTicks==0 && outgoing>=0){call(g,outgoing,"title.tug.released");outgoing=-1;}
+        phaseTicks++;
+        if(phase==RETRACT && phaseTicks>=Game.ROPE_RETURN_TICKS){phase=CLEAR;phaseTicks=0;}
+        Body leaving=boats[1-selected];
+        if(phase==CLEAR && along(leaving)>AHEAD-12 && lateral(leaving)>SIDE-12){phase=ENTER;phaseTicks=0;}
         for(int i=0;i<2;i++){
-            Body b=boats[i];float targetAlong=i==leader || i==selected?0:-BACK;
-            float targetSide=i==leader?0:side(i);
+            Body b=boats[i];float targetAlong,targetSide;
+            if(phase==IDLE){targetAlong=i==leader?0:-BACK;targetSide=i==leader?0:SIDE;}
+            else if(phase==RETRACT){targetAlong=along(b);targetSide=lateral(b);}
+            else if(i!=selected){targetAlong=AHEAD;targetSide=along(b)>AHEAD*.55f?SIDE:0;}
+            else if(phase==CLEAR){targetAlong=Math.min(0,along(b));targetSide=lateral(b);}
+            else {targetAlong=0;targetSide=0;}
+
             float forward=TitleView.SPEED+Physics.clamp((targetAlong-along(b))*.75f,-14,55);
             float sideways=Physics.clamp((targetSide-lateral(b))*.75f,-14,14);
             float vx=RiverCamera.Q*(forward-sideways),vy=RiverCamera.Q*(forward+sideways);
             float dx=vx-b.vx,dy=vy-b.vy,force=Physics.length(dx,dy);
-            float limit=Physics.navigationAcceleration(i==leader?15:0)*Physics.DT;
+            float limit=Physics.navigationAcceleration(phase==IDLE && i==leader?15:0)*Physics.DT;
             if(force>limit){dx*=limit/force;dy*=limit/force;}
             b.vx+=dx;b.vy+=dy;
             float error=Physics.angle((float)StrictMath.atan2(vy,vx)-b.angle);
@@ -44,10 +62,38 @@ final class TitleHandoff {
             b.heave=(float)StrictMath.sin(g.visualTicks*.048+i*.3)*1.6f;
             b.wakeKickTicks=(int)(18*Math.max(0,StrictMath.sin(g.visualTicks*.048+Math.PI/2)));
         }
-        if(selected!=leader){Body b=boats[selected];
-            if(Math.abs(along(b))<6 && Math.abs(lateral(b)-side(selected))<6 && Math.abs(b.speed()-TitleView.SPEED)<8){
-                outgoing=leader;leader=selected;transfers++;replyTicks=195;call(g,leader,"title.tug.takeover");
-            }
+        Body incoming=boats[selected];
+        if(phase==ENTER && Math.abs(along(incoming))<6 && Math.abs(lateral(incoming))<6
+                && Math.abs(incoming.speed()-TitleView.SPEED)<8){phase=THROW;phaseTicks=0;lineOwner=selected;}
+        if(phase==THROW && phaseTicks>=Game.ROPE_FLIGHT_TICKS){
+            outgoing=1-selected;leader=selected;transfers++;phase=IDLE;phaseTicks=0;
+            replyTicks=195;call(g,leader,"title.tug.takeover");
+        }
+    }
+    void line(Painter p,Body barge){
+        if(phase==CLEAR || phase==ENTER)return;
+        Body owner=boats[phase==IDLE?leader:lineOwner];
+        float sx=RopeAttachment.x(owner,-1),sy=RopeAttachment.y(owner,-1),h=RopeAttachment.height(owner)+owner.heave;
+        float ex=RopeAttachment.x(barge,1),ey=RopeAttachment.y(barge,1),eh=RopeAttachment.height(barge)+barge.heave;
+        if(phase==IDLE){
+            float ax=sx+RiverCamera.riseX(h),ay=sy+RiverCamera.riseY(h),bx=ex+RiverCamera.riseX(eh),by=ey+RiverCamera.riseY(eh);
+            p.ropeSegment(ax,ay,bx,by,1.35f,0,Physics.length(bx-ax,by-ay),RopeMaterial.COLOR);return;
+        }
+        boolean returning=phase==RETRACT;
+        float t=Physics.clamp(phaseTicks/(float)(returning?Game.ROPE_RETURN_TICKS:Game.ROPE_FLIGHT_TICKS),0,1);
+        float[] point=new float[3];float px=0,py=0,strand=0;
+        for(int i=0;i<=32;i++){
+            RopeFlight.sample(returning,t,i/32f,sx,sy,h,sx,sy,h,ex,ey,eh,point);
+            float x=point[0]+RiverCamera.riseX(point[2]),y=point[1]+RiverCamera.riseY(point[2]);
+            if(i>0){float next=strand+Physics.length(x-px,y-py);p.ropeSegment(px,py,x,y,1.35f,strand,next,RopeMaterial.COLOR);strand=next;}
+            px=x;py=y;
+        }
+        float open=returning?(1-t)*(1-t):Physics.clamp(RopeFlight.tip(t),0,1.15f);
+        MooringView.lasso(p,px,py,3+6*open,2+4*open,phaseTicks*.55f,RopeMaterial.COLOR);
+        float crack=returning?0:Physics.clamp(1-Math.abs(t-.86f)/.14f,0,1);
+        if(crack>0)for(int k=0;k<6;k++){
+            float a=k*1.0472f+.4f,dx=(float)StrictMath.cos(a),dy=(float)StrictMath.sin(a)*.7f;
+            p.line(px+dx*3,py+dy*3,px+dx*(3+8*crack),py+dy*(3+8*crack),.8f,SoftCue.alpha(0xfffff6d8,crack));
         }
     }
     private void call(Game g,int who,String event){

@@ -96,7 +96,9 @@ JSON must not be able to change gameplay or execute code.
 TitleHandoff. They display the authored body text under the actual SHORT TUG or
 LONG TUG source label and emit the existing crew radio chirp/arcs. The catalog's
 host speaker placeholder does not select a harbor-master portrait for these hooks.
-The incoming call fires only on taking the tow alongside; the outgoing reply
+The incoming call fires only after the replacement occupies the towing position
+and its whipped line connects. The old tug first retracts its line, accelerates
+ahead and clears to starboard, then waits there until takeover. The outgoing reply
 follows after 195 sequence substeps (about 1.63 seconds). The title sequence runs
 two physics substeps per fixed tick for 2x playback; captions last 1.5 seconds.
 Reselecting cancels a pending obsolete reply.

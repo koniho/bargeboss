@@ -8637,3 +8637,27 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   984 ms. The phone was subsequently in use in another app, so final 2x native
   interaction/pixel verification stopped. No claim of that verification passing.
   Original display timeout restored after the device session.
+
+## 2026-12-04 — staged title towing relief and animated lines
+
+- Replaced alongside instant transfer with retract, clear, enter and throw phases.
+  The current tug reels its line in, accelerates ahead, then steers to starboard.
+  It holds ahead/right while the replacement occupies the original towing position
+  and throws its line. Only a completed throw transfers leadership and permits
+  the old tug to fall back. Both actors retain position/velocity on reversal.
+- Kept 2x sequence substeps and gameplay acceleration/drag. Both tugs use the same
+  starboard passing lane. Reserved the forward maneuver in the title camera so
+  the outgoing tug remains visible instead of passing behind the menu.
+- Extracted a pure parameterized RopeFlight sampler shared with gameplay. Title
+  lines use registered stern/bow cleats, the same S-wave/recoil, textured rope
+  segments, a spinning loop and brief crack rays; barge-to-barge lines stay intact.
+  Bounded 32-segment animation, no textures/caches or gameplay rope-state mutation.
+- Added stage-order, forward/starboard hold, final towing-position and reversal
+  tests for every stage. Fixed-step/radio/input/pure-rendering checks retained.
+  Reviewed actual renderer at clearance and completed attachment at 960x600.
+- Full Android check/build passed. JVM/J2ObjC parity passed with unchanged
+  state=3830751e:2:1350 and intentional title draw=8d41fed8. Updated the visual
+  baseline after reviewing retraction, whip, clearance, approach and attachment.
+- Device install/launch for this increment is pending the user's availability
+  reply: the preceding phone check found another app in use. No new awake scope
+  opened and no native pixel/frame-time validation claimed for this revision.

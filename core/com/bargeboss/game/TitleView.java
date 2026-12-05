@@ -57,8 +57,8 @@ public final class TitleView {
     static RiverCamera camera(Game g){
         float menuLeft=g.layout.width-352,available=menuLeft-64;
         // Three loaded barges and the leading tug occupy one horizontal open-water lane.
-        float scale=Math.min(2.35f,available/(360+(TugArt.PLAYER_LENGTH-55)));
-        float tugX=menuLeft-32-(34+(TugArt.PLAYER_LENGTH-55)*.5f)*scale,waterY=g.layout.height-148;
+        float scale=Math.min(2.35f,available/(360+TitleHandoff.AHEAD+(TugArt.PLAYER_LENGTH-55)));
+        float tugX=menuLeft-32-(34+TitleHandoff.AHEAD+(TugArt.PLAYER_LENGTH-55)*.5f)*scale,waterY=g.layout.height-148;
         RiverCamera origin=new RiverCamera(0,0,scale);
         return new RiverCamera(tugX-origin.screenX(300,300),waterY-origin.screenY(300,300),scale);
     }
@@ -76,8 +76,10 @@ public final class TitleView {
         shore(g,canvas);
         // Tow lines meet the stern of each leader and bow of its follower, rather
         // than leaving the old push knees and pressure arrows between the boats.
-        Body leader=tug;
-        for(Body barge:barges){
+        g.titleHandoff.line(p,barges[0]);
+        Body leader=barges[0];
+        for(int index=1;index<barges.length;index++){
+            Body barge=barges[index];
             float ax=RopeAttachment.x(leader,-1),ay=RopeAttachment.y(leader,-1);
             float bx=RopeAttachment.x(barge,1),by=RopeAttachment.y(barge,1);
             float leaderRise=RopeAttachment.height(leader)+leader.heave,bargeRise=RopeAttachment.height(barge)+barge.heave;
@@ -93,6 +95,7 @@ public final class TitleView {
         }
         VesselView.draw(g,p,tug,true,false);TitleWaterView.foreground(water,tug,tick);RopeAttachment.fitting(g,p,tug,-1);
         if(TitleHandoff.lateral(other)>=0){VesselView.draw(g,p,other,true,false);TitleWaterView.foreground(water,other,tick);}
+        RopeAttachment.fitting(g,p,other,-1);
         g.titleSmoke.draw(canvas,c,g.layout.width,g.layout.height);
         g.titleHandoff.radio(g,canvas);
     }

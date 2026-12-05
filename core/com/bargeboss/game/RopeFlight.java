@@ -26,11 +26,16 @@ public final class RopeFlight {
     public static void sample(Game g,float fraction,float[] out) {
         boolean returning=g.ropePhase==2;
         float t=Physics.clamp(g.ropeTicks/(float)(returning?Game.ROPE_RETURN_TICKS:Game.ROPE_FLIGHT_TICKS),0,1);
-        float distance=returning?1-(1-(1-t)*(1-t)):tip(t),u=distance*fraction;
         float currentX=g.ropeOriginX(),currentY=g.ropeOriginY(),currentHeight=RopeAttachment.height(g.ropeBody)+WaterSurface.lift(g,g.ropeBody);
         float sx=returning?currentX:g.ropeStartX,sy=returning?currentY:g.ropeStartY,h=returning?currentHeight:g.ropeStartHeight;
         float endRise=g.ropeToTug?0:g.ballHull(g.ropeBody)?PracticeMooring.TOP:!g.montroseStage()?GroundArt.LAND_RISE:0;
         float ex=g.ropeEndX-RiverCamera.riseX(endRise),ey=g.ropeEndY-RiverCamera.riseY(endRise);
+        sample(returning,t,fraction,sx,sy,h,currentX,currentY,currentHeight,ex,ey,endRise,out);
+    }
+    /** Shared whip/recoil geometry for gameplay and the title convoy's registered cleats. */
+    static void sample(boolean returning,float t,float fraction,float sx,float sy,float h,
+            float currentX,float currentY,float currentHeight,float ex,float ey,float endRise,float[] out){
+        float distance=returning?1-(1-(1-t)*(1-t)):tip(t),u=distance*fraction;
         float dx=ex-sx,dy=ey-sy,reach=Math.max(1,Physics.length(dx,dy)),nx=-dy/reach,ny=dx/reach;
         // Travelling S-wave: zero at the hand and the tip, strongest mid-line, gone when the loop lands.
         float envelope=(float)StrictMath.sin(Math.PI*Physics.clamp(fraction,0,1));
