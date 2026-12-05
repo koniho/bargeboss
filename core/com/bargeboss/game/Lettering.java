@@ -35,10 +35,12 @@ public final class Lettering {
         if(layer==null){layer=new TextLayer(key,nextKey++);CACHE.put(key,layer);}return layer;
     }
     /** Prepare the exact cached body-text layer before an upcoming animation needs it. */
-    public static void prepare(Painter p,String text,float size,int color){
+    public static void prepareHeading(Painter p,String text,float size,int color){prepare(p,text,size,color,true);}
+    public static void prepare(Painter p,String text,float size,int color){prepare(p,text,size,color,false);}
+    private static void prepare(Painter p,String text,float size,int color,boolean heading){
         if(!p.preparesLayers() || text.isEmpty() || size<=0)return;
         int unit=Math.max(1,(int)StrictMath.ceil(size/5));
-        p.prepareLayer(layer(text,color,unit,false),size/(unit*7));
+        p.prepareLayer(layer(text,color,unit,heading),size/(unit*7));
     }
     public static void draw(Painter p,String text,float x,float y,float size,int color){draw(p,text,x,y,size,color,false);}
     /** Dynamic counters reuse fixed words and ten digits, not a sentence atlas per value. */

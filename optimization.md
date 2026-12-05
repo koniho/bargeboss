@@ -8699,3 +8699,14 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   hitch fix remains pending; code findings are not measured frame-time proof.
 - Awake timeout restoration is also pending the offline phone's reconnection.
   Original 300000 ms remains recorded in out/phone-screen-timeout-before.txt.
+
+## 2026-12-05 — 1.5-second relief and consistent radio type
+
+- Default handoff now measures exactly 90 visual ticks / 1.5 seconds, using seven
+  motion substeps and readable 9-frame retraction / 11-frame throw beats. Opening
+  radio, source-specific calls, continuous reversal and forward retreat retained.
+- Player and title call text now uses size 19, matching incoming headings; long
+  text wraps at the fixed size instead of shrinking. Removed player TX/SENT badges
+  and transmitting/sent subtitles. Player plate expands vertically for long text.
+  Wrapped layout cache is bounded to 64 entries; title prewarm uses exact wrapped
+  heading layers. Focused handoff/preparation tests passed at the 90-tick target.

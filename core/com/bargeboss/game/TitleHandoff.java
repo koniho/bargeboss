@@ -5,7 +5,7 @@ final class TitleHandoff {
     static final float SIDE=78,BACK=115,AHEAD=76;
     static final int IDLE=0,RETRACT=1,CLEAR=2,ENTER=3,THROW=4;
     private static final String[] RADIO_EVENTS={"title.tug.request","title.tug.takeover","title.tug.released"};
-    static final int MOTION_STEPS=4,RETRACT_TICKS=36,THROW_TICKS=36;
+    static final int MOTION_STEPS=7,RETRACT_TICKS=63,THROW_TICKS=77;
     int phase,phaseTicks,lineOwner=1;
     final Body[] boats={VehicleCatalog.titleTug(0),VehicleCatalog.titleTug(1)};
     int selected=1,leader=1,transfers;
@@ -107,7 +107,6 @@ final class TitleHandoff {
         speaker=boats[who];heading=(who==0?"SHORT TUG":"LONG TUG")+" / RADIO";caption=entry.body;captionTicks=90;
         g.radio.receiveAmbientCrew(speaker);
     }
-    private static float captionSize(float width,String text){return Math.min(10,(width-24)/Math.max(1,Lettering.width(text,1)));}
     void prepareRadio(Game g,Painter p){
         if(!p.preparesLayers())return;
         Lettering.prepare(p,"SHORT TUG / RADIO",9,PilotGlass.AMBER);
@@ -115,15 +114,15 @@ final class TitleHandoff {
         float width=Math.min(440,g.layout.width-400);
         for(String event:RADIO_EVENTS){
             DialogueBook.Entry entry=DialogueBook.find(event,g);
-            if(entry!=null)Lettering.prepare(p,entry.body,captionSize(width,entry.body),PilotGlass.TEXT);
+            if(entry!=null)RadioText.prepare(p,entry.body,width-24);
         }
     }
     boolean transmitting(){return captionTicks>0 && speaker!=null;}
     void radio(Game g,Painter p){
         if(captionTicks<=0 || speaker==null)return;
         float width=Math.min(440,g.layout.width-400),x=28,y=g.layout.height-350;
-        PilotGlass.ribbon(p,x,y,width,56);
+        PilotGlass.ribbon(p,x,y,width,36+RadioText.lines(caption,width-24).length*RadioText.LEADING);
         Lettering.draw(p,heading,x+12,y+10,9,PilotGlass.AMBER);
-        Lettering.draw(p,caption,x+12,y+30,captionSize(width,caption),PilotGlass.TEXT);
+        RadioText.draw(p,caption,x+12,y+30,width-24);
     }
 }

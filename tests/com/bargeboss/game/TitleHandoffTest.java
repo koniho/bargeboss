@@ -6,7 +6,7 @@ final class TitleHandoffTest {
         float[] vx={g.titleHandoff.boats[0].vx,g.titleHandoff.boats[1].vx},vy={g.titleHandoff.boats[0].vy,g.titleHandoff.boats[1].vy};
         float[] x={g.titleHandoff.boats[0].x,g.titleHandoff.boats[1].x},y={g.titleHandoff.boats[0].y,g.titleHandoff.boats[1].y};
         g.advance(1.0/60);
-        for(int i=0;i<2;i++){Body b=g.titleHandoff.boats[i];check(Physics.length(b.vx-vx[i],b.vy-vy[i])<400*Physics.DT,"four gameplay acceleration substeps, including drag");check(Physics.length(b.x-x[i],b.y-y[i])<7,"no teleporting actor");}
+        for(int i=0;i<2;i++){Body b=g.titleHandoff.boats[i];check(Physics.length(b.vx-vx[i],b.vy-vy[i])<700*Physics.DT,"seven gameplay acceleration substeps, including drag");check(Physics.length(b.x-x[i],b.y-y[i])<12,"no teleporting actor");}
     }
     static void run(){
         Game warm=new Game();warm.configureCanvas(960,600);
@@ -18,7 +18,7 @@ final class TitleHandoffTest {
             if(method.getReturnType()==boolean.class)return false;
             return null;
         });
-        warm.titleHandoff.prepareRadio(warm,cache);check(prepared.size()==5,"bounded two headers and three captions prepared");
+        warm.titleHandoff.prepareRadio(warm,cache);check(prepared.size()>=5 && prepared.size()<=11,"bounded wrapped captions and two headers prepared");
         warm.settings.setTugChoice(0);warm.titleHandoff.select(0);tick(warm);
         check(warm.radio.transmitting(warm,warm.titleHandoff.boats[0]) && warm.titleHandoff.phase==TitleHandoff.RETRACT,"incoming tug calls before releasing tow");
         for(int n=0;n<300;n++){warm.titleHandoff.radio(warm,cache);tick(warm);}
@@ -63,7 +63,7 @@ final class TitleHandoffTest {
             tick(staged);elapsed++;
         }
         System.out.println("Title handoff completes in "+elapsed+" ticks");
-        check(elapsed<=180,"handoff completes within three seconds");
+        check(elapsed>=85 && elapsed<=90,"handoff targets 1.5 seconds");
         check((stages&30)==30 && staged.titleHandoff.transfers==1,"retract, clear, enter, throw before handoff");
         check(Math.abs(TitleHandoff.along(staged.titleHandoff.boats[0]))<8 && Math.abs(TitleHandoff.lateral(staged.titleHandoff.boats[0]))<8,"replacement occupies original towing position");
         Game a=new Game(),b=new Game();a.settings.setTugChoice(0);b.settings.setTugChoice(0);

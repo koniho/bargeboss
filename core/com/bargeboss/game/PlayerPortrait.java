@@ -137,7 +137,9 @@ public final class PlayerPortrait {
         float shake=state==MAD?(float)StrictMath.sin(self.madTicks*1.9)*Math.min(1,self.madTicks/18f)*2.2f
                 :state==WINCE?(float)StrictMath.sin(self.winceTicks*2.6)*Math.min(1,self.winceTicks/14f)*1.4f:0;
         // CRT open/close like the incoming panel: the plate grows from its vertical centre.
-        float h=Math.max(1,H*amount),cy=Y+H*.5f;
+        String message=self.text(g);
+        float messageWidth=W-SPLIT-28,fullHeight=Math.max(H,60+(message==null?0:RadioText.lines(message,messageWidth).length*RadioText.LEADING));
+        float h=Math.max(1,fullHeight*amount),cy=Y+fullHeight*.5f;
         PilotGlass.panel(p,X,cy-h*.5f,W,h,PilotGlass.FILL);
         if(state==MAD)p.rect(X,cy-h*.5f,W,h,(Math.round(90*Math.min(1,self.madTicks/(float)MAD_TICKS))<<24)|0x9a1f22);
         if(amount<1){float beam=cy-h*.5f+h*amount;p.line(X+9,beam,X+W-9,beam,3,SoftCue.alpha(0x55ffc52f,1-amount));}
@@ -153,15 +155,10 @@ public final class PlayerPortrait {
         ArcadeIcons.draw(p,ArcadeIcons.RADIO,tx+6,Y+22,.65f,state==MAD?0xffd8463c:PilotGlass.AMBER);
         String header=NAMES[captain]+" / YOUR TUG";
         Lettering.draw(p,header,tx+20,Y+18,Math.min(9,(tw-80)/Math.max(1,Lettering.width(header,1))),PilotGlass.AMBER);
-        String badge=self.talking(g)?"RADIO / TX":self.displayedKind!=MESSAGE_REACTION?"RADIO / SENT":state==MAD?"HULL HIT":"OOPS";
-        float bw=Lettering.width(badge,9)+16;p.rect(X+W-14-bw,Y+12,bw,22,0xff26334a);Lettering.draw(p,badge,X+W-6-bw,Y+18,9,PilotGlass.MUTED);
-        String text=self.text(g);
-        if(text!=null)Lettering.heading(p,text,tx,Y+46,Math.min(17,17*tw/Math.max(1,Lettering.headingWidth(text,17))),PilotGlass.TEXT);
-        String note=state==MAD?"HULL DAMAGED / EASY ON THE THROTTLE":state==WINCE?"SOMEONE ELSE'S PROPERTY / THAT GOES ON THE RECORD":self.talking(g)?"TRANSMITTING":"SENT";
-        Lettering.draw(p,note,tx,Y+80,Math.min(10,tw/Math.max(1,Lettering.width(note,1))),PilotGlass.MUTED);
+        if(message!=null)RadioText.draw(p,message,tx,Y+42,tw);
         if(self.talking(g))for(int i=0;i<7;i++){
             float bh=2+5*(.5f+.5f*(float)StrictMath.sin(g.visualTicks*.6f+i*1.8f));
-            p.rect(tx+i*7,Y+106-bh,4,bh,PilotGlass.AMBER);
+            p.rect(tx+i*7,Y+fullHeight-8-bh,4,bh,PilotGlass.AMBER);
         }
     }
     PlayerPortrait(){}
