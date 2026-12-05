@@ -20,7 +20,7 @@ public final class NavigationLightsTest {
                         float half=LandMarkerArt.FOOTPRINT_HALF;
                         check(!TrainingGroundView.intersectsWater(mx-half,my-half,half*2,half*2),"complete concrete foundation sits back on dry land");
                     } else if(stage==Challenges.MONTROSE){int dock=MontroseHarbor.DOCK_LINES.length-(red?1:2);float[] line=MontroseHarbor.DOCK_LINES[dock];
-                        check(Math.abs(mx-line[2])<.001f && Math.abs(my-line[3])<.001f,"Montrose fixed beacon is registered to breakwater endpoint");}
+                        check(Math.abs(Physics.length(mx-line[2],my-line[3])-11)<.001f && PolygonWater.contains(MontroseHarbor.DOCKS[dock],mx,my),"Montrose fixed beacon sits eleven units back on its supporting pier");}
                     else check(WaterEffectsPainter.contains(g,mx,my),"shift floating marks sit on navigable water beside their entrance");
                 }
             }

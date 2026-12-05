@@ -24,10 +24,17 @@ public final class MontroseBeaconTest {
             if(id<2){float[] d=MontroseHarbor.DOCK_LINES[MontroseHarbor.DOCK_LINES.length-2+id];
                 float yaw=MontroseBeaconArt.yaw(id);check(Math.abs((d[2]-d[0])*StrictMath.sin(yaw)-(d[3]-d[1])*StrictMath.cos(yaw))<.001f,"Foundation axes follow the supporting dock");}
             float x=MontroseBeaconArt.x(id),y=MontroseBeaconArt.y(id);float[] lamp=MontroseBeaconArt.lamp(id);
+            // Sample the whole base/apron, not just its center: no part may hang over water.
+            float radius=id==2?11.5f:7,co=(float)StrictMath.cos(MontroseBeaconArt.yaw(id)),si=(float)StrictMath.sin(MontroseBeaconArt.yaw(id));
+            for(int u=-2;u<=2;u++)for(int v=-2;v<=2;v++){
+                float a=u*radius/2,b=v*radius/2,px=x+a*co-b*si,py=y+a*si+b*co;
+                if(id==2)check(PolygonWater.contains(MontroseHarbor.LAND_POLYGON,px,py),"Lighthouse apron remains on concrete");
+                else check(PolygonWater.contains(MontroseHarbor.DOCKS[MontroseHarbor.DOCKS.length-2+id],px,py),"Entire marker foundation is on supporting pier");
+            }
             check(lamp[0]==x && lamp[1]==y,"Lens remains registered to structure root");
             check(Math.abs(lamp[2]*ArticulatedModel.Z_SCALE-MontroseBeaconArt.rise(id)-76*ArticulatedModel.Z_SCALE)<.001f,"Lens and model use exactly one height transform");
             check(MontroseBeaconArt.faces(id)<300,"Static beacon geometry budget");
-            if(id<2)check(Math.abs(x-NavigationLights.anchorX(g,id))<.001f && Math.abs(y-NavigationLights.anchorY(g,id))<.001f,"New inlet model preserves authoritative breakwater endpoints");
+            if(id<2)check(Math.abs(x-NavigationLights.anchorX(g,id))<.001f && Math.abs(y-NavigationLights.anchorY(g,id))<.001f,"Inlet model and navigation anchors share inset pier position");
             g.layout=Layout.focused(960,600,x,y,1,480,360);g.visualTicks=15;
             int ticks=g.ticks;Capture a=new Capture();MontroseBeaconArt.draw(g,a,id);g.visualTicks=100;Capture b=new Capture();MontroseBeaconArt.draw(g,b,id);
             System.out.println("Beacon "+id+": source="+MontroseBeaconArt.faces(id)+", drawn="+a.polygons+" / dark="+b.polygons);

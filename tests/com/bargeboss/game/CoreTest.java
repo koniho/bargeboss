@@ -183,6 +183,7 @@ public final class CoreTest {
         ResponsiveTest.run();
         CareerTest.run();
         CaptainTest.run();
+        DisplayPolicyTest.run();
         PlayerTransmissionTest.run();
         DialogueLifecycleTest.run();
         EventDialogueTest.run();

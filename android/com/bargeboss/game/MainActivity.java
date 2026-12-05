@@ -14,6 +14,7 @@ import android.widget.FrameLayout;
 
 public final class MainActivity extends Activity {
     private GameView gameView;
+    private final PlayBrightness playBrightness=new PlayBrightness(this);
     public void onCreate(Bundle state) {
         super.onCreate(state);
         FrameLayout root=new FrameLayout(this); root.setBackgroundColor(0xff101e25);
@@ -45,10 +46,11 @@ public final class MainActivity extends Activity {
         }
     }
     protected void onResume() { super.onResume(); gameView.start(); }
-    protected void onDestroy(){if(gameView!=null){gameView.rumble.stop();gameView.audio.close();gameView.closeGpu();gameView.painter.close();}super.onDestroy();}
-    protected void onPause() { gameView.stop(); super.onPause(); }
+    protected void onDestroy(){playBrightness.release();if(gameView!=null){gameView.rumble.stop();gameView.audio.close();gameView.closeGpu();gameView.painter.close();}super.onDestroy();}
+    protected void onPause() { playBrightness.release();gameView.stop(); super.onPause(); }
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
+        if(!hasFocus)playBrightness.release();
         if(hasFocus) fullscreen(); else if(gameView!=null) {if(gameView.developer==null)gameView.game.background();gameView.audio.stop();}
         if(gameView!=null) gameView.requestRedraw();
     }
@@ -136,6 +138,7 @@ public final class MainActivity extends Activity {
             prepareLevelAssets();
             if(last==0)now=System.nanoTime();
             if(last!=0) {if(developer==null)game.advance((now-last)/1e9);else developer.advance((now-last)/1e9);} last=now;
+            playBrightness.update(hasWindowFocus() && game.holdDisplayBrightness());
             audio.update(game);
             int event=game.pollHaptic();
             rumble.update(game,event!=0);

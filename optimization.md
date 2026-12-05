@@ -8110,6 +8110,29 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   over wireless adb and cold-launched successfully. Restored 300000 ms timeout.
   Native animation pixels/frame timing were not captured in this round.
 
+## 2026-12-04 — Montrose pier-mounted lights and gameplay brightness hold
+
+- Screenshot review showed inlet plinths centered on pier endpoints and Wilson
+  Avenue light too close to the inner seawall. Inlet anchors now derive from the
+  actual dock lines, inset 11 world units; the horn light moved to map X=2275.
+  Model roots, navigation positions, shadows, depth and lamp anchors stay aligned.
+  Foundation/apron grid checks prove full support; actual shared beacon/inlet
+  previews reviewed in `out/montrose-beach`. Updated old endpoint-only assertions.
+- Both mobile hosts consume shared `Game.holdDisplayBrightness()` for active play,
+  including nested tutorials. Android captures the public current setting into a
+  window override; iOS snapshots and reapplies UIScreen brightness and explicitly
+  restores it on pause/background/window removal/termination. No per-frame setting
+  reads, sensor polling, system preference writes or new rendering cost.
+- Full shared/art checks and Android Vulkan/package build passed. The new shared
+  display-policy regression was run separately after it was added during the
+  build; it now also participates in CoreTest. Verified final Android classes
+  contain the brightness adapter and shared policy. Installed and cold-launched.
+- Android native window inspection verified `sbrt=0.078431375` (captured 20/255)
+  in a playable fixture, and no override after Home/background. Normal launch
+  restored afterward; prior 300000ms timeout restored. This proves window
+  lifecycle, not physical sensor luminance stability. iOS UIKit/device validation
+  is unavailable on this Termux host; do not claim cross-platform sensor parity.
+  See docs/platforms/display-brightness.md for API limitations and acceptance steps.
 ## 2026-12-02 — Extra-long barge authoring study
 
 - Added isolated 155x35 long-hull guide mode with64 rigid headings,44 anchors per
@@ -8710,3 +8733,14 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   and transmitting/sent subtitles. Player plate expands vertically for long text.
   Wrapped layout cache is bounded to 64 entries; title prewarm uses exact wrapped
   heading layers. Focused handoff/preparation tests passed at the 90-tick target.
+## 2026-12-04 — Quieter environmental ambience
+
+- Halved shared AmbienceAudio gain from 0.35 to 0.175 (about -6 dB), covering
+  all harbor, training and storm tracks on Android/iOS. Sound-volume scaling,
+  mute/pause behavior and radio ducking remain; engine, collision, music and
+  radio gains are unchanged. No asset/decoder/cache changes.
+- Full shared/asset and Android Vulkan/package checks passed. Built, installed
+  with the existing signing key and cold-launched; prior display timeout restored.
+  This build also includes the latest merged main assets and prior beacon and
+  brightness changes. Perceptual listening and iOS device validation are pending;
+  no performance improvement is claimed for a gain-only change.

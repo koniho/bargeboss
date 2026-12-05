@@ -16,10 +16,10 @@ public final class NavigationLights {
     private static final Entrance[] PRACTICE={
         new Entrance("WINDING CANAL ENTRANCE",TrainingChannel.MIN+12,TrainingChannel.Y[0],1,0,94)
     };
-    // Fixed east/red and west/green towers at the two official map breakwater tips.
-    // Returning vector is perpendicular to their slightly diagonal entrance line.
-    private static final float MARINA_HALF=Physics.length(89.5f,16);
-    private static final Entrance[] MARINA={new Entrance("MONTROSE INLET",MontroseHarbor.mapX(458.5f),MontroseHarbor.mapY(1274),16/MARINA_HALF,-89.5f/MARINA_HALF,MARINA_HALF*MontroseHarbor.MAP_SCALE)};
+    // Use the same inset pier foundations as the models, lamps and depth anchors.
+    private static final Entrance[] MARINA=fromMarkers(new float[][]{
+        {MontroseHarbor.inletBeaconX(0),MontroseHarbor.inletBeaconY(0),0,0},
+        {MontroseHarbor.inletBeaconX(1),MontroseHarbor.inletBeaconY(1),0,1}});
     private static final Entrance[] INDIANA={new Entrance("INDIANA OUTER HARBOR",600,-890,0,1,165),new Entrance("SHIP CANAL",375,210,0,1,88)};
     private static final Entrance[] LOCAL={new Entrance("HARBOR ENTRANCE",300,Physics.BOTTOM-45,0,-1,120)};
     private static final Entrance[] TRANSIT={LOCAL[0],new Entrance("UPSTREAM HARBOR",300,-280,0,-1,20)};

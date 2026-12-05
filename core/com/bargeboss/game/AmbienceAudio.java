@@ -10,5 +10,5 @@ public final class AmbienceAudio {
     public static int track(Game root){Game g=root.activeGame();return g.tutorial!=null?TRAINING:g.challengeId==Challenges.SWIMMER_RESCUE || g.challengeId==Challenges.LOOSE_BOATS?STORM:Math.max(0,Challenges.locationIndex(g.challengeId));}
     public static String asset(int track){return ASSETS[track];}
     public static String asset(Game root){return asset(track(root));}
-    public static float gain(Game root){Game g=root.activeGame();return g.mode==Game.PLAY?.35f*g.settings.soundGain()*SoundEffects.ambienceGain(root):0;}
+    public static float gain(Game root){Game g=root.activeGame();return g.mode==Game.PLAY?.175f*g.settings.soundGain()*SoundEffects.ambienceGain(root):0;}
 }

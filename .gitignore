@@ -34,3 +34,14 @@ fastlane/README.md
 
 # Python authoring-tool bytecode is not source.
 __pycache__/
+
+# Regenerable art-study turntables/material exports belong in out/ or build/.
+# Existing tracked sources are unaffected; never ignore production assets/.
+/docs/art-studies/**/albedo-64.png
+/docs/art-studies/**/lit-64.png
+/docs/art-studies/**/lit-reverse-64.png
+/docs/art-studies/**/normal-height-64.png
+/docs/art-studies/**/material-64.png
+/docs/art-studies/**/occlusion-64.png
+/docs/art-studies/**/shadows-64.png
+/docs/art-studies/**/emission-64.png

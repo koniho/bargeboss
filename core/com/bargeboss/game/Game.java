@@ -472,6 +472,8 @@ public final class Game {
                 +(tutorial==null?"":"; fire launched "+(tutorial.fireworks.launched?1:0)+"; fire heat "+tutorial.fireworks.heat+"; fire barge "+cargo[3].x+","+cargo[3].y+"; fire leader "+(tow.incoming(cargo[3])==null?-1:tow.incoming(cargo[3]).leader.id)+"; fire target "+c.screenX(FireworksLesson.X,FireworksLesson.Y)+","+(c.screenY(FireworksLesson.X,FireworksLesson.Y)-GroundArt.LAND_RISE*c.scale))
                 +"; ability selected "+(abilities.selected==null?0:abilities.selected.ability)+"; cast phase "+ropePhase+"; joystick side "+settings.joystickSide()+"; camera "+c.left+","+c.top+","+c.scale+","+c.worldTop+","+c.worldRight;
     }
+    /** Native display adapters may hold brightness only during active play. */
+    public boolean holdDisplayBrightness(){return activeGame().mode==PLAY;}
     public Game activeGame() { return practice==null?this:practice; }
     public void startTutorial() {
         cancelInputs(); accumulator=0; visualAccumulator=0;
