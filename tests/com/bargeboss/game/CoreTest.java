@@ -2,7 +2,7 @@ package com.bargeboss.game;
 
 public final class CoreTest {
     /** Strict gameplay replay hash, and the advisory draw-command hash (see Parity). */
-    static final String STATE_BASELINE="state=3830751e:2:1350",DRAW_BASELINE="f5e5483b";
+    static final String STATE_BASELINE="state=3830751e:2:1350",DRAW_BASELINE="87ea0cdd";
     private static int assertions;
     private static void check(boolean condition,String message) {
         assertions++; if(!condition) throw new AssertionError(message);
@@ -27,7 +27,7 @@ public final class CoreTest {
         EngineAudioTest.run();
         AudioSettingsTest.run();
         AmbienceAudioTest.run();
-        MenuFeedbackTest.run();TugSelectionTest.run();
+        MenuFeedbackTest.run();TugSelectionTest.run();TitleHandoffTest.run();
         SoundEffectsTest.run();
         FireAudioVisualTest.run();
         FlameArtTest.run();

@@ -88,7 +88,7 @@
     BBGame *active=[game activeGame];
     if(active!=_radioGame){[self silence];_radioGame=active;_radioSequence=0;}
     if(_interrupted){_radioSequence=[BBSoundEffects sequenceWithBBGame:game];return;}
-    BOOL effectsAudible=[BBEngineAudio audibleWithBBGame:game] && !_failed;
+    BOOL effectsAudible=([BBEngineAudio audibleWithBBGame:game] || [BBSoundEffects titleRadioActiveWithBBGame:game]) && !_failed;
     float musicGain=[BBMusicAudio gainWithBBGame:game];
     if(!effectsAudible && (musicGain<=0 || !_music)){_radioSequence=[BBSoundEffects sequenceWithBBGame:game];[self stop];return;}
     NSError *error=nil;

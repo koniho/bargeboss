@@ -64,12 +64,14 @@ public final class TitleView {
     }
     public static void voyage(Game g,Painter canvas) {
         int tick=g.visualTicks;RiverCamera c=camera(g);Painter p=new RiverPainter(canvas,c);
-        Body tug=VehicleCatalog.playerTug(g.settings,300,300,HEADING);tugPose(tug,tick);
+        Body tug=g.titleHandoff.boats[g.titleHandoff.leader];
+        Body other=g.titleHandoff.boats[1-g.titleHandoff.leader];
         Body[] barges=new Body[BARGES];
         for(int i=0;i<BARGES;i++){barges[i]=new Body(i+1,i,0,0,HEADING);bargePose(barges[i],i,tick);}
         float waterY=c.screenY(300,300);
         Painter water=new RiverPainter(TitleWaterView.perspective(canvas,horizon(g),waterY),c);
         TitleWaterView.water(water,tug,tick,true);
+        TitleWaterView.water(water,other,tick,true);
         for(Body barge:barges)TitleWaterView.water(water,barge,tick,false);
         shore(g,canvas);
         // Tow lines meet the stern of each leader and bow of its follower, rather
@@ -84,12 +86,15 @@ public final class TitleView {
             p.ropeSegment(ax,ay,bx,by,1.35f,0,Physics.length(bx-ax,by-ay),RopeMaterial.COLOR);
             leader=barge;
         }
+        if(TitleHandoff.lateral(other)<0){VesselView.draw(g,p,other,true,false);TitleWaterView.foreground(water,other,tick);}
         for(int i=BARGES-1;i>=0;i--){
             VesselView.draw(g,p,barges[i],false,false);TitleWaterView.foreground(water,barges[i],tick);RopeAttachment.fitting(g,p,barges[i],1);
             if(i<BARGES-1)RopeAttachment.fitting(g,p,barges[i],-1);
         }
         VesselView.draw(g,p,tug,true,false);TitleWaterView.foreground(water,tug,tick);RopeAttachment.fitting(g,p,tug,-1);
+        if(TitleHandoff.lateral(other)>=0){VesselView.draw(g,p,other,true,false);TitleWaterView.foreground(water,other,tick);}
         g.titleSmoke.draw(canvas,c,g.layout.width,g.layout.height);
+        g.titleHandoff.radio(g,canvas);
     }
     /** Shared pose for the title renderer and fixed-step exhaust emitter. */
     static void tugPose(Body tug,int tick) {

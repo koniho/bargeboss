@@ -191,6 +191,50 @@
       "once": true,
       "cooldown_seconds": 30,
       "expires_seconds": 30
+    },
+    {
+      "id": "title.tug.takeover",
+      "event": "title.tug.takeover",
+      "enabled": true,
+      "locations": [
+        "calumet",
+        "montrose",
+        "indiana",
+        "chicago",
+        "tag",
+        "islands",
+        "training"
+      ],
+      "speaker": "host",
+      "title": "TUG HANDOFF",
+      "body": "I HAVE THE TOW. YOU'RE CLEAR TO FALL BACK.",
+      "detail": "",
+      "choices": [],
+      "once": false,
+      "cooldown_seconds": 0,
+      "expires_seconds": 5
+    },
+    {
+      "id": "title.tug.released",
+      "event": "title.tug.released",
+      "enabled": true,
+      "locations": [
+        "calumet",
+        "montrose",
+        "indiana",
+        "chicago",
+        "tag",
+        "islands",
+        "training"
+      ],
+      "speaker": "host",
+      "title": "TUG HANDOFF",
+      "body": "ROGER. SHE'S ALL YOURS. DROPPING ASTERN.",
+      "detail": "",
+      "choices": [],
+      "once": false,
+      "cooldown_seconds": 0,
+      "expires_seconds": 5
     }
   ]
 }

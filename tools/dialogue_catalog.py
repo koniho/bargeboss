@@ -7,6 +7,8 @@ SOURCE=ROOT/'assets/dialogue/dialogue.json'
 GENERATED=ROOT/'core/com/bargeboss/game/DialogueScript.java'
 LOCATIONS=['calumet','montrose','indiana','chicago','tag','islands','training']
 EVENTS={
+ 'title.tug.takeover':{'label':'Title tug takeover','mode':'copy','description':'Nonmodal source-tug caption when it reaches the convoy.','locations':LOCATIONS},
+ 'title.tug.released':{'label':'Title tug falls back','mode':'copy','description':'Nonmodal outgoing tug acknowledgement.','locations':LOCATIONS},
  'harbor.welcome':{'label':'Harbor arrival welcome','mode':'copy','description':'Existing harbor-master greeting; no gameplay interruption. Montrose keeps its mission-owned arrival.','locations':['calumet','indiana','chicago','tag','islands']},
  'instructor.driving_question':{'label':'Instructor: do you know how to drive?','mode':'override','description':'Three existing choices: first lesson, refresher, experienced. Keep their meaning/order.','locations':['training']},
  'tow.connected':{'label':'Towline successfully connected','mode':'event','description':'After a successful connection. Waits for released controls and a free conversation slot.','locations':LOCATIONS[:6]},

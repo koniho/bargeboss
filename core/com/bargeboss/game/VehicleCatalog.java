@@ -57,6 +57,7 @@ public final class VehicleCatalog {
         BoatLiftModel model=new BoatLiftModel(x,y,rise,scale,heading);LIFTS[nextLift]=model;nextLift=(nextLift+1)%LIFTS.length;return model;
     }
     public static BoatLiftModel.Rig boatLift(float x,float y,float rise,float scale,float heading){return boatLiftModel(x,y,rise,scale,heading).create();}
+    static Body titleTug(int choice){return new Body(0,-1,300,300,TitleView.HEADING,false,false,false,choice==1);}
     public static Body playerTug(GameSettings settings,float x,float y,float angle){return new Body(0,-1,x,y,angle,false,false,false,settings.tugChoice()==1);}
     static int tugAtlas(Body b){return b.longTug?SpriteAtlas.TUG:SpriteAtlas.SHORT_TUG;}
     /** Service actors retain the compact footprint required by their authored routes. */

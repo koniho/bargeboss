@@ -8,7 +8,6 @@ public final class VesselSmoke {
     final int[] age=new int[CAPACITY];
     private int cursor;
     public int emitted;
-    private Body titleTug=new Body(0,-1,300,230,0);
     public VesselSmoke(){for(int i=0;i<CAPACITY;i++)age[i]=LIFE;}
     public void step(Game g) {
         drift();emit(g,g.tug);
@@ -17,8 +16,7 @@ public final class VesselSmoke {
         if(g.trafficActive())emit(g,g.trafficBoat);
     }
     public void titleStep(Game g) {
-        if(titleTug.longTug!=(g.settings.tugChoice()==1))titleTug=VehicleCatalog.playerTug(g.settings,300,300,TitleView.HEADING);
-        drift();TitleView.tugPose(titleTug,g.visualTicks);emit(g,titleTug);
+        drift();for(Body b:g.titleHandoff.boats)emit(g,b);
     }
     /** Wind and buoyancy continue after an emitter stops, turns or leaves the scene. */
     public void drift() {

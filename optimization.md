@@ -8591,3 +8591,49 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
 - Cold launch confirmed (1716 ms). Both review images copied to
   `/storage/emulated/0/Pictures/BargeBoss` and MediaStore entries verified (6159,
   6160). Phone remained locked; no keyguard changes were made.
+
+## 2026-12-04 — persistent title tug handoff and repeat-selection fix
+
+- Branch codex/tug-handoff combines current main ambience with the existing
+  codex/tug-selection work. Preserved both logs/tests when resolving additive
+  merge conflicts. No changes to the separate tug-selection worktree.
+- The title selector returned before Game.cancel(), leaving pointer=true and
+  rejecting the next down event. Selection now releases pointer ownership.
+  Real pointer regressions alternate both cards repeatedly, preserving delayed
+  menu acknowledgement and save/departure selection.
+- Two persistent catalog-created title actors retain position/velocity on every
+  selection and reversal. They steer/integrate at fixed60Hz using gameplay's
+  82-unit acceleration constant, loaded acceleration factor and hull drag.
+  The incoming tug reaches its passing lane before tow leadership transfers;
+  the previous leader retires astern. No position/velocity resets on reselection.
+- Registered smoke/wakes/lights and the towline follow the actual actors. Depth
+  ordering places the passing tug on the appropriate side of the convoy. The
+  existing preloaded two-tug families and bounded smoke pool are reused; no
+  generated runtime textures or new atlas families. Two live bodies replace
+  per-draw player-body creation, with one additional visible tug during title.
+- Authored nonmodal takeover/release captions and source-boat radio arcs/chirps
+  are fixed-step events. Pending replies cancel when selection changes; rendering
+  never emits radio. The title-only audio exception keeps gameplay engines muted.
+- Shared regression covers repeated fingers, both directions, underway reversal,
+  finite acceleration/no teleport, fixed-step cadence, non-title pause, source
+  radio ownership and pure rendering. Shared-renderer snapshots reviewed at
+  960x600 and1300x600; caption/pass lanes adjusted to clear hulls and controls.
+  Preview tool: tools/TitleHandoffReview.java; captures: out/handoff-*.png.
+- Follow-up: title motion and caption scheduling now run two unchanged 60 Hz
+  sequence substeps per visual tick, halving approach, retreat and reply duration.
+  Gameplay physics/timing are unchanged. Reversal still preserves both actors'
+  exact position and velocity. Radio reply is about 1.63 s after takeover and
+  captions last 1.5 s. Regression bounds allow two normal integration substeps.
+- Before the speed adjustment, full Android checks, iOS compilation and JVM/native
+  parity passed (state=3830751e:2:1350 draw=80a25cb3). On the development phone,
+  screenshots verified the long tug taking the tow and each tug's separately
+  labeled radio call, with the former leader moving astern. No comparative frame
+  interval profiling or subjective audio audition was performed.
+- Final 2x validation: complete Android build/check suite passed. JVM/J2ObjC
+  parity passed with unchanged state=3830751e:2:1350 and intentional title draw
+  hash 87ea0cdd. Updated visual baseline; actual shared-renderer frame at 3 s
+  shows takeover, source radio, and readable separate hulls.
+- Final APK installed successfully via nonincremental ADB; cold launch reported
+  984 ms. The phone was subsequently in use in another app, so final 2x native
+  interaction/pixel verification stopped. No claim of that verification passing.
+  Original display timeout restored after the device session.

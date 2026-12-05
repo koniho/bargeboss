@@ -2,6 +2,8 @@ package com.bargeboss.game;
 
 public final class Physics {
     private Physics() {}
+    static final float TUG_ACCELERATION=82;
+    static float navigationAcceleration(float load){return TUG_ACCELERATION/(1+.05f*load);}
     public static final float DT = 1f / 60f;
     public static final float LEFT=170, RIGHT=430, TOP=215, BOTTOM=817;
     public static float clamp(float v, float low, float high) { return Math.max(low, Math.min(high, v)); }

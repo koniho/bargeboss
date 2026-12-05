@@ -89,3 +89,15 @@ kind, regenerate Java, and include the same pose/registration validation as othe
 portraits. A new mission-controlled prompt needs an explicit override hook with
 fixed choice-slot semantics. Keep mission actions in its controller; arbitrary
 JSON must not be able to change gameplay or execute code.
+
+### Title convoy tug exchange
+
+`title.tug.takeover` and `title.tug.released` are nonmodal copy hooks owned by
+TitleHandoff. They display the authored body text under the actual SHORT TUG or
+LONG TUG source label and emit the existing crew radio chirp/arcs. The catalog's
+host speaker placeholder does not select a harbor-master portrait for these hooks.
+The incoming call fires only on taking the tow alongside; the outgoing reply
+follows after 195 sequence substeps (about 1.63 seconds). The title sequence runs
+two physics substeps per fixed tick for 2x playback; captions last 1.5 seconds.
+Reselecting cancels a pending obsolete reply.
+These hooks never open Dialogue or consume title selection input.

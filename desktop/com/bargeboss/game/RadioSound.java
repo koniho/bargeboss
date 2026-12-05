@@ -51,7 +51,7 @@ final class RadioSound {
         ambience.update(AmbienceAudio.asset(root),AmbienceAudio.gain(root));
         if(active!=root.activeGame()){silence();active=root.activeGame();sequence=0;}
         int next=SoundEffects.sequence(root);
-        if(active.mode!=Game.PLAY){sequence=next;silence();return;}
+        if(active.mode!=Game.PLAY && !SoundEffects.titleRadioActive(root)){sequence=next;silence();return;}
         loops(root);
         for(Clip clip:clips)volume(clip,SoundEffects.gain(root));
         if(next==sequence)return;sequence=next;

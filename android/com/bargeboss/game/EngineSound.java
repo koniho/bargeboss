@@ -46,7 +46,7 @@ final class EngineSound implements AudioManager.OnAudioFocusChangeListener {
         if(closed)return;
         Game active=game.activeGame();
         if(radioGame!=active){silence();radioGame=active;radioSequence=0;}
-        boolean effectsAudible=EngineAudio.audible(game);
+        boolean effectsAudible=EngineAudio.audible(game) || SoundEffects.titleRadioActive(game);
         float musicGain=MusicAudio.gain(game);
         if(!effectsAudible && (musicGain<=0 || !musicReady)){radioSequence=SoundEffects.sequence(game);stop();return;}
         if(!requested){requested=true;focused=(Build.VERSION.SDK_INT>=26?manager.requestAudioFocus(request):manager.requestAudioFocus(this,AudioManager.STREAM_MUSIC,AudioManager.AUDIOFOCUS_GAIN))==AudioManager.AUDIOFOCUS_REQUEST_GRANTED;}

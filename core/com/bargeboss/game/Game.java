@@ -39,6 +39,7 @@ public final class Game {
     HarborTraffic harborTraffic=new HarborTraffic();
     public CollisionSplashes splashes=new CollisionSplashes();
     final ShoreCrewReaction crew=new ShoreCrewReaction();
+    final TitleHandoff titleHandoff=new TitleHandoff();
     public VesselSmoke smoke=new VesselSmoke(),titleSmoke=new VesselSmoke();
     public BuildingFades buildingFades=new BuildingFades();
     DockView.Crane[] dockCranes;
@@ -274,7 +275,7 @@ public final class Game {
                 }
             }
         }
-        if(career.restore(progress)){challengeId=Challenges.stageEntry(career.selectedChallenge());challengePage=Challenges.pageFor(challengeId);settings.restore(side);settings.restoreAudio(audio);settings.restoreCaptain(tutorialDone,captain);settings.restoreTowingBest(towingBest);settings.restoreTugChoice(tugChoice);}
+        if(career.restore(progress)){challengeId=Challenges.stageEntry(career.selectedChallenge());challengePage=Challenges.pageFor(challengeId);settings.restore(side);settings.restoreAudio(audio);settings.restoreCaptain(tutorialDone,captain);settings.restoreTowingBest(towingBest);settings.restoreTugChoice(tugChoice);titleHandoff.reset(tugChoice);}
     }
     /** BBG5: career, controls, audio, captain, towing record and tug. BBG1..BBG4 still load. */
     public String saveProgress() { return "BBG5\n"+career.save()+"\n"+settings.joystickSide()+"\n"+settings.audioSave()+"\n"+settings.captainSave()+"\n"+settings.towingChallengeBest()+"\n"+settings.tugChoice(); }
@@ -970,7 +971,7 @@ public final class Game {
             if(tap && tapped(Layout.LEARN,x,y)) { startTutorial(); return; }
             if(tap && tapped(Layout.START,x,y)) mode=PLAY;
         } else if(mode==TITLE) {
-            if(tap && (tapped(Layout.SHORT_TUG,x,y) || tapped(Layout.LONG_TUG,x,y))){settings.setTugChoice(tapped(Layout.LONG_TUG,x,y)?1:0);return;}
+            if(tap && (tapped(Layout.SHORT_TUG,x,y) || tapped(Layout.LONG_TUG,x,y))){settings.setTugChoice(tapped(Layout.LONG_TUG,x,y)?1:0);titleHandoff.select(settings.tugChoice());cancel();return;}
             if(tap && tapped(Layout.START,x,y)) {start();return;}
             else if(tap && tapped(Layout.CHALLENGES,x,y)) mode=CHALLENGES;
         } else if(mode==CHALLENGES) {
@@ -1043,7 +1044,7 @@ public final class Game {
                 visualAccumulator+=Math.min(.25,seconds);
                 while(visualAccumulator+1e-10>=1.0/60.0) {
                     visualAccumulator-=1.0/60.0; visualTicks++;
-                    if(mode==TITLE)titleSmoke.titleStep(this);else if(mode!=CAPTAINS){smoke.drift();splashes.step(this);buildingFades.step(this);}
+                    if(mode==TITLE){sounds.step();radio.step();titleHandoff.step(this);titleSmoke.titleStep(this);}else if(mode!=CAPTAINS){smoke.drift();splashes.step(this);buildingFades.step(this);}
                 }
             } else visualAccumulator=0;
             return;
@@ -1349,7 +1350,7 @@ public final class Game {
         float thrustX=hullThrust?sign*(float)StrictMath.cos(tug.angle):dx/distance;
         float thrustY=hullThrust?sign*(float)StrictMath.sin(tug.angle):dy/distance;
         float dvx=thrustX*speed-tug.vx, dvy=thrustY*speed-tug.vy;
-        float force=Physics.length(dvx,dvy), maxChange=82*nitro*Physics.DT/(1+.05f*load);
+        float force=Physics.length(dvx,dvy), maxChange=Physics.TUG_ACCELERATION*nitro*Physics.DT/(1+.05f*load);
         engineDemand=Physics.clamp(.15f+.4f*speed/95+.45f*Math.min(1,force/maxChange),0,1);
         if(force>maxChange) { dvx*=maxChange/force; dvy*=maxChange/force; }
         tug.vx+=dvx; tug.vy+=dvy;
