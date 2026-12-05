@@ -18,6 +18,9 @@
 
 @interface BBGameView : UIView
 @property(nonatomic,strong) BBGame *game;
+@property(nonatomic,strong) UIScreen *brightnessScreen;
+@property(nonatomic) CGFloat savedBrightness;
+@property(nonatomic) BOOL brightnessHeld;
 @property(nonatomic,strong) BBLevelAssets_Plan *preparedPlan;
 @property(nonatomic,strong) BBEngineSound *audio;
 @property(nonatomic,strong) BBEngineRumble *rumble;
@@ -46,6 +49,8 @@
 @property(nonatomic) float profileZoom;
 @property(nonatomic,strong) NSString *profileScene;
 @property(nonatomic,strong) NSMutableData *profileIntervals;
+- (void)updatePlayBrightness;
+- (void)releasePlayBrightness;
 - (void)suspend;
 - (void)resume;
 - (void)saveProgress:(BOOL)flush;
@@ -142,12 +147,34 @@
         self.lastTime=0;
     }
 }
+// UIKit brightness is screen-wide, unlike Android's window override. Restore
+// explicitly on every exit; otherwise UIKit retains it after the app closes.
+- (void)updatePlayBrightness {
+    BOOL playing=self.window && UIApplication.sharedApplication.applicationState==UIApplicationStateActive && [self.game holdDisplayBrightness];
+    if(!playing){[self releasePlayBrightness];return;}
+    if(self.brightnessHeld)return;
+    UIScreen *screen=self.window.screen;
+    self.savedBrightness=screen.brightness;
+    self.brightnessScreen=screen;self.brightnessHeld=YES;
+    screen.brightness=self.savedBrightness;
+}
+- (void)releasePlayBrightness {
+    if(!self.brightnessHeld)return;
+    self.brightnessScreen.brightness=self.savedBrightness;
+    self.brightnessHeld=NO;self.brightnessScreen=nil;
+}
+- (void)didMoveToWindow {
+    [super didMoveToWindow];
+    if(!self.window)[self releasePlayBrightness];
+}
+- (void)dealloc { [self releasePlayBrightness]; }
 - (void)frame:(CADisplayLink *)link {
     [self prepareLighting];
     // Opt-in frozen-scene measurement: no saved progress, simulation or input.
     // Draw-start intervals include deferred Core Graphics playback after drawRect.
     if(self.profiling) {[self setNeedsDisplay];return;}
     if(self.lastTime>0) [self.game advanceWithDouble:link.timestamp-self.lastTime];
+    [self updatePlayBrightness];
     [self.audio update:self.game];
     jint event=[self.game pollHaptic];
     [self.rumble update:self.game feedback:event!=0];
@@ -188,7 +215,7 @@
         else NSLog(@"Could not save captain progress");
     } @catch(NSException *exception) { NSLog(@"Could not save captain progress: %@",exception); }
 }
-- (void)suspend { [self.rumble stop];[self.audio stop]; [self.game background]; [self saveProgress:YES]; self.accessibilityValue=self.automation?[self.game automationStatus]:[self.game status]; [self.touches removeAllObjects]; [self.touchIDs removeAllObjects]; self.lastTime=0; self.displayLink.paused=YES; [self requestRedraw]; }
+- (void)suspend { [self releasePlayBrightness];[self.rumble stop];[self.audio stop]; [self.game background]; [self saveProgress:YES]; self.accessibilityValue=self.automation?[self.game automationStatus]:[self.game status]; [self.touches removeAllObjects]; [self.touchIDs removeAllObjects]; self.lastTime=0; self.displayLink.paused=YES; [self requestRedraw]; }
 - (void)resume { self.lastTime=0; self.displayLink.paused=NO; [self requestRedraw]; }
 - (void)recordProfileFrame {
     if(self.profiling) {
@@ -342,6 +369,7 @@
     self.window.rootViewController=[[BBController alloc] init]; [self.window makeKeyAndVisible]; return YES;
 }
 - (void)applicationWillResignActive:(UIApplication *)application { [(BBGameView *)self.window.rootViewController.view suspend]; }
+- (void)applicationWillTerminate:(UIApplication *)application { [(BBGameView *)self.window.rootViewController.view releasePlayBrightness]; }
 - (void)applicationDidBecomeActive:(UIApplication *)application { [(BBGameView *)self.window.rootViewController.view resume]; }
 @end
 

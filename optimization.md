@@ -8109,3 +8109,27 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   Verified both growth and white mixing in packaged Android bytecode, installed
   over wireless adb and cold-launched successfully. Restored 300000 ms timeout.
   Native animation pixels/frame timing were not captured in this round.
+
+## 2026-12-04 — Montrose pier-mounted lights and gameplay brightness hold
+
+- Screenshot review showed inlet plinths centered on pier endpoints and Wilson
+  Avenue light too close to the inner seawall. Inlet anchors now derive from the
+  actual dock lines, inset 11 world units; the horn light moved to map X=2275.
+  Model roots, navigation positions, shadows, depth and lamp anchors stay aligned.
+  Foundation/apron grid checks prove full support; actual shared beacon/inlet
+  previews reviewed in `out/montrose-beach`. Updated old endpoint-only assertions.
+- Both mobile hosts consume shared `Game.holdDisplayBrightness()` for active play,
+  including nested tutorials. Android captures the public current setting into a
+  window override; iOS snapshots and reapplies UIScreen brightness and explicitly
+  restores it on pause/background/window removal/termination. No per-frame setting
+  reads, sensor polling, system preference writes or new rendering cost.
+- Full shared/art checks and Android Vulkan/package build passed. The new shared
+  display-policy regression was run separately after it was added during the
+  build; it now also participates in CoreTest. Verified final Android classes
+  contain the brightness adapter and shared policy. Installed and cold-launched.
+- Android native window inspection verified `sbrt=0.078431375` (captured 20/255)
+  in a playable fixture, and no override after Home/background. Normal launch
+  restored afterward; prior 300000ms timeout restored. This proves window
+  lifecycle, not physical sensor luminance stability. iOS UIKit/device validation
+  is unavailable on this Termux host; do not claim cross-platform sensor parity.
+  See docs/platforms/display-brightness.md for API limitations and acceptance steps.
