@@ -8499,3 +8499,33 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   left no package, so this round explicitly retried with --no-incremental.
   Display timeout restored to its prior 300000 ms. Collision/boost balance still
   needs listening during actual play; startup success is not a mix assessment.
+
+## 2026-12-04 — pitched Foley for remaining collision materials
+
+- Three distinct hits from the user-provided Hitting Metal recording are baked
+  down 3/4/5 semitones, with clean onset/tail fades. Nonmetal-pair contacts now
+  use the alternating A/B cuts, with deepest C above closing speed 65; below
+  speed 12 remains silent. Metal/metal keeps the approved container family.
+  Both families share cooldown, radio/boost protection and stale-event limits.
+- Three mono PCM16/22,050 Hz clips add 79308 decoded bytes, excluding native
+  mixer overhead. No runtime pitch processing, decoding or cache is introduced.
+  Original downloads remain untouched; preparation and license notes live in
+  docs/audio/pitched-collision-v1. Individual Pixabay license verified.
+- Full shared/asset/Android checks and native JVM/J2ObjC parity pass at
+  state b91dc514:2:1350, drawing unchanged de8515bd. Restoring only the former
+  CollisionSplashes emission site reproduces ec838496:2:1350 with the new sound
+  catalog retained, isolating audio events rather than gameplay changes.
+  Tests cover mixed pairs in both orders, shore/soft floats, alternating hits,
+  shared cooldown and stale-event rejection. Logs: /tmp/pitched-audio-build.log,
+  /tmp/pitched-audio-parity.log. No native mix/frame-time claim from these tests.
+- Follow-up in the same round: approved boost rev is also baked down three
+  semitones from its original excerpt, extending it to 1.902721 seconds. PCM
+  payload increases by 13350 bytes; original container outputs remain exactly
+  unchanged. Reproduction manifests record pitch and output hashes. Reverb and
+  environmental ambience were discussed as a future pass, not added here.
+- Final Android build including lowered boost passed all checks
+  (/tmp/pitched-audio-final-build.log), installed using --no-incremental and
+  cold-launched successfully in 551 ms. The phone briefly disconnected during
+  development, then reconnected. Saved display timeout restored to 300000 ms.
+  Native in-game sound balance still requires listening; install/launch and
+  sample-level validation do not establish perceptual mix quality.

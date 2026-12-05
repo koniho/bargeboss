@@ -52,14 +52,14 @@ public final class CollisionSplashes {
     }
     /** Age at 60 real ticks, independent of the two motion/collision substeps and visibility. */
     public void step(Game g){
-        // Only visible or player-involved metal pairs contribute contact Foley.
+        // Only visible or player-involved contacts contribute material-specific Foley.
         shake.step();
         RiverCamera c=g.layout.camera;
         for(int i=0;i<CAPACITY;i++)if(age[i]==0 && first[i]!=null){
             HullDamage.contact(g,first[i],second[i],closing[i]);
             boolean player=involvesPlayer(g,first[i]) || involvesPlayer(g,second[i]);
             if(!player && !visible(g,originX[i],originY[i],0,40))continue;
-            if(metalContact[i])g.sounds.metalImpact(closing[i]);
+            if(metalContact[i])g.sounds.metalImpact(closing[i]);else g.sounds.otherImpact(closing[i]);
             // Punch along the striker's projected travel: the view is shoved the way the hit went.
             float dx=(float)StrictMath.cos(direction[i]),dy=(float)StrictMath.sin(direction[i]);
             shake.hit(power[i],c.screenX(dx,dy)-c.screenX(0,0),c.screenY(dx,dy)-c.screenY(0,0),player);

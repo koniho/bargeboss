@@ -25,9 +25,23 @@ public final class SoundEffectsTest {
         check(ContactMaterial.of(police)==ContactMaterial.METAL,"police aluminum hull overrides cruiser role");
         for(boolean reverse:new boolean[]{false,true}){
             Game mixed=new Game();mixed.mode=Game.PLAY;
-            mixed.splashes.contact(reverse?plastic:steel,reverse?steel:plastic,300,500,90,0,0,0,90);
-            mixed.splashes.step(mixed);check(SoundEffects.sequence(mixed)==0,"mixed hull pair stays nonmetal in either order");
+            mixed.splashes.contact(reverse?plastic:mixed.tug,reverse?mixed.tug:plastic,300,500,90,0,0,0,90);
+            mixed.splashes.step(mixed);check(SoundEffects.sequence(mixed)==1 && SoundEffects.cue(mixed)==SoundEffects.OTHER_HIT_C,"mixed hull pair uses pitched impact in either order");
         }
+        Game other=new Game();other.mode=Game.PLAY;
+        other.sounds.otherImpact(11.9f);check(SoundEffects.sequence(other)==0,"soft contact remains silent");
+        other.sounds.otherImpact(20);check(SoundEffects.cue(other)==SoundEffects.OTHER_HIT_A,"first pitched hit");
+        int beforeOther=SoundEffects.sequence(other);other.sounds.metalImpact(90);
+        check(SoundEffects.sequence(other)==beforeOther,"cooldown is shared across material families");
+        for(int i=0;i<18;i++)other.sounds.step();other.sounds.otherImpact(20);
+        check(SoundEffects.cue(other)==SoundEffects.OTHER_HIT_B,"pitched lighter hits alternate");
+        for(int i=0;i<6;i++)other.sounds.step();check(!SoundEffects.audible(other),"stale pitched hits expire");
+        Game shore=new Game();shore.mode=Game.PLAY;
+        shore.splashes.contact(shore.tug,null,300,500,40,0,0,0,40);shore.splashes.step(shore);
+        check(SoundEffects.cue(shore)==SoundEffects.OTHER_HIT_A,"shore uses pitched hit rather than container impact");
+        Game soft=new Game();soft.mode=Game.PLAY;
+        soft.splashes.contact(soft.tug,new Buoys.Buoy(300,500,30,true),300,500,40,0,0,0,40);soft.splashes.step(soft);
+        check(SoundEffects.cue(soft)==SoundEffects.OTHER_HIT_A,"soft buoy collision uses pitched family");
         Game gate=new Game();gate.mode=Game.PLAY;
         gate.splashes.contact(gate.tug,null,300,500,90,0,0,0,90,ContactMaterial.METAL);
         gate.splashes.step(gate);check(SoundEffects.cue(gate)==SoundEffects.METAL_HEAVY,"explicit steel machinery sounds");
@@ -68,12 +82,12 @@ public final class SoundEffectsTest {
         for(int i=0;i<60;i++)g.sounds.step();
         check(SoundEffects.sequence(g)==sequence,"long radio exchange expires old milestone instead of playing a stale reward");
         g.mode=Game.PAUSE;check(!SoundEffects.audible(g),"paused host cannot play cues");
-        // The real tutorial seawall solver emits spray on contact, and still no sound.
+        // The real tutorial seawall solver emits spray for slow contact without audible thumps.
         Game wall=new Game();wall.resetPracticeYard();wall.mode=Game.PLAY;
         wall.tug.x=-1600;wall.tug.y=TrainingChannel.BASIN_TOP+wall.tug.half+wall.tug.radius-.5f;
         wall.tug.angle=-(float)Math.PI/2;wall.tug.vx=0;wall.tug.vy=-5;
         wall.step();wall.step();
-        check(wall.splashes.emitted>0 && SoundEffects.sequence(wall)==0,"seawall contact through the real solver is silent");
+        check(wall.splashes.emitted>0 && SoundEffects.sequence(wall)==0,"slow seawall contact through the real solver is silent");
         Game launch=new Game();launch.mode=Game.PLAY;
         launch.sounds.firework();check(SoundEffects.cue(launch)==SoundEffects.FIREWORK_LAUNCH && SoundEffects.audible(launch),"launch cue is immediate and shared");
         check(SoundEffects.engineGain(launch)<.3f,"engine ducks for the launch transient");

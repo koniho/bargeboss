@@ -4,16 +4,18 @@ Prepared 2026-12-04. The user approved the three container edits previously
 reviewed as stereo auditions. These production derivatives keep the approved
 source intervals and fades, downmix to mono, and resample to 22,050 Hz PCM16.
 Peak normalization is repeated after downmix/resampling to retain 2 dB headroom.
-No synthesized layers, pitch changes, time stretching or added reverb are used.
+Container cues have no pitch changes. The boost rev is lowered three semitones
+using baked varispeed from the original download. No synthesized layers,
+time-stretching or added reverb are used.
 
 | Production asset in assets/audio | Length | Source interval | Purpose |
 | --- | ---: | --- | --- |
 | container-impact-short-v1.wav | 0.780 s | skips #2: 1.445–2.225 s | Compact steel contact |
 | container-shunt-heavy-v1.wav | 1.120 s | skips #3: 72.105–73.225 s | Heavy shunt contact |
 | container-steel-clang-v1.wav | 0.950 s | skips #3: 43.695–44.645 s | Alternate steel contact |
-| boost-diesel-rev-v1.wav | 1.600 s | truck rev: 0.320–1.920 s | Boost activation |
+| boost-diesel-rev-v1.wav | 1.903 s | truck rev: 0.320–1.920 s | Boost activation |
 
-All four assets together occupy 196,420 bytes. Exact sample counts, source and
+All four assets together occupy 209,770 bytes. Exact sample counts, source and
 output SHA-256 hashes, filter chains and measured levels are in manifest.json.
 Output peaks are -2.0002 dBFS, with no clipped output samples. No native playback
 or perceptual listening validation is claimed by this preparation step.
@@ -35,10 +37,15 @@ metadata, not a claimed listening review or measured engine RPM.
 
 Review files are outside the repository in
 /private/tmp/BargeBoss-diesel-rev-review-v1/.
-00-revs-and-selected-boost.wav plays both full revs, then the selected trim,
-with one-second gaps. The shorter first gesture was selected so a boost cue
+00-revs-and-selected-boost.wav plays both full revs, then the original selected trim and the lowered selected boost,
+with one-second gaps. The lowered version is 04-selected-boost-low.wav. The shorter first gesture was selected so a boost cue
 finishes sooner and occupies less of the engine/radio mix. It remains a single
 real recorded rev, with 4 ms onset fade and 190 ms terminal fade.
+The requested -3 semitones use a 24,000 to 20,182 Hz rate reinterpretation
+(actual -2.999583 semitones), followed by 22,050 Hz resampling. The original
+0.320–1.920 s excerpt therefore lasts 1.902721 s (41,955 samples). The final
+boost WAV is 83,954 bytes. Its attack shape is retained with the modest duration
+change inherent in varispeed; no phase-vocoder processing is applied.
 
 ## Reproduction
 
@@ -70,5 +77,9 @@ if the host misses their onset. Original nonmetal contact behavior stays silent.
 A successful bidirectional Montrose chevron activation emits the selected rev
 once. Speed, approach tolerance and spent-marker rearm remain the existing rules.
 Native hosts preload these four cues through the existing shared audio catalog;
-there is no per-contact decode or new audio cache. Total PCM payload is 196,244
-bytes (about 192 KiB), excluding native mixer/conversion overhead.
+there is no per-contact decode or new audio cache. Total PCM payload is 209,594
+bytes (about 205 KiB), excluding native mixer/conversion overhead.
+
+Update: the later [pitched collision family](../pitched-collision-v1/README.md)
+now supplies the previously silent nonmetal-pair contacts described above.
+Container and boost cue routing remain unchanged.

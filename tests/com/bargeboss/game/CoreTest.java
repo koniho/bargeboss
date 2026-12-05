@@ -2,7 +2,7 @@ package com.bargeboss.game;
 
 public final class CoreTest {
     /** Strict gameplay replay hash, and the advisory draw-command hash (see Parity). */
-    static final String STATE_BASELINE="state=ec838496:2:1350",DRAW_BASELINE="de8515bd";
+    static final String STATE_BASELINE="state=b91dc514:2:1350",DRAW_BASELINE="de8515bd";
     private static int assertions;
     private static void check(boolean condition,String message) {
         assertions++; if(!condition) throw new AssertionError(message);
@@ -264,6 +264,9 @@ public final class CoreTest {
         // 2026-12-04: metal-pair collision Foley and boost revs intentionally change audio events.
         // Disabling only the two new emission sites in isolated class overrides reproduces
         // 3e7bf4ed:2:1350 / de8515bd exactly. Physics and drawing remain unchanged.
+        // Additional pitched Foley for other materials changes only contact audio events.
+        // Restoring the prior CollisionSplashes emission site in an isolated class directory
+        // reproduces ec838496:2:1350 / de8515bd exactly with the new sound catalog retained.
         check(state.equals(STATE_BASELINE),"gameplay replay changed; bisect and document before updating STATE_BASELINE: "+state);
         if(!draw.equals(DRAW_BASELINE))System.out.println("NOTE: draw hash changed "+DRAW_BASELINE+" -> "+draw+" (visual-only; update DRAW_BASELINE if intended)");
         System.out.println(assertions+" assertions passed; bounded player delivered "+g.delivered+", score "+g.score+", hull "+g.hull);
