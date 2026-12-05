@@ -6,7 +6,6 @@ final class MontroseBeaconArt {
     static final int WEST=0,EAST=1,HORN=2;
     private static final float HEIGHT=76;
     static final float LIGHT_RADIUS=220, LIGHT_ENERGY=.85f;
-    private static final float[][] MAP={{369,1258},{548,1290},{2264,-1410}};
     private static final ArticulatedModel[] MODELS=new ArticulatedModel[3];
     private static final ArticulatedModel.Pose[] POSES=new ArticulatedModel.Pose[3];
     private static final float[][] LAMPS=new float[3][];
@@ -19,8 +18,8 @@ final class MontroseBeaconArt {
     private MontroseBeaconArt(){}
     /** Trigger immutable model/BSP construction during stage loading, before active draws. */
     static void prepare(){}
-    static float x(int id){return MontroseHarbor.mapX(MAP[id][0]);}
-    static float y(int id){return MontroseHarbor.mapY(MAP[id][1]);}
+    static float x(int id){return id==HORN?MontroseHarbor.mapX(MontroseBeach.BEACON_X):MontroseHarbor.inletBeaconX(id);}
+    static float y(int id){return id==HORN?MontroseHarbor.mapY(MontroseBeach.BEACON_Y):MontroseHarbor.inletBeaconY(id);}
     static float yaw(int id){
         if(id==HORN)return 0;
         float[] d=MontroseHarbor.DOCK_LINES[MontroseHarbor.DOCK_LINES.length-2+id];

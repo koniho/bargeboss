@@ -32,6 +32,9 @@ public final class MontroseHarbor {
     public static final float[][] STAR_CENTERS=starCenters();
     private static float[][] starCenters(){float[][] out=new float[STARS_MAP.length][];for(int i=0;i<out.length;i++)out[i]=world(STARS_MAP[i]);return out;}
     public static final float[][] DOCK_LINES=dockLines(),DOCKS=docks();
+    /** Beacon plinths sit wholly on the pier, with four world units behind the end. */
+    static float inletBeaconX(int id){float[] d=DOCK_LINES[DOCK_LINES.length-2+id];return d[2]-(d[2]-d[0])/Physics.length(d[2]-d[0],d[3]-d[1])*11;}
+    static float inletBeaconY(int id){float[] d=DOCK_LINES[DOCK_LINES.length-2+id];return d[3]-(d[3]-d[1])/Physics.length(d[2]-d[0],d[3]-d[1])*11;}
     /** Sloped access roots connect every long floating spine to the land walkway. */
     public static final float[][] ACCESS_LINES=accessLines();
     /** Fixed dock fixtures: world X/Y and unit spine direction X/Y. Between finger pairs. */
