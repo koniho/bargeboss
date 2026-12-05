@@ -4,6 +4,10 @@ package com.bargeboss.game;
 public final class GameSettings {
     public static final int OFF=0,LEFT=1,RIGHT=2;
     private int side=LEFT,version;
+    private int tugChoice=1;
+    public int tugChoice(){return tugChoice;}
+    public void setTugChoice(int choice){if(choice<0 || choice>1)throw new IllegalArgumentException("Unknown tug");if(choice!=tugChoice){tugChoice=choice;version++;}}
+    void restoreTugChoice(int choice){tugChoice=choice;}
     private int musicLevel=100,soundLevel=100;
     private boolean musicMuted,soundMuted;
     public int musicLevel(){return musicLevel;}

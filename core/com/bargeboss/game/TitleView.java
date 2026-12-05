@@ -64,7 +64,7 @@ public final class TitleView {
     }
     public static void voyage(Game g,Painter canvas) {
         int tick=g.visualTicks;RiverCamera c=camera(g);Painter p=new RiverPainter(canvas,c);
-        Body tug=new Body(0,-1,300,300,HEADING);tugPose(tug,tick);
+        Body tug=VehicleCatalog.playerTug(g.settings,300,300,HEADING);tugPose(tug,tick);
         Body[] barges=new Body[BARGES];
         for(int i=0;i<BARGES;i++){barges[i]=new Body(i+1,i,0,0,HEADING);bargePose(barges[i],i,tick);}
         float waterY=c.screenY(300,300);

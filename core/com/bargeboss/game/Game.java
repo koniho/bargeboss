@@ -247,10 +247,10 @@ public final class Game {
     public int feederDrops() { int count=0;for(Feeder f:feeders) count+=f.drops;return count; }
     public void restoreProgress(String value) {
         if(value==null || value.length()>64+Challenges.COUNT*24)return;
-        String progress=value;int side=GameSettings.LEFT;int[] audio={100,0,100,0};boolean tutorialDone=false;int captain=-1;int towingBest=0;
-        if(value.startsWith("BBG1\n") || value.startsWith("BBG2\n") || value.startsWith("BBG3\n") || value.startsWith("BBG4\n")) {
+        String progress=value;int side=GameSettings.LEFT;int[] audio={100,0,100,0};boolean tutorialDone=false;int captain=-1;int towingBest=0,tugChoice=1;
+        if(value.startsWith("BBG1\n") || value.startsWith("BBG2\n") || value.startsWith("BBG3\n") || value.startsWith("BBG4\n") || value.startsWith("BBG5\n")) {
             String[] parts=value.split("\n",-1);
-            if(parts.length!=(value.startsWith("BBG4\n")?6:value.startsWith("BBG3\n")?5:value.startsWith("BBG2\n")?4:3) || parts[2].length()!=1 || parts[2].charAt(0)<'0' || parts[2].charAt(0)>'2')return;
+            if(parts.length!=(value.startsWith("BBG5\n")?7:value.startsWith("BBG4\n")?6:value.startsWith("BBG3\n")?5:value.startsWith("BBG2\n")?4:3) || parts[2].length()!=1 || parts[2].charAt(0)<'0' || parts[2].charAt(0)>'2')return;
             progress=parts[1];side=parts[2].charAt(0)-'0';
             if(parts.length>=5){
                 // Captain line: "<tutorial done 0|1>,<captain -1..2>".
@@ -259,12 +259,13 @@ public final class Game {
                 if(!(values[1].equals("-1") || values[1].length()==1 && values[1].charAt(0)>='0' && values[1].charAt(0)<'0'+PlayerPortrait.COUNT))return;
                 tutorialDone=values[0].equals("1");captain=Integer.parseInt(values[1]);
             }
-            if(parts.length==6){
+            if(parts.length>=6){
                 // BBG4: practice towing-challenge record (0..10).
                 if(parts[5].length()<1 || parts[5].length()>2)return;
                 try{towingBest=Integer.parseInt(parts[5]);}catch(NumberFormatException e){return;}
                 if(towingBest<0 || towingBest>TowingChallenge.BARGES)return;
             }
+            if(parts.length==7){if(!parts[6].equals("0") && !parts[6].equals("1"))return;tugChoice=Integer.parseInt(parts[6]);}
             if(parts.length>=4){
                 String[] values=parts[3].split(",",-1);if(values.length!=4)return;
                 for(int i=0;i<4;i++){
@@ -273,10 +274,10 @@ public final class Game {
                 }
             }
         }
-        if(career.restore(progress)){challengeId=Challenges.stageEntry(career.selectedChallenge());challengePage=Challenges.pageFor(challengeId);settings.restore(side);settings.restoreAudio(audio);settings.restoreCaptain(tutorialDone,captain);settings.restoreTowingBest(towingBest);}
+        if(career.restore(progress)){challengeId=Challenges.stageEntry(career.selectedChallenge());challengePage=Challenges.pageFor(challengeId);settings.restore(side);settings.restoreAudio(audio);settings.restoreCaptain(tutorialDone,captain);settings.restoreTowingBest(towingBest);settings.restoreTugChoice(tugChoice);}
     }
-    /** BBG4: career, joystick side, audio, captain line, practice towing record. BBG1..BBG3 still load. */
-    public String saveProgress() { return "BBG4\n"+career.save()+"\n"+settings.joystickSide()+"\n"+settings.audioSave()+"\n"+settings.captainSave()+"\n"+settings.towingChallengeBest(); }
+    /** BBG5: career, controls, audio, captain, towing record and tug. BBG1..BBG4 still load. */
+    public String saveProgress() { return "BBG5\n"+career.save()+"\n"+settings.joystickSide()+"\n"+settings.audioSave()+"\n"+settings.captainSave()+"\n"+settings.towingChallengeBest()+"\n"+settings.tugChoice(); }
     public int progressVersion() { return career.version()+settings.version(); }
     public void openSettings(){if(mode==SETTINGS)return;settingsReturnMode=mode;cancelInputs();accumulator=visualAccumulator=0;mode=SETTINGS;}
     public boolean selectChallenge(int id) {
@@ -476,7 +477,7 @@ public final class Game {
         returnToShift=mode!=TITLE && mode!=FINISH && mode!=CHALLENGES && mode!=CAPTAINS;
         practice=new Game(); practice.selectLighting(nextLighting);practice.reset(); practice.tutorial=new Tutorial();practice.bridge=new Bridge();practice.lock.passive=true;
         practice.restoreProgress(saveProgress());
-        practice.settings=settings;
+        practice.settings=settings;practice.tug=VehicleCatalog.playerTug(settings,practice.tug.x,practice.tug.y,practice.tug.angle);
         practice.layout=layout.camera.zoom==1 && layout.camera.worldTop==148?layout:new Layout(layout.width,layout.height);
         practice.hapticsEnabled=hapticsEnabled;
         practice.tutorial.setup(practice);practice.tutorial.enter(practice);practice.fitTutorialCamera();
@@ -535,7 +536,7 @@ public final class Game {
         visualTicks=0; visualAccumulator=0; ropePhase=ropeTicks=0; ropeBody=null;ropeTowTarget=null; ropeTargeted=false;
         celebrationTicks=impactTicks=damageFlashTicks=0;hullDamagedTick=-1000;portrait.reset(this);
         damageCooldown=0; accumulator=0; selected=-1;
-        tug=new Body(0,-1,330,650,(float)Math.PI);deathTicks=0;transit.reset();harborMasters.reset();eventDialogue.reset();
+        tug=VehicleCatalog.playerTug(settings,330,650,(float)Math.PI);deathTicks=0;transit.reset();harborMasters.reset();eventDialogue.reset();
         for(int i=0;i<cargo.length;i++) cargo[i]=null;
         feeders=new Feeder[]{new Feeder(260),new Feeder(360)};
         if(calumetStage()){feeders=new Feeder[0];voyage.setup(this);spawnIndex=quota();}
@@ -969,6 +970,7 @@ public final class Game {
             if(tap && tapped(Layout.LEARN,x,y)) { startTutorial(); return; }
             if(tap && tapped(Layout.START,x,y)) mode=PLAY;
         } else if(mode==TITLE) {
+            if(tap && (tapped(Layout.SHORT_TUG,x,y) || tapped(Layout.LONG_TUG,x,y))){settings.setTugChoice(tapped(Layout.LONG_TUG,x,y)?1:0);return;}
             if(tap && tapped(Layout.START,x,y)) {start();return;}
             else if(tap && tapped(Layout.CHALLENGES,x,y)) mode=CHALLENGES;
         } else if(mode==CHALLENGES) {

@@ -42,7 +42,7 @@ public final class VesselView {
                         2*b.radius+1,0xffffb69a);
             }
             SpriteAtlas.draw(p,VehicleCatalog.hullAtlas(g,b,tug),b.angle,hullX,hullY,size,size,flash?.28f:1);
-            SurfaceLighting.directional(g,p,b.yacht?SpriteAtlas.YACHT:tug?SpriteAtlas.TUG:SpriteAtlas.BARGE,b.angle,hullX,hullY,size,flash?.28f:1,b);
+            SurfaceLighting.directional(g,p,b.yacht?SpriteAtlas.YACHT:tug?VehicleCatalog.tugAtlas(b):SpriteAtlas.BARGE,b.angle,hullX,hullY,size,flash?.28f:1,b);
             RopeAttachment.fittings(g,p,b);
             if(tug) {
                 VesselHighlight.draw(g,p,b,true,hullX,hullY,size);
@@ -77,10 +77,10 @@ public final class VesselView {
         if(river) p=((RiverPainter)p).canvas();
         power=Physics.clamp(power,0,1);
         // Only the fresh throat stays attached; the plume lives in VesselSmoke.
-        for(int stack=0;stack<2;stack++){
+        for(int stack=0;stack<(b.longTug?2:1);stack++){
             String id=stack==0?"stack.port":"stack.starboard";
-            float sx=baseX+ModelVesselArt.offset(id,b.angle,river,false)*size*scale;
-            float sy=baseY+(ModelVesselArt.offset(id,b.angle,river,true)*size-bob)*scale;
+            float sx=baseX+ModelVesselArt.offset(b,id,b.angle,river,false)*size*scale;
+            float sy=baseY+(ModelVesselArt.offset(b,id,b.angle,river,true)*size-bob)*scale;
             p.circle(sx,sy,(.8f+power*.3f)*scale,0xc02b3540);
         }
     }

@@ -4,7 +4,7 @@ package com.bargeboss.game;
 public final class SpriteGrade {
     private SpriteGrade() {}
     public static boolean applies(int atlas) {
-        return atlas==SpriteAtlas.ISLAND_GROUND || atlas==SpriteAtlas.ISLAND_WOODLAND || atlas==SpriteAtlas.MOORED_BIMINI || atlas==SpriteAtlas.MOORED_BOATS || atlas==SpriteAtlas.TEACHER_TUG || atlas==SpriteAtlas.MARINA || atlas==SpriteAtlas.NORTH_QUAY || atlas==SpriteAtlas.SOUTH_QUAY
+        return atlas==SpriteAtlas.ISLAND_GROUND || atlas==SpriteAtlas.ISLAND_WOODLAND || atlas==SpriteAtlas.MOORED_BIMINI || atlas==SpriteAtlas.MOORED_BOATS || atlas==SpriteAtlas.MARINA || atlas==SpriteAtlas.NORTH_QUAY || atlas==SpriteAtlas.SOUTH_QUAY
                 || atlas==SpriteAtlas.SCENERY || atlas==SpriteAtlas.PIERS || atlas==SpriteAtlas.BRIDGE
                 || atlas==SpriteAtlas.TITLE_HARBOR || atlas==SpriteAtlas.TITLE_LAND
                 || atlas==SpriteAtlas.STATIC_HARBOR || atlas==SpriteAtlas.TUTORIAL_SCENERY
@@ -14,7 +14,7 @@ public final class SpriteGrade {
     }
     /** The same PNG can be used by differently graded atlas regions. */
     public static String cacheKey(int atlas,String path){return cacheKey(atlas,path,LightingProfile.DUSK);}
-    public static String cacheKey(int atlas,String path,LightingProfile profile) {return path+(atlas==SpriteAtlas.TEACHER_TUG?"#teacher-green-v1":applies(atlas)?"#"+profile.key()+(windows(atlas)?"-windows":atlas==SpriteAtlas.PIERS?"-dock":"-solid"):"#source");}
+    public static String cacheKey(int atlas,String path,LightingProfile profile) {return path+(applies(atlas)?"#"+profile.key()+(windows(atlas)?"-windows":atlas==SpriteAtlas.PIERS?"-dock":"-solid"):"#source");}
     public static int argb(int atlas,int pixel) {return applies(atlas)?grade(atlas,pixel,LightingProfile.DUSK):pixel;}
     private static boolean windows(int atlas){return atlas==SpriteAtlas.FACTORY || atlas==SpriteAtlas.STEELWORKS;}
     private static int grade(int atlas,int pixel,LightingProfile profile) {
@@ -27,10 +27,6 @@ public final class SpriteGrade {
             float gain=profile==LightingProfile.DAYLIGHT?4f:profile==LightingProfile.DAWN?2.6f:.7f;
             return (pixel&0xff000000)|(Math.min(255,Math.round(r*gain))<<16)
                     |(Math.min(255,Math.round(g*gain))<<8)|Math.min(255,Math.round(b*gain));
-        }
-        if(atlas==SpriteAtlas.TEACHER_TUG){
-            if(r>b+18 && r>g+8){int warmth=r-b;return (pixel&0xff000000)|(Math.max(0,r-warmth)<<16)|(Math.min(255,g+warmth)<<8)|Math.min(255,b+warmth/4);}
-            return pixel;
         }
         // Retain bright warm windows, not the darker rusty brick around them.
         int warm=windows(atlas)?Math.min(ramp(r-160,80),Math.min(ramp(g-b-20,65),ramp(r-b-45,95))):0;

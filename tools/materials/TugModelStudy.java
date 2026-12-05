@@ -10,6 +10,8 @@ public final class TugModelStudy implements BakeWatercraftMaterials.Surface {
     private final BufferedImage paint,weather;
     private final WatercraftMesh mesh;
     private final double heightScale;
+    private boolean instructor;
+    TugModelStudy(WatercraftMesh mesh,double heightScale,boolean instructor)throws IOException{this(mesh,heightScale);this.instructor=instructor;}
     private final WatercraftOcclusion occlusion;
     TugModelStudy(WatercraftMesh mesh,double heightScale)throws IOException{
         this.mesh=mesh;this.heightScale=heightScale;WatercraftMesh opaque=new WatercraftMesh();for(WatercraftMesh.Face f:mesh.faces)if(f.color!=0x52747b)opaque.face(f.xyz,f.color);occlusion=new WatercraftOcclusion(opaque);
@@ -25,9 +27,9 @@ public final class TugModelStudy implements BakeWatercraftMaterials.Surface {
             case 0x343b3e:case 0x303638:base=0x353936;break;
             case 0x71502e:base=0xa96c2d;break;
             case 0x24292b:base=0x55544f;break;
-            case 0x97402d:case 0x79392e:base=0xa73527;break;
+            case 0x97402d:case 0x79392e:base=instructor?0x28744b:0xa73527;break;
             case 0xc6c6b4:case 0xcac9ba:base=0xe8dfc8;break;
-            case 0x9b3725:case 0xb94929:base=0xcb4d28;break;
+            case 0x9b3725:case 0xb94929:base=instructor?0x34915d:0xcb4d28;break;
             case 0x203641:case 0x263d43:base=0x243238;break;
             case 0xc27c36:case 0xd6a24c:base=0xe59c33;break;
         }
@@ -61,8 +63,9 @@ public final class TugModelStudy implements BakeWatercraftMaterials.Surface {
     }
     public static void main(String[] args)throws Exception{
         boolean proof=args.length>0&&args[0].equals("--proof");int count=proof?4:64;
-        File dir=new File("docs/art-studies/tug-model-v7");dir.mkdirs();
-        WatercraftModelCatalog.Recipe recipe=WatercraftModelCatalog.load(new File("models/watercraft/hero-tug.properties"));WatercraftMesh mesh=WatercraftModelCatalog.build(recipe);TugModelStudy surface=new TugModelStudy(mesh,recipe.heightScale);if(args.length>0&&args[0].equals("--registration")){registration(mesh,dir,surface);return;}
+        boolean teacher=args.length>0&&args[0].equals("--teacher");
+        File dir=new File(teacher?"docs/art-studies/short-teacher-tug-v1":"docs/art-studies/tug-model-v7");dir.mkdirs();
+        WatercraftModelCatalog.Recipe recipe=WatercraftModelCatalog.load(new File("models/watercraft/hero-tug.properties"));WatercraftMesh mesh=WatercraftModelCatalog.build(recipe);TugModelStudy surface=new TugModelStudy(mesh,recipe.heightScale);surface.instructor=teacher;if(args.length>0&&args[0].equals("--registration")){registration(mesh,dir,surface);return;}
         double span=100/.78;BufferedImage[] sheets=new BufferedImage[6];for(int i=0;i<6;i++)sheets[i]=new BufferedImage(2048,2048,BufferedImage.TYPE_INT_ARGB);
         BufferedImage shadows=new BufferedImage(1024,2048,BufferedImage.TYPE_INT_ARGB),comparison=new BufferedImage(1024,620,BufferedImage.TYPE_INT_RGB),painted=ImageIO.read(new File("assets/sprites/tug-isometric-v5-32.png"));
         Graphics2D g=comparison.createGraphics();g.setColor(new Color(0x0c2631));g.fillRect(0,0,1024,620);g.setColor(new Color(0xeadcc4));g.setFont(new Font("SansSerif",Font.PLAIN,18));g.drawString("WHEELHOUSE DETAIL / glass, rails, roof and wider stack",20,30);g.drawString("ACCEPTED PAINTED TUG",20,330);

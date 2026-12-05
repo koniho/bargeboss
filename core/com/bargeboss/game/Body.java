@@ -5,7 +5,7 @@ public final class Body implements Watercraft {
     public final int id, berth;
     /** Stable stage berth and job assignment; cargo family stays in berth. */
     public int destination=-1,voyageJob=-1;
-    public final boolean yacht,cruiser,racing;
+    public final boolean yacht,cruiser,racing,longTug;
     public final float mass, half, radius, inertia;
     public float x, y, vx, vy, angle, spin, age, dockTime;
     public int ability,abilityTicks,abilityCooldown;
@@ -43,7 +43,7 @@ public final class Body implements Watercraft {
         this(id,berth,x,y,angle,yacht,cruiser,racing,true);
     }
     Body(int id,int berth,float x,float y,float angle,boolean yacht,boolean cruiser,boolean racing,boolean longTug) {
-        this.yacht=yacht;this.cruiser=cruiser;this.racing=racing;
+        this.longTug=longTug;this.yacht=yacht;this.cruiser=cruiser;this.racing=racing;
         this.id = id; this.berth = berth; this.x = x; this.y = y; this.angle = angle;
         mass = racing?3.8f:cruiser?2.5f:yacht?6.5f:berth>=0?5f:id==0?2f:4f;
         half = racing?18:cruiser?11:yacht?40:id == 0 ? (longTug?TugArt.PLAYER_LENGTH*.5f-15:12.5f) : 21.25f;

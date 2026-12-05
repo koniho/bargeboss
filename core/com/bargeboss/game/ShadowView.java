@@ -59,7 +59,7 @@ public final class ShadowView {
     public static void vessel(Game g,Painter p,Body b,boolean tug,float size) {
         if(!(p instanceof RiverPainter))return;
         RiverPainter river=(RiverPainter)p;RiverCamera c=river.camera;Painter canvas=river.canvas();
-        int src=b.yacht?SpriteAtlas.YACHT:tug?SpriteAtlas.TUG:SpriteAtlas.BARGE;
+        int src=b.yacht?SpriteAtlas.YACHT:tug?VehicleCatalog.tugAtlas(b):SpriteAtlas.BARGE;
         int poses=SpriteAtlas.rotationCount(src);
         float heading=b.angle/(float)(StrictMath.PI/(poses/2)),whole=(float)StrictMath.floor(heading);
         int f=((int)whole+RiverCamera.DIRECTION_OFFSET*(poses/32))%poses;if(f<0)f+=poses;

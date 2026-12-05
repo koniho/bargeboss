@@ -65,7 +65,7 @@ public final class CareerTest {
         for(int i=0;i<14500 && practice.tutorial.lesson!=Tutorial.DONE;i++) { ReplayInput.tutorial(game);game.step(); }
         check(practice.tutorial.lesson==Tutorial.DONE && practice.earnedStars==0,"tutorial completion never records challenge rewards");
         // The towing-challenge best is a shared practice record (like preferences); career data must not move.
-        String expected=saved.substring(0,saved.lastIndexOf('\n')+1)+game.settings.towingChallengeBest();
+        String[] fields=saved.split("\n");fields[5]=String.valueOf(game.settings.towingChallengeBest());String expected=String.join("\n",fields);
         check(game.settings.towingChallengeBest()>0 && game.saveProgress().equals(expected),"practice leaves parent career unchanged; only the shared towing-challenge best updates");
         version=game.progressVersion();
         ReplayInput.tap(game,Layout.START);

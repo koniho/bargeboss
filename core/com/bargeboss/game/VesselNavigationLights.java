@@ -87,11 +87,11 @@ public final class VesselNavigationLights {
         return visible*visible*(3-2*visible);
     }
     public static float screenX(Body b,int fixture,boolean powered,RiverCamera camera){
-        if(powered && fixture==MAST){float size=2*(b.half+b.radius)/TugArt.HULL_FRACTION;return camera.screenX(b.x,b.y)+TugLightArt.offset(0,b.angle,true,false)*size*camera.scale;}
+        if(powered && fixture==MAST){float size=2*(b.half+b.radius)/TugArt.HULL_FRACTION;return camera.screenX(b.x,b.y)+TugLightArt.offset(b,0,b.angle,true,false)*size*camera.scale;}
         return camera.screenX(worldX(b,fixture),worldY(b,fixture));
     }
     public static float screenY(Body b,int fixture,boolean powered,RiverCamera camera,float bob){
-        if(powered && fixture==MAST){float size=2*(b.half+b.radius)/TugArt.HULL_FRACTION;return camera.screenY(b.x,b.y)+(TugLightArt.offset(0,b.angle,true,true)*size-bob)*camera.scale;}
+        if(powered && fixture==MAST){float size=2*(b.half+b.radius)/TugArt.HULL_FRACTION;return camera.screenY(b.x,b.y)+(TugLightArt.offset(b,0,b.angle,true,true)*size-bob)*camera.scale;}
         return camera.screenY(worldX(b,fixture),worldY(b,fixture))-(height(b,fixture)*.81649658f+bob)*camera.scale;
     }
     private static int alpha(int color,float energy,int strength){return ((int)(Physics.clamp(energy,0,1)*strength)<<24)|(color&0xffffff);}

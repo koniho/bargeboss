@@ -2,7 +2,7 @@ package com.bargeboss.game;
 
 public final class CoreTest {
     /** Strict gameplay replay hash, and the advisory draw-command hash (see Parity). */
-    static final String STATE_BASELINE="state=b91dc514:2:1350",DRAW_BASELINE="de8515bd";
+    static final String STATE_BASELINE="state=3830751e:2:1350",DRAW_BASELINE="f5e5483b";
     private static int assertions;
     private static void check(boolean condition,String message) {
         assertions++; if(!condition) throw new AssertionError(message);
@@ -26,7 +26,7 @@ public final class CoreTest {
         CameraCoverageTest.run();
         EngineAudioTest.run();
         AudioSettingsTest.run();
-        MenuFeedbackTest.run();
+        MenuFeedbackTest.run();TugSelectionTest.run();
         SoundEffectsTest.run();
         FireAudioVisualTest.run();
         FlameArtTest.run();
@@ -267,6 +267,9 @@ public final class CoreTest {
         // Additional pitched Foley for other materials changes only contact audio events.
         // Restoring the prior CollisionSplashes emission site in an isolated class directory
         // reproduces ec838496:2:1350 / de8515bd exactly with the new sound catalog retained.
+        // 2026-12-04 tug selection: BBG5 save payload and removal of teacher RGB grading
+        // affect two values hashed as state. Isolated Game/SpriteGrade overrides restoring
+        // only BBG4 serialization and the old grade reproduce b91dc514:2:1350 exactly.
         check(state.equals(STATE_BASELINE),"gameplay replay changed; bisect and document before updating STATE_BASELINE: "+state);
         if(!draw.equals(DRAW_BASELINE))System.out.println("NOTE: draw hash changed "+DRAW_BASELINE+" -> "+draw+" (visual-only; update DRAW_BASELINE if intended)");
         System.out.println(assertions+" assertions passed; bounded player delivered "+g.delivered+", score "+g.score+", hull "+g.hull);

@@ -68,20 +68,20 @@ public final class Tutorial {
         g.addCargo(2,245,0);g.cargo[1].ability=BargeAbilities.FIREWORKS;g.cargo[1].angle=-(float)Math.PI/2;park(g.cargo[1]);
         g.addCargo(2,365,0);g.cargo[2].ability=BargeAbilities.FIREWORKS;g.cargo[2].angle=-(float)Math.PI/2;park(g.cargo[2]);
         g.addCargo(2,FireworksLesson.BERTH_X,FireworksLesson.BERTH_Y);g.cargo[3].ability=BargeAbilities.FIRE;g.cargo[3].angle=0;park(g.cargo[3]);
-        g.tug=new Body(0,-1,START_X,START_Y,0);
+        g.tug=VehicleCatalog.playerTug(g.settings,START_X,START_Y,0);
         if(lesson==FIGURE_EIGHT || lesson==REVERSE){
             g.tug.x=HelmPractice.MEET_X;g.tug.y=HelmPractice.MEET_Y;
             g.tug.angle=.52f;
         }
-        if(lesson==SLIP || lesson==MAP)g.tug=new Body(0,-1,NavigationPractice.APPROACH_X,NavigationPractice.SLIP_Y,0);
+        if(lesson==SLIP || lesson==MAP)g.tug=VehicleCatalog.playerTug(g.settings,NavigationPractice.APPROACH_X,NavigationPractice.SLIP_Y,0);
         if(lesson==CHANNEL){
-            g.tug=new Body(0,-1,TrainingChannel.MIN-160,TrainingChannel.Y[0],0);
+            g.tug=VehicleCatalog.playerTug(g.settings,TrainingChannel.MIN-160,TrainingChannel.Y[0],0);
             arrival=new TutorialArrival();arrival.observe();
         }
         // Reset can restart the current exercise; normal progression preserves
         // the original bodies, positions, momentum, water and camera instead.
-        if(lesson>=CONNECT) g.tug=new Body(0,-1,455,600,0);
-        if(lesson>=HOLD){g.cargo[0].x=292;g.cargo[0].y=700;g.cargo[0].angle=(float)Math.PI;park(g.cargo[0]);g.tug=new Body(0,-1,376,700,(float)Math.PI);}
+        if(lesson>=CONNECT) g.tug=VehicleCatalog.playerTug(g.settings,455,600,0);
+        if(lesson>=HOLD){g.cargo[0].x=292;g.cargo[0].y=700;g.cargo[0].angle=(float)Math.PI;park(g.cargo[0]);g.tug=VehicleCatalog.playerTug(g.settings,376,700,(float)Math.PI);}
         if(lesson==CASTOFF){
             g.cargo[0].x=320;g.cargo[0].y=550;park(g.cargo[0]);g.tug.x=320;g.tug.y=435;
             g.tow.attach(g,g.cargo[0]);actionTicks=g.towReleases;
@@ -92,7 +92,7 @@ public final class Tutorial {
             finished.x=Physics.LEFT+finished.radius+10;finished.y=g.dockY(2);finished.angle=(float)Math.PI/2;
             park(finished);finished.lineAttached=true;finished.deliveryRecorded=true;
             finished.unloadingTicks=Game.UNLOAD_TICKS;finished.mooringTicks=Mooring.ALIGN_TICKS;finished.dockTime=1.2f;g.delivered=1;
-            g.tug=new Body(0,-1,260,590,-(float)Math.PI/2);
+            g.tug=VehicleCatalog.playerTug(g.settings,260,590,-(float)Math.PI/2);
             g.cargo[0]=g.cargo[1];g.cargo[1]=finished;firstTowParked=true;
             g.tug.x=300;g.tug.y=480;
             Body towPractice=g.cargo[0];

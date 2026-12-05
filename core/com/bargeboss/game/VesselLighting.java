@@ -22,9 +22,9 @@ public final class VesselLighting {
         float sx=river?camera.screenX(b.x,b.y):b.x,sy=river?camera.screenY(b.x,b.y):b.y;
         Painter canvas=river?((RiverPainter)p).canvas():p;
         for(int i=0;i<TugLightArt.COUNT;i++) {
-            float opacity=TugLightArt.opacity(i,b.angle,river);if(opacity<=0)continue;
-            float x=sx+TugLightArt.offset(i,b.angle,river,false)*size*scale;
-            float y=sy+(TugLightArt.offset(i,b.angle,river,true)*size-bob)*scale;
+            float opacity=TugLightArt.opacity(b,i,b.angle,river);if(opacity<=0)continue;
+            float x=sx+TugLightArt.offset(b,i,b.angle,river,false)*size*scale;
+            float y=sy+(TugLightArt.offset(b,i,b.angle,river,true)*size-bob)*scale;
             lamp(canvas,x,y,(i==0?1.25f:1.05f)*size/70*scale,opacity,g.visualTicks,b.id*.71f);
         }
     }
@@ -34,7 +34,7 @@ public final class VesselLighting {
         boolean river=p instanceof RiverPainter;RiverCamera camera=river?((RiverPainter)p).camera:null;
         float size=2*(b.half+b.radius)/TugArt.HULL_FRACTION;
         float sx=river?camera.screenX(b.x,b.y):b.x,sy=river?camera.screenY(b.x,b.y):b.y,scale=river?camera.scale:1;
-        sx+=TugLightArt.offset(0,b.angle,river,false)*size*scale;
+        sx+=TugLightArt.offset(b,0,b.angle,river,false)*size*scale;
         float xx=sx,yy=sy+b.radius*.65f*scale;
         int reflection=((int)(153*SceneryEffects.workIntensity(g.visualTicks,b.id*.71f))<<24)|0xffba5c;
         if(river)WaterReflection.draw(g,p,camera.worldX(xx,yy),camera.worldY(xx,yy),12,36,reflection,b.id);

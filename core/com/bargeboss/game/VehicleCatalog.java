@@ -17,6 +17,7 @@ public final class VehicleCatalog {
         CARGO_CRANE=entry("cargo-crane","Harbor cargo crane",Family.CRANE,0,-1,"HarborCrane"),
         BOAT_HOIST=entry("boat-hoist","Stationary boat hoist",Family.CRANE,1,-1,"HarborCrane"),
         TUG=entry("tug","Long harbor tug",Family.PAINTED_VESSEL,0,SpriteAtlas.TUG,"TugArt"),
+        SHORT_TUG=entry("short-tug","Short harbor tug",Family.PAINTED_VESSEL,2,SpriteAtlas.SHORT_TUG,"TugArt"),
         TEACHER=entry("instructor-tug","Instructor tug",Family.PAINTED_VESSEL,1,SpriteAtlas.TEACHER_TUG,"TugArt"),
         BARGE=entry("barge","Cargo barge",Family.PAINTED_VESSEL,0,SpriteAtlas.BARGE,"BargeArt"),
         YACHT=entry("yacht","Yacht",Family.PAINTED_VESSEL,0,SpriteAtlas.YACHT,"YachtArt"),
@@ -29,7 +30,7 @@ public final class VehicleCatalog {
         RACER=marina("offshore-racer","Offshore racing boat",6,"RacingBoatArt"),
         POLICE=marina("police-m3","Police M3 boat",7,"PoliceBoatModel"),
         PARKED_TRUCK=entry("parked-shore-truck","Parked shore truck",Family.PARKED_SCENERY,0,SpriteAtlas.SHORE_TRUCKS,"CalumetArt");
-    private static final Entry[] ALL={DUMP,EXCAVATOR,LOADER,TANKER,BOAT_LIFT,CARGO_CRANE,BOAT_HOIST,TUG,TEACHER,BARGE,YACHT,MOTOR_LAUNCH,CABIN_CRUISER,FLYBRIDGE,SAILBOAT,SAILBOAT_LONG,SAILBOAT_TALL,RACER,POLICE,PARKED_TRUCK};
+    private static final Entry[] ALL={DUMP,EXCAVATOR,LOADER,TANKER,BOAT_LIFT,CARGO_CRANE,BOAT_HOIST,TUG,SHORT_TUG,TEACHER,BARGE,YACHT,MOTOR_LAUNCH,CABIN_CRUISER,FLYBRIDGE,SAILBOAT,SAILBOAT_LONG,SAILBOAT_TALL,RACER,POLICE,PARKED_TRUCK};
     private static Entry entry(String id,String label,Family family,int variant,int atlas,String provider){return new Entry(id,label,family,variant,atlas,provider);}
     private static Entry marina(String id,String label,int variant,String provider){return entry(id,label,Family.MARINA_VESSEL,variant,SpriteAtlas.MOORED_BOATS,provider);}
     /** Hull construction controls collision Foley; paint and cargo do not change it. */
@@ -46,7 +47,7 @@ public final class VehicleCatalog {
     public static EquipmentRig equipment(Entry e){return equipment(e,GroundArt.LAND_RISE);}
     public static EquipmentRig equipment(Entry e,float groundRise){require(e,Family.CONSTRUCTION);if(!Float.isFinite(groundRise))throw new IllegalArgumentException("Invalid ground height");EquipmentRig rig=ConstructionModels.rig(e.variant);rig.vehicle=e;for(EquipmentRig.Part part:rig.parts)part.groundRise=groundRise;return rig;}
     static HarborBoatModel marinaModel(int kind){Entry e=marina(kind);if(kind>=6)throw new IllegalArgumentException("Painted boat has no live marina kit");HarborBoatModel.prepare();return HarborBoatModel.get(e.variant);}
-    public static int hullAtlas(Game g,Body body,boolean tug){return (body==g.teacherBoat()?TEACHER:body.yacht?YACHT:tug?TUG:BARGE).atlas;}
+    public static int hullAtlas(Game g,Body body,boolean tug){return (body==g.teacherBoat()?TEACHER:body.yacht?YACHT:tug?(body.longTug?TUG:SHORT_TUG):BARGE).atlas;}
     static ArticulatedModel cargoCrane(float x,float y,float heading,float reach){return HarborCrane.cargo(x,y,heading,reach);}
     static ArticulatedModel boatHoist(float x,float y,float rise,float heading){return HarborCrane.build(x,y,rise,heading);}
     // Placements are prepared at level entry; eight immutable definitions bound retained geometry.
@@ -56,6 +57,8 @@ public final class VehicleCatalog {
         BoatLiftModel model=new BoatLiftModel(x,y,rise,scale,heading);LIFTS[nextLift]=model;nextLift=(nextLift+1)%LIFTS.length;return model;
     }
     public static BoatLiftModel.Rig boatLift(float x,float y,float rise,float scale,float heading){return boatLiftModel(x,y,rise,scale,heading).create();}
+    public static Body playerTug(GameSettings settings,float x,float y,float angle){return new Body(0,-1,x,y,angle,false,false,false,settings.tugChoice()==1);}
+    static int tugAtlas(Body b){return b.longTug?SpriteAtlas.TUG:SpriteAtlas.SHORT_TUG;}
     /** Service actors retain the compact footprint required by their authored routes. */
     public static Body serviceTug(float x,float y,float angle){return new Body(0,-1,x,y,angle,false,false,false,false);}
     private VehicleCatalog(){}

@@ -2,6 +2,7 @@
 set -eu
 cd "$(dirname "$0")"
 python3 tools/export-long-tug-runtime.py --check
+python3 tools/export-long-tug-runtime.py --short --check
 python3 tools/dialogue_catalog.py --check
 python3 tools/test_dialogue_editor.py
 rm -rf build/check

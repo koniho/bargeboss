@@ -4,7 +4,7 @@ package com.bargeboss.game;
 public final class SpriteAtlas {
     public static final int TUG=0, BARGE=1, STEEL=2, CONTAINER=3, BULK=4, WATER=5, NORTH_QUAY=6, SOUTH_QUAY=7, SCENERY=8, PIERS=9, BRIDGE=10,
             TITLE_BACKDROP=11, TITLE_HARBOR=12, TITLE_VESSELS=13, TITLE_WATER=14, TITLE_LAND=15, STATIC_HARBOR=16, TUTORIAL_SCENERY=17, CHIMNEYS=18, FACTORY=19, GROUND=20, BARGE_GOLD=21, BARGE_MINT=22, TUG_GOLD=23;
-    public static final int FOAM=31, BUOY=32, LAND_MARKER=34,YACHT=43,MARINA=44,YACHT_GOLD=47,YACHT_MINT=48,SHORE_BOLLARDS=49,SHORE_LOADING=50,SHORE_TRUCKS=51,SHORE_TILES=52,STEELWORKS=53,MOORED_BOATS=54,MOORED_NORMALS=55,SPLASH=56,TITLE_STEEL=57,TITLE_ROCKS=58,RIPPLES=59,SWIMMERS=60,TEACHER_TUG=61,FIREWORKS=62,FIRE_BARGE=63,TITLE_LOGO=68,INSTRUCTOR_PORTRAIT=69,BRIDGE_OPERATOR_STEEL=70,BRIDGE_OPERATOR_NIGHT=71,HARBOR_DISPATCHER_PORTRAIT=72,LOCK_KEEPER_PORTRAIT=73,DOCK_FOREMAN_PORTRAIT=74,FIRE_RESCUE_PORTRAIT=75,FLAME=76,MOORED_BIMINI=77,GAVIN_PORTRAIT=78,CHAS_PORTRAIT=79,RACING_SHADOW=80,ALEX_PORTRAIT=81,WHITNEY_PORTRAIT=92,WESLEY_PORTRAIT=93,DOT_PORTRAIT=94,POLICE_SHADOW=95,POLICE_PORTRAIT=96,ISLAND_WOODLAND=97,ISLAND_GROUND=98,MARA_PORTRAIT=99,OTTO_PORTRAIT=100,JUNE_PORTRAIT=101,RICO_PORTRAIT=102,NELL_PORTRAIT=103,ATLAS_COUNT=104;
+    public static final int FOAM=31, BUOY=32, LAND_MARKER=34,YACHT=43,MARINA=44,YACHT_GOLD=47,YACHT_MINT=48,SHORE_BOLLARDS=49,SHORE_LOADING=50,SHORE_TRUCKS=51,SHORE_TILES=52,STEELWORKS=53,MOORED_BOATS=54,MOORED_NORMALS=55,SPLASH=56,TITLE_STEEL=57,TITLE_ROCKS=58,RIPPLES=59,SWIMMERS=60,TEACHER_TUG=61,FIREWORKS=62,FIRE_BARGE=63,TITLE_LOGO=68,INSTRUCTOR_PORTRAIT=69,BRIDGE_OPERATOR_STEEL=70,BRIDGE_OPERATOR_NIGHT=71,HARBOR_DISPATCHER_PORTRAIT=72,LOCK_KEEPER_PORTRAIT=73,DOCK_FOREMAN_PORTRAIT=74,FIRE_RESCUE_PORTRAIT=75,FLAME=76,MOORED_BIMINI=77,GAVIN_PORTRAIT=78,CHAS_PORTRAIT=79,RACING_SHADOW=80,ALEX_PORTRAIT=81,WHITNEY_PORTRAIT=92,WESLEY_PORTRAIT=93,DOT_PORTRAIT=94,POLICE_SHADOW=95,POLICE_PORTRAIT=96,ISLAND_WOODLAND=97,ISLAND_GROUND=98,MARA_PORTRAIT=99,OTTO_PORTRAIT=100,JUNE_PORTRAIT=101,RICO_PORTRAIT=102,NELL_PORTRAIT=103,SHORT_TUG=104,SHORT_TUG_SHADOW=105,SHORT_TUG_SURFACE=106,SHORT_TUG_GOLD=107,ATLAS_COUNT=108;
     public static final int TITLE_SKY_FADE_SLICES=64;
     private static final String[] FILES={"tug-isometric-v5-32.png","barge-isometric-v3-32.png","cargo-steel-isometric-v1-32.png","cargo-container-isometric-v2-32.png","cargo-coal-isometric-v3-32.png"};
     // Alpha-bound registration preserves the previous hull footprint and fixed world anchor.
@@ -50,7 +50,7 @@ public final class SpriteAtlas {
     /** Complete heading families for native preparation, including every effect variant.
      * Cache hints only: frame selection and animation remain in shared drawing code. */
     public static int[] rotationAtlases() {
-        return new int[]{FIREWORKS,FIRE_BARGE,64,65,66,67,TUG,TEACHER_TUG,BARGE,STEEL,CONTAINER,BULK,BARGE_GOLD,BARGE_MINT,TUG_GOLD,
+        return new int[]{SHORT_TUG,SHORT_TUG_SHADOW,SHORT_TUG_SURFACE,SHORT_TUG_GOLD,FIREWORKS,FIRE_BARGE,64,65,66,67,TUG,TEACHER_TUG,BARGE,STEEL,CONTAINER,BULK,BARGE_GOLD,BARGE_MINT,TUG_GOLD,
             ShadowArt.forSource(TUG),ShadowArt.forSource(BARGE),
             SurfaceLightArt.forSource(TUG),SurfaceLightArt.forSource(BARGE),SurfaceLightArt.forSource(STEEL),
             SurfaceLightArt.forSource(CONTAINER),SurfaceLightArt.forSource(BULK),YACHT,YACHT_GOLD,YACHT_MINT,ShadowArt.forSource(YACHT),SurfaceLightArt.forSource(YACHT)};
@@ -59,8 +59,8 @@ public final class SpriteAtlas {
     public static int[] rotationAtlases(int... sources) {
         boolean[] selected=new boolean[ATLAS_COUNT];
         for(int source:sources){
-            if((source<TUG || source>BULK) && source!=YACHT && source!=TEACHER_TUG && !BargeEquipment.art(source))throw new IllegalArgumentException("Not a directional watercraft source: "+source);
-            selected[source]=true;
+            if((source<TUG || source>BULK) && source!=YACHT && source!=TEACHER_TUG && source!=SHORT_TUG && !BargeEquipment.art(source))throw new IllegalArgumentException("Not a directional watercraft source: "+source);
+            selected[source]=true;if(source==TEACHER_TUG || source==TUG)selected[SHORT_TUG]=true;
         }
         int[] all=rotationAtlases(),result=new int[all.length];int count=0;
         for(int atlas:all) {
@@ -69,7 +69,7 @@ public final class SpriteAtlas {
         }
         int[] trimmed=new int[count];System.arraycopy(result,0,trimmed,0,count);return trimmed;
     }
-    public static boolean rotationAtlas(int atlas) { if(BargeEquipment.family(atlas))return true; if(atlas==TEACHER_TUG)atlas=TUG;
+    public static boolean rotationAtlas(int atlas) {if(ModelVesselArt.family(atlas))return true; if(BargeEquipment.family(atlas))return true; if(atlas==TEACHER_TUG)atlas=TUG;
         if(ShadowArt.atlas(atlas))return rotationAtlas(ShadowArt.source(atlas));
         if(SurfaceLightArt.atlas(atlas))return rotationAtlas(SurfaceLightArt.source(atlas));
         return atlas==YACHT || (atlas>=TUG && atlas<=BULK) || VesselHighlight.atlas(atlas);
@@ -142,6 +142,7 @@ public final class SpriteAtlas {
     }
     /** Rotation sectors follow the source hull/load, including its derived effect atlases. */
     public static int rotationCount(int atlas){
+        if(ModelVesselArt.family(atlas))return 64;
         atlas=SpotlightArt.source(atlas);
         if(BargeEquipment.family(atlas))return 64;
         if(ShadowArt.atlas(atlas))atlas=ShadowArt.source(atlas);

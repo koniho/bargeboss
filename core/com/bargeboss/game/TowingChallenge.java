@@ -55,7 +55,7 @@ public final class TowingChallenge {
     /** Explicit setup or retry: fresh hulls at the west quay and the tug at the basin mouth. */
     void setup(Game g,boolean retry){
         spawn(g);
-        g.tug=new Body(0,-1,START_X,START_Y+110,-(float)Math.PI/2);
+        g.tug=VehicleCatalog.playerTug(g.settings,START_X,START_Y+110,-(float)Math.PI/2);
         phase=retry?APPROACH:INTRO;introReply=-1;
         if(!retry)intro(g);
     }
