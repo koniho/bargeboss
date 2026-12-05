@@ -154,13 +154,28 @@ public final class MainActivity extends Activity {
             requestRedraw();
         }
         private boolean retryingPreparedFrame;
+        private final boolean traceLayerWaits=DeveloperHooks.available() && getIntent().getBooleanExtra("bb_audio_trace",false);
+        private long layerWaitStarted,lastTracePresented;
+        private int layerWaitFrames;
+        private void tracePreparedFrame(){
+            if(traceLayerWaits){
+                long now=System.nanoTime();
+                if(lastTracePresented!=0 && now-lastTracePresented>35000000L)
+                    android.util.Log.i("BargeBossLayers","present_gap_ms="+((now-lastTracePresented)/1000000)+" title_radio="+SoundEffects.titleRadioActive(game));
+                lastTracePresented=now;
+            }
+            if(traceLayerWaits && layerWaitFrames>0){
+                android.util.Log.i("BargeBossLayers","resumed wait_ms="+((System.nanoTime()-layerWaitStarted)/1000000)+" frames="+layerWaitFrames);
+                layerWaitFrames=0;
+            }
+        }
         protected void onDraw(Canvas canvas) {
             if(gpu!=null && !gpuPacer.allow(System.nanoTime()))return;
             prepareLevelAssets();
             if(developer!=null && !retryingPreparedFrame)developer.beforeDraw();
             if(gpu!=null){
-                try {gpu.start(viewport.logicalWidth(),viewport.logicalHeight());game.render(gpu);gpu.present(viewport);retryingPreparedFrame=false;painter.profileGpuFrame(true);frames.rendered(game);game.framePresented(System.nanoTime()/1e9);if(developer!=null)developer.afterDraw();return;}
-                catch(VulkanPainter.PreparingLayer waiting){retryingPreparedFrame=true;requestRedraw();return;}
+                try {gpu.start(viewport.logicalWidth(),viewport.logicalHeight());game.render(gpu);gpu.present(viewport);tracePreparedFrame();retryingPreparedFrame=false;painter.profileGpuFrame(true);frames.rendered(game);game.framePresented(System.nanoTime()/1e9);if(developer!=null)developer.afterDraw();return;}
+                catch(VulkanPainter.PreparingLayer waiting){if(traceLayerWaits){if(layerWaitFrames++==0)layerWaitStarted=System.nanoTime();}retryingPreparedFrame=true;requestRedraw();return;}
                 catch(RuntimeException error){fallbackGpu(error);}
             }
             retryingPreparedFrame=false;

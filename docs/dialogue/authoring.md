@@ -92,14 +92,20 @@ JSON must not be able to change gameplay or execute code.
 
 ### Title convoy tug exchange
 
-`title.tug.takeover` and `title.tug.released` are nonmodal copy hooks owned by
+`title.tug.request`, `title.tug.takeover` and `title.tug.released` are nonmodal copy hooks owned by
 TitleHandoff. They display the authored body text under the actual SHORT TUG or
 LONG TUG source label and emit the existing crew radio chirp/arcs. The catalog's
 host speaker placeholder does not select a harbor-master portrait for these hooks.
-The incoming call fires only after the replacement occupies the towing position
+The incoming tug announces its approach at the beginning, before line release.
+The takeover call fires only after the replacement occupies the towing position
 and its whipped line connects. The old tug first retracts its line, accelerates
 ahead and clears to starboard, then waits there until takeover. The outgoing reply
-follows after 195 sequence substeps (about 1.63 seconds). The title sequence runs
-two physics substeps per fixed tick for 2x playback; captions last 1.5 seconds.
+follows after 98 fixed ticks (about 1.63 seconds), independently of motion speed.
+Title motion runs four physics substeps per fixed tick with tighter steering
+targets; the normal handoff takes about 2.3 seconds. Retraction and throw each
+retain a 0.15-second beat, and captions last 1.5 seconds.
 Reselecting cancels a pending obsolete reply.
 These hooks never open Dialogue or consume title selection input.
+
+Title entry prepares both radio headers and all three captions at their exact draw
+scales before use, avoiding first-transmission text rasterization stalls.

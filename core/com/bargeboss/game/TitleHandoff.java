@@ -4,15 +4,18 @@ package com.bargeboss.game;
 final class TitleHandoff {
     static final float SIDE=78,BACK=115,AHEAD=76;
     static final int IDLE=0,RETRACT=1,CLEAR=2,ENTER=3,THROW=4;
+    private static final String[] RADIO_EVENTS={"title.tug.request","title.tug.takeover","title.tug.released"};
+    static final int MOTION_STEPS=4,RETRACT_TICKS=36,THROW_TICKS=36;
     int phase,phaseTicks,lineOwner=1;
     final Body[] boats={VehicleCatalog.titleTug(0),VehicleCatalog.titleTug(1)};
     int selected=1,leader=1,transfers;
     private int outgoing=-1,replyTicks,captionTicks;
+    private boolean requestPending;
     private Body speaker;
     private String caption="",heading="";
     TitleHandoff(){reset(1);}
     void reset(int choice){
-        selected=leader=lineOwner=choice;phase=IDLE;phaseTicks=0;outgoing=-1;replyTicks=captionTicks=0;speaker=null;
+        selected=leader=lineOwner=choice;phase=IDLE;phaseTicks=0;outgoing=-1;replyTicks=captionTicks=0;speaker=null;requestPending=false;
         for(int i=0;i<2;i++){Body b=boats[i];float along=i==choice?0:-BACK,side=i==choice?0:side(i);
             b.x=300+RiverCamera.Q*(along-side);b.y=300+RiverCamera.Q*(along+side);
             b.vx=b.vy=TitleView.SPEED*RiverCamera.Q;b.angle=TitleView.HEADING;b.spin=0;
@@ -23,20 +26,23 @@ final class TitleHandoff {
     static float lateral(Body b){return (b.y-b.x)*RiverCamera.Q;}
     void select(int choice){
         if(choice==selected)return;
-        selected=choice;outgoing=-1;replyTicks=captionTicks=0;speaker=null;
+        selected=choice;outgoing=-1;replyTicks=captionTicks=0;speaker=null;requestPending=true;
         // A live/partly thrown line reels home before either vessel changes roles.
         if(phase==IDLE){lineOwner=leader;phase=RETRACT;phaseTicks=0;}
         else if(phase==THROW){phase=RETRACT;phaseTicks=0;}
         else if(phase!=RETRACT){phase=CLEAR;phaseTicks=0;}
     }
-    // Two unchanged physics substeps play the title sequence at twice normal speed.
-    void step(Game g){stepSequence(g);stepSequence(g);}
-    private void stepSequence(Game g){
+    // Fast title-only motion; keep rope/caption beats readable at real frame cadence.
+    void step(Game g){
         select(g.settings.tugChoice());
         if(captionTicks>0)captionTicks--;
         if(replyTicks>0 && --replyTicks==0 && outgoing>=0){call(g,outgoing,"title.tug.released");outgoing=-1;}
+        if(requestPending){requestPending=false;call(g,selected,"title.tug.request");}
+        for(int i=0;i<MOTION_STEPS;i++)stepSequence(g);
+    }
+    private void stepSequence(Game g){
         phaseTicks++;
-        if(phase==RETRACT && phaseTicks>=Game.ROPE_RETURN_TICKS){phase=CLEAR;phaseTicks=0;}
+        if(phase==RETRACT && phaseTicks>=RETRACT_TICKS){phase=CLEAR;phaseTicks=0;}
         Body leaving=boats[1-selected];
         if(phase==CLEAR && along(leaving)>AHEAD-12 && lateral(leaving)>SIDE-12){phase=ENTER;phaseTicks=0;}
         for(int i=0;i<2;i++){
@@ -47,8 +53,8 @@ final class TitleHandoff {
             else if(phase==CLEAR){targetAlong=Math.min(0,along(b));targetSide=lateral(b);}
             else {targetAlong=0;targetSide=0;}
 
-            float forward=TitleView.SPEED+Physics.clamp((targetAlong-along(b))*.75f,-14,55);
-            float sideways=Physics.clamp((targetSide-lateral(b))*.75f,-14,14);
+            float forward=TitleView.SPEED+Physics.clamp((targetAlong-along(b))*1.25f,-16,70);
+            float sideways=Physics.clamp((targetSide-lateral(b))*1.25f,-24,24);
             float vx=RiverCamera.Q*(forward-sideways),vy=RiverCamera.Q*(forward+sideways);
             float dx=vx-b.vx,dy=vy-b.vy,force=Physics.length(dx,dy);
             float limit=Physics.navigationAcceleration(phase==IDLE && i==leader?15:0)*Physics.DT;
@@ -65,9 +71,9 @@ final class TitleHandoff {
         Body incoming=boats[selected];
         if(phase==ENTER && Math.abs(along(incoming))<6 && Math.abs(lateral(incoming))<6
                 && Math.abs(incoming.speed()-TitleView.SPEED)<8){phase=THROW;phaseTicks=0;lineOwner=selected;}
-        if(phase==THROW && phaseTicks>=Game.ROPE_FLIGHT_TICKS){
+        if(phase==THROW && phaseTicks>=THROW_TICKS){
             outgoing=1-selected;leader=selected;transfers++;phase=IDLE;phaseTicks=0;
-            replyTicks=195;call(g,leader,"title.tug.takeover");
+            replyTicks=98;call(g,leader,"title.tug.takeover");
         }
     }
     void line(Painter p,Body barge){
@@ -80,7 +86,7 @@ final class TitleHandoff {
             p.ropeSegment(ax,ay,bx,by,1.35f,0,Physics.length(bx-ax,by-ay),RopeMaterial.COLOR);return;
         }
         boolean returning=phase==RETRACT;
-        float t=Physics.clamp(phaseTicks/(float)(returning?Game.ROPE_RETURN_TICKS:Game.ROPE_FLIGHT_TICKS),0,1);
+        float t=Physics.clamp(phaseTicks/(float)(returning?RETRACT_TICKS:THROW_TICKS),0,1);
         float[] point=new float[3];float px=0,py=0,strand=0;
         for(int i=0;i<=32;i++){
             RopeFlight.sample(returning,t,i/32f,sx,sy,h,sx,sy,h,ex,ey,eh,point);
@@ -98,8 +104,19 @@ final class TitleHandoff {
     }
     private void call(Game g,int who,String event){
         DialogueBook.Entry entry=DialogueBook.find(event,g);if(entry==null)return;
-        speaker=boats[who];heading=(who==0?"SHORT TUG":"LONG TUG")+" / RADIO";caption=entry.body;captionTicks=180;
+        speaker=boats[who];heading=(who==0?"SHORT TUG":"LONG TUG")+" / RADIO";caption=entry.body;captionTicks=90;
         g.radio.receiveAmbientCrew(speaker);
+    }
+    private static float captionSize(float width,String text){return Math.min(10,(width-24)/Math.max(1,Lettering.width(text,1)));}
+    void prepareRadio(Game g,Painter p){
+        if(!p.preparesLayers())return;
+        Lettering.prepare(p,"SHORT TUG / RADIO",9,PilotGlass.AMBER);
+        Lettering.prepare(p,"LONG TUG / RADIO",9,PilotGlass.AMBER);
+        float width=Math.min(440,g.layout.width-400);
+        for(String event:RADIO_EVENTS){
+            DialogueBook.Entry entry=DialogueBook.find(event,g);
+            if(entry!=null)Lettering.prepare(p,entry.body,captionSize(width,entry.body),PilotGlass.TEXT);
+        }
     }
     boolean transmitting(){return captionTicks>0 && speaker!=null;}
     void radio(Game g,Painter p){
@@ -107,6 +124,6 @@ final class TitleHandoff {
         float width=Math.min(440,g.layout.width-400),x=28,y=g.layout.height-350;
         PilotGlass.ribbon(p,x,y,width,56);
         Lettering.draw(p,heading,x+12,y+10,9,PilotGlass.AMBER);
-        Lettering.draw(p,caption,x+12,y+30,Math.min(10,(width-24)/Math.max(1,Lettering.width(caption,1))),PilotGlass.TEXT);
+        Lettering.draw(p,caption,x+12,y+30,captionSize(width,caption),PilotGlass.TEXT);
     }
 }

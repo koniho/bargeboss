@@ -46,7 +46,8 @@ final class EngineSound implements AudioManager.OnAudioFocusChangeListener {
         if(closed)return;
         Game active=game.activeGame();
         if(radioGame!=active){silence();radioGame=active;radioSequence=0;}
-        boolean effectsAudible=EngineAudio.audible(game) || SoundEffects.titleRadioActive(game);
+        boolean enginesAudible=EngineAudio.audible(game);
+        boolean effectsAudible=enginesAudible || SoundEffects.titleRadioActive(game);
         float musicGain=MusicAudio.gain(game);
         if(!effectsAudible && (musicGain<=0 || !musicReady)){radioSequence=SoundEffects.sequence(game);stop();return;}
         if(!requested){requested=true;focused=(Build.VERSION.SDK_INT>=26?manager.requestAudioFocus(request):manager.requestAudioFocus(this,AudioManager.STREAM_MUSIC,AudioManager.AUDIOFOCUS_GAIN))==AudioManager.AUDIOFOCUS_REQUEST_GRANTED;}
@@ -60,6 +61,7 @@ final class EngineSound implements AudioManager.OnAudioFocusChangeListener {
         if(!effectsAudible){radioSequence=SoundEffects.sequence(game);silence();return;}
         if(loaded!=sounds.length)return;
         for(int i=0;i<streams.length;i++){
+            if(!enginesAudible){if(streams[i]!=0){pool.stop(streams[i]);streams[i]=0;}continue;}
             float gain=EngineAudio.gain(game,i),rate=EngineAudio.rate(game,i);
             if(streams[i]==0)streams[i]=pool.play(sounds[i],gain,gain,1,-1,rate);
             else{pool.setVolume(streams[i],gain,gain);pool.setRate(streams[i],rate);}

@@ -193,6 +193,28 @@
       "expires_seconds": 30
     },
     {
+      "id": "title.tug.request",
+      "event": "title.tug.request",
+      "enabled": true,
+      "locations": [
+        "calumet",
+        "montrose",
+        "indiana",
+        "chicago",
+        "tag",
+        "islands",
+        "training"
+      ],
+      "speaker": "host",
+      "title": "TUG HANDOFF",
+      "body": "COMING ALONGSIDE. STAND BY TO HAND OVER.",
+      "detail": "",
+      "choices": [],
+      "once": false,
+      "cooldown_seconds": 0,
+      "expires_seconds": 5
+    },
+    {
       "id": "title.tug.takeover",
       "event": "title.tug.takeover",
       "enabled": true,

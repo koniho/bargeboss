@@ -6,9 +6,24 @@ final class TitleHandoffTest {
         float[] vx={g.titleHandoff.boats[0].vx,g.titleHandoff.boats[1].vx},vy={g.titleHandoff.boats[0].vy,g.titleHandoff.boats[1].vy};
         float[] x={g.titleHandoff.boats[0].x,g.titleHandoff.boats[1].x},y={g.titleHandoff.boats[0].y,g.titleHandoff.boats[1].y};
         g.advance(1.0/60);
-        for(int i=0;i<2;i++){Body b=g.titleHandoff.boats[i];check(Physics.length(b.vx-vx[i],b.vy-vy[i])<200*Physics.DT,"two gameplay acceleration substeps, including drag");check(Physics.length(b.x-x[i],b.y-y[i])<4,"no teleporting actor");}
+        for(int i=0;i<2;i++){Body b=g.titleHandoff.boats[i];check(Physics.length(b.vx-vx[i],b.vy-vy[i])<400*Physics.DT,"four gameplay acceleration substeps, including drag");check(Physics.length(b.x-x[i],b.y-y[i])<7,"no teleporting actor");}
     }
     static void run(){
+        Game warm=new Game();warm.configureCanvas(960,600);
+        java.util.Set<String> prepared=new java.util.HashSet<String>();
+        Painter cache=(Painter)java.lang.reflect.Proxy.newProxyInstance(Painter.class.getClassLoader(),new Class<?>[]{Painter.class},(proxy,method,args)->{
+            if(method.getName().equals("preparesLayers"))return true;
+            if(method.getName().equals("prepareLayer")){prepared.add(((StaticLayer)args[0]).key()+":"+args[1]);return null;}
+            if(method.getName().equals("layer")){check(prepared.contains(((StaticLayer)args[0]).key()+":"+args[3]),"radio text prepared at exact draw scale before first transmission");return null;}
+            if(method.getReturnType()==boolean.class)return false;
+            return null;
+        });
+        warm.titleHandoff.prepareRadio(warm,cache);check(prepared.size()==5,"bounded two headers and three captions prepared");
+        warm.settings.setTugChoice(0);warm.titleHandoff.select(0);tick(warm);
+        check(warm.radio.transmitting(warm,warm.titleHandoff.boats[0]) && warm.titleHandoff.phase==TitleHandoff.RETRACT,"incoming tug calls before releasing tow");
+        for(int n=0;n<300;n++){warm.titleHandoff.radio(warm,cache);tick(warm);}
+        warm.settings.setTugChoice(1);warm.titleHandoff.select(1);
+        for(int n=0;n<300;n++){tick(warm);warm.titleHandoff.radio(warm,cache);}
         Game g=new Game();g.configureCanvas(960,600);
         for(int i=0;i<8;i++){int choice=i%2;tap(g,choice,i+1);check(g.settings.tugChoice()==choice && !g.pointer,"repeated alternating selection releases pointer");}
         tap(g,0,20);check(g.titleHandoff.leader==1,"old leader identity retained until replacement line connects");
@@ -17,7 +32,7 @@ final class TitleHandoffTest {
         check(SoundEffects.audible(g) && SoundEffects.titleRadioActive(g) && !EngineAudio.audible(g),"title transmits radio without gameplay engines");
         check(g.radio.transmitting(g,g.titleHandoff.boats[0]),"incoming transmission is anchored to incoming tug");
         float releasedAlong=TitleHandoff.along(g.titleHandoff.boats[1]);
-        for(int i=0;i<100;i++)tick(g);
+        for(int i=0;i<100;i++){tick(g);Body departing=g.titleHandoff.boats[1];check(departing.vx+departing.vy>0,"retreat decelerates without reversing forward travel");}
         check(g.radio.transmitting(g,g.titleHandoff.boats[1]),"outgoing tug acknowledges from its own position");
         Body falling=g.titleHandoff.boats[1];check(TitleHandoff.along(falling)<releasedAlong-5,"old tug drops astern");
         float x=falling.x,y=falling.y,vx=falling.vx,vy=falling.vy;
@@ -39,14 +54,16 @@ final class TitleHandoffTest {
             for(int n=0;n<1800 && r.titleHandoff.phase!=TitleHandoff.IDLE;n++)tick(r);
             check(r.titleHandoff.phase==TitleHandoff.IDLE && r.titleHandoff.leader==1,"mid-stage reversal reconnects selected tug");
         }
-        Game staged=new Game();staged.settings.setTugChoice(0);staged.titleHandoff.select(0);int stages=0;
+        Game staged=new Game();staged.settings.setTugChoice(0);staged.titleHandoff.select(0);int stages=0,elapsed=0;
         for(int n=0;n<1800 && staged.titleHandoff.transfers==0;n++){
             TitleHandoff h=staged.titleHandoff;stages|=1<<h.phase;
             if(h.phase==TitleHandoff.ENTER || h.phase==TitleHandoff.THROW){
                 check(TitleHandoff.along(h.boats[1])>TitleHandoff.AHEAD-15 && TitleHandoff.lateral(h.boats[1])>TitleHandoff.SIDE-15,"outgoing holds ahead and starboard until new line connects");
             }
-            tick(staged);
+            tick(staged);elapsed++;
         }
+        System.out.println("Title handoff completes in "+elapsed+" ticks");
+        check(elapsed<=180,"handoff completes within three seconds");
         check((stages&30)==30 && staged.titleHandoff.transfers==1,"retract, clear, enter, throw before handoff");
         check(Math.abs(TitleHandoff.along(staged.titleHandoff.boats[0]))<8 && Math.abs(TitleHandoff.lateral(staged.titleHandoff.boats[0]))<8,"replacement occupies original towing position");
         Game a=new Game(),b=new Game();a.settings.setTugChoice(0);b.settings.setTugChoice(0);

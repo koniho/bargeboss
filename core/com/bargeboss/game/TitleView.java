@@ -63,6 +63,7 @@ public final class TitleView {
         return new RiverCamera(tugX-origin.screenX(300,300),waterY-origin.screenY(300,300),scale);
     }
     public static void voyage(Game g,Painter canvas) {
+        g.titleHandoff.prepareRadio(g,canvas);
         int tick=g.visualTicks;RiverCamera c=camera(g);Painter p=new RiverPainter(canvas,c);
         Body tug=g.titleHandoff.boats[g.titleHandoff.leader];
         Body other=g.titleHandoff.boats[1-g.titleHandoff.leader];

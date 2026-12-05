@@ -8661,3 +8661,41 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
 - Device install/launch for this increment is pending the user's availability
   reply: the preceding phone check found another app in use. No new awake scope
   opened and no native pixel/frame-time validation claimed for this revision.
+
+## 2026-12-05 — snappier title tug relief
+
+- Shortened the measured default exchange from 395 visual ticks (6.58 s) to
+  140 ticks (2.33 s). Four fixed physics substeps per title tick replace two;
+  tighter 1.25 steering response and a 24-unit lateral limit remove the
+  slow approach and long easing tail. Retreat keeps positive forward speed so
+  the outgoing tug falls astern without turning around. Gameplay is unchanged.
+- Kept release/throw visible for nine visual ticks each rather than accelerating
+  them away. Radio scheduling now uses visual ticks independently of motion:
+  1.5 s captions and 98-tick outgoing reply. Existing recoil/whip art reused.
+- Regression enforces takeover within 3 s alongside stage ordering, clearance,
+  continuous motion, all-stage reversals, radio ownership and render purity.
+  Updated bounded displacement/acceleration checks for four physics substeps.
+  Shared-renderer takeover at tick 140 reviewed with separate readable hulls.
+- Added an opening incoming-tug request before release. Three authored calls now
+  cover request, connected takeover and outgoing acknowledgement.
+- Radio stutter investigation found Vulkan holds the previous frame when a newly
+  visible background-safe caption layer is missing. Title entry now requests the
+  exact two header and three caption layers/scales through existing bounded async
+  preparation. Regression checks every subsequent radio layer was prepared.
+- Android radio eligibility also started all silent engine loops during title
+  calls; engine streams now start only when shared EngineAudio says audible.
+  Radio effects remain independent. Opt-in bb_audio_trace reports layer wait
+  episodes and native present gaps above 35 ms for device verification.
+- Pre-fix native gfxinfo capture returned zero rendered frames for the Vulkan
+  surface; its percentile/jank fields are invalid evidence for this comparison.
+- Final combined Android check/build and JVM/J2ObjC parity passed:
+  state=3830751e:2:1350 draw=9c099aad. Radio text preparation regression validates
+  all five exact layer/scale pairs across both tugs' complete exchanges. Retreat
+  regression confirms positive forward travel throughout deceleration.
+- APK verified to contain opening call and opt-in presentation/layer diagnostics.
+  Two final streamed installs failed when wireless ADB disconnected; reconnecting
+  the discovered TLS endpoint briefly worked but it returned offline. Requested
+  USB or restarted wireless debugging. Thus native verification of the radio
+  hitch fix remains pending; code findings are not measured frame-time proof.
+- Awake timeout restoration is also pending the offline phone's reconnection.
+  Original 300000 ms remains recorded in out/phone-screen-timeout-before.txt.
