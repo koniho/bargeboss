@@ -74,8 +74,7 @@ abstract class ArenaCourse {
         }
     }
 
-    /** Thousand Islands: open river water between wooded granite islands, with footbridges linking a
-     * few neighbours. Islands are circles for collision (drawn as rough rock outlines); the route graph
+    /** Thousand Islands: open river water between wooded granite islands, with open channels between neighbours. Islands are circles for collision (drawn as rough rock outlines); the route graph
      * is a grid of clear water points linked wherever the straight line stays on the water. */
     static final class Islands extends ArenaCourse {
         static final float W=2600,H=1800,SHORE=60;
@@ -83,14 +82,8 @@ abstract class ArenaCourse {
         static final float[][] ISLES={{330,330,105},{760,240,75},{1180,400,135},{1680,260,90},{2200,330,120},
             {470,820,95},{930,860,70},{1400,830,150},{1900,790,85},{2330,930,105},
             {360,1360,125},{820,1370,85},{1240,1300,75},{1720,1380,135},{2180,1470,90}};
-        /** Footbridges: pairs of islands joined across a narrow channel. */
-        static final int[][] FOOTBRIDGES={{1,2},{6,7},{11,12}};
         Islands(){
-            w=W;h=H;int n=FOOTBRIDGES.length;ax=new float[n];ay=new float[n];bx=new float[n];by=new float[n];bridge=new boolean[n];
-            for(int k=0;k<n;k++){
-                float[] a=ISLES[FOOTBRIDGES[k][0]],b=ISLES[FOOTBRIDGES[k][1]];float dx=b[0]-a[0],dy=b[1]-a[1],d=Physics.length(dx,dy);dx/=d;dy/=d;
-                ax[k]=a[0]+dx*(a[2]-6);ay[k]=a[1]+dy*(a[2]-6);bx[k]=b[0]-dx*(b[2]-6);by[k]=b[1]-dy*(b[2]-6);bridge[k]=true;
-            }
+            w=W;h=H;ax=new float[0];ay=new float[0];bx=new float[0];by=new float[0];bridge=new boolean[0];
             buildRoutes();
         }
         boolean contains(float x,float y){

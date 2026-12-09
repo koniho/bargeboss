@@ -26,7 +26,7 @@ public final class ScreenView {
             subtitle=g.goalProgress()+" / "+g.quota()+" THROUGH LOCK / "+(window?
                     (g.lock.phase==Lock.ENTRY?"ENTRY CLOSES IN ":"EXIT CLOSES IN ")+g.lock.secondsRemaining()+"S":g.lock.signal());
             subtitle+=" / WATER "+Math.round(g.lock.waterLevel()*100)+"%"+(g.lock.phase==Lock.FILLING?" RISING":"");
-        } else if(g.job instanceof FireworksNightJob)subtitle=g.goalStatus();
+        } else if(g.job instanceof FireworksNightJob || g.arenaStage() && g.arena!=null && g.arena.islands!=null)subtitle=g.goalStatus();
         else subtitle=g.goalProgress()+" / "+g.quota()+" / "+g.goalStatus();
         // The captain's transmission panel opens below the ribbon (y=68), so the ribbon stays centered.
         PilotGlass.ribbon(p,x,8,width,48);
@@ -271,7 +271,7 @@ public final class ScreenView {
             text(p,""+jobs.length,b.x+20,b.y+93,40,open?GOLD:MUTED);
             text(p,location>=4?"ROUNDS":jobs.length==1?"CONNECTED JOB":"CONNECTED JOBS",b.x+62,b.y+105,12,PAPER);
             text(p,location>=4?"TAG, THEN CHASE":"ONE CONTINUOUS WATERWAY",b.x+62,b.y+126,8,MUTED);
-            text(p,location==0?"LAKE ENTRANCE TO BASIN FIVE":location==1?"TOW, UNRAFT AND RESCUE":location==2?"HARBOR AND STEELWORKS":location==3?"NAVY PIER TO WOLF POINT":location==4?"LOOP CANAL / BRIDGES / LOCK":"GRANITE ISLANDS / FOOTBRIDGES",b.x+20,b.y+168,10,PAPER);
+            text(p,location==0?"LAKE ENTRANCE TO BASIN FIVE":location==1?"TOW, UNRAFT AND RESCUE":location==2?"HARBOR AND STEELWORKS":location==3?"NAVY PIER TO WOLF POINT":location==4?"LOOP CANAL / BRIDGES / LOCK":"EIGHT EVENTS / RACE AND RECOVERY",b.x+20,b.y+168,10,PAPER);
             text(p,completed+" / "+jobs.length+" JOBS COMPLETED",b.x+20,b.y+194,10,MUTED);
             p.rect(b.x+20,b.y+218,220,3,PilotGlass.TRACK);
             if(completed>0)p.rect(b.x+20,b.y+218,220f*completed/jobs.length,3,GOLD);

@@ -16,6 +16,7 @@ public final class Towline {
     public float speedFactor(Body tug){return 1/(1+.075f*loadMass(tug));}
     public float pullLoad(Body tug){float sum=0;for(int i=0;i<CAPACITY;i++){Towline l=link(i);if(l!=null && l.cargo!=null && l.leader==tug)sum+=l.tension;}return sum;}
     public boolean canAttach(Game g,Body b,Body parent) {
+        if(g.arenaStage() && g.arena!=null && g.arena.islands!=null && !g.arena.islands.towable(b))return false;
         if(g.haulout.inLift(b) || g.haulout.inLift(parent))return false;
         if(MontroseRescue.cruisers(g) && (g.rescue.rafted || b!=null && b.deliveryRecorded))return false;
         if(g.job!=null && b!=null && !g.job.towable(b))return false;

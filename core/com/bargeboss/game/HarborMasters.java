@@ -21,6 +21,7 @@ final class HarborMasters {
     void reset(){age=0;content=null;panel.reset();}
     void step(Game g){
         if(Challenges.locationIndex(g.challengeId)<0 || g.tutorial!=null || g.montroseStage() || g.mode!=Game.PLAY || g.dying())return;
+        if(g.arenaStage() && g.arena!=null && g.arena.islands!=null)return;
         if(g.dialogue.active)return;
         if(age==45 && g.radio.progress()<1)return;
         age++;

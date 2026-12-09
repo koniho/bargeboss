@@ -31,8 +31,13 @@ public final class HarborMasterReview {
             }
             Game g=new Game();g.configureCanvas(1333,600);g.challengeId=id;g.reset();
             for(int i=0;i<80;i++)g.step();
-            check(!g.dialogue.active,"Welcome must not pause control");
-            check(DialogueBook.find("harbor.welcome",g)==null || g.harborMasters.visible(),"Enabled welcome panel must actually open");
+            if(g.arena!=null && g.arena.islands!=null){
+                check(g.dialogue.owns(g.arena.islands.prompt) && g.dialogue.portrait()==atlas,"Island organizer owns the race briefing");
+                check(!g.harborMasters.visible(),"Ambient greeting does not compete with organizer");
+            }else{
+                check(!g.dialogue.active,"Welcome must not pause control");
+                check(DialogueBook.find("harbor.welcome",g)==null || g.harborMasters.visible(),"Enabled welcome panel must actually open");
+            }
             check(SpeakerPortrait.atlas(g,HarborMasters.name(id)+" / HARBOR CONTROL")==atlas,"Radio identity");
             BufferedImage image=new BufferedImage(1333,600,BufferedImage.TYPE_INT_RGB);Graphics2D p=image.createGraphics();p.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
             Renderer.draw(g,new DesktopPainter(p));p.dispose();ImageIO.write(image,"png",new File(dir,HarborMasters.name(id).toLowerCase()+"-welcome.png"));

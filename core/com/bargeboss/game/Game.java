@@ -150,7 +150,7 @@ public final class Game {
     public boolean rankPromoted;
     ConstructionYard constructionYard;
     public Game() { reset(); mode=TITLE; }
-    public int quota() { return arenaStage() && arena!=null?(arena.mode==TagArena.CHASE?arena.npcs.length:1):calumetStage()?voyage.quota():MontroseRescue.swimmers(this)?Challenges.quota(challengeId)-rescue.struck():Challenges.quota(challengeId); }
+    public int quota() { return arenaStage() && arena!=null?(arena.islands!=null?Challenges.quota(challengeId):arena.mode==TagArena.CHASE?arena.npcs.length:1):calumetStage()?voyage.quota():MontroseRescue.swimmers(this)?Challenges.quota(challengeId)-rescue.struck():Challenges.quota(challengeId); }
     public int shiftTicks() { return calumetStage()?6000*60:Challenges.shiftTicks(challengeId); }
     /** One title rule for every stage's HUD and finish screen: LOCATION / JOB (job omitted when it is the location). */
     public String challengeTitle() {
@@ -172,16 +172,25 @@ public final class Game {
     void startArenaRound(int id){
         tow.release(this);for(int i=0;i<cargo.length;i++)cargo[i]=null;
         challengeId=id;delivered=0;ArenaCourse course=Challenges.kind(id)==Challenges.ISLAND_TAG?new ArenaCourse.Islands():new ArenaCourse.Loop();
-        arena=new TagArena(chaseRound(id)?TagArena.CHASE:TagArena.TAG,++arenaGames*7919+career.totalStars(),course);arena.setup(this);
+        arena=new TagArena(chaseRound(id) || course instanceof ArenaCourse.Islands?TagArena.CHASE:TagArena.TAG,++arenaGames*7919+career.totalStars(),course);arena.setup(this);
+        if(course instanceof ArenaCourse.Islands){arena.islands=new IslandMissions(arena,id);arena.islands.setup(this);}
         // Thousand Islands rounds roll a huge swell from a random bearing.
         weather.reset();if(course instanceof ArenaCourse.Islands)weather.swell(3.2f,arena.random(24)*15);
         layout=Layout.focused(layout.width,layout.height,tug.x,tug.y,1.5f,layout.width*.5f,layout.height*.55f);
     }
-    /** Boat Tag won: record it and roll straight into the Chase round. */
+    /** Bank each event, then continue the island series or the tag circuit's chase. */
     private void advanceArena(){
-        if(chaseRound(challengeId) || arena==null || !arena.finished || !arena.won)return;
+        if(arena==null || !arena.finished || !arena.won || goalFailed())return;
+        if(arena.islands!=null){
+            if(challengeId==Challenges.ISLAND_SWEEP)return;
+            int before=career.rank();career.record(challengeId,arena.stars(),score);rankPromoted|=career.rank()>before;
+            if(challengeId==Challenges.ISLAND_TAG)arena.islands.showdown(this);
+            else startArenaRound(challengeId==Challenges.ISLAND_CHASE?Challenges.ISLAND_SLALOM:challengeId+1);
+            cancelInputs();return;
+        }
+        if(challengeId!=Challenges.BOAT_TAG)return;
         int before=career.rank();career.record(challengeId,arena.stars(),score);rankPromoted|=career.rank()>before;
-        startArenaRound(challengeId==Challenges.ISLAND_TAG?Challenges.ISLAND_CHASE:Challenges.BOAT_CHASE);cancelInputs();tell("ROUND 2: CHASE! CATCH EVERY BOAT");
+        startArenaRound(Challenges.BOAT_CHASE);cancelInputs();tell("ROUND 2: CHASE! CATCH EVERY BOAT");
     }
     /** Surveyed polygon harbors sharing geographic water, shore and bridge machinery. */
     /** Surveyed geographic level for this stage, or null (training canal, Montrose). The only
@@ -232,7 +241,7 @@ public final class Game {
     }
     public boolean correctOrder(Body b) { return true; }
     public int goalProgress() { return calumetStage()?voyage.progress(this):lockStage()?lock.clearedCount(this):delivered; }
-    public boolean goalComplete() { return tutorial==null && (arenaStage()?arena!=null && arena.finished && arena.won && chaseRound(challengeId):calumetStage()?voyage.complete:montroseStage()?montroseComplete:chicagoStage()?chicago.complete():lockStage()?lock.complete():delivered>=quota()); }
+    public boolean goalComplete() { return tutorial==null && (arenaStage()?arena!=null && arena.finished && arena.won && (arena.islands!=null?challengeId==Challenges.ISLAND_SWEEP:chaseRound(challengeId)):calumetStage()?voyage.complete:montroseStage()?montroseComplete:chicagoStage()?chicago.complete():lockStage()?lock.complete():delivered>=quota()); }
     public boolean goalFailed() { return hull<=0 || arenaStage() && arena!=null && arena.finished && !arena.won || cargoSunk || MontroseRescue.swimmers(this) && (rescue.failed || quota()<=0) || job!=null && montroseStage() && job.failed(this) || lockStage() && lock.failed(); }
     public String goalStatus() {
         if(calumetStage())return voyage.status();
@@ -460,8 +469,8 @@ public final class Game {
                 +(tutorial==null?"":"; reverse target "+tutorial.reverseTargetX+","+tutorial.reverseTargetY+"; reverse progress "+tutorial.reverseProgress()+"; reverse armed "+(tutorial.reverseArmed?1:0))
                 +(tutorial==null?"":"; instructor teach "+(tutorial.instructorRadio.teach?1:0)+"; instructor call "+tutorial.instructorRadio.phase+"; instructor radio "+(teacher==null?"0,0":tutorial.instructorRadio.x(this)+","+tutorial.instructorRadio.y(this))+"; canal contact "+(tutorial.canal.contactable(this)?1:0)+"; canal ready "+(tutorial.canal.authorized && passages.passable(0)?1:0)+"; bridge house "+tutorial.canal.houseX(this)+","+tutorial.canal.houseY(this)+"; teacher "+(teacher==null?"0,0":teacher.x+","+teacher.y))
                 +(tutorial==null?"":"; first tow parked "+(tutorial.firstTowParked?1:0)+"; tow bridge "+tutorial.towBridges.current(this)+"; tow bridge phase "+tutorial.towBridges.phase+"; tow bridge contact "+(tutorial.towBridges.contactable(this)?1:0)+"; tow bridge authorized "+(tutorial.towBridges.authorized[Math.max(1,tutorial.towBridges.current(this))]?1:0)+"; tow bridge house "+tutorial.towBridges.houseX(this,Math.max(1,tutorial.towBridges.current(this)))+","+tutorial.towBridges.houseY(this,Math.max(1,tutorial.towBridges.current(this))))
-                +"; push berth "+(load==null?"none":dockX(load)+","+dockY(load))
-                +"; bollard "+(load==null?"none":bollardX(load)+","+bollardY(load))
+                +"; push berth "+(load==null || arenaStage()?"none":dockX(load)+","+dockY(load))
+                +"; bollard "+(load==null || arenaStage()?"none":bollardX(load)+","+bollardY(load))
                 +"; spare "+(spare==null?"none":spare.x+","+spare.y)
                 +"; cargo id "+(load==null?-1:load.id)+"; cargo leader "+(lead==null?-1:lead.leader.id)
                 +"; spare leader "+(spareLead==null?-1:spareLead.leader.id)
@@ -521,7 +530,7 @@ public final class Game {
         if(trainingSelected && !practiceYard){startTutorial();return;}
         boolean locationArrival=developerStart<0;montroseArrival.clear();
         stageLighting=LightingProfile.preset(nextLighting);abilities.reset();spotlight.reset();
-        challengeId=practiceYard?-1:Challenges.stageEntry(challengeId);montroseComplete=false;montroseJobScore=0;
+        challengeId=practiceYard?-1:Challenges.kind(challengeId)==Challenges.ISLAND_TAG?challengeId:Challenges.stageEntry(challengeId);montroseComplete=false;montroseJobScore=0;
         if(challengeId==Challenges.MONTROSE)challengeId=Challenges.HAULOUT;
         if(developerStart>=0){challengeId=developerStart;developerStart=-1;}
         constructionYard=practiceYard?new ConstructionYard():null;
@@ -750,15 +759,18 @@ public final class Game {
     public float ropeOriginX() { return ropeBody.x+ropeLocalX*(float)StrictMath.cos(ropeBody.angle)-ropeLocalY*(float)StrictMath.sin(ropeBody.angle); }
     public float ropeOriginY() { return ropeBody.y+ropeLocalX*(float)StrictMath.sin(ropeBody.angle)+ropeLocalY*(float)StrictMath.cos(ropeBody.angle); }
     public boolean overTiePoint(Body b,float x,float y) {
+        if(arenaStage())return false;
         return Physics.length(x-bollardX(b),y-bollardY(b))<=TIE_RADIUS;
     }
     public float aimX(Body b,float x,float y) {
+        if(arenaStage())return Physics.clamp(x,0,arena.course.w);
         if(b==tug)return overTiePoint(b,x,y)?bollardX(b):x;
         if(ballHull(b))return overTiePoint(b,x,y)?bollardX(b):x;
         if(challengeHull(b))return overTiePoint(b,x,y)?bollardX(b):Physics.clamp(x,TrainingChannel.CHALLENGE_LEFT,TrainingChannel.CHALLENGE_RIGHT+80);
         SurveyLevel level=level();return overTiePoint(b,x,y)?bollardX(b):level!=null?Physics.clamp(x,level.minX(),level.maxX()):Physics.clamp(x,TIE_X[0]-TIE_RADIUS,TIE_X[1]+TIE_RADIUS);
     }
     public float aimY(Body b,float x,float y) {
+        if(arenaStage())return Physics.clamp(y,0,arena.course.h);
         if(b==tug)return overTiePoint(b,x,y)?bollardY(b):y;
         if(ballHull(b))return overTiePoint(b,x,y)?bollardY(b):y;
         if(challengeHull(b))return overTiePoint(b,x,y)?bollardY(b):Physics.clamp(y,TrainingChannel.CHALLENGE_TOP-47,TrainingChannel.CHALLENGE_BOTTOM+40);
@@ -1075,6 +1087,7 @@ public final class Game {
         }
         if(montroseStage())rescue.radioStep(this);
         if(dialogue.dockmasterConversation() && !eventDialogue.ownsPrompt(this) && dialogue.result()>=0){dialogue.close(this);dialogue.showQueued(this);}joystick.step(this);splashes.step(this);HullDamage.step(this);
+        if(arenaStage() && arena!=null && arena.islands!=null && arena.islands.briefing(this)){water.step(this);return;}
         if(tutorial!=null){tutorial.fireworks.step(this);tutorial.feedback.step(this);tutorial.instructionPanel.step(TutorialView.instructionContent(this));}
         if(tutorial!=null && tutorial.entering){
             tutorial.update(this);buoys.step(this);water.step(this);smoke.step(this);buildingFades.step(this);updateCamera();return;

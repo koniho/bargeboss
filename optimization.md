@@ -9308,3 +9308,30 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
 
 - Doubled the hull-relative horizontal and vertical approach window for Chicago building translucency, including Marina City. Retained the inner probes to preserve narrow-building triggers and the existing foreground-depth gate, minimum opacity and fade timing. No light/material changes. The same window follows cargo as before.
 - Continuing in the facade worktree; merge into main is explicitly requested after validation. Simulator-only testing remains in force.
+
+## 2026-12-09 — Thousand Islands eight-event series
+
+- Added shared race/chase and six further island events, including a catalog boom
+  with 30 fixed debris slots, capacity eight, and three retained debris meshes.
+  No new textures or native renderer primitives. Removed island bridges.
+- Full shared checks and JVM/J2ObjC state/drawing parity passed. iOS 26.5 simulator
+  organizer and native boom throttle tests passed; reviewed a full 8/8 pocket.
+- Optional Debug simulator replay timing capture exited in ProfileScenario.prepare
+  before samples were written; cause unresolved, no performance claim. Normal live
+  fixture tests passed. No phone testing per user instruction.
+- Broader canal-milestone fixture timeout reproduces with original source.
+  Details: docs/missions/thousand-islands.md.
+
+## 2026-12-09 — boom and debris wave response
+
+- Added per-instance fixed-step four-sample heave/pitch/roll poses. Captured debris
+  and the bridle follow the rigid boom transform; tow spans retain trough endpoints.
+  Bounded 31 poses, no new textures/caches/native primitives or draw-time sampling.
+- Full shared checks passed; final rope clamp correction separately passed rope
+  material/release and flotsam tests, including a below-mean-waterline endpoint.
+- iOS simulator build and native throttle test passed; reviewed full 8/8 pocket.
+  Explicitly selected Water POC simulator for 120 moving frames: interval median
+  16.6655 ms, p95 17.1256 ms; draw median 4.7068 ms, p95 5.7508 ms (Debug).
+  Evidence: ignored out/ios-profile/boom-waves/. No physical-device claim.
+- Prior profiling failure used the script default while two simulators were booted;
+  explicit target selection completes successfully. User requested simulator testing.

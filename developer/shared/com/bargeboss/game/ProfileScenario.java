@@ -2,7 +2,7 @@ package com.bargeboss.game;
 
 /** Debug-only fixtures reached through real tutorial input; no alternate gameplay implementation. */
 public final class ProfileScenario {
-    public static final String[] NAMES={"montrose-burst-scenery","montrose-burst-shore","water-response-calm","water-response-swell","water-response-wind","montrose-yacht-dawn","montrose-rescue-dock","training-construction-dump","training-construction-loader","training-construction-tanker","tutorial-first-tow","montrose-powerup-review","montrose-markers-review","montrose-boost-review","damage-sink-review","damage-impact-review","montrose-pavilion-study","montrose-concession-study","islands-cottage-study","islands-channel-study","islands-lift-study","training-spotlight","montrose-tow-one","montrose-tow-two","sink-demo","montrose-chas","montrose-storm-return","montrose-racer","montrose-police","montrose-police-radio","montrose-arrival","land-bridge-lit","land-workers-lit","montrose-moorings-lit","montrose-swimmers-lit","montrose-moorings-day","montrose-moorings-dusk","montrose-bimini-day","montrose-bimini-dusk","montrose-bimini-night","montrose-dock-i","montrose-dispatch","montrose-haulout","montrose-lift-lowering","montrose-lift-carry","montrose-lift-water","tutorial-fireworks","tutorial-firefight","seawall-audio","barge-abilities","instructor-teach","instructor-call","instructor-choice","tutorial-yard","calumet-offload","calumet-bridge","calumet-skyway","indiana-bridges","calumet-inlet","calumet-basin","shared-slip-wide","montrose-raft","montrose-swimmers","tutorial-entrance","canal-radio","canal-operator","canal-opening","canal-follow","canal-milestone","seawall-corner","buoy-complete","tow-tight-circle","indiana-harbor","indiana-hick","chicago-fade-approach","chicago-marina-study","chicago-marina-overview","chicago-glass-study","chicago-stone-study","chicago-brick-study","chicago-overview","chicago-start","chicago-downtown","chicago-wolf","splash-impact","basin-entry","canal-entry","canal-middle","barge-arrival","barge-push","harbor-close","barge-tow","barge-bridge","montrose-inlet","montrose-lights","montrose-docks","montrose-overview","montrose-green-shore","montrose-beach","montrose-beacon","montrose-marina","towing-challenge","towing-challenge-wide","tutorial-six-fires","montrose-adrift-brief","montrose-adrift-dock","montrose-adrift-tied","montrose-adrift-search","montrose-wake-pen-full","montrose-radio-typography","montrose-wake-beach","montrose-wake-pen","montrose-wake-callouts","montrose-fireworks-pickup","montrose-fireworks-show"};
+    public static final String[] NAMES={"islands-sweep","islands-race-radio","islands-tie-review","islands-race","islands-showdown","islands-slalom","islands-courier","islands-cove","islands-rescue","islands-rematch","montrose-burst-scenery","montrose-burst-shore","water-response-calm","water-response-swell","water-response-wind","montrose-yacht-dawn","montrose-rescue-dock","training-construction-dump","training-construction-loader","training-construction-tanker","tutorial-first-tow","montrose-powerup-review","montrose-markers-review","montrose-boost-review","damage-sink-review","damage-impact-review","montrose-pavilion-study","montrose-concession-study","islands-cottage-study","islands-channel-study","islands-lift-study","training-spotlight","montrose-tow-one","montrose-tow-two","sink-demo","montrose-chas","montrose-storm-return","montrose-racer","montrose-police","montrose-police-radio","montrose-arrival","land-bridge-lit","land-workers-lit","montrose-moorings-lit","montrose-swimmers-lit","montrose-moorings-day","montrose-moorings-dusk","montrose-bimini-day","montrose-bimini-dusk","montrose-bimini-night","montrose-dock-i","montrose-dispatch","montrose-haulout","montrose-lift-lowering","montrose-lift-carry","montrose-lift-water","tutorial-fireworks","tutorial-firefight","seawall-audio","barge-abilities","instructor-teach","instructor-call","instructor-choice","tutorial-yard","calumet-offload","calumet-bridge","calumet-skyway","indiana-bridges","calumet-inlet","calumet-basin","shared-slip-wide","montrose-raft","montrose-swimmers","tutorial-entrance","canal-radio","canal-operator","canal-opening","canal-follow","canal-milestone","seawall-corner","buoy-complete","tow-tight-circle","indiana-harbor","indiana-hick","chicago-fade-approach","chicago-marina-study","chicago-marina-overview","chicago-glass-study","chicago-stone-study","chicago-brick-study","chicago-overview","chicago-start","chicago-downtown","chicago-wolf","splash-impact","basin-entry","canal-entry","canal-middle","barge-arrival","barge-push","harbor-close","barge-tow","barge-bridge","montrose-inlet","montrose-lights","montrose-docks","montrose-overview","montrose-green-shore","montrose-beach","montrose-beacon","montrose-marina","towing-challenge","towing-challenge-wide","tutorial-six-fires","montrose-adrift-brief","montrose-adrift-dock","montrose-adrift-tied","montrose-adrift-search","montrose-wake-pen-full","montrose-radio-typography","montrose-wake-beach","montrose-wake-pen","montrose-wake-callouts","montrose-fireworks-pickup","montrose-fireworks-show"};
     private static final java.util.WeakHashMap<Game,float[]> CONSTRUCTION=new java.util.WeakHashMap<Game,float[]>();
     private static final java.util.WeakHashMap<Game,Boolean> RECEIVERS=new java.util.WeakHashMap<Game,Boolean>();
     private static final java.util.WeakHashMap<Game,Boolean> CIRCLES=new java.util.WeakHashMap<Game,Boolean>();
@@ -63,13 +63,34 @@ public final class ProfileScenario {
             root.splashes.contact(root.tug,b,300,500,100,0,0,0,100);root.changeLighting(2);
             root.layout=Layout.focused(width,height,315,500,2.4f,width*.5f,height*.6f);return;
         }
+        if(name.equals("islands-race-radio")){
+            root.configureCanvas(width,height);root.selectChallenge(Challenges.ISLAND_TAG);root.reset();root.changeLighting(2);root.step();return;
+        }
+        if(name.equals("islands-tie-review")){
+            prepare(root,"islands-showdown",width,height);IslandMissions m=root.arena.islands;
+            Body b=root.arena.npcs[0];m.bumped[0]=true;b.x=m.moorX[0];b.y=m.moorY[0];b.angle=1.57f;b.vx=b.vy=0;
+            root.tug.x=b.x+70;root.tug.y=b.y+70;root.tow.attach(root,b,root.tug);m.tieTicks[0]=60;
+            root.layout=Layout.focused(width,height,b.x,b.y,1.6f,width*.5f,height*.55f);return;
+        }
+        if(name.startsWith("islands-") && !name.endsWith("-study")){
+            String[] names={"islands-race","islands-showdown","islands-slalom","islands-courier","islands-cove","islands-rescue","islands-rematch","islands-sweep"};
+            int[] jobs=Challenges.locationJobs(Challenges.ISLAND_TAG);
+            for(int i=0;i<names.length;i++)if(name.equals(names[i])){
+                root.configureCanvas(width,height);root.selectChallenge(Challenges.ISLAND_TAG);root.reset();root.startArenaRound(jobs[i]);root.dialogue.close(root);
+                root.arena.islands.briefed=root.arena.islands.started=true;root.arena.islands.countdown=0;
+                if(root.arena.islands.sweep!=null){
+                    FlotsamSweep s=root.arena.islands.sweep;root.tug.x=1050;root.tug.y=600;s.boom.body.x=945;s.boom.body.y=600;s.previousX=945;s.previousY=600;
+                }
+                root.changeLighting(2);root.layout=Layout.focused(width,height,root.tug.x+40,root.tug.y,1.05f,width*.5f,height*.55f);return;
+            }
+        }
         if(name.endsWith("-study") && (name.startsWith("montrose-") || name.startsWith("islands-"))){
             boolean islands=name.startsWith("islands-");root.configureCanvas(width,height);
             root.selectChallenge(islands?Challenges.ISLAND_TAG:Challenges.MONTROSE);root.reset();root.dialogue.close(root);
             float x,y,zoom;
             if(islands){boolean cottage=name.equals("islands-cottage-study");x=cottage?2200:1090;y=cottage?330:840;zoom=cottage?2.1f:1.15f;
                 root.tug.x=x-140;root.tug.y=y+160;
-                if(name.equals("islands-lift-study")){root.tug.x=root.arena.course.gateX(1);root.tug.y=root.arena.course.gateY(1)+65;}
+                if(name.equals("islands-lift-study")){root.tug.x=1090;root.tug.y=905;}
             }else{root.montroseArrival.clear();boolean pavilion=name.equals("montrose-pavilion-study");
                 x=MontroseHarbor.mapX(pavilion?1080:1280);y=MontroseHarbor.mapY(pavilion?-545:-465);zoom=pavilion?2.2f:2.8f;
                 root.tug.x=x+150;root.tug.y=y-180;

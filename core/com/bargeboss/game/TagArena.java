@@ -27,6 +27,7 @@ final class TagArena {
 
     static final int TAG=0,CHASE=1;
     final int mode;final ArenaCourse course;
+    IslandMissions islands;
     final IslandFootbridge[] footbridges;
     final float[] open;final int[] clear,openTicks;
     Body[] npcs=new Body[0];
@@ -55,7 +56,7 @@ final class TagArena {
     int random(int n){seed=seed*1103515245+12345;return Math.floorMod(seed>>>8,n);}
 
     void setup(Game g){
-        int count=3+random(3);
+        int count=course instanceof ArenaCourse.Islands?3:3+random(3);
         npcs=new Body[count];goal=new int[count];immune=new int[count];held=new int[count];caught=new boolean[count];
         shout=new String[count];shoutTicks=new int[count];shoutCooldown=new int[count];fuel=new float[count];sputter=new int[count];java.util.Arrays.fill(fuel,1);
         stunned=new int[count];corralled=new boolean[count];
@@ -133,13 +134,14 @@ final class TagArena {
         for(Body b:npcs)if(b.active)g.water.affect(g,b);
         if(nitro>0)nitro--;if(angry>0)angry--;if(comboTicks>0 && --comboTicks==0)combo=0;
         powerUps(g);
-        for(int i=0;i<npcs.length;i++){if(stunned[i]>0)stunned[i]--;if(sputter[i]>0)sputter[i]--;if(immune[i]>0)immune[i]--;if(held[i]>0)held[i]--;if(shoutTicks[i]>0)shoutTicks[i]--;if(shoutCooldown[i]>0)shoutCooldown[i]--;}
+        for(int i=0;i<npcs.length;i++){if(corralled[i] && npcs[i].tieBurstTicks>0)npcs[i].tieBurstTicks--;if(stunned[i]>0)stunned[i]--;if(sputter[i]>0)sputter[i]--;if(immune[i]>0)immune[i]--;if(held[i]>0)held[i]--;if(shoutTicks[i]>0)shoutTicks[i]--;if(shoutCooldown[i]>0)shoutCooldown[i]--;}
         if(mode==TAG && it<0)playerItTicks++;
         // Ramming a boat stuns it (both modes): dizzy, drifting, easy to rope.
         for(int i=0;i<npcs.length;i++){Body b=npcs[i];
             if(corralled[i] || stunned[i]>0 || !Physics.touching(g.tug,b,4))continue;
             float closing=Physics.length(g.tug.vx-b.vx,g.tug.vy-b.vy);
-            if(closing>=STUN_SPEED){stunned[i]=STUN_TICKS;b.vx+=g.tug.vx*.5f;b.vy+=g.tug.vy*.5f;b.spin+=3;yell(i,DIZZY,true);g.haptic(Game.HAPTIC_IMPACT);}}
+            if(closing>=STUN_SPEED){if(islands!=null)islands.bumped[i]=true;stunned[i]=STUN_TICKS;b.vx+=g.tug.vx*.5f;b.vy+=g.tug.vy*.5f;b.spin+=3;yell(i,DIZZY,true);g.haptic(Game.HAPTIC_IMPACT);}}
+        if(islands!=null){islands.step(g);return;}
         if(mode==TAG)tagRules(g);else chaseRules(g);
         if(ticks>=limit && !finished){
             finished=true;
@@ -201,6 +203,7 @@ final class TagArena {
     private void powerUps(Game g){
         if(--powerTimer<=0){powerTimer=POWER_SPAWN;
             for(int k=0;k<powerLive.length;k++)if(!powerLive[k]){int n=random(course.nodeX.length);powerX[k]=course.nodeX[n];powerY[k]=course.nodeY[n];
+                if(islands!=null){int gate=random(IslandMissions.X.length);powerX[k]=IslandMissions.X[gate];powerY[k]=IslandMissions.Y[gate];}
                 powerType[k]=NITRO;powerLive[k]=true;break;}}
         for(int k=0;k<powerLive.length;k++){
             if(!powerLive[k] || Physics.length(g.tug.x-powerX[k],g.tug.y-powerY[k])>34)continue;
@@ -230,6 +233,7 @@ final class TagArena {
         yell(i,TOWED,false);
     }
     private void pilot(Game g,int i){
+        if(islands!=null && islands.pilot(g,i))return;
         Body b=npcs[i];boolean chasing=mode==TAG && it==i;
         Body threat=mode==CHASE?g.tug:it<0?g.tug:npcs[it];
         // Narrow canals leave nowhere to dodge, so circuit runners are a touch slower than island ones.
@@ -270,6 +274,9 @@ final class TagArena {
             float d=Physics.length(course.gateX(k)-b.x,course.gateY(k)-b.y);
             if(d<110 && course.crosses(k,b.x,b.y,b.x+(tx-b.x)*2,b.y+(ty-b.y)*2))speed=Math.min(speed,Math.max(0,(d-40)*.6f));
         }
+        steer(b,tx,ty,speed);
+    }
+    static void steer(Body b,float tx,float ty,float speed){
         float desired=(float)StrictMath.atan2(ty-b.y,tx-b.x),error=Physics.angle(desired-b.angle);
         b.spin+=Physics.clamp(error*5-b.spin*2.4f,-8,8)*Physics.DT;
         float c=(float)StrictMath.cos(b.angle),s=(float)StrictMath.sin(b.angle),go=speed*Math.max(.3f,1-Math.abs(error)*.45f);
@@ -307,10 +314,12 @@ final class TagArena {
     int secondsLeft(){return Math.max(0,(limit-ticks+59)/60);}
     int stars(){
         if(!won)return 0;
+        if(islands!=null)return ticks<limit/2?3:ticks<limit*3/4?2:1;
         if(mode==CHASE){int s=ticks/60;boolean open=course instanceof ArenaCourse.Islands;return s<(open?65:100)?3:s<(open?100:140)?2:1;}
         int it=playerItTicks/60;return it<10?3:it<35?2:1;
     }
     String status(Game g){
+        if(islands!=null)return islands.status(g);
         if(finished)return won?(mode==CHASE?"EVERY BOAT CAUGHT!":"YOU WIN! NOT IT AT THE HORN"):(mode==CHASE?"TIME UP / "+g.delivered+" CAUGHT":"YOU WERE IT AT THE HORN");
         if(mode==CHASE){for(int i=0;i<npcs.length;i++)if(towed(g,i))return "TOW IT TO THE NEAREST CORRAL / IT WILL FIGHT THE LINE";return "RAM TO STUN / LASSO / TOW TO THE CORRAL / "+g.delivered+" OF "+npcs.length;}
         return it<0?"YOU'RE IT! TOUCH OR LASSO A BOAT TO TAG IT":"DON'T GET TAGGED / LASSO IT TO HOLD IT OFF";

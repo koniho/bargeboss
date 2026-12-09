@@ -74,8 +74,8 @@
       ],
       "speaker": "host",
       "title": "WELCOME, CAPTAIN",
-      "body": "PLENTY OF ISLANDS. ONLY ONE OF YOU. TAKE CARE.",
-      "detail": "",
+      "body": "WELCOME TO THE ISLANDS. RACE CONTROL IS READY WHEN YOU ARE.",
+      "detail": "SEVEN EVENTS / OPEN WATER / KEEP THE ROCKS TO PORT.",
       "choices": [],
       "once": true,
       "cooldown_seconds": 30,
@@ -352,6 +352,174 @@
       "once": true,
       "cooldown_seconds": 30,
       "expires_seconds": 30
+    },
+    {
+      "id": "islands.race",
+      "event": "islands.race",
+      "enabled": true,
+      "locations": [
+        "islands"
+      ],
+      "speaker": "nell",
+      "title": "ISLAND GRAND PRIX",
+      "body": "TWO LAPS. EIGHT GATES IN ORDER. BEAT ALL THREE RACERS.",
+      "detail": "",
+      "choices": [
+        {
+          "text": "READY ON THE LINE.",
+          "next": ""
+        }
+      ],
+      "once": true,
+      "cooldown_seconds": 0,
+      "expires_seconds": 120
+    },
+    {
+      "id": "islands.showdown",
+      "event": "islands.showdown",
+      "enabled": true,
+      "locations": [
+        "islands"
+      ],
+      "speaker": "nell",
+      "title": "SORE LOSERS",
+      "body": "BUMP, LASSO, TIE AT CYAN. THREE RIVAL HITS SNAP YOUR LINE.",
+      "detail": "",
+      "choices": [
+        {
+          "text": "LET THEM TRY TO GET AWAY.",
+          "next": ""
+        }
+      ],
+      "once": true,
+      "cooldown_seconds": 0,
+      "expires_seconds": 120
+    },
+    {
+      "id": "islands.slalom",
+      "event": "islands.slalom",
+      "enabled": true,
+      "locations": [
+        "islands"
+      ],
+      "speaker": "nell",
+      "title": "BUOY BLITZ",
+      "body": "SIXTEEN GATES. EACH ADDS SEVEN SECONDS AND NITRO. KEEP MOVING.",
+      "detail": "",
+      "choices": [
+        {
+          "text": "KEEP THE CLOCK RUNNING.",
+          "next": ""
+        }
+      ],
+      "once": true,
+      "cooldown_seconds": 0,
+      "expires_seconds": 120
+    },
+    {
+      "id": "islands.courier",
+      "event": "islands.courier",
+      "enabled": true,
+      "locations": [
+        "islands"
+      ],
+      "speaker": "nell",
+      "title": "SPECIAL DELIVERY",
+      "body": "SLOW AT CYAN TO LOAD. DELIVER TO GOLD. BUMPS DROP YOUR PARCEL.",
+      "detail": "",
+      "choices": [
+        {
+          "text": "EXPRESS DELIVERY COMING UP.",
+          "next": ""
+        }
+      ],
+      "once": true,
+      "cooldown_seconds": 0,
+      "expires_seconds": 120
+    },
+    {
+      "id": "islands.cove",
+      "event": "islands.cove",
+      "enabled": true,
+      "locations": [
+        "islands"
+      ],
+      "speaker": "nell",
+      "title": "KING OF THE COVE",
+      "body": "HOLD EACH COVE FOR TEN CLEAR SECONDS. BUMP OR TOW RIVALS OUT.",
+      "detail": "",
+      "choices": [
+        {
+          "text": "MAKE ROOM FOR THE TUG.",
+          "next": ""
+        }
+      ],
+      "once": true,
+      "cooldown_seconds": 0,
+      "expires_seconds": 120
+    },
+    {
+      "id": "islands.rescue",
+      "event": "islands.rescue",
+      "enabled": true,
+      "locations": [
+        "islands"
+      ],
+      "speaker": "nell",
+      "title": "LAST CALL RESCUE",
+      "body": "LASSO DRIFTERS. HOLD STEADY AT CYAN TO TIE. +30 SEC PER SAVE.",
+      "detail": "",
+      "choices": [
+        {
+          "text": "NOBODY GETS LEFT OUT HERE.",
+          "next": ""
+        }
+      ],
+      "once": true,
+      "cooldown_seconds": 0,
+      "expires_seconds": 120
+    },
+    {
+      "id": "islands.rematch",
+      "event": "islands.rematch",
+      "enabled": true,
+      "locations": [
+        "islands"
+      ],
+      "speaker": "nell",
+      "title": "WRONG WAY REMATCH",
+      "body": "TWO LAPS IN REVERSE. FASTER RIVALS WILL CUT IN. FOLLOW CYAN.",
+      "detail": "",
+      "choices": [
+        {
+          "text": "ONE MORE LAP? MAKE IT TWO.",
+          "next": ""
+        }
+      ],
+      "once": true,
+      "cooldown_seconds": 0,
+      "expires_seconds": 120
+    },
+    {
+      "id": "islands.sweep",
+      "event": "islands.sweep",
+      "enabled": true,
+      "locations": [
+        "islands"
+      ],
+      "speaker": "nell",
+      "title": "FLOTSAM SWEEP",
+      "body": "SWEEP TWENTY PIECES. WIDE TURNS. SLOW AT GOLD TO UNLOAD.",
+      "detail": "",
+      "choices": [
+        {
+          "text": "LEAVE THE WATER CLEANER THAN WE FOUND IT.",
+          "next": ""
+        }
+      ],
+      "once": true,
+      "cooldown_seconds": 0,
+      "expires_seconds": 120
     }
   ]
 }

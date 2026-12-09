@@ -91,8 +91,8 @@
             }
             if(self.profiling && [arguments containsObject:@"--ios-tutorial"]) [self.game startTutorial];
             if(self.profiling) self.profileIntervals=[NSMutableData dataWithCapacity:120*sizeof(double)];
-            self.automation=[arguments containsObject:@"--reset-progress-for-ui-tests"];
-            if(self.automation) {
+            self.automation=[arguments containsObject:@"--reset-progress-for-ui-tests"] || [arguments containsObject:@"--automation-status-for-ui-tests"];
+            if([arguments containsObject:@"--reset-progress-for-ui-tests"]) {
                 [defaults removeObjectForKey:@"captain-progress"]; [defaults synchronize];
             }
             if(!self.profiling && !self.liveScene) [self.game restoreProgressWithNSString:[defaults stringForKey:@"captain-progress"]];

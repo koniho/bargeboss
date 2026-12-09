@@ -24,14 +24,15 @@ final class TagArenaView {
             for(float[] r:TagArena.ISLANDS)block(canvas,c,r,true,view);
             for(int k=TagArena.LOCK_W;k<=TagArena.LOCK_E;k++)gate(canvas,c,k,a.open[k]);
         }
-        corral(g,canvas,c,a);powerUps(g,canvas,c,a);
+        if(a.islands!=null)IslandMissionView.water(g,canvas);else corral(g,canvas,c,a);powerUps(g,canvas,c,a);
         WeatherView.scenery(g,canvas);
         // Boats, nearest last.
-        Body[] order=new Body[a.npcs.length+1];int n=0;order[n++]=g.tug;for(Body b:a.npcs)if(b.active)order[n++]=b;
+        FlotsamSweep sweep=a.islands==null?null:a.islands.sweep;
+        Body[] order=new Body[a.npcs.length+(sweep==null?1:2)];int n=0;order[n++]=g.tug;if(sweep!=null)order[n++]=sweep.boom.body;for(Body b:a.npcs)if(b.active)order[n++]=b;
         for(int i=1;i<n;i++){Body b=order[i];int j=i-1;while(j>=0 && c.screenY(order[j].x,order[j].y)>c.screenY(b.x,b.y)){order[j+1]=order[j];j--;}order[j+1]=b;}
         RiverPainter river=new RiverPainter(canvas,c);
         float sceneryDepth=Float.NEGATIVE_INFINITY;
-        for(int i=0;i<n;i++){float depth=c.screenY(order[i].x,order[i].y);if(islands)IslandArt.props(g,canvas,sceneryDepth,depth);sceneryDepth=depth;if(order[i]==g.tug)VesselView.draw(g,river,g.tug,true);else VesselView.draw(g,river,order[i],false);}
+        for(int i=0;i<n;i++){float depth=c.screenY(order[i].x,order[i].y);if(islands)IslandArt.props(g,canvas,sceneryDepth,depth);sceneryDepth=depth;if(sweep!=null && order[i]==sweep.boom.body)sweep.boom.draw(g,canvas);else if(order[i]==g.tug)VesselView.draw(g,river,g.tug,true);else VesselView.draw(g,river,order[i],false);}
         if(islands)IslandArt.props(g,canvas,sceneryDepth,Float.POSITIVE_INFINITY);
         // Lasso flight and tow lines.
         TowView.Segments rope=new TowView.Segments(g);for(int i=0;i<rope.count;i++)rope.draw(river,i);
@@ -152,6 +153,8 @@ final class TagArenaView {
     /** Clock and, in tag, who is IT. */
     static void hud(Game g,Painter p){
         TagArena a=g.arena;if(a==null || g.mode!=Game.PLAY)return;
+        if(a.islands!=null)IslandMissionView.hud(g,p);
+        if(a.islands!=null && !a.islands.started)return;
         int left=a.secondsLeft();String text=left/60+":"+(left%60<10?"0":"")+left%60;boolean hurry=left<=10;
         float x=g.layout.width-84,y=66,size=hurry?26+4*(.5f+.5f*(float)StrictMath.sin(g.visualTicks*.3f)):24;
         Lettering.center(p,text,x+1.5f,y+1.5f,size,0xcc0a1016);Lettering.center(p,text,x,y,size,hurry?0xffff5a4a:0xffffe27a);

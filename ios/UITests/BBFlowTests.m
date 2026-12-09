@@ -112,6 +112,37 @@ static NSUInteger BBLessonMask(BBTutorialLesson lesson) {return (NSUInteger)1<<l
     [self waitFor:@"ready to tie 2" on:stage];
     return stage;
 }
+- (void)testIslandOrganizerStartsRace {
+    XCUIApplication *app=[[XCUIApplication alloc] init];
+    app.launchArguments=@[@"--ios-live-scene=islands-race-radio",@"--automation-status-for-ui-tests"];[app launch];
+    XCUIElement *stage=app.otherElements[@"river-stage"];
+    XCTAssertTrue([stage waitForExistenceWithTimeout:20]);
+    [self waitFor:@"; dialogue 1;" on:stage after:1];
+    XCTAttachment *radio=[XCTAttachment attachmentWithScreenshot:stage.screenshot];
+    radio.name=@"islands-organizer-radio";radio.lifetime=XCTAttachmentLifetimeKeepAlways;[self addAttachment:radio];
+    CGSize size=[self logicalSize:stage];
+    [[self point:stage x:18+(size.width-52)*0.25 y:size.height-69] tap];
+    [self waitFor:@"; dialogue 0;" on:stage after:4];
+    XCTAssertTrue([(NSString *)stage.value containsString:@"Working;"]);
+    XCTAttachment *race=[XCTAttachment attachmentWithScreenshot:stage.screenshot];
+    race.name=@"islands-start-line";race.lifetime=XCTAttachmentLifetimeKeepAlways;[self addAttachment:race];
+    [self tapPause:stage];[self waitFor:@"Paused;" on:stage];
+}
+- (void)testFlotsamBoomSweepsPatch {
+    XCUIApplication *app=[[XCUIApplication alloc] init];
+    app.launchArguments=@[@"--ios-live-scene=islands-sweep",@"--automation-status-for-ui-tests"];[app launch];
+    XCUIElement *stage=app.otherElements[@"river-stage"];
+    XCTAssertTrue([stage waitForExistenceWithTimeout:20]);
+    [self waitFor:@"FLOTSAM SWEEP" on:stage];
+    CGPoint before=[self worldPositionInStatus:(NSString *)stage.value tag:@"tug"];
+    CGSize size=[self logicalSize:stage];double x=113,y=size.height-171;
+    [[self point:stage x:x y:y] pressForDuration:0.1 thenDragToCoordinate:[self point:stage x:x+54.6 y:y-31.5] withVelocity:150 thenHoldForDuration:5.5];
+    CGPoint after=[self worldPositionInStatus:(NSString *)stage.value tag:@"tug"];
+    XCTAssertGreaterThan(after.x,before.x+100);
+    XCTAttachment *sweep=[XCTAttachment attachmentWithScreenshot:stage.screenshot];
+    sweep.name=@"islands-boom-after-native-throttle";sweep.lifetime=XCTAttachmentLifetimeKeepAlways;[self addAttachment:sweep];
+    [self tapPause:stage];[self waitFor:@"Paused;" on:stage];
+}
 - (void)testNativeMissRetractsWithoutScoring {
     XCUIApplication *app=[[XCUIApplication alloc] init];
     XCUIElement *stage=[self startAndDockFirstLoad:app];
