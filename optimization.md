@@ -9185,3 +9185,20 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   this checkout; Metal/Core Graphics changes remain unvalidated on device.
 
 - Merge follow-up: main advanced to 8c8b76c0 during validation. Preserved the new fireworks fixtures and integrated both commits. Repeated complete Android checks/APK build and iOS Release Metal build passed. The installed combined build also completed a 360-frame Montrose green-shore simulator capture: mean 16.6667 ms, p95 16.7221 ms, draw median 3.5796 ms. This is a frozen terrain baseline, not a new moving-water performance claim.
+
+## 2026-12-09 — fireworks on shore and building receivers
+
+- Reused the same 16 simulation-owned burst lights, colors, height and 36-tick
+  fade for rigid scenery and painted building receiver frames. Scenery lookup
+  expands from one to two grid cells only while a larger-radius source is live.
+- Shore walls and dock surfaces receive bounded colored illumination. Elevated
+  bursts skip the old flat shoreline lip so light does not span stepped terrain
+  cutouts; rock/building faces retain their actual normals and draw order.
+- No new textures, caches or native primitives. Full shared checks and Android
+  profile APK build passed. Tests cover two-cell light reach, exact red-channel
+  response, back-facing surfaces, fade expiry and building sprites without a
+  searchlight. Reviewed actual shared red/cyan/baseline shore/building frames.
+- Android Vulkan building burst verified on the development phone. Frozen
+  360-frame draw median/p95 3.94/5.22 ms, frame interval median/p95
+  16.67/18.45 ms. This is a fixture measurement, not a full moving-show benchmark.
+  iOS was not rebuilt or device-tested in this round.
