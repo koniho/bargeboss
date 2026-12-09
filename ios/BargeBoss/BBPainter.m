@@ -128,6 +128,8 @@ static UIImage *BBDecodedSource(UIImage *source,NSString *key) {
 - (void)prepareLayerWithBBStaticLayer:(BBStaticLayer *)layer withFloat:(jfloat)scale {(void)layer;(void)scale;}
 - (void)dealloc {if(self.gradeContext)CGContextRelease(self.gradeContext);}
 - (jboolean)supportsWorldGrade {return YES;}
+// CPU grading measured ~10 FPS: keep Montrose on lighting presets on this reference path.
+- (jboolean)fastWorldGrade {return NO;}
 - (void)beginWorldGradeWithFloat:(jfloat)width withFloat:(jfloat)height {
     int w=(int)ceil(width),h=(int)ceil(height);NSAssert(w>0 && h>0 && (long)w*h<=8388608,@"World grade size");
     if(!self.gradeContext || self.gradeWidth!=w || self.gradeHeight!=h){
