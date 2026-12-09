@@ -56,8 +56,26 @@ final class WaterFoamShader {
             paint.setShader(shader);
         } catch(IOException e) {throw new IllegalStateException("Missing shared water shader",e);}
     }
+    private final float[] rippleXY=new float[6],rippleUV=new float[6];
     boolean shoreline(Canvas canvas,float[] xy,float[] uv,float phase,float energy,int kind,int color) {
         detail(energy);
+        if(kind==5 && xy.length==8 && uv.length==8){
+            // A deformed UV quad is piecewise affine, matching Metal/Vulkan's fan.
+            for(int i=1;i<3;i++){
+                float determinant=(uv[i*2]-uv[0])*(uv[(i+1)*2+1]-uv[1])
+                    -(uv[i*2+1]-uv[1])*(uv[(i+1)*2]-uv[0]);
+                if(Math.abs(determinant)<=.0001f)return false;
+            }
+            for(int i=1;i<3;i++){
+                for(int j=0;j<3;j++){
+                    int k=(j==0?0:j==1?i:i+1)*2;
+                    rippleXY[j*2]=xy[k];rippleXY[j*2+1]=xy[k+1];
+                    rippleUV[j*2]=uv[k];rippleUV[j*2+1]=uv[k+1];
+                }
+                polygon(canvas,rippleXY,rippleUV,18+kind,color,phase);
+            }
+            return true;
+        }
         return polygon(canvas,xy,uv,18+kind,color,phase);
     }
     boolean surface(Canvas canvas,float[] xy,float[] uv,int material,int color,float wetness) {

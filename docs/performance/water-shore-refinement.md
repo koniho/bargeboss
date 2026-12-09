@@ -237,3 +237,9 @@ quiet gaps. Stationary120-sample simulator smoke capture (120warmup) averaged
 16.666ms /60 FPS, p95 interval17.224ms, median draw4.712ms. No paired regression
 claim or physical-device validation. Raw data: `water-soft-ios-2026-12-08/`.
 Review video: `out/ios-profile/soft-cells-wide/motion.mp4`.
+
+## Shared wave and wind response
+
+The subsequent [weather-response pass](water-weather-response.md) connects the
+soft highlights to shared swell displacement, wind gusts and harbor exposure.
+It includes a same-build uncoupled comparison switch and native simulator evidence.

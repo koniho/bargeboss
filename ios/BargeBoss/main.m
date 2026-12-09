@@ -133,6 +133,7 @@
             if([arg hasPrefix:@"--ios-water-detail="]) self.game->settings_->waterDetail_=MAX(0,MIN(2,[[arg substringFromIndex:19] intValue]));
         self.game->settings_->waterCaustics_=[NSProcessInfo.processInfo.arguments containsObject:@"--ios-water-caustics"];
         self.game->settings_->waterCausticsLegacy_=[NSProcessInfo.processInfo.arguments containsObject:@"--ios-water-caustics-legacy"];
+        self.game->settings_->waterCausticsUncoupled_=[NSProcessInfo.processInfo.arguments containsObject:@"--ios-water-uncoupled"];
         self.profileConfigured=YES;
     }
 #endif
@@ -233,6 +234,7 @@
             NSData *intervals=[self.profileIntervals copy];
             NSMutableDictionary *diagnostics=[([self.painter isKindOfClass:BBMetalPainter.class]?[(BBMetalPainter *)self.painter diagnostics]:@{}) mutableCopy];
             diagnostics[@"waterCaustics"]=@(self.game->settings_->waterCaustics_);
+            diagnostics[@"waterCausticsUncoupled"]=@(self.game->settings_->waterCausticsUncoupled_);
             diagnostics[@"waterCausticsLegacy"]=@(self.game->settings_->waterCausticsLegacy_);
             dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY,0), ^{
                 NSMutableString *csv=[NSMutableString stringWithString:@"interval_ms,draw_ms,gpu_ms\n"];

@@ -10,6 +10,7 @@ final class WaterCaustics {
     static float phase(int tick){return Math.floorMod(tick,PERIOD)*(float)(StrictMath.PI*2/PERIOD);}
     static float ripplePhase(int tick){return Math.floorMod(tick,PERIOD*4)*(float)(StrictMath.PI*2/(PERIOD*4));}
     static void draw(Game g,Painter p){
+        if(!g.settings.waterCausticsLegacy && !g.settings.waterCausticsUncoupled){WaterRippleMesh.draw(g,p);return;}
         RiverCamera c=g.layout.camera;float[] b=SurveyGround.visible(g);
         float step=g.settings.waterCausticsLegacy?TILE:TILE*4;
         // Bound even extreme overview layouts. Normal gameplay keeps fixed world scale.

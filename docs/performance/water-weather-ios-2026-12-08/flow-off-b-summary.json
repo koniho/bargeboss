@@ -1,0 +1,24 @@
+{
+  "device": "41A4A4FD-42DB-4A05-A324-000757E700C9",
+  "arguments": [
+    "--ios-profile",
+    "--ios-water-caustics",
+    "--ios-water-uncoupled",
+    "--ios-metal",
+    "--ios-replay",
+    "--ios-scene=canal-middle",
+    "--ios-warmup=240",
+    "--ios-frames=600"
+  ],
+  "frames": 600,
+  "mean_ms": 16.669337833333348,
+  "median_ms": 16.6669,
+  "p95_ms": 17.8677,
+  "max_ms": 18.2736,
+  "fps": 59.99038534094136,
+  "draw_median_ms": 4.5998,
+  "draw_p95_ms": 6.9093,
+  "draw_max_ms": 10.1884,
+  "gpu_median_ms": 0.0771,
+  "gpu_p95_ms": 0.156
+}

@@ -78,7 +78,8 @@ public interface Painter {
         NaturalSurface.draw(this,xy,uv,material,lighting().surface(color,material));
     }
     /** Convex shoreline quad; UV is world-distance along shore and across water/up wall.
-     * Kinds: 0 foam, 1 wet wall, 2 shallows, 3 contact shade, 4 shore crests. Phase is simulation seconds; energy is shared wake strength. */
+     * Kinds: 0 foam, 1 wet wall, 2 shallows, 3 contact shade, 4 shore crests, 5 water surface with normalized world UVs and ripple phase.
+     * Other modes use phase in simulation seconds; energy is shared wake strength. */
     default void shoreline(float[] xy,float[] uv,float phase,float energy,int kind,int color) {
         ShorelineMaterial.fallback(this,xy,uv,phase,energy,kind,color);
     }

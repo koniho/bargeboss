@@ -3,6 +3,8 @@ float shorelineCrest(float u,float phase,float energy) {
     return 1.9+0.65*sin(u*0.105-phase*1.17)+0.35*sin(u*0.237+phase*0.79)+clamp(energy,0.0,1.0)*1.1;
 }
 float shorelineCoverage(float2 uv,float phase,float energy,float kind) {
+    // Shared water-surface mesh supplies continuous, wave-displaced world UVs.
+    if(kind>4.5)return foamCoverage(uv,phase,11.0);
     if(kind>1.5){
         float u=uv.x,v=clamp(uv.y,0.0,1.0);
         float drift=sin(u*.17-phase*.8)*.035+sin(u*.43+phase*.45)*.018;

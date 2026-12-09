@@ -8916,3 +8916,23 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
 - Evidence in docs/performance/water-soft-ios-2026-12-08 and explanation in
   water-shore-refinement.md. User asked about wind/waves: existing shared weather
   and SeaWaves can drive it, but this trial remains independent visual motion.
+
+### 2026-12-08 — shared swell/wind surface response
+
+- Refined opt-in water now samples shared SeaWaves orbital displacement and
+  StageWeather gust/wind direction on a bounded world UV mesh. Harbor exposure
+  suppresses response inside Montrose marina. Current wind source is blizzard;
+  no invented ambient wind or gameplay forces. Fixed geometry preserves masks.
+- 48-unit samples, maximum1024 candidate patches, displacement smoothly bounded
+  below16units; coarse views lose detail. No textures/caches added. Existing
+  polygon-water mode5 carries mesh on all hosts. Canvas explicitly triangulates
+  non-affine UV quads to match Metal/Vulkan; software reference remains coarse.
+- Full checks, Release Metal and signed Android APK/Vulkan transport builds pass.
+  New bounds, same-vertex UV, wind/swell response, shelter and600-tick continuity
+  assertions pass. Default replay unchanged. Android APK not installed per user.
+- Clean same-app simulator ABBA canal replay,240warmup/600samples each: all~60 FPS;
+  median draw+0.314/+0.193ms for coupling. Coupled B had one29.963ms callback gap;
+  cause not established. GPU difference inconsistent; texture counters identical.
+  Physical native performance and Canvas antialiasing remain unvalidated.
+- Raw evidence: docs/performance/water-weather-ios-2026-12-08. Details/limits and
+  fixtures in water-weather-response.md. Simulator left on swell preview.

@@ -40,7 +40,7 @@ if "--tutorial" in sys.argv:
     args.append("--ios-tutorial")
 if "--water-textures" in sys.argv:
     args.append("--ios-water-textures")
-for option in ("water-caustics", "water-caustics-legacy"):
+for option in ("water-caustics", "water-caustics-legacy", "water-uncoupled"):
     if "--" + option in sys.argv:
         args.append("--ios-" + option)
 if "--metal" in sys.argv:

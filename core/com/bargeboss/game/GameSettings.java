@@ -31,6 +31,8 @@ public final class GameSettings {
     public boolean waterCaustics=false;
     /** Retain the first POC for controlled visual/performance comparisons. */
     public boolean waterCausticsLegacy=false;
+    /** Profiling comparison: soft surface without weather deformation. */
+    public boolean waterCausticsUncoupled=false;
     public boolean directWaterQuads=true;
     private int waveLevel=4,waveDirection;
     double waveCos=1,waveSin;

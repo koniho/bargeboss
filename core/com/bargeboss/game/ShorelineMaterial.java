@@ -31,6 +31,7 @@ public final class ShorelineMaterial {
         }
     }
     public static void fallback(Painter p,float[] xy,float[] uv,float phase,float energy,int kind,int color){
+        if(kind==5){WaterRippleMesh.fallback(p,xy,uv,phase,color);return;}
         if(kind>=2){refined(p,xy,uv,phase,energy,kind,color);return;}
         if(xy.length<6 || xy.length!=uv.length || (color>>>24)==0)return;
         int third=4;float du=uv[2]-uv[0],dv=uv[3]-uv[1];

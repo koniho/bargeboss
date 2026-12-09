@@ -9,6 +9,12 @@ public final class WaterCausticsTest {
             check(ax==bx && ay==-by && alpha>0 && alpha<.1f,"projected water basis and restrained intensity");
             if(patches++==0){firstX=x;firstY=y;}
         }
+        public void shoreline(float[] xy,float[] uv,float phase,float energy,int kind,int color){
+            if(kind!=5)return;
+            check(xy.length==8 && uv.length==8,"surface quad");
+            for(float v:uv)check(Float.isFinite(v),"finite continuous UV");
+            if(patches++==0){firstX=xy[0];firstY=xy[1];}
+        }
         public void rect(float x,float y,float w,float h,int c){}
         public void poly(float[] p,int c){}
         public void circle(float x,float y,float r,int c){}
@@ -41,10 +47,40 @@ public final class WaterCausticsTest {
             g.layout=Layout.focused(1300,600,300,400,zoom,650,300);
             Trace on=new Trace();int tick=g.visualTicks;float x=g.tug.x,y=g.tug.y;
             WaterTexture.draw(g,on,0xff102030);
-            check(on.patches>0 && on.patches<=256,"bounded visible tiles");
+            check(on.patches>0 && on.patches<=WaterRippleMesh.MAX_PATCHES,"bounded visible tiles");
             Trace again=new Trace();WaterTexture.draw(g,again,0xff102030);
             check(again.patches==on.patches && again.firstX==on.firstX && again.firstY==on.firstY,"repeatable projection");
             check(g.visualTicks==tick && g.tug.x==x && g.tug.y==y,"render purity");
+        }
+        float[] calm=new float[8],rough=new float[8],againUV=new float[8];
+        g.settings.adjustWaves(-12);g.visualTicks=73;
+        new WaterRippleMesh.Flow(g).uv(400,500,calm,4);
+        check(calm[0]==0 && calm[1]==0,"sampling does not overwrite other vertices");
+        g.settings.adjustWaves(12);
+        new WaterRippleMesh.Flow(g).uv(400,500,rough,4);
+        check(Math.abs(calm[4]-rough[4])+Math.abs(calm[5]-rough[5])>.00001,"swell deforms surface");
+        new WaterRippleMesh.Flow(g).uv(400,500,againUV,4);
+        check(rough[4]==againUV[4] && rough[5]==againUV[5],"shared vertex samples match exactly");
+        Game sea=new Game();sea.selectChallenge(Challenges.MONTROSE);sea.reset();
+        sea.settings.adjustWaves(-12);sea.visualTicks=73;
+        float sx=MontroseHarbor.mapX(500),sy=MontroseHarbor.mapY(700);
+        float ox=MontroseHarbor.mapX(2500),oy=MontroseHarbor.mapY(1500);
+        new WaterRippleMesh.Flow(sea).uv(ox,oy,calm,4);
+        sea.weather.blizzard=.7f;
+        new WaterRippleMesh.Flow(sea).uv(ox,oy,rough,4);
+        check(Math.abs(calm[4]-rough[4])+Math.abs(calm[5]-rough[5])>.000001,"wind distorts exposed water");
+        new WaterRippleMesh.Flow(sea).uv(sx,sy,rough,4);
+        check(rough[4]==sx/WaterRippleMesh.DOMAIN && rough[5]==sy/WaterRippleMesh.DOMAIN,"marina shelter suppresses wind");
+        sea.settings.adjustWaves(12);sea.settings.turnWaves(6);
+        new WaterRippleMesh.Flow(sea).uv(sx,sy,againUV,4);
+        check(rough[4]==againUV[4] && rough[5]==againUV[5],"marina shelter suppresses swell");
+        for(int tick=0;tick<600;tick++){
+            sea.visualTicks=tick;new WaterRippleMesh.Flow(sea).uv(ox,oy,rough,4);
+            float displacement=Physics.length(rough[4]*WaterRippleMesh.DOMAIN-ox,rough[5]*WaterRippleMesh.DOMAIN-oy);
+            check(displacement<=16.001f,"bounded storm deformation");
+            if(tick>0)check(Physics.length((rough[4]-againUV[4])*WaterRippleMesh.DOMAIN,
+                (rough[5]-againUV[5])*WaterRippleMesh.DOMAIN)<2,"continuous gust/swell ticks");
+            againUV[4]=rough[4];againUV[5]=rough[5];
         }
         g.settings.waterDetail=0;Trace low=new Trace();WaterTexture.draw(g,low,0xff102030);
         check(low.patches==0,"respects water detail off");
