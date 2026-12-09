@@ -1,0 +1,5 @@
+Baseline: 9cc74dcd
+Branch: codex/water-caustics-poc
+Pixel 11 Pro / Android 17 / Vulkan 2238x1080
+Final APK SHA256: f63daa4beb3d37024fe9eebd3514120c81e8cb0aa4ab7ea4b701b7877bb3a0b8
+Repeated run interrupted by another development session replacing APK; excluded.

@@ -8825,3 +8825,33 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
 - Saved an8-second dusk native preview to phone Pictures/BargeBoss as
   BargeBoss-water-caustics-poc-v1.mp4; MediaStore entry18911 verified.
   Full review exports remain ignored. No production artwork was replaced.
+
+## 2026-12-08 — shoreline-focused water refinement (same POC worktree)
+
+- Read existing POC evidence before edits. Tutorial separates authored shoreline
+  tiles from displaced water. Refine that separation using actual shared coast
+  geometry: narrower dock contact, wider beach shallows, soft waterward fade and
+  broken shore-parallel crests. Large closed-loop open-water pattern becomes
+  sparse finer glints. Shader functions remain analytic, not the exact two-texture
+  implementation from the article.
+- Preserve first POC via bb_water_caustics_legacy / --water-caustics-legacy for
+  same-build comparisons. Both variants stay opt-in; no lighting defaults change.
+- Fixed shoreline strips prepare shallow geometry at level setup; joined ordinary
+  corners avoid doubled alpha. All passes precede solid ground and vessels.
+- Shared/reference and native pixel/performance validation pending.
+- Full shared/asset/Android checks passed; replay signature unchanged. Added
+  corner-join/fade/geometry assertions and reran 3,941,610 all-heading shoreline
+  pixel assertions. Reference dusk coast/beach/harbor and native Vulkan beach/
+  dusk-harbor frames reviewed. Final APK prepares beach strips during reset.
+- Final signed APK installed/launched. One complete matched Pixel11 Pro Android17
+  Vulkan canal pair (240 warmup +600 samples): original/refined mean GPU
+  5.619/5.680 ms, Java draw median5.876/5.919 ms, mean presentation16.738/16.738 ms,
+  p95 presentation25.001/24.993 ms. All840 replay state/camera rows match exactly.
+  Frame bitmaps68.76 MiB, two frame builds, zero evictions/fallbacks in both runs.
+- Another development session replaced the APK during refined repeat B (phone
+  running montrose-adrift-dock, a fixture absent from this branch). Interrupted
+  capture discarded. Requested an uninterrupted phone window; no further phone
+  takeover pending response. Profiling script now aborts on process replacement.
+- Evidence is a single pair, not a completed reverse-order comparison. Hardware
+  Canvas refinements and physical iOS remain unvalidated. See
+  docs/performance/water-shore-refinement.md for exact scope and raw evidence.

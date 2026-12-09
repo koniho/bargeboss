@@ -11,6 +11,7 @@ p.add_argument('--scene',default='barge-push');p.add_argument('--mode',choices=[
 p.add_argument('--zoom',type=float,default=.65);p.add_argument('--warmup',type=int,default=240);p.add_argument('--frames',type=int,default=600)
 p.add_argument('--reuse-commands',action='store_true');p.add_argument('--minimal',action='store_true');p.add_argument('--exclude',type=int,default=0)
 p.add_argument('--water-caustics',action='store_true')
+p.add_argument('--water-caustics-legacy',action='store_true')
 a=p.parse_args()
 if pathlib.Path(a.name).name!=a.name or a.name in ['.','..']: p.error('name must be a filename component')
 if not re.fullmatch('[a-z0-9-]+',a.scene): p.error('scene must be a scenario identifier')
@@ -29,7 +30,7 @@ try:
  remote='/sdcard/Android/data/com.bargeboss.game/files/profiles/'+a.scene+'-'+a.mode+'.csv'
  run('shell','am','force-stop','com.bargeboss.game');time.sleep(1)
  run('shell','rm','-f',remote)
- launch=run('shell','am','start','-W','-n','com.bargeboss.game/.MainActivity','--es','bb_renderer',a.renderer,'--es','bb_scene',a.scene,'--es','bb_mode',a.mode,'--ef','bb_camera_zoom',str(a.zoom),'--ei','bb_warmup',str(a.warmup),'--ei','bb_frames',str(a.frames),'--ez','bb_vk_reuse_commands',str(a.reuse_commands).lower(),'--ez','bb_vk_minimal',str(a.minimal).lower(),'--ei','bb_exclude',str(a.exclude),'--ez','bb_water_caustics',str(a.water_caustics).lower())
+ launch=run('shell','am','start','-W','-n','com.bargeboss.game/.MainActivity','--es','bb_renderer',a.renderer,'--es','bb_scene',a.scene,'--es','bb_mode',a.mode,'--ef','bb_camera_zoom',str(a.zoom),'--ei','bb_warmup',str(a.warmup),'--ei','bb_frames',str(a.frames),'--ez','bb_vk_reuse_commands',str(a.reuse_commands).lower(),'--ez','bb_vk_minimal',str(a.minimal).lower(),'--ei','bb_exclude',str(a.exclude),'--ez','bb_water_caustics',str(a.water_caustics).lower(),'--ez','bb_water_caustics_legacy',str(a.water_caustics_legacy).lower())
  (out/'launch.txt').write_text(launch)
  if 'Warning: Activity not started' in launch: raise RuntimeError('Activity launch race; retry capture')
  pid=run('shell','pidof','com.bargeboss.game').strip()
@@ -48,10 +49,12 @@ try:
    values=line.split()
    if len(values)==3 and 0<int(values[1])<2**63-1:presentation[int(values[1])]=line
  for _ in range(360):
+  if run('shell','pidof','com.bargeboss.game').strip()!=pid: raise RuntimeError('App process changed during capture; discard run (another development session may have installed or launched an APK)')
   collect_presentation()
   if subprocess.run([adb,'shell','test','-s',remote],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode==0: break
   time.sleep(.5)
  else: raise RuntimeError('Profile timed out')
+ if run('shell','pidof','com.bargeboss.game').strip()!=pid: raise RuntimeError('App process changed before export; discard run')
  run('pull',remote,str(out/'frames.csv'))
  rows=list(csv.DictReader((out/'frames.csv').open()))
  if len(rows)!=a.warmup+a.frames: raise RuntimeError('Incomplete capture')
@@ -63,7 +66,7 @@ try:
  (out/'revision.txt').write_text(subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True)+subprocess.check_output(['git','diff','--stat'],cwd=root,text=True))
  # Pixel capture happens after timed samples; no screencap overhead during measurement.
  with (out/'scene.png').open('wb') as image: subprocess.run([adb,'exec-out','screencap','-p'],stdout=image,check=True)
- summary={'scene':a.scene,'mode':a.mode,'zoom':a.zoom,'warmup':a.warmup,'renderer':a.renderer,'samples':len(sample),'reuse_commands':a.reuse_commands,'minimal':a.minimal,'exclude':a.exclude,'water_caustics':a.water_caustics}
+ summary={'scene':a.scene,'mode':a.mode,'zoom':a.zoom,'warmup':a.warmup,'renderer':a.renderer,'samples':len(sample),'reuse_commands':a.reuse_commands,'minimal':a.minimal,'exclude':a.exclude,'water_caustics':a.water_caustics,'water_caustics_legacy':a.water_caustics_legacy}
  for key in ['interval_ms','draw_ms']:
   values=sorted(float(r[key]) for r in sample);summary[key]={'median':statistics.median(values),'p95':values[int(.95*len(values))]}
  (out/'presentation.txt').write_text(refresh+'\n'+'\n'.join(presentation[k] for k in sorted(presentation))+'\n')

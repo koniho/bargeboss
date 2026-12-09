@@ -5,7 +5,7 @@ public final class WaterCausticsTest {
     private static final class Trace implements Painter {
         int patches;float firstX,firstY;
         public void waterFoam(float x,float y,float ax,float ay,float bx,float by,float phase,int kind,float alpha){
-            check(kind==10 && Float.isFinite(x+y+ax+ay+bx+by+phase),"finite caustic patch");
+            check((kind==10 || kind==11) && Float.isFinite(x+y+ax+ay+bx+by+phase),"finite caustic patch");
             check(ax==bx && ay==-by && alpha>0 && alpha<.1f,"projected water basis and restrained intensity");
             if(patches++==0){firstX=x;firstY=y;}
         }

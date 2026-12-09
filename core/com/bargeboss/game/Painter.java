@@ -52,7 +52,7 @@ public interface Painter {
     default void beginWaterFoamBatch() {}
     default void endWaterFoamBatch() {}
     /** Local water-foam patch centered at x,y with full affine basis vectors.
-     * Modes 0/1: shoulder foam, 2/3: prop wash, 4: bow crest, 5: spreading crest; 8: ballistic spray, 9: impact crown, 10: experimental base-water caustics.
+     * Modes 0/1: shoulder foam, 2/3: prop wash, 4: bow crest, 5: spreading crest; 8: ballistic spray, 9: impact crown, 10: legacy caustics POC, 11: refined open-water glints.
      * Phase is supplied by shared simulation ticks. Hosts never advance it.
      * The default retains the authored foam textures on non-shader backends. */
     default void waterFoam(float x,float y,float ax,float ay,float bx,float by,float phase,int kind,float alpha) {
@@ -78,7 +78,7 @@ public interface Painter {
         NaturalSurface.draw(this,xy,uv,material,lighting().surface(color,material));
     }
     /** Convex shoreline quad; UV is world-distance along shore and across water/up wall.
-     * Kinds: 0 foam, 1 wet wall. Phase is simulation seconds; energy is shared wake strength. */
+     * Kinds: 0 foam, 1 wet wall, 2 shallows, 3 contact shade, 4 shore crests. Phase is simulation seconds; energy is shared wake strength. */
     default void shoreline(float[] xy,float[] uv,float phase,float energy,int kind,int color) {
         ShorelineMaterial.fallback(this,xy,uv,phase,energy,kind,color);
     }

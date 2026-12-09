@@ -1,5 +1,8 @@
 # Displaced water surface POC
 
+This records the first prototype. See [shoreline refinement](water-shore-refinement.md)
+for the current opt-in appearance and comparison against this version.
+
 Opt-in experiment based on the UV-displacement technique described in
 [Roman Erfilov's water article](https://hackernoon.com/the-four-elements-and-their-graphic-effects-exploring-shaders-in-a-2d-game).
 The article samples caustic and scrolling displacement textures. This prototype

@@ -7,7 +7,15 @@ import java.util.ArrayList;
 final class MontroseBeachShore {
     static final float[][] FOOTPRINTS=footprints();
     private static final float[][] TRIANGLES=triangles();
+    private static final ShorelineView.Segment[] WATER=waterStrips();
     private MontroseBeachShore(){}
+    private static ShorelineView.Segment[] waterStrips(){
+        ArrayList<ShorelineView.Segment> out=new ArrayList<ShorelineView.Segment>();float u=0;
+        for(float[] q:FOOTPRINTS)u=ShorelineView.edge(out,q[0],q[1],q[2],q[3],u,0,true);
+        return ShorelineView.finish(out);
+    }
+    static void prepare(){} // Class initialization prepares fixed shore strips before drawing.
+    static void water(Game g,Painter p){ShorelineView.refinedWater(g,p,WATER);}
     private static float[] inland(float[] coast,int i){
         int a=Math.max(0,i-2),b=Math.min(coast.length-2,i+2);
         float dx=coast[b]-coast[a],dy=coast[b+1]-coast[a+1],len=Physics.length(dx,dy);

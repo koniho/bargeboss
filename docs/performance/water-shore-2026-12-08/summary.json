@@ -1,0 +1,82 @@
+{
+  "shore-v2-canal-legacy-a": {
+    "scene": "canal-middle",
+    "mode": "replay",
+    "zoom": 0.0,
+    "warmup": 240,
+    "renderer": "vulkan",
+    "samples": 600,
+    "reuse_commands": false,
+    "minimal": false,
+    "exclude": 0,
+    "water_caustics": true,
+    "water_caustics_legacy": true,
+    "interval_ms": {
+      "median": 16.673859,
+      "p95": 23.141432
+    },
+    "draw_ms": {
+      "median": 5.876271,
+      "p95": 7.972865
+    },
+    "presentation_ms": {
+      "count": 598,
+      "median": 16.655044,
+      "p95": 25.000937,
+      "mean": 16.737705113712373
+    },
+    "gpu_blocks_ms": [
+      5.392,
+      5.896,
+      5.912,
+      5.172,
+      5.724
+    ],
+    "gpu_mean_ms": 5.6192,
+    "frame_mib": 68.76417541503906,
+    "source_mib": 371.36420822143555,
+    "frame_builds": 2.0,
+    "frame_evictions": 0.0,
+    "cache_fallbacks": 0.0
+  },
+  "shore-v2-canal-refined-a": {
+    "scene": "canal-middle",
+    "mode": "replay",
+    "zoom": 0.0,
+    "warmup": 240,
+    "renderer": "vulkan",
+    "samples": 600,
+    "reuse_commands": false,
+    "minimal": false,
+    "exclude": 0,
+    "water_caustics": true,
+    "water_caustics_legacy": false,
+    "interval_ms": {
+      "median": 16.7526345,
+      "p95": 23.493766
+    },
+    "draw_ms": {
+      "median": 5.918971,
+      "p95": 8.385651
+    },
+    "presentation_ms": {
+      "count": 599,
+      "median": 16.655678,
+      "p95": 24.993204,
+      "mean": 16.738152958263772
+    },
+    "gpu_blocks_ms": [
+      5.337,
+      6.019,
+      5.982,
+      5.257,
+      5.803
+    ],
+    "gpu_mean_ms": 5.6796,
+    "frame_mib": 68.76417541503906,
+    "source_mib": 371.36420822143555,
+    "frame_builds": 2.0,
+    "frame_evictions": 0.0,
+    "cache_fallbacks": 0.0
+  }
+}

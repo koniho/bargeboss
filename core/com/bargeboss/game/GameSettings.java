@@ -29,6 +29,8 @@ public final class GameSettings {
     public int waterDetail=2;
     /** Opt-in surface experiment; never persisted or used by physics. */
     public boolean waterCaustics=false;
+    /** Retain the first POC for controlled visual/performance comparisons. */
+    public boolean waterCausticsLegacy=false;
     public boolean directWaterQuads=true;
     private int waveLevel=4,waveDirection;
     double waveCos=1,waveSin;

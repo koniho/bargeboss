@@ -49,6 +49,7 @@ public final class WaterFoam {
     }
     /** Bounded textured/geometry fallback; preserves placement, speed response and clipping. */
     public static void fallback(Painter p,float x,float y,float ax,float ay,float bx,float by,float phase,int kind,float alpha) {
+        if(kind==WaterCaustics.REFINED){WaterCaustics.rippleFallback(p,x,y,ax,ay,bx,by,phase,alpha);return;}
         if(kind==WaterCaustics.KIND){WaterCaustics.fallback(p,x,y,ax,ay,bx,by,phase,alpha);return;}
         float width=Physics.length(bx,by);
         if(kind>=8){

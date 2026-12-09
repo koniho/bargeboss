@@ -11,6 +11,14 @@ float foamNoise(float2 p) {
                mix(foamHash(cell+float2(0,1)),foamHash(cell+float2(1,1)),f.x),f.y);
 }
 float foamCoverage(float2 uv, float phase, float kind) {
+    if(kind >= 10.5) {
+        // Finer open-water glints: avoid the first POC's large closed contour loops.
+        float2 q=uv*6.283185307;
+        float bend=.85*sin(3.0*q.x-5.0*q.y-phase)+.3*sin(q.x+2.0*q.y+phase);
+        float ridge=1.0-smoothstep(.12,.52,abs(sin(12.0*q.y+3.0*q.x+bend+phase)));
+        float breaks=.5+.5*sin(5.0*q.x-7.0*q.y+phase)*sin(3.0*q.x+2.0*q.y-phase);
+        return ridge*smoothstep(.42,.86,breaks)*.75;
+    }
     if(kind >= 9.5) {
         // POC: periodic analytic stand-ins for the article's two sampled textures.
         // Both displacement channels scroll; integer frequencies join tile edges.

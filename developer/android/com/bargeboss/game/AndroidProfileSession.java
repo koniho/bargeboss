@@ -95,6 +95,7 @@ public final class AndroidProfileSession implements DeveloperHooks.Session {
         ProfileScenario.prepare(root,scene,width,height);
         root.activeGame().water.referenceSampling=activity.getIntent().getBooleanExtra("bb_reference_water",false);
         root.activeGame().settings.waterDetail=Math.max(0,Math.min(2,activity.getIntent().getIntExtra("bb_water_detail",2)));
+        root.activeGame().settings.waterCausticsLegacy=activity.getIntent().getBooleanExtra("bb_water_caustics_legacy",false);
         root.activeGame().settings.waterCaustics=activity.getIntent().getBooleanExtra("bb_water_caustics",false);
         root.activeGame().settings.directWaterQuads=activity.getIntent().getBooleanExtra("bb_water_quads",true);
         root.activeGame().settings.resetWeather();root.activeGame().settings.adjustRain(rainLevel);root.activeGame().settings.adjustFog(fogLevel);root.activeGame().settings.adjustLightning(lightningLevel);
@@ -105,7 +106,7 @@ public final class AndroidProfileSession implements DeveloperHooks.Session {
         root.hapticsEnabled=activity.getIntent().getBooleanExtra("bb_haptic_review",false);root.activeGame().hapticsEnabled=root.hapticsEnabled;
         // Live mode advances the world without the replay's held pointer. Replay keeps its exact gesture.
         if(!mode.equals("replay"))root.cancelInputs();
-        Log.i("BargeBossProfile","READY scene="+scene+" mode="+mode+" width="+width+" height="+height+" warmup="+warmup+" samples="+samples+" compound_paths="+compoundPaths+" frame_textures="+frameTextures+" async_layers="+asyncLayers+" water_caustics="+root.activeGame().settings.waterCaustics+" water_grouping="+waterGrouping+" frame_cache_mib="+(painter.profileFrameBudget()/1048576)+" rotation_prefetch="+activity.getIntent().getBooleanExtra("bb_rotation_prefetch",true));
+        Log.i("BargeBossProfile","READY scene="+scene+" mode="+mode+" width="+width+" height="+height+" warmup="+warmup+" samples="+samples+" compound_paths="+compoundPaths+" frame_textures="+frameTextures+" async_layers="+asyncLayers+" caustics_legacy="+root.activeGame().settings.waterCausticsLegacy+" water_caustics="+root.activeGame().settings.waterCaustics+" water_grouping="+waterGrouping+" frame_cache_mib="+(painter.profileFrameBudget()/1048576)+" rotation_prefetch="+activity.getIntent().getBooleanExtra("bb_rotation_prefetch",true));
     }
     public void advance(double seconds) {
         if(!configured || finished)return;
