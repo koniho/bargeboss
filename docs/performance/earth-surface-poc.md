@@ -93,3 +93,21 @@ color field more clearly; production lighting defaults were not changed.
 Thousand Islands dusk native review (90 warmup + 120 samples) ran at 60.00 FPS,
 16.813 ms p95 interval and 4.233 ms median CPU draw. This is a successful second
 level smoke test, not an A/B performance comparison.
+
+## Android install and overview check — 2026-12-09
+
+Fetched origin/main; c4158c59 was already an ancestor of the Earth branch, so no
+merge commit or source change was needed. Installed the previously checked APK
+from 8867a1c8 on the connected Pixel 11 Pro, preserving app data. Inspected the
+native overview screenshot, then relaunched normal play and restored the prior
+display timeout.
+
+A single Vulkan frozen overview capture (120 warmup + 360 samples) measured
+32.44 FPS mean draw-start throughput, 30.117/33.559 ms median/p95 intervals and
+28.121/31.220 ms median/p95 drawing. Simulation advancement was 0.001 ms. The
+sampled region had no layer builds, fallbacks, evictions or frame builds. Thus
+the iOS simulator's observed fallback pressure must not be assigned as the cause
+of this Android result. Drawing dominates the recorded frame work, but finer
+command-building/native-render profiling is needed to isolate its causes. This
+was neither a baseline A/B nor an independent display-presentation measurement.
+Raw evidence: [earth-android-2026-12-09](earth-android-2026-12-09/).

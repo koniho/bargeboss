@@ -1,0 +1,13 @@
+{
+  "revision": "8867a1c8",
+  "device": "Pixel 11 Pro",
+  "renderer": "Vulkan",
+  "scene": "montrose-overview",
+  "mode": "freeze",
+  "warmup": 120,
+  "samples": 360,
+  "mean_interval_ms": 30.821534472222222,
+  "fps": 32.444847965024124,
+  "draw_median_ms": 28.120611,
+  "scope": "Single warm frozen capture; no Android baseline A/B or presentation trace."
+}
