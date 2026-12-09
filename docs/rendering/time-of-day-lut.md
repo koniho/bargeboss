@@ -17,7 +17,8 @@ trilinear interpolation, preserving alpha. No native host chooses colors/time.
 The opt-in baseline uses neutral sun/ambient colors while retaining geometric
 face shading, authored materials, source textures, local lights, shadows and
 a fixed reference sun direction. This removes the previous compounded dawn sun/ambient
-warm tint. Dawn whites stay near-neutral; dusk/night cool and darken the world.
+warm tint. Dawn whites stay near-neutral; dusk warms midtones toward golden-hour amber
+while keeping shadows cool, and night darkens the world toward navy.
 Bright lamp cores retain energy. The grade ends after world weather, before
 screen controls, radio panels and HUD. Navigation lights remain world lighting;
 their colors are reviewed with the scene rather than redrawn through foreground

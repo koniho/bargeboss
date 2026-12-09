@@ -4,8 +4,17 @@ import java.util.ArrayList;
 
 /** Survey-traced shoreline and dock skeletons; cached parkland excludes the exact water polygon. */
 public final class MontroseView {
-    private static final float[] TRAIL={670,1010,790,1050,975,1070,1160,1055,1350,980,1520,860,1645,705,1750,525,1790,340};
+    private static final float[] TRAIL={795,1056,790,1050,975,1070,1160,1055,1350,980,1520,860,1645,705,1750,525,1790,340};
     private static final float[] ROAD={-200,270,200,205,540,155,730,90,810,10,910,-140};
+    // Paired smooth boundaries keep the grass island open, with a flared road throat.
+    private static final float[] TURN_OUT=turnCurve(new float[]{805,1054,751,1044,750,1002,711,965,665,920,607,955,621,1009,632,1077,692,1092,752,1070,774,1063,794,1068,805,1054});
+    private static final float[] TURN_IN=turnCurve(new float[]{744,1050,720,1030,713,994,689,978,663,956,641,975,644,1008,647,1040,675,1061,706,1058,723,1057,737,1054,744,1050});
+    private static float[] turnCurve(float[] controls){float[] out=new float[96];
+        for(int segment=0;segment<4;segment++)for(int tick=0;tick<12;tick++){float u=tick/12f,v=1-u;int at=segment*6,index=(segment*12+tick)*2;
+            out[index]=MontroseHarbor.mapX(v*v*v*controls[at]+3*v*v*u*controls[at+2]+3*v*u*u*controls[at+4]+u*u*u*controls[at+6]);
+            out[index+1]=MontroseHarbor.mapY(v*v*v*controls[at+1]+3*v*v*u*controls[at+3]+3*v*u*u*controls[at+5]+u*u*u*controls[at+7]);
+        }return out;
+    }
     private static final float[][] PROPS=props();
     private static final MontroseTree[] TREES=trees();
     private static MontroseTree[] trees(){MontroseTree[] out=new MontroseTree[PROPS.length];
@@ -32,7 +41,11 @@ public final class MontroseView {
         }
         // Keep the public promenade and its lettered entrances clear of scenery.
         for(int i=out.size()-1;i>=0;i--){float[] prop=out.get(i);boolean blocked=false;
+            for(int sample=0;sample<9;sample++){double angle=sample*Math.PI/4;float radius=sample==8?0:prop[3]*.6f;
+                if(PolygonWater.contains(TURN_OUT,prop[1]+radius*(float)StrictMath.cos(angle),prop[2]+radius*(float)StrictMath.sin(angle)))blocked=true;}
             for(float[] access:MontroseShoreArt.ACCESS)if(Physics.length(prop[1]-access[0],prop[2]-access[1])<(prop[0]<6?145:46)){blocked=true;break;}
+            // A rock's center can miss a tread while its painted extent covers it.
+            if(prop[0]>=6)for(float[] step:MontroseShoreArt.STEP_BOUNDS){float pad=prop[3];if(prop[1]+pad>=step[0] && prop[1]-pad<=step[2] && prop[2]+pad>=step[1] && prop[2]-pad<=step[3]){blocked=true;break;}}
             if(prop[0]>=6)for(float[] walk:MontroseShoreArt.PROMENADE)for(int sample=0;sample<8;sample++){double angle=sample*Math.PI/4;if(PolygonWater.contains(walk,prop[1]+22*(float)StrictMath.cos(angle),prop[2]+22*(float)StrictMath.sin(angle)))blocked=true;}
             if(prop[0]>=6 && MontroseEntranceShore.walkwayInset(MontroseHarbor.planX(prop[1]),MontroseHarbor.planY(prop[2]))>0)blocked=true;
             if(prop[0]<6 && Physics.length(prop[1]-MontroseShoreArt.ACCESS[MontroseHarbor.GREEN_INLET_ACCESS][0],prop[2]-MontroseShoreArt.ACCESS[MontroseHarbor.GREEN_INLET_ACCESS][1])<245)blocked=true;
@@ -130,7 +143,14 @@ public final class MontroseView {
         for(int i=0;i<TRAIL.length-2;i+=2)strip(p,TRAIL[i],TRAIL[i+1],TRAIL[i+2],TRAIL[i+3],27+(i%3)*2,0xff424b38,l,t,r,b);
         for(int i=0;i<TRAIL.length-2;i+=2)strip(p,TRAIL[i],TRAIL[i+1],TRAIL[i+2],TRAIL[i+3],20,0xff555e5d,l,t,r,b);
         for(int i=0;i<ROAD.length-2;i+=2)strip(p,ROAD[i],ROAD[i+1],ROAD[i+2],ROAD[i+3],45,0xff343f45,l,t,r,b);
-        for(int i=0;i<24;i++){double a=i*Math.PI/12,bb=(i+1)*Math.PI/12;strip(p,680+43*(float)StrictMath.cos(a),1000+43*(float)StrictMath.sin(a),680+43*(float)StrictMath.cos(bb),1000+43*(float)StrictMath.sin(bb),18,0xff555e5d,l,t,r,b);}
+        // Smooth teardrop turnaround, following the supplied Montrose aerial reference.
+        for(int i=0;i<TURN_OUT.length;i+=2){int j=(i+2)%TURN_OUT.length;
+            float ox=(TURN_OUT[j]-TURN_OUT[i])*.035f,oy=(TURN_OUT[j+1]-TURN_OUT[i+1])*.035f,ix=(TURN_IN[j]-TURN_IN[i])*.035f,iy=(TURN_IN[j+1]-TURN_IN[i+1])*.035f;
+            groundPoly(p,new float[]{TURN_OUT[i]-ox,TURN_OUT[i+1]-oy,TURN_OUT[j]+ox,TURN_OUT[j+1]+oy,TURN_IN[j]+ix,TURN_IN[j+1]+iy,TURN_IN[i]-ix,TURN_IN[i+1]-iy},0xff646969,l,t,r,b);
+            for(int edge=0;edge<2;edge++){float[] a=edge==0?TURN_OUT:TURN_IN,other=edge==0?TURN_IN:TURN_OUT;
+                groundPoly(p,new float[]{a[i],a[i+1],a[j],a[j+1],a[j]+(other[j]-a[j])*.035f,a[j+1]+(other[j+1]-a[j+1])*.035f,a[i]+(other[i]-a[i])*.035f,a[i+1]+(other[i+1]-a[i+1])*.035f},0xff92938a,l,t,r,b);
+            }
+        }
         strip(p,890,1045,900,977,20,0xff555e5d,l,t,r,b);
         float x=MontroseHarbor.mapX(925),y=MontroseHarbor.mapY(40),xx=MontroseHarbor.mapX(1290),yy=MontroseHarbor.mapY(145);
         groundPoly(p,new float[]{x,y,xx,y,xx,yy,x,yy},0xff414c53,l,t,r,b);

@@ -9299,3 +9299,30 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   development phone and reviewed Vulkan night pixels (out/night-android.png).
   No native renderer code changed; iOS was not revalidated for this palette-only
   adjustment. Restored the phone display timeout after review.
+
+## 2026-12-09 — Clear Montrose terraces and warm LUT dusk
+
+- Inspected the phone screenshot Screenshot_20261209-010519.png: a legacy
+  riprap sprite overlaps the end of the stepped terrace near the red pier.
+  Prop placement now excludes the full sprite extent against terrace bounds,
+  rather than only rejecting centers on treads. Removes the stray group while
+  retaining the separate limestone revetment at the green pier. Collision and
+  shore geometry are unchanged; filtering happens once during prop creation.
+- Revised only the dusk LUT band to amber/orange midtones, cool low shadows and
+  protected bright cores. Dawn and the newly restored navy night remain intact;
+  cyclic interpolation and LUT storage are unchanged.
+- Reviewed actual shared-renderer daylight and dusk at the affected steps in
+  out/steps-clean-day.png and out/steps-golden-dusk.png. Added reproducible
+  `montrose-lut-steps-dusk` device fixture. No extra runtime cache or draw pass.
+- User's aerial reference replaces the circular turnaround and straight spur:
+  paired cubic boundaries form a broad teardrop pavement loop, tapered grass
+  island and flared road throat. Geometry is prepared once and painted into the
+  existing bounded terrain cache; no new runtime cache or active draw pass.
+  Props overlapping the turnaround are excluded. Reviewed daylight actual-renderer
+  out/turnaround-day.png; `montrose-lut-turnaround-dusk` reproduces device review.
+- Final full shared checks and Android APK build passed after the turnaround
+  change. Installed/launched and reviewed the Vulkan fixture on the development
+  phone (out/turnaround-android.png): open grass island, cleared steps and warm
+  dusk are visible together. iOS was not revalidated this round. Existing terrain
+  tile-edge lines remain visible at close zoom; this change does not alter cache
+  clipping. Restored the phone display timeout after review.

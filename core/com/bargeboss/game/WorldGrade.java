@@ -17,6 +17,13 @@ public final class WorldGrade {
             double highlight=Math.max(0,(Math.max(rr,Math.max(gg,bb))-.70)/.30);brightness+=(1-brightness)*highlight*highlight;
             double cool=t==2?.10:t==3?.17:0,warm=t==0?.025*Math.max(0,(l-.45)/.55):0;
             double red=brightness*(1-cool+warm),green=brightness,blue=brightness*(1+cool-warm);
+            if(t==2){
+                // Golden-hour midtones, cool shadows and near-neutral lamp cores.
+                double gold=Math.max(0,Math.min(1,(l-.10)/.45));
+                double core=highlight*highlight;
+                red=.76*(.92+.34*gold);green=.76*(1+.03*gold);blue=.76*(1.08-.38*gold);
+                red+=(1-red)*core;green+=(1-green)*core;blue+=(1-blue)*core;
+            }
             if(t==3){
                 // Match the original navy night: suppress teal water and ambient shore,
                 // retaining bright lamp cores instead of lifting the whole scene.
