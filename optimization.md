@@ -9282,3 +9282,20 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
 - Installed and launched the final Android APK. Native touch drag stopped between
   dusk and night, enabled LUT grading, and retained the selected fractional time
   while the mission was paused. Before/after captures are under ignored out/.
+
+## 2026-12-09 — Restore original night atmosphere in LUT mode
+
+- Matched original and LUT night at identical Montrose camera/tug placement.
+  The first LUT kept water teal and ambient stone/shore too bright. Revised only
+  the shared night cube: deeper navy shadows, reduced red/green ambient gain,
+  and an earlier highlight shoulder to retain bright light cores.
+- Added `montrose-lut-baseline-night` to compare the legacy night against the
+  graded night using the same scene. Actual Java2D frames reviewed under ignored
+  out/night-original.png and out/night-current.png. This brings the atmosphere
+  closer; fixed neutral directional lighting still differs from legacy night,
+  so this is not an exact reproduction of its shadows or lamp halos.
+- LUT size, sampling, caches and continuous interpolation are unchanged.
+- Full shared checks and Android APK build passed. Installed/launched on the
+  development phone and reviewed Vulkan night pixels (out/night-android.png).
+  No native renderer code changed; iOS was not revalidated for this palette-only
+  adjustment. Restored the phone display timeout after review.

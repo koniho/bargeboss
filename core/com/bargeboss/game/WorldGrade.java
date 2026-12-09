@@ -17,6 +17,16 @@ public final class WorldGrade {
             double highlight=Math.max(0,(Math.max(rr,Math.max(gg,bb))-.70)/.30);brightness+=(1-brightness)*highlight*highlight;
             double cool=t==2?.10:t==3?.17:0,warm=t==0?.025*Math.max(0,(l-.45)/.55):0;
             double red=brightness*(1-cool+warm),green=brightness,blue=brightness*(1+cool-warm);
+            if(t==3){
+                // Match the original navy night: suppress teal water and ambient shore,
+                // retaining bright lamp cores instead of lifting the whole scene.
+                double toe=.65+.35*Math.min(1,l/.4);
+                double peak=Math.max(rr,Math.max(gg,bb));
+                double light=Math.max(0,(peak-.55)/.45);light*=light;
+                red=.24*toe+(1-.24*toe)*light;
+                green=.30*toe+(1-.30*toe)*light;
+                blue=.43*toe+(1-.43*toe)*light;
+            }
             out[(t*SIZE+g)*WIDTH+b*SIZE+r]=0xff000000|byteValue(rr*red)<<16|byteValue(gg*green)<<8|byteValue(bb*blue);
         }return out;
     }

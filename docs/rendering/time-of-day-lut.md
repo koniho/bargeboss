@@ -39,6 +39,8 @@ as well, without rebuilding all scene textures at every time increment.
 Validation: `WorldGradeTest`, `WorldGradePixelTest`, and the six
 `montrose-lut-*` fixtures. `tools/WorldGradeReview.java` exports the actual shared
 scene and an inspectable LUT to ignored `out/`. Use dawn/day/dusk/night/blend
-for the new path and baseline for original dawn. Existing source art is retained.
+for the new path and baseline / baseline-night for original dawn / night. Night uses a deeper navy
+shadow curve calibrated against the original night scene, with a separate highlight
+shoulder to retain lamp cores. Existing source art is retained.
 
 Reference: the [Air section of Roman Erfilov's Norland rendering article](https://hackernoon.com/the-four-elements-and-their-graphic-effects-exploring-shaders-in-a-2d-game).
