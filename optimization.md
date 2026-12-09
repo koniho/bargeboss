@@ -9304,3 +9304,17 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   fixture tests passed. No phone testing per user instruction.
 - Broader canal-milestone fixture timeout reproduces with original source.
   Details: docs/missions/thousand-islands.md.
+
+## 2026-12-09 — boom and debris wave response
+
+- Added per-instance fixed-step four-sample heave/pitch/roll poses. Captured debris
+  and the bridle follow the rigid boom transform; tow spans retain trough endpoints.
+  Bounded 31 poses, no new textures/caches/native primitives or draw-time sampling.
+- Full shared checks passed; final rope clamp correction separately passed rope
+  material/release and flotsam tests, including a below-mean-waterline endpoint.
+- iOS simulator build and native throttle test passed; reviewed full 8/8 pocket.
+  Explicitly selected Water POC simulator for 120 moving frames: interval median
+  16.6655 ms, p95 17.1256 ms; draw median 4.7068 ms, p95 5.7508 ms (Debug).
+  Evidence: ignored out/ios-profile/boom-waves/. No physical-device claim.
+- Prior profiling failure used the script default while two simulators were booted;
+  explicit target selection completes successfully. User requested simulator testing.

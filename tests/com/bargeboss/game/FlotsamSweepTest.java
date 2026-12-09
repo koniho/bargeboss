@@ -36,6 +36,27 @@ public final class FlotsamSweepTest {
         check(SweepBoomVehicleModel.faces()<400,"bounded prepared boom geometry");
         for(int t=0;t<360;t++){one.body.angle=t*.017f;float span=Physics.length(one.x(0,-48)-one.x(0,48),one.y(0,-48)-one.y(0,48));check(Math.abs(span-96)<.001f,"continuous rigid mouth width");}
         check(two.body.angle==0 && two.body.x==800,"catalog boom state is per instance");
+        // Wave poses follow the shared field continuously and keep the bridle rigid.
+        g=game();s=g.arena.islands.sweep;FloatingPose pose=s.boom.body.floatingPose;
+        float min=100,max=-100,maxTilt=0;
+        for(int t=0;t<240;t++){
+            g.visualTicks=t;g.water.floatBoats(g);Body boom=s.boom.body;
+            min=Math.min(min,pose.heave);max=Math.max(max,pose.heave);maxTilt=Math.max(maxTilt,Math.abs(pose.pitch)+Math.abs(pose.roll));
+            float px=pose.localX(16,0,2),py=pose.localY(16,0,2),pz=(pose.rise(16,0,2)-pose.heave)/ArticulatedModel.Z_SCALE;
+            check(Math.abs(px*px+py*py+pz*pz-260)<.001f,"wave rotation preserves rigid bridle length");
+            check(Math.abs(RopeAttachment.height(boom)+WaterSurface.lift(g,boom)-(1+pose.rise(16,0,2)))<.00001f,"tow rope shares transformed bridle elevation");
+            check(Math.abs(RopeAttachment.x(boom,1)-s.boom.x(px,py))<.0001f && Math.abs(RopeAttachment.y(boom,1)-s.boom.y(px,py))<.0001f,"tow rope shares transformed bridle position");
+        }
+        check(max-min>.1f && maxTilt>.001f,"boom rises falls and tilts through wave cycle");
+        s.step(g);FloatingPose loosePose=s.poses[0];float height=loosePose.heave;g.visualTicks+=90;s.step(g);
+        check(Math.abs(loosePose.heave-height)>.001f,"loose debris follows evolving water");
+        check(two.body.floatingPose.heave==0,"wave pose belongs to each boom instance");
+        s.boom.body.floatingPose.heave=-6;s.boom.body.floatingPose.pitch=.1f;
+        TowView.Segments rope=new TowView.Segments(g);Body boom=s.boom.body;boolean endpoint=false;
+        for(int i=0;i<rope.x.length;i++)if(Math.abs(rope.x[i]-RopeAttachment.x(boom,1))<.001f && Math.abs(rope.y[i]-RopeAttachment.y(boom,1))<.001f){
+            check(Math.abs(rope.height[i]-RopeAttachment.height(boom)-WaterSurface.lift(g,boom))<.001f,"rope endpoint stays attached below mean waterline");endpoint=true;
+        }
+        check(endpoint,"rendered rope contains bridle endpoint");
         // Real tow integration transports the boom continuously with the player's throttle.
         g=game();s=g.arena.islands.sweep;g.tug.x=1000;g.tug.y=600;s.boom.body.x=895;s.boom.body.y=600;s.previousX=895;s.previousY=600;float start=s.boom.body.x;
         for(int t=0;t<360;t++){ReplayInput.throttle(g,700,0);g.step();}

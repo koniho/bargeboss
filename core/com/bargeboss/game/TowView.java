@@ -56,7 +56,7 @@ public final class TowView {
                 int base=link*25;
                 for(int i=0;i<=24;i++) {
                     float t=i/24f;x[base+i]=sx+(ex-sx)*t;y[base+i]=sy+(ey-sy)*t;
-                    height[base+i]=Math.max(.5f,h0+(h1-h0)*t-4*t*(1-t)*slack);
+                    height[base+i]=Math.max(Math.min(.5f,Math.min(h0,h1)),h0+(h1-h0)*t-4*t*(1-t)*slack);
                     if(i>0)strand[base+i]=strand[base+i-1]+Physics.length(x[base+i]-x[base+i-1],y[base+i]-y[base+i-1])/5f;
                 }
                 for(int i=0;i<24;i++){points[used]=base+i;colors[used]=color;used++;}

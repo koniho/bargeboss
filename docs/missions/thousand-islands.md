@@ -32,6 +32,11 @@ attached through the shared tow graph. Its rigid U-shaped geometry and bridle
 rotate continuously; all local footprint vertices participate in shore collision.
 A released boom can be lassoed back onto the tug.
 
+Four shared wave-height samples drive continuous boom heave, pitch and roll at
+60 Hz. The rigid bridle and rope endpoint use that same transform, including
+wave troughs. Free debris samples its own footprint; captured debris inherits
+the boom pose. Drawing reads these poses without advancing simulation.
+
 Debris uses three retained rigid meshes: timber, crates and gold barrels. Shared
 water flow moves free pieces. An inward crossing through the moving mouth catches
 one piece, up to capacity. Collected pieces settle into the trailing pocket. Fast
@@ -68,9 +73,13 @@ native gameplay rules, wall-clock updates or unbounded object queues are added.
 
 The old global preview suite still fails at `canal-milestone`; the original
 ProfileScenario source reproduces that failure. Its island fixture checks pass.
-An optional replay timing capture exited during `ProfileScenario.prepare` before
-writing samples; no frame-rate result is claimed. Native live-fixture UI tests
-above passed. Simulator observations do not establish physical-device frame pacing, haptics,
+The later wave-following update passed full shared checks, focused wave/rope
+regressions and the native boom input test (8/8 collected). With the intended
+simulator explicitly selected, a 120-frame moving capture completed at 16.67 ms
+median / 17.13 ms p95 intervals (Debug build); draw median/p95 4.71/5.75 ms.
+Evidence is under ignored `out/ios-profile/boom-waves/`. The earlier failed capture
+had used the script default with two simulators booted. Simulator observations
+do not establish physical-device frame pacing, haptics,
 touch latency, Android pixels or iOS device lifecycle behavior. The user requested
 simulator testing for this round.
 

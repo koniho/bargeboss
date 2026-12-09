@@ -16,7 +16,14 @@ final class FlotsamView {
         float[] clip=ShoreOcclusion.view(g,c,30,p.supportsUnionClips());if(clip.length>0)p.pushClipOutside(clip);
         try{for(int i=0;i<FlotsamSweep.PIECES;i++)if(s.state[i]!=FlotsamSweep.BANKED){
             float sx=c.screenX(s.x[i],s.y[i]),sy=c.screenY(s.x[i],s.y[i]);if(sx<-60 || sy<-60 || sx>g.layout.width+60 || sy>g.layout.height+60)continue;
-            MODELS[s.kind[i]].drawSolid(g,p,s.x[i],s.y[i],0,s.angle[i],0,0);
+            FloatingPose pose=s.poses[i];float x=s.x[i],y=s.y[i],rise=pose.heave;
+            if(s.state[i]==FlotsamSweep.HELD){
+                pose=s.boom.body.floatingPose;float along=s.boom.along(x,y),across=s.boom.across(x,y);
+                x=s.boom.x(pose.localX(along,across,0),pose.localY(along,across,0));
+                y=s.boom.y(pose.localX(along,across,0),pose.localY(along,across,0));
+                rise=1+pose.rise(along,across,0);
+            }
+            MODELS[s.kind[i]].drawSolid(g,p,x,y,rise,s.angle[i],pose.pitch,pose.roll);
         }
         }finally{if(clip.length>0)p.popClip();}
         MontroseJob.ring(g,p,FlotsamSweep.DEPOT_X,FlotsamSweep.DEPOT_Y,95,SoftCue.YELLOW,1);

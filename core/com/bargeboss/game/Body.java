@@ -16,6 +16,7 @@ public final class Body implements Watercraft {
     public float engineLoad;
     float smokeCredit;
     public float heave,heaveVelocity;
+    FloatingPose floatingPose;
     float wakeHeave;
     public int wakeKickTicks,wakeCooldown,wakeTrailTicks;
     /** Mission-authored displacement multiplier; ordinary vessels retain their existing wake. */

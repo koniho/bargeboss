@@ -7,9 +7,9 @@ public final class RopeAttachment {
         float reach=b.yacht?b.half+b.radius*.70f:b.berth<0?b.half+b.radius*.65f:CargoArt.HOLD_LENGTH*.5f+3;
         return end<0?-reach:reach;
     }
-    public static float height(Body b){return b.cruiser?4f:b.yacht?8.0f:b.berth<0?8.5f:CargoArt.RIM*.81649658f+1;}
-    public static float x(Body b,float end){return b.x+along(b,end)*(float)StrictMath.cos(b.angle);}
-    public static float y(Body b,float end){return b.y+along(b,end)*(float)StrictMath.sin(b.angle);}
+    public static float height(Body b){return b.floatingPose!=null?1+b.floatingPose.rise(16,0,2)-b.floatingPose.heave:b.cruiser?4f:b.yacht?8.0f:b.berth<0?8.5f:CargoArt.RIM*.81649658f+1;}
+    public static float x(Body b,float end){return b.floatingPose==null?b.x+along(b,end)*(float)StrictMath.cos(b.angle):b.x+b.floatingPose.localX(16,0,2)*(float)StrictMath.cos(b.angle)-b.floatingPose.localY(16,0,2)*(float)StrictMath.sin(b.angle);}
+    public static float y(Body b,float end){return b.floatingPose==null?b.y+along(b,end)*(float)StrictMath.sin(b.angle):b.y+b.floatingPose.localX(16,0,2)*(float)StrictMath.sin(b.angle)+b.floatingPose.localY(16,0,2)*(float)StrictMath.cos(b.angle);}
     /** Pick a stable end/side fitting facing a shore bollard, rather than a moving hull-ray intersection. */
     public static void mooring(Body b,float tx,float ty,float[] out){
         float c=(float)StrictMath.cos(b.angle),s=(float)StrictMath.sin(b.angle);

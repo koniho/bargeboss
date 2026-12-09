@@ -8,6 +8,7 @@ final class FlotsamSweep {
     final float[] x=new float[PIECES],y=new float[PIECES],vx=new float[PIECES],vy=new float[PIECES],angle=new float[PIECES];
     final int[] state=new int[PIECES],cooldown=new int[PIECES],kind=new int[PIECES];
     final float[] flow=new float[4];
+    final FloatingPose[] poses=new FloatingPose[PIECES];
     int load,banked,unload,spillCooldown,spills,batches;float previousX,previousY,previousAngle;
     private static final int[] PATCHES={1,4,7};
     FlotsamSweep(Game g){
@@ -16,7 +17,10 @@ final class FlotsamSweep {
         for(int i=0;i<PIECES;i++){
             int k=PATCHES[i/10];float px=IslandMissions.X[k]+(i%5-2)*24,py=IslandMissions.Y[k]+(i%10/5*2-1)*28;
             x[i]=px;y[i]=py;kind[i]=i%3;angle[i]=(i%7)*.43f;
+            poses[i]=new FloatingPose(kind[i]==1?12:7,kind[i]==1?3:7);
+            poses[i].sample(g,x[i],y[i],angle[i],null);
         }
+        boom.body.floatingPose.sample(g,boom.body.x,boom.body.y,boom.body.angle,boom.body);
         previousX=boom.body.x;previousY=boom.body.y;previousAngle=boom.body.angle;
     }
     void attach(Game g){g.tow.attach(g,boom.body,g.tug);}
@@ -45,6 +49,7 @@ final class FlotsamSweep {
             vx[i]+=(flow[0]*.35f-vx[i])*.03f;vy[i]+=(flow[1]*.35f-vy[i])*.03f;
             float xx=x[i]+vx[i]/60,yy=y[i]+vy[i]/60;
             if(((ArenaCourse.Islands)g.arena.course).clearance(xx,yy)>12){x[i]=xx;y[i]=yy;}else{vx[i]*=-.5f;vy[i]*=-.5f;}
+            poses[i].sample(g,x[i],y[i],angle[i],null);
             float before=(oldX-previousX)*(float)StrictMath.cos(previousAngle)+(oldY-previousY)*(float)StrictMath.sin(previousAngle);
             float after=boom.along(x[i],y[i]),side=boom.across(x[i],y[i]);
             if(attached && cooldown[i]==0 && load<CAPACITY && before>=0 && after<0 && after>-30 && Math.abs(side)<42){

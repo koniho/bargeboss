@@ -7,6 +7,7 @@ final class SweepBoomVehicleModel {
     final Body body;
     SweepBoomVehicleModel(int id,float x,float y,float angle){
         body=new Body(id,-1,x,y,angle,false,true,false);
+        body.floatingPose=new FloatingPose(45,48);
     }
     private static ArticulatedModel.Rigid build(){
         ArticulatedModel.Builder b=new ArticulatedModel.Builder();int root=b.node("sweep-boom",-1,0,0,0,0,0);
@@ -28,7 +29,7 @@ final class SweepBoomVehicleModel {
     void draw(Game g,Painter p){
         float[] clip=ShoreOcclusion.region(g,g.layout.camera,body.x-120,body.y-120,body.x+120,body.y+120,Float.NEGATIVE_INFINITY,p.supportsUnionClips());
         if(clip.length>0)p.pushClipOutside(clip);
-        try{MODEL.drawSolid(g,p,body.x,body.y,1,body.angle,0,0);}finally{if(clip.length>0)p.popClip();}
+        try{MODEL.drawSolid(g,p,body.x,body.y,1+body.floatingPose.heave,body.angle,body.floatingPose.pitch,body.floatingPose.roll);}finally{if(clip.length>0)p.popClip();}
     }
     static int faces(){return MODEL.fragmentCount();}
 }

@@ -148,7 +148,9 @@ public final class WaterSurface {
         float response=b.berth>=0?.76f:1;
         if(b.lineAttached && b!=g.tug || b.awaitingPickup) response*=.45f;
         float c=(float)StrictMath.cos(b.angle),s=(float)StrictMath.sin(b.angle);
-        if(g.montroseStage()){
+        if(b.floatingPose!=null){
+            b.floatingPose.sample(g,b.x,b.y,b.angle,b);b.heave=b.floatingPose.heave;
+        }else if(g.montroseStage()){
             float ambient=0,wakes=0;
             for(int i=0;i<4;i++){
                 float along=i<2?(i==0?b.half:-b.half):0,across=i<2?0:(i==2?b.radius:-b.radius);
@@ -188,6 +190,7 @@ public final class WaterSurface {
         if(wakeBoundsReady)includeWake(i);
     }
     public static float lift(Game g,Body b) {
+        if(b.floatingPose!=null)return b.floatingPose.heave;
         if(b.floatingInitialized) return b.heave;
         // Title/preview hulls have no simulation clock, but still ride ambient water.
         return g.water.height(g,b.x,b.y,g.visualTicks,b)*(b.lineAttached && b!=g.tug?.25f:b.berth>=0?.5f:.75f);
