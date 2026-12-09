@@ -8933,3 +8933,15 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   tow moved the boat away from its initial handle position. Shared public-pointer
   completion/cancellation tests pass; a complete native touch playthrough and
   iOS validation remain unverified.
+
+### 2026-12-08 — wake patrol boat callouts
+
+- Removed the rounded-up speeders’ white speech boxes and tails. Their taunts,
+  ticketed, towing and impounded messages now match HarborTraffic callouts:
+  open gold lettering, dark offset shadow, zoom-clamped size, pop and fade.
+- Removed bubble polygon/rectangle draws and added no textures or caches.
+  Reviewed the actual shared renderer with a ticketed-boat callout fixture.
+- Full shared checks and Android build/encoding checks passed. Installed and
+  visually verified the bubble-free gold callout in the native Vulkan fixture.
+  Returned to normal launch and restored the previous screen timeout. iOS
+  rendering was not validated in this round.

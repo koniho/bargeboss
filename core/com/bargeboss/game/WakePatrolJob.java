@@ -192,18 +192,15 @@ final class WakePatrolJob extends MontroseJob {
         }
         ring(g,p,RING_X,RING_Y,RING_REACH*.7f,0xff5aa8ff,towing?1:.45f);
     }
-    /** Comic speech bubble over a speeder: black-outlined white box, tail to the boat, pops in and fades. */
-    private static void bubble(Game g,Painter p,Body b,String text,int age,int left){
-        RiverCamera c=g.layout.camera;float bx=c.screenX(b.x,b.y),by=c.screenY(b.x,b.y)-(26*ArticulatedModel.Z_SCALE+WaterSurface.lift(g,b))*c.scale-22;
-        if(bx<-150 || bx>g.layout.width+150 || by<-40 || by>g.layout.height+40)return;
-        float pop=age<5?.6f+age*.08f:age<9?1.15f-(age-5)*.0375f:1,size=12*pop,w=Lettering.width(text,size)+16,h=size+12,x=bx-w*.5f,y=by-h;
-        float a=Physics.clamp(left/12f,0,1);int ink=SoftCue.alpha(0xff101014,a),paper=SoftCue.alpha(0xfffffbf0,a);
-        p.poly(new float[]{bx-7,y+h-1,bx+7,y+h-1,bx+2,y+h+10},ink);
-        p.rect(x-2,y-2,w+4,h+4,ink);p.rect(x,y,w,h,paper);
-        p.poly(new float[]{bx-5,y+h-1,bx+5,y+h-1,bx+2,y+h+7},paper);
-        Lettering.center(p,text,bx,y+5,size,SoftCue.alpha(b.neon!=0?darken(b.neon):0xff101014,a));
+    /** Match passing skippers: open gold lettering, dark shadow and a short fade. */
+    private static void callout(Game g,Painter p,Body b,String text,int age,int left){
+        RiverCamera c=g.layout.camera;float sx=c.screenX(b.x,b.y),sy=c.screenY(b.x,b.y)-(30*ArticulatedModel.Z_SCALE+WaterSurface.lift(g,b))*c.scale-26;
+        if(sx<-150 || sx>g.layout.width+150 || sy<-40 || sy>g.layout.height+40)return;
+        float pop=age<6?1.35f-age*.06f:1,size=Math.min(20,Math.max(12,14*c.scale))*pop;
+        float a=Physics.clamp(left/20f,0,1);
+        Lettering.center(p,text,sx+1.2f,sy+1.2f,size,SoftCue.alpha(0xff0a1016,.8f*a));
+        Lettering.center(p,text,sx,sy-(1-a)*8,size,SoftCue.alpha(0xffffe27a,a));
     }
-    private static int darken(int c){int r=((c>>16)&255)*55/100,gg=((c>>8)&255)*55/100,bb=(c&255)*55/100;return 0xff000000|(r<<16)|(gg<<8)|bb;}
     boolean done(Game g){return super.done(g) && !radio.busy();}
     void hud(Game g,Painter p){super.hud(g,p);radio.draw(g,p);}
     void overlay(Game g,Painter p){
@@ -214,7 +211,7 @@ final class WakePatrolJob extends MontroseJob {
             for(int k=0;k<2;k++)DockWorkers.dockhand(g,p,x+k*14,y,MontroseHarbor.LAND_RISE,
                     g.delivered<SPEEDERS?1.3f+.3f*(float)StrictMath.sin(g.visualTicks*.12f+i+k):.2f,0);
         }
-        for(int i=0;i<SPEEDERS;i++)if(shoutTicks[i]>0 && speeders[i].active)bubble(g,p,speeders[i],shout[i],120-shoutTicks[i],shoutTicks[i]);
+        for(int i=0;i<SPEEDERS;i++)if(shoutTicks[i]>0 && speeders[i].active)callout(g,p,speeders[i],shout[i],120-shoutTicks[i],shoutTicks[i]);
         super.overlay(g,p);
     }
 }

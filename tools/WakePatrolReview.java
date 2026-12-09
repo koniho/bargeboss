@@ -3,7 +3,7 @@ package com.bargeboss.game;
 /** Actual shared daytime chase, holding pen and lighthouse foundations. */
 public final class WakePatrolReview {
     public static void main(String[] args)throws Exception {
-        for(String scene:new String[]{"montrose-wake-beach","montrose-wake-pen"}){
+        for(String scene:new String[]{"montrose-wake-beach","montrose-wake-pen","montrose-wake-callouts"}){
             Game g=new Game();ProfileScenario.prepare(g,scene,1333,750);
             MontroseReview.capture(g,scene);
         }
