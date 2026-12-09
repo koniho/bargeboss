@@ -16,8 +16,9 @@ public final class SpotlightArt {
     }
     static float power(Game g,float x,float y){return Physics.clamp(g.spotlight.energy(g,x,y,12)*.65f,0,.9f);}
     static void draw(Game g,Painter p,int atlas,int frame,float wx,float wy,float x,float y,float w,float h,float alpha){
-        int light=receiver(atlas);float power=power(g,wx,wy)*alpha;if(light<0 || power<.005f)return;
-        p.sprite(light,frame,x,y,w,h,0,power);
+        int light=receiver(atlas);float power=power(g,wx,wy)*alpha;if(light<0)return;
+        if(power>=.005f)p.sprite(light,frame,x,y,w,h,0,power);
+        g.abilities.burstLight.tint(p,light,frame,x,y,w,h,wx,wy,alpha);
     }
     private SpotlightArt(){}
 }

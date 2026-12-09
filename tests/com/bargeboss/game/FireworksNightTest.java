@@ -32,6 +32,18 @@ public final class FireworksNightTest {
         while(f.showTicks<FireworksNightJob.SHOW_TICKS)f.step(g);check(f.done(g) && !f.failed(g),"show ends on timer, not volley quota");
         f.barges[0].abilityCooldown=0;fire(g,f.barges[0]);check(g.abilities.launches==2,"no firing after show");
         g.delivered=20;check(f.stars(g)==3,"stars reward volley count");
+        g.abilities.burstLight.reset();SceneryLighting.begin(g);
+        int ambient=0xff101010,albedo=0xff808080;
+        int base=SceneryLighting.get(g).shade(ambient,albedo,518,0,0,0,0,1);
+        g.abilities.burstLight.burst(250,0,120,0xffff0000);SceneryLighting.begin(g);
+        int red=SceneryLighting.get(g).shade(ambient,albedo,518,0,0,0,0,1);
+        check((red>>16&255)>(base>>16&255) && (red&65535)==(base&65535),"red burst reaches building roof two grid cells away without changing other channels");
+        check(SceneryLighting.get(g).shade(ambient,albedo,518,0,0,0,0,-1)==ambient,"back-facing roof is not lit by overhead burst");
+        for(int i=0;i<FireworkLight.LIFE;i++)g.abilities.burstLight.step();SceneryLighting.begin(g);
+        check(SceneryLighting.get(g).shade(ambient,albedo,518,0,0,0,0,1)==base,"building light returns to baseline after fade");
+        Capture building=new Capture();g.abilities.burstLight.burst(0,0,100,0xff28e7ff);
+        SpotlightArt.draw(g,building,SpriteAtlas.FACTORY,0,0,0,400,200,180,140,1);
+        check(building.calls==1 && building.tint==0xff28e7ff,"painted building receives burst color without the searchlight");
         System.out.println("Fireworks: two clear lighthouse pickups, independent firing, fixed show score and colored burst lights passed");
     }
 }

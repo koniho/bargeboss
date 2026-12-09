@@ -20,6 +20,9 @@ public final class VesselShoreLight {
     private static void draw(Game g,Painter p,boolean walls){
         if(g.spotlight.on)lamp(g,p,g.tug.x,g.tug.y,TugSpotlight.HEIGHT,TugSpotlight.RANGE,
                 TugSpotlight.COLOR,.65f,g.spotlight.angle(g),TugSpotlight.FIXTURE,walls);
+        FireworkLight bursts=g.abilities.burstLight;
+        for(int i=0;i<FireworkLight.CAPACITY;i++)if(bursts.left[i]>0)
+            lamp(g,p,bursts.x[i],bursts.y[i],bursts.z[i]*ArticulatedModel.Z_SCALE,FireworkLight.RADIUS,bursts.color[i],bursts.power(i)*.25f,0,-1,walls,true);
         vessel(g,p,g.tug,walls);
         if(g.teacherBoat()!=null)vessel(g,p,g.teacherBoat(),walls);
         for(Body b:g.cargo)if(b!=null && b.active)vessel(g,p,b,walls);
@@ -46,7 +49,8 @@ public final class VesselShoreLight {
         else edge=(float)Math.PI*.625f-Math.abs(bearing);
         return Physics.clamp(1+edge/.15f,0,1);
     }
-    private static void lamp(Game g,Painter p,float lx,float ly,float z,float radius,int color,float strength,float angle,int fixture,boolean walls){RiverCamera c=g.layout.camera;
+    private static void lamp(Game g,Painter p,float lx,float ly,float z,float radius,int color,float strength,float angle,int fixture,boolean walls){lamp(g,p,lx,ly,z,radius,color,strength,angle,fixture,walls,false);}
+    private static void lamp(Game g,Painter p,float lx,float ly,float z,float radius,int color,float strength,float angle,int fixture,boolean walls,boolean airborne){RiverCamera c=g.layout.camera;
         float sx=c.screenX(lx,ly),sy=c.screenY(lx,ly),pad=(radius+32)*c.scale;
         if(sx+pad<0||sx-pad>g.layout.width||sy+pad<0||sy-pad>g.layout.height)return;
         if(g.montroseStage())DockTopLight.draw(g,p,lx,ly,z,radius,color,strength,angle,fixture);
@@ -60,9 +64,11 @@ public final class VesselShoreLight {
                 float x=s.ax+(s.bx-s.ax)*a,y=s.ay+(s.by-s.ay)*a,xx=s.ax+(s.bx-s.ax)*b,yy=s.ay+(s.by-s.ay)*b;
                 float rx=(x+xx)*.5f,ry=(y+yy)*.5f,ddx=rx-lx,ddy=ry-ly;
                 float power=strength*falloff(ddx*ddx+ddy*ddy+(z-s.height)*(z-s.height),radius)*sector(angle,fixture,ddx,ddy);
-                int alpha=(int)(power*255);if(alpha<2 || !clear(g,lx,ly,rx+s.nx,ry+s.ny))continue;
+                int alpha=Math.min(255,(int)(power*255));if(alpha<2 || !airborne && !clear(g,lx,ly,rx+s.nx,ry+s.ny))continue;
                 if(walls && s.wallVisible){quad(c,q,x,y,xx,yy,0,s.height);p.poly(q,(alpha<<24)|(color&0xffffff));}
-                if(walls && !g.montroseStage())continue;
+                // Elevated bursts use the real terrain/rock models for shore tops.
+                // The legacy flat lip would bridge stepped shoreline cutouts.
+                if(airborne || walls && !g.montroseStage())continue;
                 // Narrow landward lip: validate both inner corners, so thin docks/corners stay dry-only.
                 if(z<=s.height || g.montroseStage() && s.height<=4)continue;
                 float inset=Math.min(20,5+(z-s.height));

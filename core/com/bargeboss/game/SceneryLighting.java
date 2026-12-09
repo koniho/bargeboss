@@ -12,7 +12,7 @@ final class SceneryLighting implements ArticulatedModel.FaceLighting {
     };
     private final float[] x=new float[CAPACITY],y=new float[CAPACITY],z=new float[CAPACITY],radius=new float[CAPACITY],power=new float[CAPACITY],heading=new float[CAPACITY];
     private final int[] color=new int[CAPACITY],sector=new int[CAPACITY],next=new int[CAPACITY],heads=new int[BUCKETS],col=new int[CAPACITY],row=new int[CAPACITY];
-    private Game game;private int tick,preset,count;private float tugX,tugY,tugAngle;
+    private Game game;private int tick,preset,count,reach=1;private float tugX,tugY,tugAngle;
     private SceneryLighting(){Arrays.fill(heads,-1);}
     static SceneryLighting get(Game g){SceneryLighting s=LOCAL.get();
         if(s.game!=g || s.tick!=g.visualTicks || s.preset!=g.lighting().id || s.tugX!=g.tug.x || s.tugY!=g.tug.y || s.tugAngle!=g.tug.angle)s.collect(g);
@@ -26,11 +26,11 @@ final class SceneryLighting implements ArticulatedModel.FaceLighting {
     void add(float px,float py,float pz,float r,float energy,int tint){add(px,py,pz,r,energy,tint,0,-1);}
     private void add(float px,float py,float pz,float r,float energy,int tint,float angle,int fixture){
         if(energy<=0)return;
-        if(r>CELL || r<=0 || count==CAPACITY)throw new IllegalStateException("Scenery light budget/radius");
-        int i=count++;x[i]=px;y[i]=py;z[i]=pz;radius[i]=r;power[i]=energy;color[i]=tint;heading[i]=angle;sector[i]=fixture;
+        if(r>CELL*2 || r<=0 || count==CAPACITY)throw new IllegalStateException("Scenery light budget/radius");
+        reach=Math.max(reach,r>CELL?2:1);int i=count++;x[i]=px;y[i]=py;z[i]=pz;radius[i]=r;power[i]=energy;color[i]=tint;heading[i]=angle;sector[i]=fixture;
         col[i]=cell(px);row[i]=cell(py);int bucket=hash(col[i],row[i]);next[i]=heads[bucket];heads[bucket]=i;
     }
-    private void collect(Game g){game=g;tick=g.visualTicks;preset=g.lighting().id;tugX=g.tug.x;tugY=g.tug.y;tugAngle=g.tug.angle;count=0;Arrays.fill(heads,-1);
+    private void collect(Game g){game=g;tick=g.visualTicks;preset=g.lighting().id;tugX=g.tug.x;tugY=g.tug.y;tugAngle=g.tug.angle;count=0;reach=1;Arrays.fill(heads,-1);
         if((g.renderExclusions&RenderExclusions.SCENERY_POINT_LIGHTS)!=0)return;
         if(g.montroseStage()){
             for(int i=0;i<MontroseHarbor.PEDESTALS.length;i++){float[] p=MontroseHarbor.PEDESTALS[i];add(p[0],p[1],MarinaPedestals.LAMP_Z,90,.16f*MarinaPedestals.brightness(g,i),0xffffd68d);}
@@ -42,6 +42,8 @@ final class SceneryLighting implements ArticulatedModel.FaceLighting {
                 add(px,py,(17+GroundArt.LAND_RISE)/ArticulatedModel.Z_SCALE,155,.9f*SceneryEffects.intensity(tick,i*1.31f+side*.77f),0xffffbd79);
             }
         }
+        FireworkLight bursts=g.abilities.burstLight;
+        for(int i=0;i<FireworkLight.CAPACITY;i++)if(bursts.left[i]>0)add(bursts.x[i],bursts.y[i],bursts.z[i],FireworkLight.RADIUS,bursts.power(i),bursts.color[i]);
         vessel(g,g.tug);if(g.teacherBoat()!=null)vessel(g,g.teacherBoat());
         for(Body b:g.cargo)if(b!=null)vessel(g,b);
         for(Feeder f:g.feeders)if(f.phase!=Feeder.IDLE)vessel(g,f.boat);
@@ -67,7 +69,7 @@ final class SceneryLighting implements ArticulatedModel.FaceLighting {
     }
     public int shade(int ambient,int albedo,float px,float py,float pz,float nx,float ny,float nz){
         float red=0,green=0,blue=0;int cx=cell(px),cy=cell(py);
-        for(int yy=cy-1;yy<=cy+1;yy++)for(int xx=cx-1;xx<=cx+1;xx++)for(int i=heads[hash(xx,yy)];i>=0;i=next[i]){
+        for(int yy=cy-reach;yy<=cy+reach;yy++)for(int xx=cx-reach;xx<=cx+reach;xx++)for(int i=heads[hash(xx,yy)];i>=0;i=next[i]){
             if(col[i]!=xx || row[i]!=yy)continue;
             float dx=x[i]-px,dy=y[i]-py,dz=z[i]-pz,d2=dx*dx+dy*dy+dz*dz,r=radius[i];
             if(d2>=r*r)continue;float dot=nx*dx+ny*dy+nz*dz;if(dot<=0)continue;
