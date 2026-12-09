@@ -9250,3 +9250,10 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   unchanged; water composition remains the next CPU target, not a60FPS claim.
 - Evidence: docs/performance/montrose-overview-2026-12-09. Simulator/desktop only,
   no phone. Parent owns combined current-main full checks and final native builds.
+
+
+## 2026-12-09 — terrain/shoreline integration validation
+
+- Combined full shared checks, Android shader/transport/isolation checks and APK build passed. Release iOS Metal build passed and was installed in the dedicated simulator. Actual native grass/sand/water frames inspected; all-heading Montrose pixel regression already passed. No phone used after the user's latest instruction.
+- All96 whole-scene shoreline cache checks pass with current terrain/default settings. Repaired a pre-existing null tow-target dereference in the test/profile replay helper for police/scenery scenes. The broader profile suite still times out preparing canal-milestone, reproduced independently against the pre-cache-fix compiled classes; that unrelated fixture remains unresolved.
+- Clean integrated full-detail overview with explicit refined water, dusk2 and120 warmup/360 samples:35.30FPS; draw median/p95 21.945/22.911ms, interval median/p95 23.582/38.370ms. Different lighting/water from the cache-only20→41FPS A/B, so not a direct second comparison. Still below60FPS; ambient water CPU work remains follow-up. Retained integrated raw frames/metadata beside the cache investigation.

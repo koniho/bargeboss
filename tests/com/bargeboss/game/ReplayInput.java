@@ -177,6 +177,8 @@ public final class ReplayInput {
     }
     private static void marinaTow(Game g) {
         Body b=g.cargo[0];
+        // Police and scenery fixtures have no tow target; their simulation still advances.
+        if(b==null)return;
         if(g.mission.warping){if(g.pointer)up(g,g.pointerX,g.pointerY);return;}
         if(g.tow.connected(b,g.tug) && g.mission.entered && Physics.length(b.x-MontroseHarbor.SLIP_X,b.y-MontroseHarbor.SLIP_Y)<85 && b.speed()<28){
             if(g.pointer)up(g,g.pointerX,g.pointerY);down(g,b.x,b.y);up(g,b.x,b.y);return;

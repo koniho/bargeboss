@@ -1,7 +1,9 @@
 # Montrose overview CPU investigation
 
 Release iOS Metal, dedicated iPhone17 Pro simulator (iOS26.5), source3248ad62.
-Frozen `montrose-overview`,120 warmup/360 measured frames, default water detail.
+Frozen `montrose-overview`,120 warmup/360 measured frames, full water detail.
+These controlled captures use the historical profiling default (`waterCaustics=false`);
+they isolate cache capacity and do not measure the subsequently enabled ripple default.
 The candidate changes only general shoreline-cache capacity128→256; its canonical
 float budget remains1MiB. No parent builds or CPU sampling ran during timed captures.
 
@@ -15,7 +17,8 @@ float budget remains1MiB. No parent builds or CPU sampling ran during timed capt
 All four native screenshots are byte-identical PNGs. Thus the cache-only candidate
 saves roughly10–12ms of CPU draw time without changing pixels. This is still below
 60FPS and establishes simulator behavior, not physical iPhone or Android performance.
-Raw captures: ignored `out/ios-profile/overview-*`; summaries/metadata: captures.json.
+Raw frame CSVs are retained here as `overview-*-frames.csv.gz`; summaries/metadata
+are in `captures.json`. Full screenshots remain in ignored `out/ios-profile/overview-*`.
 
 ## Cause and recurring failure mode
 
@@ -70,3 +73,22 @@ native candidate build passed. The historical branch's broader ProfileScenarioTe
 stops on an unrelated null cargo in ReplayInput.marinaTow; the new guard passes
 independently and runs first. Combined current-main checks/builds are owned by the
 parent integration. No phone was used for this investigation.
+
+## Integrated terrain and enabled-water validation
+
+At integration source4714e7b7 (with terrain adoption and default-on water), a
+separate clean360-frame frozen capture with120 warmup frames, full water detail,
+explicit refined ripples and dusk lighting2 measured35.30FPS. Draw median/p95:
+21.945/22.911ms; interval median/p95:23.582/38.370ms. This is a single measurement
+with different lighting/water settings from the controlled cache-only A/B above,
+not a directly comparable second optimization result. It remains below60FPS.
+Raw frames and metadata are retained as `integrated-water-on-*`.
+
+The full shared check suite and signed Android build passed; Release iOS Metal
+build passed and was installed in the dedicated simulator. Reviewed native sand,
+grass and water frames; no phone use after the user's simulator-only direction.
+The96 shoreline working-set checks passed on the integrated code. Fixed the
+replay helper's null tow-target handling for police/scenery fixtures; the broader
+profiling suite now reaches a separate existing `canal-milestone` setup timeout.
+The same timeout reproduces using the pre-cache-fix compiled classes. It does not
+invalidate the explicit overview captures or the independent shoreline guard.
