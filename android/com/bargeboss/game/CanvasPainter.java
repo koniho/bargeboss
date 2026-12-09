@@ -84,7 +84,23 @@ public final class CanvasPainter implements Painter {
     private long layerBytes;
     private int layerBuilds;
     private boolean paintingLayer;
-    private Canvas canvas;
+    private Canvas canvas,gradeTarget;
+    private Bitmap gradeBuffer;
+    private int[] gradePixels;
+    public boolean supportsWorldGrade(){return true;}
+    public void beginWorldGrade(float width,float height){
+        if(gradeTarget!=null)throw new IllegalStateException("Nested world grade");
+        flushFoam();int w=(int)Math.ceil(width),h=(int)Math.ceil(height);
+        if((long)w*h>8388608)throw new IllegalArgumentException("World grade size");
+        if(gradeBuffer==null || gradeBuffer.getWidth()!=w || gradeBuffer.getHeight()!=h){gradeBuffer=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);gradePixels=new int[w*h];}
+        gradeBuffer.eraseColor(0xff101e25);gradeTarget=canvas;canvas=new Canvas(gradeBuffer);
+    }
+    public void endWorldGrade(float time){
+        flushFoam();int w=gradeBuffer.getWidth(),h=gradeBuffer.getHeight();
+        gradeBuffer.getPixels(gradePixels,0,w,0,0,w,h);WorldGrade.applyArgb(gradePixels,time);gradeBuffer.setPixels(gradePixels,0,w,0,0,w,h);
+        canvas=gradeTarget;gradeTarget=null;canvas.drawBitmap(gradeBuffer,0,0,null);
+    }
+
     private TerrainRasterizer terrain;
     private boolean asyncLayers=true;
     public void profileAsyncLayers(boolean enabled){asyncLayers=enabled;}

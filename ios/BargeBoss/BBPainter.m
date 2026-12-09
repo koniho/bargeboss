@@ -1,4 +1,5 @@
 #import "com/bargeboss/game/ShorelineMaterial.h"
+#import "com/bargeboss/game/WorldGrade.h"
 #import "BBPainter.h"
 #import "com/bargeboss/game/NaturalSurface.h"
 #import "com/bargeboss/game/FacadePreset.h"
@@ -55,6 +56,9 @@ static UIImage *BBDecodedSource(UIImage *source,NSString *key) {
 }
 
 @interface BBNativePainter ()
+@property(nonatomic,assign) CGContextRef gradeTarget,gradeContext;
+@property(nonatomic,strong) IOSByteArray *gradeBytes;
+@property(nonatomic) int gradeWidth,gradeHeight;
 @property(nonatomic,strong) BBLightingProfile *lightingProfile;
 @property(nonatomic,strong) NSMutableDictionary<NSNumber *,NSArray<UIImage *> *> *spriteAtlases;
 @property(nonatomic,strong) NSMutableDictionary<NSString *,UIImage *> *spriteSources;
@@ -122,6 +126,25 @@ static UIImage *BBDecodedSource(UIImage *source,NSString *key) {
 - (jboolean)retainedSurfacesWithBBStaticLayer:(BBStaticLayer *)layer withFloat:(jfloat)x withFloat:(jfloat)y withFloat:(jfloat)scale {return NO;}
 - (jboolean)preparesLayers {return NO;}
 - (void)prepareLayerWithBBStaticLayer:(BBStaticLayer *)layer withFloat:(jfloat)scale {(void)layer;(void)scale;}
+- (void)dealloc {if(self.gradeContext)CGContextRelease(self.gradeContext);}
+- (jboolean)supportsWorldGrade {return YES;}
+- (void)beginWorldGradeWithFloat:(jfloat)width withFloat:(jfloat)height {
+    int w=(int)ceil(width),h=(int)ceil(height);NSAssert(w>0 && h>0 && (long)w*h<=8388608,@"World grade size");
+    if(!self.gradeContext || self.gradeWidth!=w || self.gradeHeight!=h){
+        if(self.gradeContext)CGContextRelease(self.gradeContext);
+        self.gradeBytes=[IOSByteArray arrayWithLength:w*h*4];self.gradeWidth=w;self.gradeHeight=h;
+        CGColorSpaceRef space=CGColorSpaceCreateWithName(kCGColorSpaceSRGB);
+        self.gradeContext=CGBitmapContextCreate(self.gradeBytes->buffer_,w,h,8,w*4,space,kCGBitmapByteOrder32Big|kCGImageAlphaPremultipliedLast);CGColorSpaceRelease(space);
+        CGContextTranslateCTM(self.gradeContext,0,h);CGContextScaleCTM(self.gradeContext,1,-1);
+    }
+    self.gradeTarget=self.context;self.context=self.gradeContext;[self rectWithFloat:0 withFloat:0 withFloat:w withFloat:h withInt:0xff101e25];
+}
+- (void)endWorldGradeWithFloat:(jfloat)time {
+    [BBWorldGrade applyRgbaWithByteArray:self.gradeBytes withFloat:time];
+    CGImageRef image=CGBitmapContextCreateImage(self.gradeContext);self.context=self.gradeTarget;self.gradeTarget=NULL;
+    CGContextSaveGState(self.context);CGContextTranslateCTM(self.context,0,self.gradeHeight);CGContextScaleCTM(self.context,1,-1);
+    CGContextDrawImage(self.context,CGRectMake(0,0,self.gradeWidth,self.gradeHeight),image);CGContextRestoreGState(self.context);CGImageRelease(image);
+}
 - (void)beginFrame {
     if(!self.paintingStaticLayer) self.staticLayerBuilds=0;
 }

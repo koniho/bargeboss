@@ -55,7 +55,26 @@ public final class DesktopPainter implements Painter {
             }
         }
     }
-    private final Graphics2D g;
+    private Graphics2D g,gradeTarget;
+    private BufferedImage gradeBuffer;
+    private static final ThreadLocal<BufferedImage> WORLD_GRADE_BUFFER=new ThreadLocal<BufferedImage>();
+    public boolean supportsWorldGrade(){return true;}
+    public void beginWorldGrade(float width,float height){
+        if(gradeTarget!=null)throw new IllegalStateException("Nested world grade");
+        int w=(int)Math.ceil(width),h=(int)Math.ceil(height);
+        if((long)w*h>8388608)throw new IllegalArgumentException("World grade size");
+        gradeBuffer=WORLD_GRADE_BUFFER.get();
+        if(gradeBuffer==null || gradeBuffer.getWidth()!=w || gradeBuffer.getHeight()!=h){gradeBuffer=new BufferedImage(w,h,BufferedImage.TYPE_INT_ARGB);WORLD_GRADE_BUFFER.set(gradeBuffer);}
+        gradeTarget=g;g=gradeBuffer.createGraphics();g.setRenderingHints(gradeTarget.getRenderingHints());
+        g.setComposite(AlphaComposite.Src);g.setColor(new Color(0xff101e25,true));g.fillRect(0,0,w,h);g.setComposite(AlphaComposite.SrcOver);
+    }
+    public void endWorldGrade(float time){
+        if(gradeTarget==null)throw new IllegalStateException("No world grade");
+        g.dispose();g=gradeTarget;gradeTarget=null;
+        int[] pixels=((java.awt.image.DataBufferInt)gradeBuffer.getRaster().getDataBuffer()).getData();WorldGrade.applyArgb(pixels,time);
+        g.drawImage(gradeBuffer,0,0,null);
+    }
+
     private final boolean paintingLayer;
     private final java.util.ArrayList<java.awt.Shape> clipStack=new java.util.ArrayList<java.awt.Shape>();
     public boolean supportsUnionClips(){return true;}

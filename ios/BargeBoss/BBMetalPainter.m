@@ -1,4 +1,5 @@
 #import "BBMetalPainter.h"
+#import "com/bargeboss/game/WorldGrade.h"
 #import "com/bargeboss/game/LightingProfile.h"
 #import "com/bargeboss/game/SceneLighting.h"
 #import "com/bargeboss/game/SurfaceMaterial.h"
@@ -33,7 +34,7 @@ typedef struct { vector_float2 position,uv; vector_float4 color; uint32_t kind; 
 @property(nonatomic,strong) id<MTLCommandQueue> queue;
 @property(nonatomic,strong) id<MTLRenderPipelineState> pipeline,maskPipeline;
 @property(nonatomic,strong) id<MTLDepthStencilState> normalStencil,pushStencil,popStencil;
-@property(nonatomic,strong) id<MTLTexture> white,stencil;
+@property(nonatomic,strong) id<MTLTexture> white,stencil,gradeSnapshot,gradeLut;
 @property(nonatomic,strong) id<CAMetalDrawable> drawable;
 @property(nonatomic,strong) BBNativePainter *resources,*preparationResources;
 @property(nonatomic,strong) NSMutableSet<NSString *> *pending;
@@ -152,6 +153,7 @@ typedef struct { vector_float2 position,uv; vector_float4 color; uint32_t kind; 
 }
 - (BOOL)startLayer:(CAMetalLayer *)layer scale:(float)scale offset:(CGPoint)offset bounds:(CGSize)bounds {
     if(dispatch_semaphore_wait(_available,DISPATCH_TIME_NOW)) return NO;
+    layer.framebufferOnly=NO;
     self.drawable=[layer nextDrawable];
     if(!self.drawable) {dispatch_semaphore_signal(_available);return NO;}
     _slot=(_slot+1)%3;_count=0;[self.batches removeAllObjects];[self.clips removeAllObjects];
@@ -179,9 +181,23 @@ typedef struct { vector_float2 position,uv; vector_float4 color; uint32_t kind; 
     id<MTLRenderCommandEncoder> encoder=[command renderCommandEncoderWithDescriptor:pass];
     [encoder setVertexBuffer:_buffers[_slot] offset:0 atIndex:0];vector_float4 transform=self.transform;
     [encoder setVertexBytes:&transform length:sizeof(transform) atIndex:1];
+    [encoder setFragmentTexture:self.white atIndex:1];
     [encoder setStencilReferenceValue:0];[encoder setScissorRect:self.scissor];
     NSUInteger mode=NSUIntegerMax;id<MTLTexture> texture=nil;
     for(BBMetalBatch *batch in self.batches) {
+        if(batch.mode==3){
+            [encoder endEncoding];
+            if(!self.gradeSnapshot || self.gradeSnapshot.width!=self.drawable.texture.width || self.gradeSnapshot.height!=self.drawable.texture.height){
+                MTLTextureDescriptor *d=[MTLTextureDescriptor texture2DDescriptorWithPixelFormat:self.drawable.texture.pixelFormat width:self.drawable.texture.width height:self.drawable.texture.height mipmapped:NO];d.storageMode=MTLStorageModePrivate;d.usage=MTLTextureUsageShaderRead;self.gradeSnapshot=[self.device newTextureWithDescriptor:d];
+            }
+            id<MTLBlitCommandEncoder> blit=[command blitCommandEncoder];
+            [blit copyFromTexture:self.drawable.texture sourceSlice:0 sourceLevel:0 sourceOrigin:MTLOriginMake(0,0,0) sourceSize:MTLSizeMake(self.drawable.texture.width,self.drawable.texture.height,1) toTexture:self.gradeSnapshot destinationSlice:0 destinationLevel:0 destinationOrigin:MTLOriginMake(0,0,0)];[blit endEncoding];
+            encoder=[command renderCommandEncoderWithDescriptor:pass];
+            [encoder setVertexBuffer:_buffers[_slot] offset:0 atIndex:0];[encoder setVertexBytes:&transform length:sizeof(transform) atIndex:1];
+            [encoder setStencilReferenceValue:0];[encoder setScissorRect:self.scissor];[encoder setRenderPipelineState:self.pipeline];[encoder setDepthStencilState:self.normalStencil];
+            [encoder setFragmentTexture:self.gradeSnapshot atIndex:0];[encoder setFragmentTexture:batch.texture atIndex:1];
+            [encoder drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:batch.start vertexCount:batch.count];mode=NSUIntegerMax;texture=nil;continue;
+        }
         if(mode!=batch.mode) {
             mode=batch.mode;[encoder setRenderPipelineState:mode?self.maskPipeline:self.pipeline];
             [encoder setDepthStencilState:mode==1?self.pushStencil:mode==2?self.popStencil:self.normalStencil];
@@ -380,6 +396,18 @@ static vector_float4 BBColor(jint argb) {
             [self storeTexture:texture key:key mayEvict:admit];
         });
     }});
+}
+- (jboolean)supportsWorldGrade {return YES;}
+- (void)beginWorldGradeWithFloat:(jfloat)width withFloat:(jfloat)height {}
+- (void)endWorldGradeWithFloat:(jfloat)time {
+    NSAssert(self.clips.count==0,@"Grade inside stencil scope");
+    if(!self.gradeLut){
+        IOSIntArray *pixels=[BBWorldGrade pixels];NSMutableData *bytes=[NSMutableData dataWithLength:289*68*4];uint8_t *p=bytes.mutableBytes;
+        for(int i=0;i<pixels->size_;i++){uint32_t c=IOSIntArray_Get(pixels,i);p[i*4]=c>>16;p[i*4+1]=c>>8;p[i*4+2]=c;p[i*4+3]=255;}
+        MTLTextureDescriptor *d=[MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatRGBA8Unorm width:289 height:68 mipmapped:NO];d.usage=MTLTextureUsageShaderRead;self.gradeLut=[self.device newTextureWithDescriptor:d];[self.gradeLut replaceRegion:MTLRegionMake2D(0,0,289,68) mipmapLevel:0 withBytes:p bytesPerRow:289*4];
+    }
+    BBVertex v[6]={0};int corners[]={0,1,2,1,3,2};for(int k=0;k<6;k++){int c=corners[k];v[k].position=(vector_float2){(c&1)*self.visibleBounds.size.width,(c>>1)*self.visibleBounds.size.height};v[k].color=(vector_float4){1,1,1,1};v[k].kind=60;v[k].phase=[BBWorldGrade timeWithFloat:time];}
+    [self append:v count:6 texture:self.gradeLut mode:3];
 }
 - (void)beginFrame {self.surfacePatches=0;self.materialPatches=0;self.waterFoamPatches=0;self.waterReflectionPatches=0;self.smokePatches=0;self.ropePatches=0;[self.resources beginFrame];[self.frameTextureKeys removeAllObjects];self.frameTextureBytes=0;}
 - (void)layerWithBBStaticLayer:(BBStaticLayer *)layer withFloat:(jfloat)x withFloat:(jfloat)y withFloat:(jfloat)scale withFloat:(jfloat)alpha {

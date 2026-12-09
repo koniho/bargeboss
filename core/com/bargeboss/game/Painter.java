@@ -11,6 +11,11 @@ public interface Painter {
     default void prepareScene(LightingProfile profile,int[] atlases){lighting(profile);}
     /** Native cache bookkeeping only; never advances simulation. */
     default void beginFrame() {}
+    /** Full world composition only; UI is submitted after endWorldGrade. */
+    default boolean supportsWorldGrade(){return false;}
+    default void beginWorldGrade(float width,float height) {}
+    default void endWorldGrade(float time) {}
+
     /** Save the current clip and exclude screen-space triangles (six floats each).
      * Triangles must be disjoint unless supportsUnionClips() is true; union triangles
      * must have consistent winding.

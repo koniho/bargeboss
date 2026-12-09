@@ -40,7 +40,10 @@ public final class WaveControls {
             if(action==9 || action==10)g.settings.adjustLightning(action==9?-1:1);
             if(action==12 || action==13)g.settings.adjustFog(action==12?-1:1);
             if(action==16 || action==17)g.settings.adjustBlizzard(action==16?-1:1);
-            if(action==14 || action==15)g.changeLighting(Math.floorMod(g.lighting().id+(action==14?-1:1),4));
+            if(action==14 || action==15){
+                if(g.settings.worldGrade){float time=WorldGrade.time(g.gradeTime()+(action==14?-.25f:.25f));g.changeLighting((int)time);g.settings.worldGradeMix=time-(int)time;}
+                else {g.settings.worldGradeMix=0;g.changeLighting(Math.floorMod(g.lighting().id+(action==14?-1:1),4));}
+            }
             if(action==11)g.settings.weatherFlashTick=g.visualTicks;
     }
     void cancel(){pointer=pressed=-1;}

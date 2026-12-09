@@ -42,6 +42,8 @@ public class VulkanEncodingTest {
  static void litSurfaces()throws Exception{
   Painter p=make(VulkanPainter.class);float[] xy={0,0,10,0,10,10,0,10};int color=0x80806040;
   for(int preset=0;preset<4;preset++)for(int material=0;material<=SurfaceMaterial.BRICK_FACADE;material++){
+   Method family=p.getClass().getDeclaredMethod("shaderFamily",float.class);family.setAccessible(true);
+   if((Integer)family.invoke(null,(float)SurfaceMaterial.shaderKind(material))!=14 || (Integer)family.invoke(null,60f)!=60)throw new AssertionError("Facade and world grade dispatch must stay separate");
    start(p);Field profile=p.getClass().getDeclaredField("lightingProfile");profile.setAccessible(true);profile.set(p,LightingProfile.preset(preset));p.surfacePolygon(xy,xy,material|SurfaceMaterial.LIT,color,.3f);
    float[] v=(float[])read(p,"vertices");float alpha=128/255f;
    for(int k=0;k<(Integer)read(p,"used");k+=16){

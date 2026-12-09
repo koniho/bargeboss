@@ -12,8 +12,15 @@ vertex Raster bbVertex(uint index [[vertex_id]], const device Vertex *vertices [
     Vertex v=vertices[index];
     return {float4(v.position*transform.xy+transform.zw,0,1),v.uv,v.color,v.kind,v.phase,v.detail,v.light};
 }
-fragment float4 bbFragment(Raster v [[stage_in]], texture2d<float> image [[texture(0)]]) {
+float3 bbGradeSlice(texture2d<float> lut,float3 rgb,float time){
+    constexpr sampler s(coord::normalized,address::clamp_to_edge,filter::linear);
+    float3 q=clamp(rgb,0.f,1.f)*16;float b=floor(q.b),next=min(16.f,b+1);
+    float2 a=float2(b*17+q.r+.5,time*17+q.g+.5)/float2(289,68),c=float2(next*17+q.r+.5,time*17+q.g+.5)/float2(289,68);
+    return mix(lut.sample(s,a).rgb,lut.sample(s,c).rgb,q.b-b);
+}
+fragment float4 bbFragment(Raster v [[stage_in]], texture2d<float> image [[texture(0)]],texture2d<float> lut [[texture(1)]]) {
     constexpr sampler sampling(coord::normalized,address::clamp_to_edge,filter::linear);
+    if(v.kind==60){float4 c=image.sample(sampling,v.position.xy/float2(image.get_width(),image.get_height()));float t=floor(v.phase);return float4(mix(bbGradeSlice(lut,c.rgb,t),bbGradeSlice(lut,c.rgb,fmod(t+1,4.f)),v.phase-t),c.a);}
     // Keep one material call site; separate calls triggered M5 GPU compiler failures.
     if((v.kind>=14 && v.kind<=19) || (v.kind>=44 && v.kind<=52))
         return float4(min(v.color.rgb*surfaceShade(v.uv,float(v.kind>=44?v.kind-38:v.kind-14),v.phase),float3(v.color.a)),v.color.a);

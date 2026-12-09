@@ -5,6 +5,7 @@ public final class Renderer {
     private Renderer() {}
     public static void draw(Game root,Painter p) {
         Game g=root.activeGame();
+        Painter terminal=p;
         p.lighting(g.lighting());p.beginFrame();
         p=new SceneryOcclusion(new ViewportPainter(p,g.layout.width,g.layout.height));
         if(g.mode==Game.SETTINGS){ScreenView.settings(g,p);return;}
@@ -12,6 +13,8 @@ public final class Renderer {
         if(g.mode==Game.CHALLENGES) { ScreenView.challenges(g,p); return; }
         if(g.mode==Game.CAPTAINS) { ScreenView.captains(g,p); return; }
         // Impact shake moves only the world projection; HUD, controls and input keep the live layout.
+        boolean grade=g.settings.worldGrade && terminal.supportsWorldGrade();
+        if(grade)terminal.beginWorldGrade(g.layout.width,g.layout.height);
         Layout live=g.layout;
         try {g.layout=g.splashes.shaken(g);WorldArrows.begin(g);SceneryLighting.begin(g);
         SurveyLevel level=g.level();
@@ -21,6 +24,7 @@ public final class Renderer {
         else TrainingChannelView.draw(g,p);
         g.smoke.draw(p,g.layout.camera,g.layout.width,g.layout.height);
         WeatherView.draw(g,p);
+        if(grade){terminal.endWorldGrade(g.gradeTime());grade=false;}
         ControlView.draw(g,new RiverPainter(p,g.layout.camera));
         ArcadeView.effects(g,new RiverPainter(p,g.layout.camera));
         HullDamage.effects(g,p);TugDeath.effects(g,p);HealthBars.draw(g,p);g.harborTraffic.callouts(g,p);if(g.montroseStage())g.arcade.overlay(g,p);if(g.job!=null && g.montroseStage())g.job.overlay(g,p);
@@ -43,7 +47,7 @@ public final class Renderer {
         TowRelease.draw(g,p);g.abilities.drawUI(g,p);
         if(g.mode==Game.PLAY){g.harborMasters.draw(g,p);g.rescue.radio.draw(g,p);if(MontroseHaulout.active(g))g.haulout.radio.draw(g,p);g.dialogue.draw(g,p);}
         g.waveControls.draw(g,p);
-        } finally {g.layout=live;WorldArrows.end();}
+        } finally {if(grade)terminal.endWorldGrade(g.gradeTime());g.layout=live;WorldArrows.end();}
     }
     static void river(Game g,Painter p) {
         HarborView.draw(g,p);

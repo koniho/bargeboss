@@ -9335,3 +9335,131 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   Evidence: ignored out/ios-profile/boom-waves/. No physical-device claim.
 - Prior profiling failure used the script default while two simulators were booted;
   explicit target selection completes successfully. User requested simulator testing.
+## 2026-12-09 — AIR/LUT world grading prototype
+
+- Isolated `codex/time-of-day-lut` from main after yellow-tug merge. Added four
+  shared 17-cube sRGB LUTs with trilinear sampling and cyclic output interpolation.
+  One neutral rendering baseline avoids compounded warm dawn grading, material
+  hue jumps and cache retirement while scrubbing across time boundaries.
+- Dev panel now has a continuous time slider with pointer capture; scrubbing
+  enables LUT mode. A separate LUT toggle restores the original rendering.
+  UI is drawn after the grade. Time, pointer rules, LUT generation and reference
+  sampling remain pure Java; native hosts execute only the composition primitive.
+- GPU hosts retain a small 289x68 LUT and one reusable display-size world copy;
+  the additional pass stays after world weather and before screen controls/HUD.
+  CPU reference hosts use a bounded logical-resolution buffer. No production
+  artwork was replaced, and the prototype remains off until explicitly enabled.
+- Full shared checks and Android build passed. New coverage checks neutral gray
+  ramps, material colors, alpha, cyclic/fractional continuity, stable preparation
+  profiles, world/UI pixel separation, scaled viewports, captured continuous
+  drags and unchanged mission/tug state. Existing all-heading shore checks passed.
+- iOS Release Metal build passed. Simulator fractional-blend capture (180 frames,
+  60 warmup) measured frame median/p95 16.67/17.27 ms; draw 4.50/6.25 ms and GPU
+  0.11/0.14 ms. This is a frozen simulator fixture, not real-iPhone evidence.
+- Core Graphics reference pixels were reviewed; its earlier dawn run measured
+  roughly 10 FPS (draw median 84.21 ms), so CPU grading is not production-ready
+  for continuous mobile play. It is retained as a correctness/reference path.
+- Reviewed same-scene dawn/day/dusk/night and halfway-blend exports. Comparison
+  copied to the phone Photos folder; MediaStore entry 18914 verified. Sun motion
+  and an automatic day-cycle clock are outside this grading prototype.
+- Android Vulkan device validation: 360 measured frames after 120 warmup yielded
+  frame median/p95 16.67/17.70 ms and draw 4.97/6.47 ms. Native GPU time averaged
+  3.12 ms in the final reporting window; all 480 frames completed, none replaced.
+  These frozen-fixture measurements are not a full moving-scene performance claim.
+- Installed and launched the final Android APK. Native touch drag stopped between
+  dusk and night, enabled LUT grading, and retained the selected fractional time
+  while the mission was paused. Before/after captures are under ignored out/.
+
+## 2026-12-09 — Restore original night atmosphere in LUT mode
+
+- Matched original and LUT night at identical Montrose camera/tug placement.
+  The first LUT kept water teal and ambient stone/shore too bright. Revised only
+  the shared night cube: deeper navy shadows, reduced red/green ambient gain,
+  and an earlier highlight shoulder to retain bright light cores.
+- Added `montrose-lut-baseline-night` to compare the legacy night against the
+  graded night using the same scene. Actual Java2D frames reviewed under ignored
+  out/night-original.png and out/night-current.png. This brings the atmosphere
+  closer; fixed neutral directional lighting still differs from legacy night,
+  so this is not an exact reproduction of its shadows or lamp halos.
+- LUT size, sampling, caches and continuous interpolation are unchanged.
+- Full shared checks and Android APK build passed. Installed/launched on the
+  development phone and reviewed Vulkan night pixels (out/night-android.png).
+  No native renderer code changed; iOS was not revalidated for this palette-only
+  adjustment. Restored the phone display timeout after review.
+
+## 2026-12-09 — Clear Montrose terraces and warm LUT dusk
+
+- Inspected the phone screenshot Screenshot_20261209-010519.png: a legacy
+  riprap sprite overlaps the end of the stepped terrace near the red pier.
+  Prop placement now excludes the full sprite extent against terrace bounds,
+  rather than only rejecting centers on treads. Removes the stray group while
+  retaining the separate limestone revetment at the green pier. Collision and
+  shore geometry are unchanged; filtering happens once during prop creation.
+- Revised only the dusk LUT band to amber/orange midtones, cool low shadows and
+  protected bright cores. Dawn and the newly restored navy night remain intact;
+  cyclic interpolation and LUT storage are unchanged.
+- Reviewed actual shared-renderer daylight and dusk at the affected steps in
+  out/steps-clean-day.png and out/steps-golden-dusk.png. Added reproducible
+  `montrose-lut-steps-dusk` device fixture. No extra runtime cache or draw pass.
+- User's aerial reference replaces the circular turnaround and straight spur:
+  paired cubic boundaries form a broad teardrop pavement loop, tapered grass
+  island and flared road throat. Geometry is prepared once and painted into the
+  existing bounded terrain cache; no new runtime cache or active draw pass.
+  Props overlapping the turnaround are excluded. Reviewed daylight actual-renderer
+  out/turnaround-day.png; `montrose-lut-turnaround-dusk` reproduces device review.
+- Final full shared checks and Android APK build passed after the turnaround
+  change. Installed/launched and reviewed the Vulkan fixture on the development
+  phone (out/turnaround-android.png): open grass island, cleared steps and warm
+  dusk are visible together. iOS was not revalidated this round. Existing terrain
+  tile-edge lines remain visible at close zoom; this change does not alter cache
+  clipping. Restored the phone display timeout after review.
+
+## 2026-12-09 — Continuous Montrose turnaround/road connection
+
+- Replaced the pointed closed outer loop tip with an open throat aligned to the
+  road's edge positions and direction. Removed the short reverse spur and the
+  curb across the entrance. The grass island remains inside the turning lane.
+- Both road routes now use prepared smooth centerlines and paired edge ribbons,
+  matching the turnaround pavement/curb palette. The connecting road widens from
+  20 to 32 world units, with a continuous flared transition. Existing connector
+  pavement uses the same color. Geometry stays in the bounded terrain caches;
+  no gameplay/collision change or additional active-frame draw pass.
+- Reviewed the actual shared-renderer turnaround-day frame. Existing terrain
+  tile-edge lines remain a separate issue. Native validation follows below.
+- Full shared checks and Android APK build passed. Reviewed the wider road route
+  in out/road-day.png and the installed Vulkan junction in out/road-join-android.png.
+  Phone install/launch succeeded and display timeout was restored. iOS was not
+  revalidated in this shared-geometry-only round.
+
+## 2026-12-09 — Smooth Montrose beach horn and remaining road
+
+- Rounded the two breakwater edges with fixed shared spline samples, preserving
+  the short open tip cap and all original marina survey points. The authoritative
+  coast drives water/land triangulation, collision, cutouts and crown/wall drawing;
+  the visible curve does not conceal a separate angular collision boundary.
+- Extracted the existing road ribbon preparation/drawing into MontrosePaths and
+  reused it for the northern beach road. Matching pavement/curbs now follow its
+  smooth bends; beach connector pavement uses the same palette. Geometry is
+  prepared once; painting remains inside existing bounded terrain caches.
+- Reviewed actual shared-renderer beacon and beach frames under out/montrose-beach.
+  Targeted beach route, solid breakwater, mask and triangulation checks passed.
+  Native/device and full-check results follow below.
+- Full checks caught legacy wake-patrol spans grazing the rounded horn. Regenerated
+  the route graph with tools/WakeRouteAuthor.java against the new authoritative
+  coast (101 points, 589 edges). This adds an offshore bend rather than relaxing
+  the 30-unit hull-clearance requirement. Full roaming/recovery checks rerun.
+- Updated the test-only point-probe ceiling from 30,000 to 32,000 because every
+  added coastline vertex receives eight boundary probes. Actual total: 30,444
+  points and 1,306 patches; all 2,838,761 indexed-vs-reference assertions passed.
+  The 1,500 patch ceiling and runtime indexing/clearance requirements are unchanged.
+- Final full shared checks and Android APK build passed, including regenerated
+  patrol roaming/recovery and all-heading shore occlusion. APK installed and an
+  app launch was requested successfully. Final native pixel/timing validation
+  was blocked by the phone's lock screen (NotificationShade / dreaming lockscreen);
+  no security settings changed. Shared-renderer images were reviewed, but they
+  do not establish native pixel parity or device frame timing. iOS not revalidated.
+
+## 2026-12-09 — Chicago merge with time-of-day grading
+
+- Integrated latest committed main lighting/Montrose changes in the facade worktree. Both branches assigned shader kind 50: moved world grading to reserved kind/family 60 consistently across Metal and Vulkan, retaining facade kinds 50–52. Extended the Vulkan transport check to require separate surface and grading dispatch. No grading curves or light behavior changed.
+- Wider approach fixture visually reviewed in Release Metal before LUT integration: Marina City fades before the previous window while the player remains visible; shore and adjacent tower remain solid. Full shared checks and both native builds passed before the LUT integration. Integrated validation follows below. No phone testing.

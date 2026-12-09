@@ -7,6 +7,7 @@ final class MontroseBeach {
     static final float BEACON_X=2275,BEACON_Y=-1410;
     private static final float[] SAND={-200,-1900,100,-1590,370,-1350,620,-1160,860,-1000,1100,-860,1320,-750,1520,-660,1710,-595,1870,-560,1990,-552,2070,-570,2107,-610,2070,-310,1910,-300,1700,-345,1490,-440,1260,-550,1030,-690,800,-845,570,-1020,320,-1220,60,-1470,-200,-1710};
     private static final float[] WALK={-200,-1640,120,-1380,440,-1110,770,-860,1080,-650,1390,-470,1680,-330,1900,-250,2100,-230,2150,0};
+    private static final float[][] WALK_EDGES=MontrosePaths.edges(WALK,24);
     private static final float[] SAND_WORLD=world(SAND);
     private static final float[][] SAND_TRIANGLES=PolygonWater.triangles(SAND_WORLD);
     private static final float[][] PLACES={{1080,-545},{620,-965},{1280,-465},{BEACON_X,BEACON_Y}};
@@ -55,9 +56,9 @@ final class MontroseBeach {
             for(int k=0;k<4;k++)strip(p,x-15+k*9,y+3,x-13+k*9,y-1,.28f,0xff555e49,l,t,r,b);
         }
         planting(p,l,t,r,b);
-        for(int i=0;i<WALK.length-2;i+=2)strip(p,WALK[i],WALK[i+1],WALK[i+2],WALK[i+3],8,0xff525d60,l,t,r,b);
-        strip(p,800,0,1080,-650,10,0xff596163,l,t,r,b);
-        strip(p,400,-600,620,-1000,8,0xff596163,l,t,r,b);
+        MontrosePaths.draw(p,WALK_EDGES,l,t,r,b);
+        strip(p,800,0,1080,-650,10,0xff646969,l,t,r,b);
+        strip(p,400,-600,620,-1000,8,0xff646969,l,t,r,b);
         // Restaurant patio, detached restroom and kayak concession apron.
         for(int i=0;i<3;i++){float x=PLACES[i][0],y=PLACES[i][1];patch(p,world(new float[]{x-85,y-48,x+85,y-48,x+85,y+48,x-85,y+48}),0xff606663,l,t,r,b);}
         // Breakwater has a plain weathered concrete crown, including its hooked head.

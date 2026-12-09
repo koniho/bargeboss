@@ -110,7 +110,8 @@ public final class MontroseWaterIndexTest {
                 rect(-17000,10000,4000,3000),rect(6000,6000,3000,3000),
                 rect(-900,-1600,128,129),rect(2812,1216,128,128),
                 rect(300,-700,0,20),new float[0]})patch(q,0xff337799);
-        check(pointQueries<30000 && paintQueries<1500,"Validation queries stay explicitly bounded");
+        // Rounded horn adds coastline vertices, each receiving the same edge probes.
+        check(pointQueries<32000 && paintQueries<1500,"Validation queries stay explicitly bounded: "+pointQueries+" points / "+paintQueries+" patches");
         System.out.println(checks+" exact Montrose water-index assertions; "+pointQueries+" points, "+paintQueries+" patches, maximum "+maxPieces+" pieces");
     }
     public static void main(String[] args){run();}
