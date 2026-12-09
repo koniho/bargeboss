@@ -188,6 +188,27 @@ public final class DesktopPainter implements Painter {
             int coverage=Math.round(255*a*alpha*BoatSurfaceLight.response(c,(xx+.5f)/source.getWidth(),(yy+.5f)/source.getHeight(),nx,ny,nz,radius));lit.setRGB(xx,yy,(coverage<<24)|(color&0xffffff));}
         AffineTransform transform=new AffineTransform();transform.translate(x-w*.5f,y-h*.7f);transform.scale(w/source.getWidth(),h/source.getHeight());g.drawImage(lit,transform,null);
     }
+    public void spriteTint(int id,int frame,float x,float y,float w,float h,float r,float alpha,final int tint){
+        BufferedImage image=atlas(id)[frame];Graphics2D target=(Graphics2D)g.create();
+        target.setComposite(new TintComposite(tint,alpha));target.translate(x,y);target.rotate(r);
+        w*=SpriteAtlas.widthScale(id,frame);h*=SpriteAtlas.heightScale(id,frame);
+        AffineTransform tx=new AffineTransform();tx.translate(-SpriteAtlas.pivotX(id,frame)*w,-SpriteAtlas.pivotY(id,frame)*h);tx.scale(w/image.getWidth(),h/image.getHeight());
+        target.drawImage(image,tx,null);target.dispose();
+    }
+    private static final class TintComposite implements Composite {
+        final int tint;final float alpha;TintComposite(int tint,float alpha){this.tint=tint;this.alpha=alpha;}
+        public CompositeContext createContext(final ColorModel src,final ColorModel dst,RenderingHints hints){return new CompositeContext(){
+            public void dispose(){}
+            public void compose(Raster s,Raster d,WritableRaster out){Object sp=null,dp=null,op=null;
+                for(int y=0;y<Math.min(s.getHeight(),d.getHeight());y++)for(int x=0;x<Math.min(s.getWidth(),d.getWidth());x++){
+                    sp=s.getDataElements(s.getMinX()+x,s.getMinY()+y,sp);dp=d.getDataElements(d.getMinX()+x,d.getMinY()+y,dp);
+                    int a=src.getRGB(sp),b=dst.getRGB(dp);float sa=(a>>>24)/255f*alpha,da=(b>>>24)/255f,oa=sa+da*(1-sa);int rgb=Math.round(oa*255)<<24;
+                    for(int shift=0;shift<=16;shift+=8){float v=((a>>shift)&255)*((tint>>shift)&255)/255f;int channel=oa==0?0:Math.round((v*sa+((b>>shift)&255)*da*(1-sa))/oa);rgb|=Math.min(255,channel)<<shift;}
+                    op=dst.getDataElements(rgb,op);out.setDataElements(out.getMinX()+x,out.getMinY()+y,op);
+                }
+            }
+        };}
+    }
     public void sprite(int id,int frame,float cx,float cy,float width,float height,float rotation,float alpha) {
         if(frame<0 || frame>=SpriteAtlas.count(id)) throw new IllegalArgumentException("Invalid sprite frame: "+frame);
         width*=SpriteAtlas.widthScale(id,frame); height*=SpriteAtlas.heightScale(id,frame);

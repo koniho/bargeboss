@@ -9161,3 +9161,27 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
 - Fixed iOS profiling translation to discover every developer/shared Java source; the new BoatsAdriftFixture otherwise lacked a translated header.
 - Combined full Android checks, Vulkan transport checks and signed APK build passed. iOS Release Metal build passed and installed/launched in the dedicated simulator; inspected the live water-response-swell frame. Prior water A/B performance evidence remains in docs/performance/water-weather-response.md.
 - Simulator-only validation per user instruction; no phone install or physical GPU claim. Water POC remains opt-in.
+
+## 2026-12-08 — two lighthouse fireworks barges and colored burst receivers
+
+- Reused registered production barge/fireworks artwork for two pickups beside the
+  west inlet lighthouse. Separate offshore stations start a 60-second show only
+  after both hulls anchor. Each accepted launch earns 600 points; per-hull counters
+  prevent duplicate credit and preserve independent cooldowns.
+- Burst sources are simulation-owned: 16 fixed slots, 36-tick quadratic fades,
+  exact particle colors, bounded distance falloff. Existing normal receivers light
+  marina boats; registered albedo overlays and directional shade removal light
+  tugs, barges and equipment. No new textures or pose caches.
+- Added an RGB sprite primitive using existing texture multiplication on Vulkan
+  and Metal, a Canvas color filter, a Java2D pixel composite and Core Graphics
+  multiply. Shared wrappers preserve coordinates, clips and opacity; no native
+  host chooses sources, timing, colors or mission state.
+- Full shared checks and Android profile build passed. Actual shared renderer
+  pickup/show and red/cyan comparison previews reviewed. Native validation below.
+- Android Vulkan show fixture verified colored illumination on the tug and both
+  barges. Frozen 360-sample profile: draw median/p95 5.73/7.29 ms; frame interval
+  median/p95 16.67/23.65 ms. Another app's picture-in-picture overlay was active,
+  so timing is not an isolated performance claim. iOS/J2ObjC is unavailable in
+  this checkout; Metal/Core Graphics changes remain unvalidated on device.
+
+- Merge follow-up: main advanced to 8c8b76c0 during validation. Preserved the new fireworks fixtures and integrated both commits. Repeated complete Android checks/APK build and iOS Release Metal build passed. The installed combined build also completed a 360-frame Montrose green-shore simulator capture: mean 16.6667 ms, p95 16.7221 ms, draw median 3.5796 ms. This is a frozen terrain baseline, not a new moving-water performance claim.

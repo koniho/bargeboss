@@ -73,12 +73,7 @@ public final class MontroseJobsTest {
         g=job(Challenges.REGATTA);frames(g,RegattaJob.START_SECONDS*60+120);check(!g.goalFailed(),"the regatta clock waits for gate one");
         at(g,RegattaJob.GATES[0],RegattaJob.GATES[1]);frames(g,(RegattaJob.START_SECONDS+RegattaJob.GATE_SECONDS)*60+60);check(g.goalFailed(),"the regatta clock runs out after gate one");
 
-        g=job(Challenges.FIREWORKS_NIGHT);FireworksNightJob show=(FireworksNightJob)g.job;
-        check(g.weather.evening,"fireworks night brings on the dusk");
-        show.barge.awaitingPickup=false;show.barge.x=FireworksNightJob.MARK_X;show.barge.y=FireworksNightJob.MARK_Y;frames(g,1);
-        check(show.onStation && !g.tow.canAttach(g,show.barge,g.tug),"the barge anchors on the show mark");
-        for(int v=0;v<3;v++){g.abilities.launches++;frames(g,1);}
-        check(g.delivered==3,"three volleys complete the show");
+        FireworksNightTest.run();
 
         // Deep freeze: the blizzard builds, the lift cycles boat by boat, and the freeze decides the outcome.
         g=job(Challenges.DEEP_FREEZE);DeepFreezeJob ice=(DeepFreezeJob)g.job;
@@ -100,11 +95,11 @@ public final class MontroseJobsTest {
         check(g.job.done(g) && !g.goalFailed() && g.job.stars(g)==2,"six boats saved by the freeze earn two stars");
         Parity.frame(g);
         // The whole Montrose day hands off job to job and ends after the fireworks.
-        g=job(Challenges.WATER_TAXI);int[] order=java.util.Arrays.copyOfRange(MontroseJob.ORDER,1,MontroseJob.ORDER.length);
+        g=job(Challenges.SANDBAR);int[] order=java.util.Arrays.copyOfRange(MontroseJob.ORDER,1,MontroseJob.ORDER.length);
         for(int k=0;k<order.length;k++){
             check(g.challengeId==order[k] && g.job!=null,"montrose day reaches job "+order[k]);
             float tx=g.tug.x,ty=g.tug.y;
-            g.delivered=g.quota();if(g.job instanceof LooseBoatsJob){LooseBoatsJob adrift=(LooseBoatsJob)g.job;adrift.suspects.identified=AdriftSuspects.COUNT;adrift.suspects.finishTicks=90;}g.step();
+            g.delivered=g.quota();if(g.job instanceof FireworksNightJob){FireworksNightJob f=(FireworksNightJob)g.job;f.showing=true;f.showTicks=FireworksNightJob.SHOW_TICKS;}if(g.job instanceof LooseBoatsJob){LooseBoatsJob adrift=(LooseBoatsJob)g.job;adrift.suspects.identified=AdriftSuspects.COUNT;adrift.suspects.finishTicks=90;}g.step();
             if(k<order.length-1)check(Physics.length(g.tug.x-tx,g.tug.y-ty)<10,"job "+order[k]+" hands off without moving the tug");
             g.dialogue.close(g);g.dialogue.clearQueue();
             if(k<order.length-1){check(g.challengeId==order[k+1] && g.delivered==0,"job "+order[k]+" hands off to "+order[k+1]);Parity.frame(g);}
@@ -112,12 +107,12 @@ public final class MontroseJobsTest {
         check(g.montroseComplete && g.career.bestStars(Challenges.DEEP_FREEZE)>0,"finishing the deep freeze completes Montrose and records stars");
         // Gavin's debrief depends on how the job went, and the next dispatch follows it.
         String[] heard=new String[2];
-        for(int stars=3,k=0;stars>=2;stars--,k++){g=job(Challenges.WATER_TAXI);g.dialogue.close(g);MontroseDockmaster.dispatch(g);MontroseDockmaster.debrief(g,Challenges.WATER_TAXI,stars==3?3:1,95);
+        for(int stars=3,k=0;stars>=2;stars--,k++){g=job(Challenges.SANDBAR);g.dialogue.close(g);MontroseDockmaster.dispatch(g);MontroseDockmaster.debrief(g,Challenges.SANDBAR,stars==3?3:1,95);
             check(g.dialogue.active,"debrief shows");heard[k]=g.dialogue.content().title;
             g.dialogue.close(g);check(g.dialogue.showQueued(g) && g.dialogue.active,"the next dispatch follows the debrief");}
         check(!heard[0].equals(heard[1]),"a great job and a rough one get different debriefs");
         g=ReplayInput.montroseJob(Challenges.SWIMMER_RESCUE);g.mode=Game.PLAY;g.delivered=g.quota();for(int i=0;i<MontroseRescue.PEOPLE;i++){g.rescue.state[i]=4;g.rescue.barge.timer[i]=RescueBarge.CLIMB+RescueBarge.CHEER;}RescueBargeTest.dock(g);
-        check(g.challengeId==Challenges.WATER_TAXI && !g.montroseComplete && g.job!=null,"the swimmer rescue leads into the new day's jobs");
+        check(g.challengeId==Challenges.SANDBAR && !g.montroseComplete && g.job!=null,"the swimmer rescue leads into the new day's jobs");
         // Arcade layer: a clean high-speed skim past traffic pays out; finishing under par pays a quick-job bonus and shows the banner.
         g=job(Challenges.REGATTA);HarborTraffic.Craft craft=g.harborTraffic.craft[0];Body boat=craft.body;
         int before=g.score;float side=boat.radius+g.tug.radius+g.tug.half+4;

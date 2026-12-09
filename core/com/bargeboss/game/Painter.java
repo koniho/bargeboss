@@ -95,6 +95,8 @@ public interface Painter {
     }
     /** Draw one shared atlas cell around its normalized hull pivot, then rotate in radians. */
     void sprite(int atlas, int frame, float cx, float cy, float width, float height, float rotation, float alpha);
+    /** Multiply a registered sprite by an RGB light color; geometry and alpha stay registered. */
+    default void spriteTint(int atlas,int frame,float x,float y,float w,float h,float rotation,float alpha,int color){sprite(atlas,frame,x,y,w,h,rotation,alpha);}
     /** Additively blend registered atlas cells in a transparent layer, then composite once. */
     void spriteBlend(int atlas, int frameA, int frameB, float cx, float cy, float width, float height,
                      float rotation, float blend, float alpha);

@@ -73,6 +73,7 @@ public final class RiverPainter implements Painter {
         float s=camera.scale;
         painter.spriteAffine(a,f,camera.screenX(x,y),camera.screenY(x,y),RiverCamera.Q*(ax+ay)*s,RiverCamera.Q*RiverCamera.DEPTH*(ay-ax)*s,RiverCamera.Q*(bx+by)*s,RiverCamera.Q*RiverCamera.DEPTH*(by-bx)*s,alpha);
     }
+    public void spriteTint(int a,int f,float x,float y,float w,float h,float r,float alpha,int color){int poses=SpriteAtlas.rotationCount(a);painter.spriteTint(a,(f+RiverCamera.DIRECTION_OFFSET*(poses/32))%poses,camera.screenX(x,y),camera.screenY(x,y),w*camera.scale,h*camera.scale,r,alpha,color);}
     public void sprite(int atlas,int frame,float cx,float cy,float width,float height,float rotation,float alpha) {
         int poses=SpriteAtlas.rotationCount(atlas);
         painter.sprite(atlas,(frame+RiverCamera.DIRECTION_OFFSET*(poses/32))%poses,camera.screenX(cx,cy),camera.screenY(cx,cy),width*camera.scale,height*camera.scale,rotation,alpha);

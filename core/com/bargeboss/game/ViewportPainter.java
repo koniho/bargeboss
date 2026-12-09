@@ -101,6 +101,7 @@ public final class ViewportPainter implements Painter {
         if(visible(l,t,r,b))target.spriteAffine(a,f,x,y,ax,ay,bx,by,alpha);
     }
     public void normalSprite(int frame,float x,float y,float w,float h,float nx,float ny,float nz,float radius,int color,float alpha){if(alpha>0 && spriteVisible(SpriteAtlas.MOORED_NORMALS,frame,x,y,w,h,0))target.normalSprite(frame,x,y,w,h,nx,ny,nz,radius,color,alpha);}
+    public void spriteTint(int a,int f,float x,float y,float w,float h,float r,float alpha,int color){if(alpha>0 && spriteVisible(a,f,x,y,w,h,r))target.spriteTint(a,f,x,y,w,h,r,alpha,color);}
     public void sprite(int atlas,int frame,float x,float y,float w,float h,float r,float alpha) {
         if(alpha>0 && spriteVisible(atlas,frame,x,y,w,h,r))target.sprite(atlas,frame,x,y,w,h,r,alpha);
     }

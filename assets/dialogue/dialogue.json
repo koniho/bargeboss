@@ -331,6 +331,27 @@
       "once": true,
       "cooldown_seconds": 30,
       "expires_seconds": 30
+    },
+    {
+      "id": "montrose.fireworks",
+      "event": "montrose.fireworks",
+      "enabled": true,
+      "locations": [
+        "montrose"
+      ],
+      "speaker": "gavin",
+      "title": "TWO BARGES. ONE BIG SHOW.",
+      "body": "COLLECT BOTH FIREWORKS BARGES BY THE INLET LIGHTHOUSE. ANCHOR THEM AT THEIR SHOW MARKS. THEN FIRE AS MANY VOLLEYS AS YOU CAN IN 60 SECONDS.",
+      "detail": "",
+      "choices": [
+        {
+          "text": "COPY. TWO BARGES, THEN LIGHT IT UP.",
+          "next": ""
+        }
+      ],
+      "once": true,
+      "cooldown_seconds": 30,
+      "expires_seconds": 30
     }
   ]
 }

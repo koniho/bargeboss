@@ -8,7 +8,7 @@ public final class Body implements Watercraft {
     public final boolean yacht,cruiser,racing,longTug;
     public final float mass, half, radius, inertia;
     public float x, y, vx, vy, angle, spin, age, dockTime;
-    public int ability,abilityTicks,abilityCooldown;
+    public int ability,abilityTicks,abilityCooldown,abilityLaunches;
     public float abilityAim;
     public int unloadingTicks,lineSnapTicks,tieBurstTicks;
     public int mooringTicks;

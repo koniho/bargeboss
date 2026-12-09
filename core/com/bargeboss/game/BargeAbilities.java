@@ -3,6 +3,7 @@ package com.bargeboss.game;
 /** Shared, pointer-owned equipment actions. Selection never alters tow topology. */
 public final class BargeAbilities {
     public static final int NONE=0,FIREWORKS=1,FIRE=2,RESCUE=3,CAPACITY=320;
+    final FireworkLight burstLight=new FireworkLight();
     public Body selected;
     public int owner=-1,heldTicks,visibleTicks,launches;
     public boolean spraying;
@@ -15,7 +16,7 @@ public final class BargeAbilities {
     private final float[] travel=new float[CAPACITY],impactFloor=new float[CAPACITY];
     private final int[] age=new int[CAPACITY];
     private final int[] life=new int[CAPACITY],color=new int[CAPACITY];
-    public void reset(){selected=panelBody=null;blend=0;cancel();visibleTicks=launches=next=screenFlash=0;for(int i=0;i<CAPACITY;i++)life[i]=0;}
+    public void reset(){burstLight.reset();selected=panelBody=null;blend=0;cancel();visibleTicks=launches=next=screenFlash=0;for(int i=0;i<CAPACITY;i++)life[i]=0;}
     void deselect(){selected=null;visibleTicks=0;cancel();}
     /** A vessel leaving play (sinking) drops its ability panel and nozzle. */
     void forget(Body b){if(selected==b)deselect();if(panelBody==b){panelBody=null;blend=0;}}
@@ -69,7 +70,7 @@ public final class BargeAbilities {
             if(!g.rescue.barge.launch(g,aimX,aimY))g.tell("TOW RESCUE BARGE / SLOW DOWN / FLING INTO OPEN WATER");
         }
         if(selected!=null && selected.active && heldTicks<=18 && hit(g,px,py,pressed)){
-            if(selected.ability==FIREWORKS && selected.abilityCooldown==0){selected.abilityTicks=180;selected.abilityCooldown=240;launches++;if(g.tutorial!=null)g.tutorial.fireworks.launched(g,selected);g.haptic(Game.HAPTIC_SUCCESS);}
+            if(selected.ability==FIREWORKS && selected.abilityCooldown==0 && (!(g.job instanceof FireworksNightJob) || ((FireworksNightJob)g.job).canLaunch(selected))){selected.abilityTicks=180;selected.abilityCooldown=240;launches++;selected.abilityLaunches++;if(g.tutorial!=null)g.tutorial.fireworks.launched(g,selected);g.haptic(Game.HAPTIC_SUCCESS);}
         }
         cancel();return true;
     }
@@ -86,6 +87,7 @@ public final class BargeAbilities {
         return maxX>=0 && minX<=g.layout.width && maxY>=0 && minY-55*c.scale<=g.layout.height;
     }
     public void step(Game g){
+        burstLight.step();
         if(selected!=null && (!selected.active || !inView(g,selected)))deselect();
         if(screenFlash>0)screenFlash--;
         if(selected!=null && selected.active)visibleTicks=600;
@@ -160,6 +162,7 @@ public final class BargeAbilities {
         emit(b.x,b.y,12,(hue-1)*34,(tick%5-2)*17,210,54,tint);rocket[(next-1)%CAPACITY]=true;
     }
     private void explode(float px,float py,float pz,int tint){
+        burstLight.burst(px,py,pz,tint);
         for(int i=0;i<40;i++){
             double a=i*StrictMath.PI*2/40;float speed=85+(i%3)*22;
             emit(px,py,pz,(float)StrictMath.cos(a)*speed,(float)StrictMath.sin(a)*speed,40+(i%4)*18,110,tint);
@@ -263,10 +266,11 @@ public final class BargeAbilities {
             Lettering.center(p,rescue?"FLING + RELEASE TO THROW":"HOLD + DRAG TO AIM",cx,box.y+174,9,PilotGlass.TEXT);
             Lettering.center(p,spot?"TAP TUG AGAIN TO SWITCH OFF":rescue?"AIM NEAR SWIMMERS / HOLD TO BOARD":"DRAG FARTHER FOR REACH",cx,box.y+194,7,PilotGlass.MUTED);
         }else{
-            boolean ready=panelBody.abilityCooldown==0;
+            boolean staged=!(g.job instanceof FireworksNightJob) || ((FireworksNightJob)g.job).canLaunch(panelBody);
+            boolean ready=staged && panelBody.abilityCooldown==0;
             PilotGlass.button(p,cx-68,cy-62,136,124,ready);
             ArcadeIcons.draw(p,ArcadeIcons.FIREWORK,cx,cy-8,1.65f,ready?PilotGlass.NAVY:PilotGlass.MUTED);
-            Lettering.center(p,ready?"LAUNCH":"RELOADING",cx,cy+37,12,ready?PilotGlass.NAVY:PilotGlass.MUTED);
+            Lettering.center(p,!staged?"ANCHOR BOTH":ready?"LAUNCH":"RELOADING",cx,cy+37,12,ready?PilotGlass.NAVY:PilotGlass.MUTED);
             Lettering.center(p,"TAP TO CELEBRATE",cx,box.y+184,9,PilotGlass.TEXT);
         }
     }

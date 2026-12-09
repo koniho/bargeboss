@@ -27,7 +27,7 @@ final class MooredBoatLight {
             MontroseBeaconArt.lampZ(id)-z,MontroseBeaconArt.LIGHT_RADIUS,MontroseBeaconArt.LIGHT_ENERGY*MontroseBeaconArt.power(g.visualTicks),MontroseBeaconArt.color(id));
         out.add(g.tug.x-x,g.tug.y-y,TugSpotlight.HEIGHT-z,TugSpotlight.RANGE,
                 TugSpotlight.POWER*g.spotlight.cone(g,x,y),TugSpotlight.COLOR);
-        points(g,out,x,y,z,g.tug);for(Body b:g.cargo)if(b!=null&&b.active)points(g,out,x,y,z,b);return out;
+        points(g,out,x,y,z,g.tug);for(Body b:g.cargo)if(b!=null&&b.active)points(g,out,x,y,z,b);g.abilities.burstLight.lights(out,x,y,z);return out;
     }
     private static void points(Game g,Lights out,float x,float y,float z,Body b){if(!b.active)return;
         if(b.berth<0)out.add(b.x-x,b.y-y,22-z,100,.65f*SceneryEffects.workIntensity(g.visualTicks,b.id*.71f),0xffffbc6b);

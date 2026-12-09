@@ -539,6 +539,11 @@ public final class CanvasPainter implements Painter {
         }
         canvas.drawBitmap(frameImage(atlas,frame),atlas.source(frame,frameTextures),destination,paint);
     }
+    private int spriteTintColor;private android.graphics.LightingColorFilter spriteTintFilter;
+    public void spriteTint(int id,int frame,float x,float y,float w,float h,float r,float alpha,int color){
+        if(spriteTintFilter==null || spriteTintColor!=color){spriteTintColor=color;spriteTintFilter=new android.graphics.LightingColorFilter(color,0);}
+        spritePaint.setColorFilter(spriteTintFilter);try{sprite(id,frame,x,y,w,h,r,alpha);}finally{spritePaint.setColorFilter(null);}
+    }
     public void sprite(int id,int frame,float cx,float cy,float width,float height,float rotation,float alpha) { flushSurfaceMesh();
         if(frame<0 || frame>=SpriteAtlas.count(id)) throw new IllegalArgumentException("Invalid sprite frame: "+frame);
         if(profile!=null)profile.sprites++;

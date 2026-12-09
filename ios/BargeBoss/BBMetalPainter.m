@@ -422,6 +422,13 @@ static vector_float4 BBColor(jint argb) {
     if(!CGRectIntersectsRect(self.visibleBounds,CGRectMake(left,top,fabsf(a.x)+fabsf(b.x),fabsf(a.y)+fabsf(b.y)))) return;
     [self quad:p a:a b:b texture:[self texture:atlas frame:frame] alpha:alpha];
 }
+- (void)spriteTintWithInt:(jint)atlas withInt:(jint)frame withFloat:(jfloat)x withFloat:(jfloat)y withFloat:(jfloat)w withFloat:(jfloat)h withFloat:(jfloat)rotation withFloat:(jfloat)alpha withInt:(jint)tint {
+    if(alpha<=0)return;w*=[BBSpriteAtlas widthScaleWithInt:atlas withInt:frame];h*=[BBSpriteAtlas heightScaleWithInt:atlas withInt:frame];
+    float c=cosf(rotation),s=sinf(rotation);vector_float2 a={w*c,w*s},b={-h*s,h*c},p=(vector_float2){x,y}-a*[BBSpriteAtlas pivotXWithInt:atlas withInt:frame]-b*[BBSpriteAtlas pivotYWithInt:atlas withInt:frame];
+    vector_float4 color=BBColor(tint)*alpha;
+    BBVertex v[]={{p,{0,0},color},{p+a,{1,0},color},{p+b,{0,1},color},{p+a,{1,0},color},{p+a+b,{1,1},color},{p+b,{0,1},color}};
+    [self append:v count:6 texture:[self texture:atlas frame:frame] mode:0];
+}
 - (void)spriteAffineWithInt:(jint)atlas withInt:(jint)frame withFloat:(jfloat)x withFloat:(jfloat)y withFloat:(jfloat)ax withFloat:(jfloat)ay withFloat:(jfloat)bx withFloat:(jfloat)by withFloat:(jfloat)alpha {
     if(alpha<=0)return;
     vector_float2 a={ax,ay},b={bx,by},p=(vector_float2){x,y}-a*[BBSpriteAtlas pivotXWithInt:atlas withInt:frame]-b*[BBSpriteAtlas pivotYWithInt:atlas withInt:frame];

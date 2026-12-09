@@ -298,6 +298,13 @@ static UIImage *BBDecodedSource(UIImage *source,NSString *key) {
     CGImageRelease(decoded);
     self.decodedFrames[key]=image;[self.decodedFrameOrder addObject:key];return image;
 }
+- (void)spriteTintWithInt:(jint)atlas withInt:(jint)frame withFloat:(jfloat)x withFloat:(jfloat)y withFloat:(jfloat)w withFloat:(jfloat)h withFloat:(jfloat)rotation withFloat:(jfloat)alpha withInt:(jint)tint {
+    w*=[BBSpriteAtlas widthScaleWithInt:atlas withInt:frame];h*=[BBSpriteAtlas heightScaleWithInt:atlas withInt:frame];UIImage *image=[self frame:frame atlas:atlas];CGContextRef ctx=self.context;
+    CGContextSaveGState(ctx);CGContextTranslateCTM(ctx,x,y);CGContextRotateCTM(ctx,rotation);CGContextTranslateCTM(ctx,-[BBSpriteAtlas pivotXWithInt:atlas withInt:frame]*w,-[BBSpriteAtlas pivotYWithInt:atlas withInt:frame]*h+h);CGContextScaleCTM(ctx,1,-1);
+    CGContextSetAlpha(ctx,alpha);CGContextBeginTransparencyLayer(ctx,NULL);CGRect box=CGRectMake(0,0,w,h);CGContextDrawImage(ctx,box,image.CGImage);
+    CGContextSetBlendMode(ctx,kCGBlendModeMultiply);CGContextClipToMask(ctx,box,image.CGImage);CGContextSetRGBFillColor(ctx,((tint>>16)&255)/255.0,((tint>>8)&255)/255.0,(tint&255)/255.0,1);CGContextFillRect(ctx,box);
+    CGContextEndTransparencyLayer(ctx);CGContextRestoreGState(ctx);
+}
 - (void)spriteWithInt:(jint)atlas withInt:(jint)frame withFloat:(jfloat)cx withFloat:(jfloat)cy
            withFloat:(jfloat)width withFloat:(jfloat)height withFloat:(jfloat)rotation withFloat:(jfloat)alpha {
     if(frame<0 || frame>=[BBSpriteAtlas countWithInt:atlas]) [NSException raise:@"InvalidSpriteFrame" format:@"Invalid sprite frame: %d",frame];
