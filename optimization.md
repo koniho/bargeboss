@@ -8902,3 +8902,17 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   p95 interval17.096ms. No fresh paired baseline; no physical-device claims.
 - Evidence: docs/performance/water-cells-ios-2026-12-08; details and limitations
   in water-shore-refinement.md. Phone untouched per simulator-only instruction.
+
+### 2026-12-08 — soft incomplete water highlights
+
+- User authorized softer, incomplete cell highlights. Broadened shader contour
+  falloff and added independently evolving visibility with full quiet gaps.
+  Alpha.04; shared reference uses same visibility, broader dim strokes. No new
+  textures/passes/caches. Default-off and legacy remain unchanged.
+- Release Metal build, focused water/shore tests including visibility bounds and
+  seam checks passed; Java2D and native wide-harbor previews reviewed. Full suite
+  not repeated for this local appearance change. Short stationary simulator
+  capture120samples averaged60 FPS; no paired/physical-device inference.
+- Evidence in docs/performance/water-soft-ios-2026-12-08 and explanation in
+  water-shore-refinement.md. User asked about wind/waves: existing shared weather
+  and SeaWaves can drive it, but this trial remains independent visual motion.

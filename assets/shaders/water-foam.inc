@@ -20,9 +20,13 @@ float foamCoverage(float2 uv, float phase, float kind) {
         float2 p=q*4.0+warp*.8;
         float field=sin(3.0*p.x+p.y)+sin(3.0*p.y-p.x)
             +.45*sin(5.0*p.x+2.0*p.y+phase);
-        float cells=1.0-smoothstep(.06,.4,abs(field));
-        float patches=.55+.45*smoothstep(-.7,.8,sin(q.x-2.0*q.y)+.4*cos(3.0*q.x+q.y));
-        return cells*patches;
+        // Soft, incomplete light patches: no persistent outline around every cell.
+        float cells=1.0-smoothstep(0.0,.85,abs(field));
+        float visibility=sin(5.0*q.x-7.0*q.y+phase*3.0)
+            *.65+cos(9.0*q.x+4.0*q.y-phase*2.0)*.35;
+        float patches=smoothstep(.05,.65,visibility);
+        float broad=.6+.4*sin(q.x-2.0*q.y+phase);
+        return cells*patches*broad;
     }
     if(kind >= 9.5) {
         // POC: periodic analytic stand-ins for the article's two sampled textures.

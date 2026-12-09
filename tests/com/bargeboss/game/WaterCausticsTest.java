@@ -23,6 +23,10 @@ public final class WaterCausticsTest {
             check(Math.abs(WaterCaustics.coverage(0,v,t)-WaterCaustics.coverage(1,v,t))<.00001,"horizontal tile seam");
             check(Math.abs(WaterCaustics.coverage(v,0,t)-WaterCaustics.coverage(v,1,t))<.00001,"vertical tile seam");
             float rp=WaterCaustics.ripplePhase(tick);
+            float visibility=WaterCaustics.rippleVisibility(v,v,rp);
+            check(visibility>=0 && visibility<=1,"bounded soft visibility");
+            check(Math.abs(WaterCaustics.rippleVisibility(0,v,rp)-WaterCaustics.rippleVisibility(1,v,rp))<.0001,"visibility horizontal seam");
+            check(Math.abs(WaterCaustics.rippleVisibility(v,0,rp)-WaterCaustics.rippleVisibility(v,1,rp))<.0001,"visibility vertical seam");
             check(Math.abs(WaterCaustics.rippleField(0,v,rp)-WaterCaustics.rippleField(1,v,rp))<.0001,"cell horizontal seam");
             check(Math.abs(WaterCaustics.rippleField(v,0,rp)-WaterCaustics.rippleField(v,1,rp))<.0001,"cell vertical seam");
             check(WaterCaustics.phase(tick)==WaterCaustics.phase(tick+1440),"clock wraps seamlessly");

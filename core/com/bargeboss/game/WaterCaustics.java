@@ -23,7 +23,7 @@ final class WaterCaustics {
         for(int row=top;row<=bottom;row++)for(int col=left;col<=right;col++){
             float x=c.screenX((col+.5f)*step,(row+.5f)*step),y=c.screenY((col+.5f)*step,(row+.5f)*step);
             if(x+ax<0 || x-ax>g.layout.width || y-ay<0 || y+ay>g.layout.height)continue;
-            p.waterFoam(x,y,ax,ay,ax,-ay,phase,g.settings.waterCausticsLegacy?KIND:REFINED,g.settings.waterCausticsLegacy?ALPHA:.045f);
+            p.waterFoam(x,y,ax,ay,ax,-ay,phase,g.settings.waterCausticsLegacy?KIND:REFINED,g.settings.waterCausticsLegacy?ALPHA:.04f);
         }
     }
     /** Deliberately coarse software reference; no image generation/cache in active draws. */
@@ -59,13 +59,21 @@ final class WaterCaustics {
                     if((fa<0)==(fb<0))continue;
                     float t=fa/(fa-fb),hu=ua+(ub-ua)*t,hv=va+(vb-va)*t;
                     if((hits++&1)==0){firstU=hu;firstV=hv;continue;}
+                    float visibility=rippleVisibility((firstU+hu)*.5f,(firstV+hv)*.5f,phase);
+                    if(alpha*visibility<1f/255)continue;
                     p.line(x+ax*(firstU-.5f)+bx*(firstV-.5f),y+ay*(firstU-.5f)+by*(firstV-.5f),
                         x+ax*(hu-.5f)+bx*(hv-.5f),y+ay*(hu-.5f)+by*(hv-.5f),
-                        Math.max(.6f,Physics.length(bx,by)*.0025f),(Math.round(alpha*255)<<24)|0xb4d2d1);
+                        Math.max(.6f,Physics.length(bx,by)*.004f),(Math.round(alpha*visibility*255)<<24)|0xb4d2d1);
                 }
             }
             float[] swap=previous;previous=next;next=swap;
         }
+    }
+    static float rippleVisibility(float u,float v,float phase){
+        double x=u*StrictMath.PI*2-phase,y=v*StrictMath.PI*2;
+        double visibility=.65*StrictMath.sin(5*x-7*y+phase*3)+.35*StrictMath.cos(9*x+4*y-phase*2);
+        double t=Math.max(0,Math.min(1,(visibility-.05)/.6));
+        return (float)(t*t*(3-2*t)*(.6+.4*StrictMath.sin(x-2*y+phase)));
     }
     static float rippleField(float u,float v,float phase){
         double x=u*StrictMath.PI*2-phase,y=v*StrictMath.PI*2;

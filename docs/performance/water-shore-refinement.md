@@ -208,3 +208,32 @@ Wide harbor stationary120-frame sample also averaged60 FPS. No fresh paired
 baseline or reverse-order comparison; these are simulator observations only.
 Evidence: `water-cells-ios-2026-12-08/`; review screenshots/video remain under
 ignored `out/ios-profile/cells-wide/`.
+
+## Soft incomplete highlights — 2026-12-08
+
+User remained unsure about outlined cells and authorized a softer trial. The
+cell field remains, but its contour now has a wider smooth falloff (0.. .85),
+with no flat bright center. An independently evolving visibility field fades
+most of each contour away instead of guaranteeing visibility everywhere.
+Broad modulation and alpha .04 keep the patches quiet. Java reference contours
+use the same visibility field and wider, dimmer strokes; they remain coarser
+than Metal. No new primitive, texture or render pass.
+
+Release Metal build and focused water/shore tests passed, including bounded
+visibility, spatial seam, cycle, drift, projection and render-purity assertions.
+Java2D preview inspected. The complete suite was not repeated for this local
+shader/fallback appearance adjustment. This remains an opt-in visual experiment.
+
+Wave/wind integration is not included in this trial. Existing SeaWaves supplies
+swell direction, displacement and exposure; StageWeather supplies wave strength,
+windAngle and gust. A future integration should advect and distort surface
+highlights from that shared state, distinguish fine wind chop from longer swell,
+and attenuate exposed-water response inside sheltered harbor areas. Keep phase
+continuous as wind changes; do not multiply elapsed time by changing wind speed
+or rotate each tile independently. Those shortcuts would cause jumps and seams.
+
+Native Metal wide-harbor image reviewed: disconnected soft cell fragments with
+quiet gaps. Stationary120-sample simulator smoke capture (120warmup) averaged
+16.666ms /60 FPS, p95 interval17.224ms, median draw4.712ms. No paired regression
+claim or physical-device validation. Raw data: `water-soft-ios-2026-12-08/`.
+Review video: `out/ios-profile/soft-cells-wide/motion.mp4`.
