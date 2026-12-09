@@ -37,6 +37,17 @@ the same `Painter`. Do not add a second game implementation for any platform.
   boundary check and a preview/profiling fixture when adding a new provider family.
   Follow [the catalog contract](docs/npcs/vehicle-catalog.md), including restrained
   model-local wear, bounded preparation and per-instance animation state.
+- Water and watercraft are one shared system on every stage. Waves, swell, wakes, foam,
+  splashes, heave, buoyancy, wave push, drift and rope/water contact behave identically
+  everywhere; never gate them on a stage, level, mission or challenge
+  (`montroseStage()`, `arenaStage()`, `challengeId==…`). Stages supply data only:
+  water geometry, exposure/shelter, weather and wave parameters, entering through
+  `SeaWaves` and the stage's geometry. Every active watercraft goes through
+  `WaterSurface.floatBoats`; register new spawners there, not in a level's own loop.
+  To make one stage look or feel different, change its data, not the shared code. When
+  a feature built for one stage proves useful, generalize it and every consumer in the
+  same change, accepting and documenting replay-hash changes rather than gating to
+  avoid them. `WaterUnificationTest` ratchets the remaining gates: lower it, never raise it.
 - Keep platform APIs out of `core/`. Native hosts own event transport, safe-area
   bounds, bitmap decoding/caching and drawing primitives only. All hosts use `Viewport`, the shared pointer router and `Game.advance`.
   Native haptic adapters consume shared semantic events; they never alter gameplay.
@@ -82,9 +93,6 @@ the same `Painter`. Do not add a second game implementation for any platform.
   smoke anchors, normals and shadows use the same exact transform. Follow
   [continuous machinery rules](docs/rendering/live-3d-scenery.md), validate every
   travel tick/reversal and profile the full moving scene on device.
-- Coordinate optimization work through [optimization.md](optimization.md). Read other
-  agents’ entries before shared edits and append platform, evidence, changes and
-  validation after each meaningful step; do not overwrite their findings.
 - Follow [performance development rules](docs/performance/development-rules.md)
   when adding levels, assets, effects, caches or renderer primitives. Keep runtime
   textures frame-sized, caches bounded, and expensive raster preparation out of

@@ -2,7 +2,7 @@ package com.bargeboss.game;
 
 public final class CoreTest {
     /** Strict gameplay replay hash, and the advisory draw-command hash (see Parity). */
-    static final String STATE_BASELINE="state=a8849246:2:1350",DRAW_BASELINE="47fd874e";
+    static final String STATE_BASELINE="state=3609e8bd:2:1350",DRAW_BASELINE="b595d964";
     private static int assertions;
     private static void check(boolean condition,String message) {
         assertions++; if(!condition) throw new AssertionError(message);
@@ -166,7 +166,7 @@ public final class CoreTest {
         MontroseEntranceShoreTest.run();
         MontroseWaterIndexTest.run();
         MontroseBeachTest.run();
-        IslandMissionsTest.run();FlotsamSweepTest.run();IslandSceneryTest.run();EffectsStyleTest.run();
+        IslandMissionsTest.run();FlotsamSweepTest.run();WaterUnificationTest.run();IslandSceneryTest.run();EffectsStyleTest.run();
         MontroseBeaconTest.run();
         CalumetMapTest.run();
         IndianaHarborTest.run();
@@ -282,6 +282,8 @@ public final class CoreTest {
         // An isolated Career.save override serializing only the original 21 entries
         // reproduces state=44c71046:2:1350 exactly. New catalog/menu copy changes draw
         // to 160ad3fd; the bounded delivery still finishes two loads for 1350 points.
+        // b595d964 / state 3609e8bd: one heave model for every watercraft (training hulls used a damped variant;
+        // heave timing drives wake pulses). Deliveries and score unchanged, 2026-12-09.
         // 47fd874e: foam and water decals ride wave height on every stage, not only Montrose.
         // c4ade43d: the parity swimmer replay now hands off to the dawn yacht (MontroseDay), 2026-12-09.
         // Main already drew 7d3b08dd before the island route rework (CI parity, 2026-12-09);

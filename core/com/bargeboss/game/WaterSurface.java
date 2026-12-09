@@ -141,6 +141,7 @@ public final class WaterSurface {
         float[] view=g.harborTraffic.craft.length>0?SurveyGround.visible(g):null;
         for(HarborTraffic.Craft c:g.harborTraffic.craft)if(c.body.active && HarborTrafficView.near(view,c.body,200))floatBoat(g,c.body);
         if(g.job!=null)for(Body b:g.job.bodies())if(b!=null && b.active)floatBoat(g,b);
+        if(g.arenaStage() && g.arena!=null)for(Body b:g.arena.npcs)if(b!=null && b.active)floatBoat(g,b);
     }
     private void floatBoat(Game g,Body b) {
         foam.emit(g,b);
@@ -150,7 +151,10 @@ public final class WaterSurface {
         float c=(float)StrictMath.cos(b.angle),s=(float)StrictMath.sin(b.angle);
         if(b.floatingPose!=null){
             b.floatingPose.sample(g,b.x,b.y,b.angle,b);b.heave=b.floatingPose.heave;
-        }else if(g.montroseStage()){
+        }else{
+            // One heave model for every watercraft on every stage: four hull samples share the
+            // wave phase. Spatial averaging smooths ambient waves without delaying them; only
+            // arriving local wake disturbances keep a damped response.
             float ambient=0,wakes=0;
             for(int i=0;i<4;i++){
                 float along=i<2?(i==0?b.half:-b.half):0,across=i<2?0:(i==2?b.radius:-b.radius);
@@ -158,16 +162,8 @@ public final class WaterSurface {
                 float sea=SeaWaves.value(g,x,y,g.visualTicks,0);
                 ambient+=sea*.25f;wakes+=(height(g,x,y,g.visualTicks,b)-sea)*.25f;
             }
-            // Spatial averaging smooths ambient waves without delaying their phase.
-            // Only arriving local wake disturbances retain a damped response.
             b.wakeHeave+=(wakes*response-b.wakeHeave)*(b.cruiser?.18f:b.berth>=0?.075f:.12f);
             b.heave=ambient+b.wakeHeave;
-        }else {
-            float value=(height(g,b.x+c*b.half,b.y+s*b.half,g.visualTicks,b)
-                    +height(g,b.x-c*b.half,b.y-s*b.half,g.visualTicks,b)
-                    +height(g,b.x-s*b.radius,b.y+c*b.radius,g.visualTicks,b)
-                    +height(g,b.x+s*b.radius,b.y-c*b.radius,g.visualTicks,b))*.25f*response;
-            b.heave+=(value-b.heave)*(b.cruiser?.18f:b.berth>=0?.075f:.12f);
         }
         b.heaveVelocity=(b.heave-old)/Physics.DT;
         if(b.wakeKickTicks>0) b.wakeKickTicks--;
