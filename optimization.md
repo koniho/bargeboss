@@ -9343,3 +9343,31 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   in out/road-day.png and the installed Vulkan junction in out/road-join-android.png.
   Phone install/launch succeeded and display timeout was restored. iOS was not
   revalidated in this shared-geometry-only round.
+
+## 2026-12-09 — Smooth Montrose beach horn and remaining road
+
+- Rounded the two breakwater edges with fixed shared spline samples, preserving
+  the short open tip cap and all original marina survey points. The authoritative
+  coast drives water/land triangulation, collision, cutouts and crown/wall drawing;
+  the visible curve does not conceal a separate angular collision boundary.
+- Extracted the existing road ribbon preparation/drawing into MontrosePaths and
+  reused it for the northern beach road. Matching pavement/curbs now follow its
+  smooth bends; beach connector pavement uses the same palette. Geometry is
+  prepared once; painting remains inside existing bounded terrain caches.
+- Reviewed actual shared-renderer beacon and beach frames under out/montrose-beach.
+  Targeted beach route, solid breakwater, mask and triangulation checks passed.
+  Native/device and full-check results follow below.
+- Full checks caught legacy wake-patrol spans grazing the rounded horn. Regenerated
+  the route graph with tools/WakeRouteAuthor.java against the new authoritative
+  coast (101 points, 589 edges). This adds an offshore bend rather than relaxing
+  the 30-unit hull-clearance requirement. Full roaming/recovery checks rerun.
+- Updated the test-only point-probe ceiling from 30,000 to 32,000 because every
+  added coastline vertex receives eight boundary probes. Actual total: 30,444
+  points and 1,306 patches; all 2,838,761 indexed-vs-reference assertions passed.
+  The 1,500 patch ceiling and runtime indexing/clearance requirements are unchanged.
+- Final full shared checks and Android APK build passed, including regenerated
+  patrol roaming/recovery and all-heading shore occlusion. APK installed and an
+  app launch was requested successfully. Final native pixel/timing validation
+  was blocked by the phone's lock screen (NotificationShade / dreaming lockscreen);
+  no security settings changed. Shared-renderer images were reviewed, but they
+  do not establish native pixel parity or device frame timing. iOS not revalidated.
