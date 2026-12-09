@@ -9495,3 +9495,17 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
 - Not yet measured: the moving Montrose scene with the grade always on, on a device.
 - Evidence: `StageWeatherTest` (ease monotonic, 15 s endpoint, pause freeze, manual
   immediate), updated Montrose flow tests; review frames out/montrose-day/.
+
+## 2026-12-09 — Water decal and foam lift on every stage
+
+- `WavePatch` lifted and tilted foam/ripple/splash decals by wave height only when
+  `montroseStage()`. Since then `SeaWaves` has an open-sea mode (Montrose, Islands) and a
+  sheltered swell elsewhere, and hulls heave on every stage, so Islands foam sat flat
+  under swell-riding boats. The gate is removed (title previews still excluded).
+- Visual only: replay state unchanged, draw hash 47fd874e. Same 3-5 `SeaWaves` samples per
+  decal as Montrose already paid; no new pass. Remaining Montrose-only water physics
+  (`WaterSurface.affect` wave push, sea/wake clamps, surface clip) are gameplay-affecting
+  and left for a separate decision.
+- Wake close-up (out/wake-closeup/, crest foam rasterized by a Java port of
+  water-foam.inc): each crest piece's edge term reaches zero at both ends and pieces meet
+  end to end, so a crest reads as radial combing with notches about every 11 world units.
