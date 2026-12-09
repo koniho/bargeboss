@@ -49,3 +49,24 @@ its bounds into the preset: another level must use its own cache geometry.
 Validate new assignments in daylight and production dusk, at near and overview
 scales. Check shoreline pixels and cold/warm native performance. The technique
 does not remove the existing overview rendering bottleneck.
+
+## Existing level assignments
+
+| Level | Natural surfaces | Authored base colors |
+| --- | --- | --- |
+| Calumet | Grass, woods and wetland use GRASS; aggregate yards use DIRT | `#4b6048`, `#344b36`, `#425d4a`; `#8a765b` |
+| Indiana | Grass uses GRASS; aggregate yards use DIRT | `#50604c`; `#a29272` |
+| Chicago | Surveyed parks use GRASS | `#3f5a45` |
+| Montrose | Lawns use GRASS; beach uses SAND | `#52634a`; `#8b8270` |
+| Thousand Islands | Island ground uses GRASS | `#586b54` |
+
+Concrete yards, rail beds, roads and plazas retain their existing material/color
+assignments. Training areas consist of industrial hardscape and retain concrete.
+Previously flat vegetation has zero material wetness; previously textured
+aggregate retains its level's wetness. Lighting continues to apply normally.
+The concave Montrose beach is triangulated once, then clipped during existing
+bounded tile preparation, using continuous world UVs. Paths, dune plants and
+shoreline/foreground cutouts retain their separate geometry.
+
+`tools/EarthReview.java [output-directory]` exports actual shared scenes in day
+and dusk, including the surveyed levels and beach, with refined water enabled.

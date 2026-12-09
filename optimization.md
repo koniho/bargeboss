@@ -9225,3 +9225,9 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   360-frame draw median/p95 3.94/5.22 ms, frame interval median/p95
   16.67/18.45 ms. This is a fixture measurement, not a full moving-show benchmark.
   iOS was not rebuilt or device-tested in this round.
+
+## 2026-12-09 — apply terrain presets across existing levels
+
+- After merging the reusable foundation, assigned GRASS to Calumet vegetation, Indiana grass and Chicago parks, DIRT to both industrial surveys' aggregate yards, and SAND to Montrose beach. Montrose lawns and Thousand Islands already use GRASS. Kept every authored base color, concrete/rail/road assignment and production lighting default; flat vegetation starts dry and existing aggregate wetness remains unchanged.
+- Triangulated the concave beach once and clipped those world-UV triangles during existing bounded tile preparation. No new cache, native primitive, per-frame triangulation or gameplay changes. Retained path/plant geometry and the existing solid-shore cutouts.
+- Expanded actual-renderer day/dusk previews across all geographic levels and inspected the affected grass/beach frames. All-heading Montrose hull/cargo regression passed 6,167,130 pixel assertions. Combined native/shared build validation is recorded below. Subsequent testing is simulator/desktop only per the user's current instruction; no further phone use.

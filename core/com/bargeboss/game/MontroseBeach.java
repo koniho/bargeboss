@@ -8,6 +8,7 @@ final class MontroseBeach {
     private static final float[] SAND={-200,-1900,100,-1590,370,-1350,620,-1160,860,-1000,1100,-860,1320,-750,1520,-660,1710,-595,1870,-560,1990,-552,2070,-570,2107,-610,2070,-310,1910,-300,1700,-345,1490,-440,1260,-550,1030,-690,800,-845,570,-1020,320,-1220,60,-1470,-200,-1710};
     private static final float[] WALK={-200,-1640,120,-1380,440,-1110,770,-860,1080,-650,1390,-470,1680,-330,1900,-250,2100,-230,2150,0};
     private static final float[] SAND_WORLD=world(SAND);
+    private static final float[][] SAND_TRIANGLES=PolygonWater.triangles(SAND_WORLD);
     private static final float[][] PLACES={{1080,-545},{620,-965},{1280,-465},{BEACON_X,BEACON_Y}};
     private static final ArticulatedModel[] BUILDINGS={building(0,140,58,29),building(1,66,45,24),building(2,74,35,18)};
     private static final ArticulatedModel.Pose[] POSES={BUILDINGS[0].pose(0),BUILDINGS[1].pose(0),BUILDINGS[2].pose(0)};
@@ -30,7 +31,13 @@ final class MontroseBeach {
         if(t>MontroseHarbor.mapY(100))return;
         // Neighboring cache tiles paint the same overlapping detail, avoiding filtered seams.
         l-=4;t-=4;r+=4;b+=4;
+        // One-time triangulation keeps the concave beach valid for every Painter.
+        // World UVs remain continuous across triangles and neighboring cache tiles.
         patch(p,SAND_WORLD,0xff8b8270,l,t,r,b);
+        for(float[] triangle:SAND_TRIANGLES){
+            float[] q=PolygonWater.rectangle(triangle,l,t,r,b);
+            if(q.length>=6)p.surfacePolygon(q,q,TerrainPreset.SAND.material,0xff8b8270,0);
+        }
         // Fine wind-shaped sand streaks are baked into each bounded tile.
         int firstX=(int)StrictMath.floor(MontroseHarbor.planX(l)/18),lastX=(int)StrictMath.ceil(MontroseHarbor.planX(r)/18);
         int firstY=(int)StrictMath.floor(MontroseHarbor.planY(t)/18),lastY=(int)StrictMath.ceil(MontroseHarbor.planY(b)/18);

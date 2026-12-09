@@ -31,8 +31,8 @@ public final class ChicagoView {
         return new SurveyGround(ChicagoRiver.geometry(),HarborPolygonGeometry.CELL,new SurveyGround.Style(){
             public int cover(float x,float y){return LAND;}
             public int color(int kind){return colors[kind];}
-            public int material(int kind){return kind==GREEN?-1:SurfaceMaterial.CONCRETE;}
-            public float wetness(int kind){return .12f;}
+            public int material(int kind){return kind==GREEN?TerrainPreset.GRASS.material:SurfaceMaterial.CONCRETE;}
+            public float wetness(int kind){return kind==GREEN?0:.12f;}
         },quads.toArray(new float[quads.size()][]),roadKinds,parks,parkKinds);
     }
     private ChicagoView(){}

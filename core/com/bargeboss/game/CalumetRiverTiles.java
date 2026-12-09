@@ -16,8 +16,8 @@ final class CalumetRiverTiles {
         return new SurveyGround(CalumetWaterGeometry.geometry(),CalumetSurveyData.CELL,new SurveyGround.Style(){
             public int cover(float x,float y){return kind(x,y);}
             public int color(int kind){return COLOR[kind];}
-            public int material(int kind){return kind==0 || kind==4 || kind==5?-1:kind==3?SurfaceMaterial.RUST:SurfaceMaterial.CONCRETE;}
-            public float wetness(int kind){return .14f;}
+            public int material(int kind){return kind==0 || kind==4 || kind==5?TerrainPreset.GRASS.material:kind==2?TerrainPreset.DIRT.material:kind==3?SurfaceMaterial.RUST:SurfaceMaterial.CONCRETE;}
+            public float wetness(int kind){return kind==0 || kind==4 || kind==5?0:.14f;}
         },quads.toArray(new float[quads.size()][]),roadKinds,new float[0][][],new int[0]);
     }
 }
