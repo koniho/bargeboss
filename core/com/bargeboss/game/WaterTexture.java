@@ -15,6 +15,7 @@ final class WaterTexture {
 
     static void draw(Game g,Painter p,int water){
         if(g.settings.waterDetail<1 || (water>>>24)!=255)return;
+        if(g.settings.waterCaustics)WaterCaustics.draw(g,p);
         RiverCamera c=g.layout.camera;float[] b=SurveyGround.visible(g);
         float step=CELL;while(step*c.scale<SCREEN_CELL && step<CELL*64)step*=2;
         float seconds=g.visualTicks/60f,driftX=seconds*CURRENT_X,driftY=seconds*CURRENT_Y;

@@ -137,6 +137,7 @@ public final class CoreTest {
         ShoreOcclusionTest.run();
         VesselWaterlineTest.run();
         WaterFoamTest.run();
+        WaterCausticsTest.run();
         SurfaceMaterialTest.run();
         FoamBatchTest.run();
         SceneLightingTest.run();LightingProfileTest.run();

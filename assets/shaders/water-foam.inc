@@ -11,6 +11,17 @@ float foamNoise(float2 p) {
                mix(foamHash(cell+float2(0,1)),foamHash(cell+float2(1,1)),f.x),f.y);
 }
 float foamCoverage(float2 uv, float phase, float kind) {
+    if(kind >= 9.5) {
+        // POC: periodic analytic stand-ins for the article's two sampled textures.
+        // Both displacement channels scroll; integer frequencies join tile edges.
+        float2 q=uv*6.283185307;
+        float2 warp=float2(sin(q.y+phase)+.35*sin(2.0*q.y-q.x-phase),
+                          cos(q.x-phase)+.35*sin(2.0*q.x+q.y+phase));
+        q+=warp*.65;
+        float field=sin(3.0*q.x+q.y+phase)+sin(3.0*q.y-q.x-phase)
+                   +.45*sin(5.0*q.x+2.0*q.y+phase);
+        return 1.0-smoothstep(.07,.34,abs(field));
+    }
     float2 p = uv * 2.0 - 1.0;
     float2 flow=float2(cos(phase),sin(phase));
     float edge = (1.0-smoothstep(0.78,1.0,abs(p.x))) * (1.0-smoothstep(0.78,1.0,abs(p.y)));

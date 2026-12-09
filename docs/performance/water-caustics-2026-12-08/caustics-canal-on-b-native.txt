@@ -1,0 +1,19 @@
+--------- beginning of main
+12-08 21:27:15.871 16819 16819 I BargeBossProfile: READY scene=canal-middle mode=replay width=1243.3334 height=600.0 warmup=240 samples=600 compound_paths=false frame_textures=true async_layers=true water_caustics=true water_grouping=false frame_cache_mib=160 rotation_prefetch=true
+12-08 21:27:15.879 16819 16819 I BargeBossVulkan: swapchain build=1 transform=2 extent=2238x1080
+12-08 21:27:19.742 16819 17004 I BargeBossVulkan: mean native ms wait=0.190 encode=2.381 present=0.450 presentCPU=0.385 gpu=5.571 vertexBytes=2290872 batches=539 reuse=0 record=120 flags=0
+12-08 21:27:19.742 16819 17004 I BargeBossVulkan: frames submitted=120 completed=120 replaced=0
+12-08 21:27:21.774 16819 16819 I BargeBossProfile: SAMPLING canal-middle replay
+12-08 21:27:21.776 16819 17004 I BargeBossVulkan: mean native ms wait=0.157 encode=1.981 present=0.432 presentCPU=0.365 gpu=5.819 vertexBytes=2525928 batches=511 reuse=0 record=120 flags=0
+12-08 21:27:21.776 16819 17004 I BargeBossVulkan: frames submitted=240 completed=240 replaced=0
+12-08 21:27:23.773 16819 17004 I BargeBossVulkan: mean native ms wait=0.136 encode=1.977 present=0.429 presentCPU=0.353 gpu=5.331 vertexBytes=2113656 batches=486 reuse=0 record=120 flags=0
+12-08 21:27:23.773 16819 17004 I BargeBossVulkan: frames submitted=360 completed=360 replaced=0
+12-08 21:27:25.789 16819 17004 I BargeBossVulkan: mean native ms wait=0.148 encode=1.838 present=0.392 presentCPU=0.333 gpu=5.888 vertexBytes=2312784 batches=512 reuse=0 record=120 flags=0
+12-08 21:27:25.789 16819 17004 I BargeBossVulkan: frames submitted=480 completed=480 replaced=0
+12-08 21:27:27.787 16819 17004 I BargeBossVulkan: mean native ms wait=0.100 encode=1.991 present=0.403 presentCPU=0.350 gpu=5.924 vertexBytes=2039280 batches=464 reuse=0 record=120 flags=0
+12-08 21:27:27.787 16819 17004 I BargeBossVulkan: frames submitted=600 completed=600 replaced=0
+12-08 21:27:29.825 16819 17004 I BargeBossVulkan: mean native ms wait=0.094 encode=2.028 present=0.467 presentCPU=0.359 gpu=5.186 vertexBytes=1886280 batches=473 reuse=0 record=120 flags=0
+12-08 21:27:29.825 16819 17004 I BargeBossVulkan: frames submitted=720 completed=720 replaced=0
+12-08 21:27:31.825 16819 17004 I BargeBossVulkan: mean native ms wait=0.068 encode=1.605 present=0.418 presentCPU=0.335 gpu=5.703 vertexBytes=1739304 batches=449 reuse=0 record=120 flags=0
+12-08 21:27:31.825 16819 17004 I BargeBossVulkan: frames submitted=840 completed=840 replaced=0
+12-08 21:27:31.840 16819 17241 I BargeBossProfile: SAVED complete /storage/emulated/0/Android/data/com.bargeboss.game/files/profiles/canal-middle-replay.csv frames=840

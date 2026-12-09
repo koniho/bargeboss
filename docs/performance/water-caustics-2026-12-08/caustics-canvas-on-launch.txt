@@ -1,0 +1,7 @@
+Starting: Intent { cmp=com.bargeboss.game/.MainActivity (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.bargeboss.game/.MainActivity
+TotalTime: 1418
+WaitTime: 1420
+Complete

@@ -52,7 +52,7 @@ public interface Painter {
     default void beginWaterFoamBatch() {}
     default void endWaterFoamBatch() {}
     /** Local water-foam patch centered at x,y with full affine basis vectors.
-     * Modes 0/1: shoulder foam, 2/3: prop wash, 4: bow crest, 5: spreading crest; 8: ballistic spray, 9: impact crown.
+     * Modes 0/1: shoulder foam, 2/3: prop wash, 4: bow crest, 5: spreading crest; 8: ballistic spray, 9: impact crown, 10: experimental base-water caustics.
      * Phase is supplied by shared simulation ticks. Hosts never advance it.
      * The default retains the authored foam textures on non-shader backends. */
     default void waterFoam(float x,float y,float ax,float ay,float bx,float by,float phase,int kind,float alpha) {

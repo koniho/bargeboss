@@ -8791,3 +8791,37 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
 - APK staged install succeeded and app cold-launched; original display timeout
   restored. Phone was keyguard-locked during availability check, so these changes
   have shared pixel/state evidence but no new live native motion/performance claim.
+
+## 2026-12-08 — opt-in water caustics POC (codex/water-caustics-poc)
+
+- Isolated worktree at /private/tmp/bargeboss-water-caustics-poc. Baseline b6a9d381.
+- Experiment adds a world-anchored, periodic displaced ripple field to base water.
+  Existing Vulkan/Metal/AGSL foam transport evaluates mode 10; Java owns clock,
+  projection, tile bounds and the opt-in switch. Production default remains off.
+- Analytic periodic patterns stand in for the article's caustic/displacement
+  textures. Measurements apply to this arithmetic kernel, not two texture reads.
+  No new texture, offscreen pass, persistent cache or gameplay state.
+- At most 256 candidate tiles; software reference uses coarse 8x8 coverage.
+  Opaque shores and all foreground artwork follow this base-water pass.
+- Validation and matched device results pending.
+
+- Full shared/asset/Android Vulkan checks passed. Additional all-heading shore
+  regression: 3,941,610 assertions. Native Vulkan and hardware Canvas screenshots
+  reviewed; effect stays behind ground and boats. Software reference is coarse.
+- Pixel 11 Pro / Android17, Vulkan2238x1080,240 warmup +600 samples: canal
+  off/on/on/off mean GPU4.515/5.618/5.606/4.537 ms; mean presentation
+  16.835/16.749/16.737/16.750 ms. All840-row replay state/camera sequences match.
+  About1.09 ms extra GPU cost, no material presentation change; p95 remains25 ms.
+- Overview single pair: GPU2.354→3.792 ms, mean presentation16.681→16.654 ms.
+  Frame storage unchanged (canal68.76 MiB; overview137.80 MiB), zero frame
+  evictions/layer fallbacks. Sample frame builds:2 canal,0 overview.
+- Existing signed APK installed and launched. Hardware Canvas compatibility run
+  passed; no paired Canvas performance claim. iOS Metal toolchain unavailable;
+  no iOS pixels/timings or J2ObjC parity claim. First post-install profile startup
+  was interrupted by a process restart; discarded and repeated successfully.
+- Keep default off: analytic pattern repetition, extreme-zoom scale transitions
+  and software fallback need refinement. Exact texture-based cost remains unknown.
+  Evidence: docs/performance/water-caustics-poc.md and water-caustics-2026-12-08/.
+- Saved an8-second dusk native preview to phone Pictures/BargeBoss as
+  BargeBoss-water-caustics-poc-v1.mp4; MediaStore entry18911 verified.
+  Full review exports remain ignored. No production artwork was replaced.

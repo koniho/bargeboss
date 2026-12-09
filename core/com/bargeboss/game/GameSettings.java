@@ -27,6 +27,8 @@ public final class GameSettings {
     public boolean showFps;
     /** Render-only diagnostic: 0 solid water, 1 vessel effects, 2 all detail. Never persisted. */
     public int waterDetail=2;
+    /** Opt-in surface experiment; never persisted or used by physics. */
+    public boolean waterCaustics=false;
     public boolean directWaterQuads=true;
     private int waveLevel=4,waveDirection;
     double waveCos=1,waveSin;

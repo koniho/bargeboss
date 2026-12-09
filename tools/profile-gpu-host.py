@@ -10,6 +10,7 @@ p.add_argument('name');p.add_argument('--renderer',choices=['canvas','vulkan'],d
 p.add_argument('--scene',default='barge-push');p.add_argument('--mode',choices=['freeze','replay'],default='freeze')
 p.add_argument('--zoom',type=float,default=.65);p.add_argument('--warmup',type=int,default=240);p.add_argument('--frames',type=int,default=600)
 p.add_argument('--reuse-commands',action='store_true');p.add_argument('--minimal',action='store_true');p.add_argument('--exclude',type=int,default=0)
+p.add_argument('--water-caustics',action='store_true')
 a=p.parse_args()
 if pathlib.Path(a.name).name!=a.name or a.name in ['.','..']: p.error('name must be a filename component')
 if not re.fullmatch('[a-z0-9-]+',a.scene): p.error('scene must be a scenario identifier')
@@ -28,7 +29,7 @@ try:
  remote='/sdcard/Android/data/com.bargeboss.game/files/profiles/'+a.scene+'-'+a.mode+'.csv'
  run('shell','am','force-stop','com.bargeboss.game');time.sleep(1)
  run('shell','rm','-f',remote)
- launch=run('shell','am','start','-W','-n','com.bargeboss.game/.MainActivity','--es','bb_renderer',a.renderer,'--es','bb_scene',a.scene,'--es','bb_mode',a.mode,'--ef','bb_camera_zoom',str(a.zoom),'--ei','bb_warmup',str(a.warmup),'--ei','bb_frames',str(a.frames),'--ez','bb_vk_reuse_commands',str(a.reuse_commands).lower(),'--ez','bb_vk_minimal',str(a.minimal).lower(),'--ei','bb_exclude',str(a.exclude))
+ launch=run('shell','am','start','-W','-n','com.bargeboss.game/.MainActivity','--es','bb_renderer',a.renderer,'--es','bb_scene',a.scene,'--es','bb_mode',a.mode,'--ef','bb_camera_zoom',str(a.zoom),'--ei','bb_warmup',str(a.warmup),'--ei','bb_frames',str(a.frames),'--ez','bb_vk_reuse_commands',str(a.reuse_commands).lower(),'--ez','bb_vk_minimal',str(a.minimal).lower(),'--ei','bb_exclude',str(a.exclude),'--ez','bb_water_caustics',str(a.water_caustics).lower())
  (out/'launch.txt').write_text(launch)
  if 'Warning: Activity not started' in launch: raise RuntimeError('Activity launch race; retry capture')
  pid=run('shell','pidof','com.bargeboss.game').strip()
@@ -56,8 +57,13 @@ try:
  if len(rows)!=a.warmup+a.frames: raise RuntimeError('Incomplete capture')
  sample=rows[a.warmup:]
  if a.renderer=='vulkan' and any(float(r['vulkan'])!=1 for r in sample): raise RuntimeError('Canvas fallback in measured Vulkan frames')
- (out/'native.txt').write_text(run('logcat','-d','--pid='+pid,'-s','BargeBossVulkan:I','BargeBoss:E'))
- summary={'renderer':a.renderer,'samples':len(sample),'reuse_commands':a.reuse_commands,'minimal':a.minimal,'exclude':a.exclude}
+ (out/'native.txt').write_text(run('logcat','-d','--pid='+pid,'-s','BargeBossVulkan:I','BargeBoss:E','BargeBossProfile:I'))
+ (out/'meminfo.txt').write_text(run('shell','dumpsys','meminfo','com.bargeboss.game'))
+ (out/'device.txt').write_text(run('shell','getprop','ro.product.model')+run('shell','getprop','ro.build.version.release'))
+ (out/'revision.txt').write_text(subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True)+subprocess.check_output(['git','diff','--stat'],cwd=root,text=True))
+ # Pixel capture happens after timed samples; no screencap overhead during measurement.
+ with (out/'scene.png').open('wb') as image: subprocess.run([adb,'exec-out','screencap','-p'],stdout=image,check=True)
+ summary={'scene':a.scene,'mode':a.mode,'zoom':a.zoom,'warmup':a.warmup,'renderer':a.renderer,'samples':len(sample),'reuse_commands':a.reuse_commands,'minimal':a.minimal,'exclude':a.exclude,'water_caustics':a.water_caustics}
  for key in ['interval_ms','draw_ms']:
   values=sorted(float(r[key]) for r in sample);summary[key]={'median':statistics.median(values),'p95':values[int(.95*len(values))]}
  (out/'presentation.txt').write_text(refresh+'\n'+'\n'.join(presentation[k] for k in sorted(presentation))+'\n')
