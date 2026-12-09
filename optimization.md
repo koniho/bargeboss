@@ -9441,3 +9441,16 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   was blocked by the phone's lock screen (NotificationShade / dreaming lockscreen);
   no security settings changed. Shared-renderer images were reviewed, but they
   do not establish native pixel parity or device frame timing. iOS not revalidated.
+
+## 2026-12-09 — Remove Tag Circuit
+
+- Removed the retired circuit's course, rules, rendering, chart, radio greeting and
+  dedicated ambience track. Retained the shared island NPC/towing behavior under
+  IslandArena and IslandArenaView. No new rendering primitives or caches.
+- Five geographic locations remain. Legacy circuit save slots retain scores and
+  stars; saved selections migrate to Thousand Islands without renumbering missions.
+- Full ./check.sh passed. After the final menu diagnostic fix, the 61 voyage
+  assertions, eight island missions and flotsam sweep checks passed again.
+- iOS simulator tests passed for legacy-save migration, harbor selection and
+  launching Islands, and for the wave-following boom. Reviewed the native harbor
+  menu capture. Simulator validation only; no physical-device timing claim.

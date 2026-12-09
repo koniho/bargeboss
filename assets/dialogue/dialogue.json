@@ -50,22 +50,6 @@
       "expires_seconds": 30
     },
     {
-      "id": "tag.welcome",
-      "event": "harbor.welcome",
-      "enabled": true,
-      "locations": [
-        "tag"
-      ],
-      "speaker": "host",
-      "title": "WELCOME, CAPTAIN",
-      "body": "WELCOME, CAPTAIN! LET'S SEE YOUR BEST LINE.",
-      "detail": "",
-      "choices": [],
-      "once": true,
-      "cooldown_seconds": 30,
-      "expires_seconds": 30
-    },
-    {
       "id": "islands.welcome",
       "event": "harbor.welcome",
       "enabled": true,
@@ -119,7 +103,6 @@
         "montrose",
         "indiana",
         "chicago",
-        "tag",
         "islands"
       ],
       "speaker": "host",
@@ -149,7 +132,6 @@
         "montrose",
         "indiana",
         "chicago",
-        "tag",
         "islands"
       ],
       "speaker": "host",
@@ -175,7 +157,6 @@
         "montrose",
         "indiana",
         "chicago",
-        "tag",
         "islands"
       ],
       "speaker": "host",
@@ -201,7 +182,6 @@
         "montrose",
         "indiana",
         "chicago",
-        "tag",
         "islands",
         "training"
       ],
@@ -223,7 +203,6 @@
         "montrose",
         "indiana",
         "chicago",
-        "tag",
         "islands",
         "training"
       ],
@@ -245,7 +224,6 @@
         "montrose",
         "indiana",
         "chicago",
-        "tag",
         "islands",
         "training"
       ],

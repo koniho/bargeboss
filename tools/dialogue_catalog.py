@@ -5,7 +5,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parent.parent
 SOURCE=ROOT/'assets/dialogue/dialogue.json'
 GENERATED=ROOT/'core/com/bargeboss/game/DialogueScript.java'
-LOCATIONS=['calumet','montrose','indiana','chicago','tag','islands','training']
+LOCATIONS=['calumet','montrose','indiana','chicago','islands','training']
 EVENTS={
  **{('islands.'+key):{'label':'Island '+key+' dispatch','mode':'override','description':'Nell owns this mission briefing. One acknowledgement starts the countdown.','locations':['islands']} for key in ('race','showdown','slalom','courier','cove','rescue','rematch','sweep')},
  'montrose.fireworks':{'label':'Two-barge fireworks dispatch','mode':'override','description':'Lighthouse pickups and a timed scored show. One acknowledgement.','locations':['montrose']},
@@ -16,7 +16,7 @@ EVENTS={
  'montrose.loose_boats.complete':{'label':'Boats adrift debrief','mode':'copy','description':'Completed towing and searchlight identification.','locations':['montrose']},
  'montrose.loose_boats.search':{'label':'Boats adrift search instructions','mode':'copy','description':'Nonmodal instruction after all four boats are secured.','locations':['montrose']},
  'montrose.wake_patrol':{'label':'Montrose beach wake patrol','mode':'override','description':'Mission dispatch with one acknowledgement; the mission owns progression.','locations':['montrose']},
- 'harbor.welcome':{'label':'Harbor arrival welcome','mode':'copy','description':'Existing harbor-master greeting; no gameplay interruption. Montrose keeps its mission-owned arrival.','locations':['calumet','indiana','chicago','tag','islands']},
+ 'harbor.welcome':{'label':'Harbor arrival welcome','mode':'copy','description':'Existing harbor-master greeting; no gameplay interruption. Montrose keeps its mission-owned arrival.','locations':['calumet','indiana','chicago','islands']},
  'instructor.driving_question':{'label':'Instructor: do you know how to drive?','mode':'override','description':'Three existing choices: first lesson, refresher, experienced. Keep their meaning/order.','locations':['training']},
  'tow.connected':{'label':'Towline successfully connected','mode':'event','description':'After a successful connection. Waits for released controls and a free conversation slot.','locations':LOCATIONS[:6]},
  'cargo.delivered':{'label':'Cargo finishes unloading','mode':'event','description':'After a newly completed unloading operation; expires if its job is no longer current.','locations':LOCATIONS[:6]},
@@ -28,7 +28,7 @@ SPEAKERS={
  'gavin':('GAVIN','DOCKMASTER','GAVIN_PORTRAIT'), 'chas':('CHAS','CREW','CHAS_PORTRAIT'),
  'alex':('ALEX','CREW','ALEX_PORTRAIT'), 'police':('POLICE CAPTAIN','POLICE','POLICE_PORTRAIT'),
  'mara':('MARA','DOCKMASTER','MARA_PORTRAIT'), 'otto':('OTTO','DOCKMASTER','OTTO_PORTRAIT'),
- 'june':('JUNE','DOCKMASTER','JUNE_PORTRAIT'), 'rico':('RICO','DOCKMASTER','RICO_PORTRAIT'), 'nell':('NELL','DOCKMASTER','NELL_PORTRAIT')}
+ 'june':('JUNE','DOCKMASTER','JUNE_PORTRAIT'), 'nell':('NELL','DOCKMASTER','NELL_PORTRAIT')}
 TOKENS={'captain','location','delivered','tow_count'}
 FIELDS={'id','event','enabled','locations','speaker','title','body','detail','choices','once','cooldown_seconds','expires_seconds'}
 def fail(message): raise ValueError(message)

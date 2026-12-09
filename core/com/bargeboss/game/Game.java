@@ -151,7 +151,7 @@ public final class Game {
     public boolean rankPromoted;
     ConstructionYard constructionYard;
     public Game() { reset(); mode=TITLE; }
-    public int quota() { return arenaStage() && arena!=null?(arena.islands!=null?Challenges.quota(challengeId):arena.mode==TagArena.CHASE?arena.npcs.length:1):calumetStage()?voyage.quota():MontroseRescue.swimmers(this)?Challenges.quota(challengeId)-rescue.struck():Challenges.quota(challengeId); }
+    public int quota() { return arenaStage() && arena!=null?Challenges.quota(challengeId):calumetStage()?voyage.quota():MontroseRescue.swimmers(this)?Challenges.quota(challengeId)-rescue.struck():Challenges.quota(challengeId); }
     public int shiftTicks() { return calumetStage()?6000*60:Challenges.shiftTicks(challengeId); }
     /** One title rule for every stage's HUD and finish screen: LOCATION / JOB (job omitted when it is the location). */
     public String challengeTitle() {
@@ -165,21 +165,22 @@ public final class Game {
     public boolean indianaStage() {return tutorial==null && Challenges.kind(challengeId)==Challenges.INDIANA;}
     public boolean montroseStage() {return tutorial==null && Challenges.kind(challengeId)==Challenges.MONTROSE;}
     public boolean chicagoStage() {return tutorial==null && Challenges.kind(challengeId)==Challenges.CHICAGO;}
-    /** The tag circuit (Boat Tag / Boat Chase): its own loop canal, bridges and lock. */
-    public boolean arenaStage() {int kind=Challenges.kind(challengeId);return tutorial==null && (kind==Challenges.BOAT_TAG || kind==Challenges.ISLAND_TAG);}
-    static boolean chaseRound(int id){return id==Challenges.BOAT_CHASE || id==Challenges.ISLAND_CHASE;}
-    TagArena arena;private int arenaGames;
-    /** A fresh random field on the tag circuit: Boat Tag, or the Boat Chase round that follows a win. */
+    /** Thousand Islands mission area. */
+    public boolean arenaStage() {int kind=Challenges.kind(challengeId);return tutorial==null && kind==Challenges.ISLAND_TAG;}
+
+    IslandArena arena;private int arenaGames;
+    /** Start a fresh field for an island mission. */
     void startArenaRound(int id){
+        if(Challenges.kind(id)!=Challenges.ISLAND_TAG)throw new IllegalArgumentException("Not an island mission");
         tow.release(this);for(int i=0;i<cargo.length;i++)cargo[i]=null;
-        challengeId=id;delivered=0;ArenaCourse course=Challenges.kind(id)==Challenges.ISLAND_TAG?new ArenaCourse.Islands():new ArenaCourse.Loop();
-        arena=new TagArena(chaseRound(id) || course instanceof ArenaCourse.Islands?TagArena.CHASE:TagArena.TAG,++arenaGames*7919+career.totalStars(),course);arena.setup(this);
-        if(course instanceof ArenaCourse.Islands){arena.islands=new IslandMissions(arena,id);arena.islands.setup(this);}
+        challengeId=id;delivered=0;ArenaCourse.Islands course=new ArenaCourse.Islands();
+        arena=new IslandArena(++arenaGames*7919+career.totalStars(),course);arena.setup(this);
+        arena.islands=new IslandMissions(arena,id);arena.islands.setup(this);
         // Thousand Islands rounds roll a huge swell from a random bearing.
-        weather.reset();if(course instanceof ArenaCourse.Islands)weather.swell(3.2f,arena.random(24)*15);
+        weather.reset();weather.swell(3.2f,arena.random(24)*15);
         layout=Layout.focused(layout.width,layout.height,tug.x,tug.y,1.5f,layout.width*.5f,layout.height*.55f);
     }
-    /** Bank each event, then continue the island series or the tag circuit's chase. */
+    /** Bank each event, then continue the island series. */
     private void advanceArena(){
         if(arena==null || !arena.finished || !arena.won || goalFailed())return;
         if(arena.islands!=null){
@@ -189,9 +190,6 @@ public final class Game {
             else startArenaRound(challengeId==Challenges.ISLAND_CHASE?Challenges.ISLAND_SLALOM:challengeId+1);
             cancelInputs();return;
         }
-        if(challengeId!=Challenges.BOAT_TAG)return;
-        int before=career.rank();career.record(challengeId,arena.stars(),score);rankPromoted|=career.rank()>before;
-        startArenaRound(Challenges.BOAT_CHASE);cancelInputs();tell("ROUND 2: CHASE! CATCH EVERY BOAT");
     }
     /** Surveyed polygon harbors sharing geographic water, shore and bridge machinery. */
     /** Surveyed geographic level for this stage, or null (training canal, Montrose). The only
@@ -242,7 +240,7 @@ public final class Game {
     }
     public boolean correctOrder(Body b) { return true; }
     public int goalProgress() { return calumetStage()?voyage.progress(this):lockStage()?lock.clearedCount(this):delivered; }
-    public boolean goalComplete() { return tutorial==null && (arenaStage()?arena!=null && arena.finished && arena.won && (arena.islands!=null?challengeId==Challenges.ISLAND_SWEEP:chaseRound(challengeId)):calumetStage()?voyage.complete:montroseStage()?montroseComplete:chicagoStage()?chicago.complete():lockStage()?lock.complete():delivered>=quota()); }
+    public boolean goalComplete() { return tutorial==null && (arenaStage()?arena!=null && arena.finished && arena.won && challengeId==Challenges.ISLAND_SWEEP:calumetStage()?voyage.complete:montroseStage()?montroseComplete:chicagoStage()?chicago.complete():lockStage()?lock.complete():delivered>=quota()); }
     public boolean goalFailed() { return hull<=0 || arenaStage() && arena!=null && arena.finished && !arena.won || cargoSunk || MontroseRescue.swimmers(this) && (rescue.failed || quota()<=0) || job!=null && montroseStage() && job.failed(this) || lockStage() && lock.failed(); }
     public String goalStatus() {
         if(calumetStage())return voyage.status();
@@ -285,13 +283,14 @@ public final class Game {
                 }
             }
         }
-        if(career.restore(progress)){challengeId=Challenges.stageEntry(career.selectedChallenge());challengePage=Challenges.pageFor(challengeId);settings.restore(side);settings.restoreAudio(audio);settings.restoreCaptain(tutorialDone,captain);settings.restoreTowingBest(towingBest);settings.restoreTugChoice(tugChoice);titleHandoff.reset(tugChoice);}
+        if(career.restore(progress)){if(Challenges.retired(career.selectedChallenge()))career.select(Challenges.ISLAND_TAG);challengeId=Challenges.stageEntry(career.selectedChallenge());challengePage=Challenges.pageFor(challengeId);settings.restore(side);settings.restoreAudio(audio);settings.restoreCaptain(tutorialDone,captain);settings.restoreTowingBest(towingBest);settings.restoreTugChoice(tugChoice);titleHandoff.reset(tugChoice);}
     }
     /** BBG5: career, controls, audio, captain, towing record and tug. BBG1..BBG4 still load. */
     public String saveProgress() { return "BBG5\n"+career.save()+"\n"+settings.joystickSide()+"\n"+settings.audioSave()+"\n"+settings.captainSave()+"\n"+settings.towingChallengeBest()+"\n"+settings.tugChoice(); }
     public int progressVersion() { return career.version()+settings.version(); }
     public void openSettings(){if(mode==SETTINGS)return;settingsReturnMode=mode;cancelInputs();accumulator=visualAccumulator=0;mode=SETTINGS;}
     public boolean selectChallenge(int id) {
+        if(Challenges.retired(id))return false;
         id=Challenges.stageEntry(id);
         if(!career.select(id)) return false;
         trainingSelected=false;challengeId=id;challengePage=Challenges.pageFor(id); return true;
@@ -461,6 +460,8 @@ public final class Game {
     }
     public String automationStatus() {
         if(practice!=null) return practice.automationStatus();
+        // Menu selection changes location before its world is constructed.
+        if(mode==TITLE || mode==CHALLENGES || mode==CAPTAINS)return status();
         RiverCamera c=layout.camera;
         Body load=null;for(Body b:cargo) if(b!=null && b.active) { load=b;break; }
         Body teacher=teacherBoat();
@@ -498,7 +499,7 @@ public final class Game {
     }
     /** Debug jumps live in a disposable child; saved career belongs to the root. */
     public void startDeveloperMission(int id){
-        if(!settings.developerTools || !Challenges.valid(id) || activeGame().tutorial!=null
+        if(!settings.developerTools || !Challenges.valid(id) || Challenges.retired(id) || activeGame().tutorial!=null
                 || Challenges.stageEntry(id)!=Challenges.stageEntry(activeGame().challengeId))return;
         cancelInputs();accumulator=visualAccumulator=0;
         Game test=new Game();test.settings=settings;test.configureCanvas(layout.width,layout.height);

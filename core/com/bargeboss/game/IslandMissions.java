@@ -6,7 +6,7 @@ final class IslandMissions {
     static final float[] Y={580,600,520,580,1080,1140,1100,1100};
     static final int[] DESTINATIONS={4,7,2},PICKUPS={1,5,0},COVES={1,4,7};
     static final int LAPS=2,FINISH=17,TIE_TICKS=120;
-    final TagArena a;
+    final IslandArena a;
     FlotsamSweep sweep;
     int job,prompt,countdown=180,progress,streak,lastGate=-10000,lineHits,hitCooldown,hold,parcel=-1;
     boolean briefed,started;
@@ -14,13 +14,12 @@ final class IslandMissions {
     final boolean[] contact=new boolean[3],bumped=new boolean[3],reapproach=new boolean[3];
     final float[] oldX=new float[4],oldY=new float[4],moorX=new float[3],moorY=new float[3],cleatX=new float[3],cleatY=new float[3];
     float pickupX,pickupY;
-    IslandMissions(TagArena arena,int job){a=arena;this.job=job;}
+    IslandMissions(IslandArena arena,int job){a=arena;this.job=job;}
     boolean race(){return job==Challenges.ISLAND_TAG || job==Challenges.ISLAND_REMATCH;}
     boolean towing(){return job==Challenges.ISLAND_CHASE || job==Challenges.ISLAND_RESCUE;}
     int gate(int progress){int k=progress%X.length;return job==Challenges.ISLAND_REMATCH?(X.length-k)%X.length:k;}
     void setup(Game g){
         a.limit=(job==Challenges.ISLAND_SLALOM?30:job==Challenges.ISLAND_RESCUE?120:job==Challenges.ISLAND_COVE?150:240)*60;
-        a.it=-1;
         g.tug.x=510;g.tug.y=580;g.tug.angle=race() && job==Challenges.ISLAND_REMATCH?1.57f:0;
         if(job==Challenges.ISLAND_REMATCH){g.tug.x=600;g.tug.y=490;}
         for(int i=0;i<3;i++){
@@ -72,8 +71,8 @@ final class IslandMissions {
     }
     void impacts(Game g){
         for(int i=0;i<3;i++){
-            Body b=a.npcs[i];boolean touching=!a.corralled[i] && Physics.touching(g.tug,b,6);
-            if(touching && !contact[i] && Physics.length(g.tug.vx-b.vx,g.tug.vy-b.vy)>=TagArena.STUN_SPEED){
+            Body b=a.npcs[i];boolean touching=!a.moored[i] && Physics.touching(g.tug,b,6);
+            if(touching && !contact[i] && Physics.length(g.tug.vx-b.vx,g.tug.vy-b.vy)>=IslandArena.STUN_SPEED){
                 bumped[i]=true;
                 if(!a.towed(g,i) && hitCooldown==0){
                     hitCooldown=45;
@@ -140,16 +139,16 @@ final class IslandMissions {
     boolean towable(Body b){
         if(job==Challenges.ISLAND_SWEEP)return sweep!=null && b==sweep.boom.body;
         if(!towing() && job!=Challenges.ISLAND_COVE)return false;
-        for(int i=0;i<3;i++)if(a.npcs[i]==b)return !a.corralled[i] && (job!=Challenges.ISLAND_CHASE || bumped[i] || a.stunned[i]>0);
+        for(int i=0;i<3;i++)if(a.npcs[i]==b)return !a.moored[i] && (job!=Challenges.ISLAND_CHASE || bumped[i] || a.stunned[i]>0);
         return false;
     }
-    boolean tieable(Game g,int i){Body b=a.npcs[i];return !a.corralled[i] && a.towed(g,i) && (job==Challenges.ISLAND_RESCUE || bumped[i]) && Physics.length(b.x-moorX[i],b.y-moorY[i])<65 && b.speed()<25;}
+    boolean tieable(Game g,int i){Body b=a.npcs[i];return !a.moored[i] && a.towed(g,i) && (job==Challenges.ISLAND_RESCUE || bumped[i]) && Physics.length(b.x-moorX[i],b.y-moorY[i])<65 && b.speed()<25;}
     void tieStep(Game g){
         for(int i=0;i<3;i++){
-            if(a.corralled[i])continue;
+            if(a.moored[i])continue;
             if(!tieable(g,i)){tieTicks[i]=0;continue;}
             if(++tieTicks[i]<TIE_TICKS)continue;
-            Body b=a.npcs[i];g.tow.detachBody(g,b);a.corralled[i]=a.caught[i]=true;
+            Body b=a.npcs[i];g.tow.detachBody(g,b);a.moored[i]=a.caught[i]=true;
             b.awaitingPickup=b.deliveryRecorded=true;b.tiedX=b.x;b.tiedY=b.y;b.tiedAngle=b.angle;b.vx=b.vy=b.spin=0;b.tieBurstTicks=45;
             for(int slot=0;slot<g.cargo.length;slot++)if(g.cargo[slot]==b)g.cargo[slot]=null;
             g.delivered++;g.score+=800;g.haptic(Game.HAPTIC_SUCCESS);g.tell("TIED TO THE ISLAND / "+g.delivered+" OF 3");
@@ -172,14 +171,14 @@ final class IslandMissions {
             float approach=reapproach[i]?-90:65;
             tx+=dx/len*approach;ty+=dy/len*approach;
             if(!reapproach[i] && job==Challenges.ISLAND_REMATCH && Physics.length(b.x-g.tug.x,b.y-g.tug.y)<140 && a.ticks%360<100){tx=g.tug.x;ty=g.tug.y;}
-            TagArena.steer(b,tx,ty,job==Challenges.ISLAND_REMATCH?88+i*3:70+i*4);return true;
+            IslandArena.steer(b,tx,ty,job==Challenges.ISLAND_REMATCH?88+i*3:70+i*4);return true;
         }
         boolean attack=job==Challenges.ISLAND_COVE || job==Challenges.ISLAND_COURIER && parcel>=0 || job==Challenges.ISLAND_CHASE && g.tow.count()>0;
         if(!attack)return false;
         float tx=g.tug.x,ty=g.tug.y;
         if(job==Challenges.ISLAND_COVE){int k=coveGate();tx=X[k]+(i-1)*55;ty=Y[k]+(float)StrictMath.sin(a.ticks*.015f+i)*80;}
         if(!((ArenaCourse.Islands)a.course).clearPath(b.x,b.y,tx,ty)){int hop=a.nextHop(a.node(b.x,b.y),a.node(tx,ty));tx=a.course.nodeX[hop];ty=a.course.nodeY[hop];}
-        TagArena.steer(b,tx,ty,job==Challenges.ISLAND_COVE?57:82);return true;
+        IslandArena.steer(b,tx,ty,job==Challenges.ISLAND_COVE?57:82);return true;
     }
     String status(Game g){
         if(!started)return countdown>0 && briefed && g.dialogue.resultFor(prompt)>=0?"START IN "+((countdown+59)/60):"RACE CONTROL / NELL";

@@ -5,8 +5,8 @@ public final class OverviewMap {
     static final float WIDTH=184,HEIGHT=184,EDGE=.5f;
     static final int PLAYER=0xffffcf29,TARGET=0xffffa957,CARGO=0xff77c8cf;
     private static final Chart[] CHARTS={new Chart(0),new Chart(1)};
-    /** Arena charts (tag circuit, Thousand Islands), built on first use. */
-    private static Chart loopChart,islandChart;
+    /** Thousand Islands chart, built on first use. */
+    private static Chart islandChart;
     // Never shrink below the full chart fit; preserve the world's aspect ratio.
     static final float MIN_ZOOM=1,MAX_ZOOM=4;
     private static final float[] OUTSIDE=outside();
@@ -75,8 +75,7 @@ public final class OverviewMap {
     static Chart chart(Game g){
         SurveyLevel level=g.level();if(level!=null)return level.chart();
         if(g.arenaStage() && g.arena!=null){
-            if(g.arena.course instanceof ArenaCourse.Islands){if(islandChart==null)islandChart=new Chart(3);return islandChart;}
-            if(loopChart==null)loopChart=new Chart(2);return loopChart;
+            if(islandChart==null)islandChart=new Chart(3);return islandChart;
         }
         return CHARTS[g.montroseStage()?1:0];
     }
@@ -117,7 +116,7 @@ public final class OverviewMap {
         }
         if(g.montroseStage() && g.tutorial==null)for(int k=0;k<MontroseTransit.count();k++){float bx=MontroseTransit.BUOYS[k*2],by=MontroseTransit.BUOYS[k*2+1];local.circle(mapX(g,bx,by),mapY(g,bx,by),1.1f,g.transit.spent[k]==0?0xcc2fe6ff:0x554a6670);}
         if(g.arenaStage() && g.arena!=null){
-            TagArena a=g.arena;
+            IslandArena a=g.arena;
             if(a.islands!=null){
                 IslandMissions m=a.islands;
                 if(m.sweep!=null){
@@ -127,13 +126,12 @@ public final class OverviewMap {
                     for(int i=0;i<8;i++){int j=(i+1)%8;local.line(mapX(g,IslandMissions.X[i],IslandMissions.Y[i]),mapY(g,IslandMissions.X[i],IslandMissions.Y[i]),mapX(g,IslandMissions.X[j],IslandMissions.Y[j]),mapY(g,IslandMissions.X[j],IslandMissions.Y[j]),.8f,0x8879c9de);}
                     int k=m.gate(m.progress);target(g,local,IslandMissions.X[k],IslandMissions.Y[k],TARGET);
                 }else if(m.towing()){
-                    for(int i=0;i<3;i++)if(!a.corralled[i] && a.towed(g,i))target(g,local,m.moorX[i],m.moorY[i],TARGET);
+                    for(int i=0;i<3;i++)if(!a.moored[i] && a.towed(g,i))target(g,local,m.moorX[i],m.moorY[i],TARGET);
                 }else if(m.job==Challenges.ISLAND_COURIER && m.parcel<0)target(g,local,m.pickupX,m.pickupY,TARGET);
                 else{int k=m.job==Challenges.ISLAND_COVE?m.coveGate():IslandMissions.DESTINATIONS[Math.min(2,m.progress)];target(g,local,IslandMissions.X[k],IslandMissions.Y[k],TARGET);}
-            }else if(a.mode==TagArena.CHASE)for(int k=0;k<a.penX.length;k++)target(g,local,a.penX[k],a.penY[k],TARGET);
+            }
             for(int k=0;k<a.powerLive.length;k++)if(a.powerLive[k])local.circle(mapX(g,a.powerX[k],a.powerY[k]),mapY(g,a.powerX[k],a.powerY[k]),1.6f,0xff00f0ff);
-            if(a.mode==TagArena.TAG && a.it>=0){Body it=a.npcs[a.it];local.circle(mapX(g,it.x,it.y),mapY(g,it.x,it.y),3.2f,0xffff4a3a);}
-            if(a.mode==TagArena.CHASE)for(int i=0;i<a.npcs.length;i++)if(a.corralled[i]){Body b=a.npcs[i];local.rect(mapX(g,b.x,b.y)-1.2f,mapY(g,b.x,b.y)-1.2f,2.4f,2.4f,0x8896c5ce);}
+            for(int i=0;i<a.npcs.length;i++)if(a.moored[i]){Body b=a.npcs[i];local.rect(mapX(g,b.x,b.y)-1.2f,mapY(g,b.x,b.y)-1.2f,2.4f,2.4f,0x8896c5ce);}
         }
         float x=mapX(g,g.tug.x,g.tug.y),y=mapY(g,g.tug.x,g.tug.y),pulse=pulse(g.visualTicks);
         local.circle(x,y,6+2*pulse,SoftCue.alpha(PLAYER,.12f+.12f*pulse));
@@ -153,8 +151,8 @@ public final class OverviewMap {
         /** Geographic level chart; stage 10+id keeps layer keys unique per level. */
         Chart(SurveyLevel level){this(10+level.id,level);}
         private Chart(int stage,SurveyLevel survey){
-            this.stage=stage;this.survey=survey;upright=stage>=1 && stage<=3;arena=stage==2 || stage==3;
-            ArenaCourse course=stage==2?new ArenaCourse.Loop():stage==3?new ArenaCourse.Islands():null;
+            this.stage=stage;this.survey=survey;upright=stage>=1 && stage<=3;arena=stage==3;
+            ArenaCourse course=stage==3?new ArenaCourse.Islands():null;
             float[][] extent=arena?arenaWater(course):stage==1?new float[][]{MontroseHarbor.COAST}:survey!=null?new float[][]{survey.coast()}:new float[][]{TrainingChannel.WATER_BOUNDARY};
             // The tutorial includes its authored scenery margin; geographic levels retain play bounds.
             float[] bounds=arena?new float[]{-60,-60,course.w+60,course.h+60}:stage==1?PolygonWater.bounds(MontroseHarbor.PLAY_BOUNDS):
@@ -204,20 +202,10 @@ public final class OverviewMap {
             return triangles;
         }
         public int key(){return 0x6d000a00+stage;}public float width(){return WIDTH;}public float height(){return HEIGHT;}public boolean backgroundSafe(){return true;}
-        /** Arena water as polygons: the circuit's channels, or the open river inside its banks. */
-        private static float[][] arenaWater(ArenaCourse c){
-            if(c instanceof ArenaCourse.Islands){float e=ArenaCourse.Islands.SHORE;return new float[][]{{e,e,c.w-e,e,c.w-e,c.h-e,e,c.h-e}};}
-            float[][] out=new float[TagArena.WATER.length][];
-            for(int i=0;i<out.length;i++){float[] r=TagArena.WATER[i];out[i]=new float[]{r[0],r[1],r[2],r[1],r[2],r[3],r[0],r[3]};}
-            return out;
-        }
-        /** Arena land inside the water: the circuit's islands, or each granite islet. */
+        private static float[][] arenaWater(ArenaCourse c){float e=ArenaCourse.Islands.SHORE;return new float[][]{{e,e,c.w-e,e,c.w-e,c.h-e,e,c.h-e}};}
         private static float[][] arenaLand(ArenaCourse c){
-            if(c instanceof ArenaCourse.Islands){float[][] isles=ArenaCourse.Islands.ISLES,out=new float[isles.length][];
-                for(int i=0;i<isles.length;i++){out[i]=new float[24];for(int k=0;k<12;k++){double t=k*Math.PI/6;out[i][k*2]=isles[i][0]+(float)Math.cos(t)*isles[i][2];out[i][k*2+1]=isles[i][1]+(float)Math.sin(t)*isles[i][2];}}
-                return out;}
-            float[][] out=new float[TagArena.ISLANDS.length][];
-            for(int i=0;i<out.length;i++){float[] r=TagArena.ISLANDS[i];out[i]=new float[]{r[0],r[1],r[2],r[1],r[2],r[3],r[0],r[3]};}
+            float[][] isles=ArenaCourse.Islands.ISLES,out=new float[isles.length][];
+            for(int i=0;i<isles.length;i++){out[i]=new float[24];for(int k=0;k<12;k++){double t=k*Math.PI/6;out[i][k*2]=isles[i][0]+(float)Math.cos(t)*isles[i][2];out[i][k*2+1]=isles[i][1]+(float)Math.sin(t)*isles[i][2];}}
             return out;
         }
         public void paint(Painter p){

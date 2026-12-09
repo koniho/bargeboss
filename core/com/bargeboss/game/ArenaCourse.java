@@ -1,7 +1,6 @@
 package com.bargeboss.game;
 
-/** Geometry for a tag/chase arena: water test, walls, gates (bridges and lock gates as segments that
- * block while shut) and a centreline route graph for NPCs. TagArena runs the same games on any course. */
+/** Thousand Islands collision geometry and water-route graph. */
 abstract class ArenaCourse {
     float w,h;
     /** Gate k spans the channel from (ax,ay) to (bx,by); bridge[k] says how it is drawn. */
@@ -44,34 +43,6 @@ abstract class ArenaCourse {
         float len=Physics.length(x1-x0,y1-y0);
         for(float t=0;t<=len;t+=step)if(!contains(x0+(x1-x0)*t/len,y0+(y1-y0)*t/len))return false;
         return true;
-    }
-
-    /** The tag circuit: TagArena's loop canal, islands, two lift bridges and the lock. */
-    static final class Loop extends ArenaCourse {
-        Loop(){
-            w=TagArena.W;h=TagArena.H;int n=TagArena.GATES;ax=new float[n];ay=new float[n];bx=new float[n];by=new float[n];bridge=new boolean[n];
-            for(int k=0;k<n;k++){ax[k]=bx[k]=TagArena.GATE_X[k];ay[k]=TagArena.GATE_Y0[k];by[k]=TagArena.GATE_Y1[k];bridge[k]=k<=TagArena.BRIDGE_S;}
-            nodeX=TagArena.NODE_X;nodeY=TagArena.NODE_Y;links=TagArena.LINKS;
-        }
-        boolean contains(float x,float y){return TagArena.contains(x,y);}
-        float walls(Body b,CollisionSplashes splashes,float x,float y,float r){
-            float impact=0;
-            impact=Math.max(impact,push(b,splashes,x,y,r-x,1,0));
-            impact=Math.max(impact,push(b,splashes,x,y,x+r-w,-1,0));
-            impact=Math.max(impact,push(b,splashes,x,y,r-y,0,1));
-            impact=Math.max(impact,push(b,splashes,x,y,y+r-h,0,-1));
-            for(float[] s:TagArena.ISLANDS){
-                float qx=Physics.clamp(x,s[0],s[2]),qy=Physics.clamp(y,s[1],s[3]),dx=x-qx,dy=y-qy,d=Physics.length(dx,dy);
-                boolean inside=x>s[0] && x<s[2] && y>s[1] && y<s[3];
-                if(!inside && d>=r)continue;
-                float nx,ny,depth;
-                if(inside){float l=x-s[0],rr=s[2]-x,t=y-s[1],bb=s[3]-y,m=Math.min(Math.min(l,rr),Math.min(t,bb));
-                    nx=m==l?-1:m==rr?1:0;ny=m==t?-1:m==bb?1:0;if(nx!=0)ny=0;depth=m+r;}
-                else{nx=dx/Math.max(.001f,d);ny=dy/Math.max(.001f,d);depth=r-d;}
-                impact=Math.max(impact,push(b,splashes,x,y,depth,nx,ny));
-            }
-            return impact;
-        }
     }
 
     /** Thousand Islands: open river water between wooded granite islands, with open channels between neighbours. Islands are circles for collision (drawn as rough rock outlines); the route graph

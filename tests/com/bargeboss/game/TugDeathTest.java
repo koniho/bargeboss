@@ -3,7 +3,7 @@ package com.bargeboss.game;
 public final class TugDeathTest {
     private static void check(boolean ok,String why){if(!ok)throw new AssertionError(why);}
     public static void run(){
-        Game g=new Game();ReplayInput.veteran(g);g.challengeId=Challenges.BOAT_TAG;g.reset();g.configureCanvas(1333,750);g.mode=Game.PLAY;g.dialogue.close(g);
+        Game g=new Game();ReplayInput.veteran(g);g.challengeId=Challenges.ISLAND_TAG;g.reset();g.configureCanvas(1333,750);g.mode=Game.PLAY;g.dialogue.close(g);g.arena.islands.briefed=g.arena.islands.started=true;g.arena.islands.countdown=0;
         g.step();g.hull=0;g.step();
         check(g.dying() && g.mode==Game.PLAY,"an empty hull starts the death sequence, not the results screen");
         for(int t=0;t<TugDeath.SUNK-60;t++)g.step();

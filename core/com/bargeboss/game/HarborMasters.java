@@ -2,9 +2,9 @@ package com.bargeboss.game;
 
 /** Location radio hosts. Atlas identity, animation and greeting timing are shared by every host. */
 final class HarborMasters {
-    static final String[] NAMES={"MARA","GAVIN","OTTO","JUNE","RICO","NELL"};
+    static final String[] NAMES={"MARA","GAVIN","OTTO","JUNE","NELL"};
     private static final String[] FILES={"mara","otto","june","rico","nell"};
-    private static final int[] ATLASES={SpriteAtlas.MARA_PORTRAIT,SpriteAtlas.GAVIN_PORTRAIT,SpriteAtlas.OTTO_PORTRAIT,SpriteAtlas.JUNE_PORTRAIT,SpriteAtlas.RICO_PORTRAIT,SpriteAtlas.NELL_PORTRAIT};
+    private static final int[] ATLASES={SpriteAtlas.MARA_PORTRAIT,SpriteAtlas.GAVIN_PORTRAIT,SpriteAtlas.OTTO_PORTRAIT,SpriteAtlas.JUNE_PORTRAIT,SpriteAtlas.NELL_PORTRAIT};
     private final InstructionPanel panel=new InstructionPanel();
     private InstructionPanel.Content content;
     private int age;
