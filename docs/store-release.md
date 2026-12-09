@@ -201,3 +201,12 @@ Google Play rejected the API upload with "The caller does not have permission."
 The artifact `bargeboss-android-release-4-1` is suitable for manual Console
 upload. Service-account presence does not establish Barge Boss release access.
 No Play internal release was activated by that run.
+
+The same verified bundle was subsequently uploaded through Play Console and
+published as `0.1.0 - Initial internal test` at 02:32 CST on 2026-12-09. The track
+shows **Active** and **Available to internal testers**. The user selected the
+existing **Initial Testers** email list (7 people); its selection and the enabled
+[tester opt-in link](https://play.google.com/apps/internaltest/4701589777864112103)
+were verified after rollout. Play reports the temporary unreviewed package name
+until store review. The API permission issue remains for future automated uploads.
+Future Android uploads must increment versionCode above 1.
