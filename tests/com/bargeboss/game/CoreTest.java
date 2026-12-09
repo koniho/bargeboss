@@ -2,7 +2,7 @@ package com.bargeboss.game;
 
 public final class CoreTest {
     /** Strict gameplay replay hash, and the advisory draw-command hash (see Parity). */
-    static final String STATE_BASELINE="state=44c71046:2:1350",DRAW_BASELINE="788229a4";
+    static final String STATE_BASELINE="state=a8849246:2:1350",DRAW_BASELINE="160ad3fd";
     private static int assertions;
     private static void check(boolean condition,String message) {
         assertions++; if(!condition) throw new AssertionError(message);
@@ -166,7 +166,7 @@ public final class CoreTest {
         MontroseEntranceShoreTest.run();
         MontroseWaterIndexTest.run();
         MontroseBeachTest.run();
-        IslandSceneryTest.run();EffectsStyleTest.run();
+        IslandMissionsTest.run();FlotsamSweepTest.run();IslandSceneryTest.run();EffectsStyleTest.run();
         MontroseBeaconTest.run();
         CalumetMapTest.run();
         IndianaHarborTest.run();
@@ -278,6 +278,10 @@ public final class CoreTest {
         // dispatch in isolated classes reproduces 3830751e:2:1350 with identical drawing.
         // Lighthouse navigation lights now share their inset pier anchors. Restoring only
         // NavigationLights to 55bcc235 reproduces the previous draw 7b0d00cc; state is unchanged.
+        // 2026-12-09: six appended island events expand BB1 saves from 21 to 27 slots.
+        // An isolated Career.save override serializing only the original 21 entries
+        // reproduces state=44c71046:2:1350 exactly. New catalog/menu copy changes draw
+        // to 160ad3fd; the bounded delivery still finishes two loads for 1350 points.
         check(state.equals(STATE_BASELINE),"gameplay replay changed; bisect and document before updating STATE_BASELINE: "+state);
         if(!draw.equals(DRAW_BASELINE))System.out.println("NOTE: draw hash changed "+DRAW_BASELINE+" -> "+draw+" (visual-only; update DRAW_BASELINE if intended)");
         System.out.println(assertions+" assertions passed; bounded player delivered "+g.delivered+", score "+g.score+", hull "+g.hull);

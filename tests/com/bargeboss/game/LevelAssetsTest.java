@@ -25,7 +25,7 @@ final class LevelAssetsTest {
             check(preparation[preparation.length-3]==SpriteAtlas.FOAM,"Cyclic foam is prepared before active draws");
             for(int receiver:scenery){int atlas=SpotlightArt.source(receiver);check(marina?((Challenges.kind(id)==Challenges.ISLAND_TAG && (atlas==SpriteAtlas.ISLAND_GROUND||atlas==SpriteAtlas.ISLAND_WOODLAND))||atlas==SpriteAtlas.POLICE_PORTRAIT||atlas==SpriteAtlas.POLICE_SHADOW||atlas==SpriteAtlas.RACING_SHADOW||atlas==SpriteAtlas.CHAS_PORTRAIT||atlas==SpriteAtlas.ALEX_PORTRAIT||atlas==SpriteAtlas.GAVIN_PORTRAIT||atlas==SpriteAtlas.MOORED_BIMINI||atlas==SpriteAtlas.MARINA||atlas==SpriteAtlas.MOORED_BOATS||atlas==SpriteAtlas.MOORED_NORMALS||atlas==SpriteAtlas.STATIC_HARBOR):atlas==SpriteAtlas.SHORE_BOLLARDS||atlas==SpriteAtlas.SHORE_LOADING||atlas==SpriteAtlas.SHORE_TRUCKS||atlas==SpriteAtlas.STEELWORKS||atlas==SpriteAtlas.FACTORY,"Scenery stays level-specific");}
             Game game=new Game();game.challengeId=id;game.reset();
-            check(LevelAssets.upcoming(game)==LevelAssets.challenge(Challenges.stageEntry(id)),"Gameplay manifest matches selected level");
+            check(LevelAssets.upcoming(game)==LevelAssets.challenge(Challenges.kind(id)==Challenges.ISLAND_TAG?id:Challenges.stageEntry(id)),"Gameplay manifest matches selected level");
             game.mode=Game.CHALLENGES;
             check(LevelAssets.upcoming(game)==LevelAssets.menu(),"Menu keeps stable title assets across selections");
             if(id==Challenges.RAFT_RESCUE || id==Challenges.SWIMMER_RESCUE){

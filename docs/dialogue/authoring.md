@@ -114,3 +114,13 @@ of shrinking. Wrapped lines are prepared and cached at their drawing size.
 The outgoing tug only turns into the passing lane after the other hull clears
 its forward route. Selection changes during an exchange queue until a safe
 handover beat; selecting a retiring tug resumes from its current pose.
+
+### Thousand Islands event series
+
+`islands.race`, `islands.showdown`, `islands.slalom`, `islands.courier`,
+`islands.cove`, `islands.rescue`, `islands.rematch` and `islands.sweep` are mission-owned overrides
+spoken by Nell. Each has exactly one acknowledgement in slot zero; that reply
+releases the event's start countdown. `IslandMissions` retains the prompt token,
+freezes the field and event clock until the owning acknowledgement, and carries
+the actual race opponents into the post-win showdown. These hooks do not support
+authored branches. Retries create fresh ownership and restart the current event.

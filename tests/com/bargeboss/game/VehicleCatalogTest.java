@@ -27,7 +27,7 @@ public final class VehicleCatalogTest {
   Path root=Paths.get("core/com/bargeboss/game");try(DirectoryStream<Path> files=Files.newDirectoryStream(root,"*.java")){
    for(Path f:files){String name=f.getFileName().toString(),s=new String(Files.readAllBytes(f),StandardCharsets.UTF_8);
     if(name.equals("VehicleCatalog.java"))continue;
-    for(String bypass:new String[]{"ConstructionModels.rig(","HarborBoatModel.get(","HarborBoatModel.prepare(","HarborCrane.cargo(","HarborCrane.build(","new BoatLiftModel("})check(!s.contains(bypass),name+" bypasses VehicleCatalog: "+bypass);
+    for(String bypass:new String[]{"ConstructionModels.rig(","HarborBoatModel.get(","HarborBoatModel.prepare(","HarborCrane.cargo(","HarborCrane.build(","new BoatLiftModel(","new SweepBoomVehicleModel("})check(!s.contains(bypass),name+" bypasses VehicleCatalog: "+bypass);
     String type=name.substring(0,name.length()-5);
     if(type.matches(".*(Vehicle|Boat|Truck|Lift).*Models?" ) || type.equals("ConstructionModels"))check(providers.contains(type),"vehicle model provider missing catalog registration: "+type);
    }

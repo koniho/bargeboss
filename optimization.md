@@ -9291,3 +9291,16 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
 - Full shared checks, Android shader/transport/isolation build and Release iOS Metal build passed. New3,842 fine-crest zoom/close-parity/work-budget assertions,14,857 broad-crest checks and96 full-scene shoreline-cache checks passed. Native close game pixels identical; differences only outside game viewport. Actual wide storm/overview and shared zoom frames reviewed. Android APK built but not installed; no phone use.
 - Clean Release simulator A/B/B/A with refined water on, full detail and dusk: candidate60FPS in both runs, median draw8.566/8.498ms versus baseline21.873/21.811ms. Candidate interval p95 17.237/16.733ms. Saves roughly13ms CPU per overview frame; simulator-only frozen scene, not a moving/device60FPS guarantee.
 - Evidence, thresholds and reproduction: docs/performance/water-distance-detail.md and water-distance-2026-12-09/. Saved apps/screenshots are ignored review outputs. Unrelated broader canal-milestone profiling-fixture timeout remains unchanged.
+
+## 2026-12-09 — Thousand Islands eight-event series
+
+- Added shared race/chase and six further island events, including a catalog boom
+  with 30 fixed debris slots, capacity eight, and three retained debris meshes.
+  No new textures or native renderer primitives. Removed island bridges.
+- Full shared checks and JVM/J2ObjC state/drawing parity passed. iOS 26.5 simulator
+  organizer and native boom throttle tests passed; reviewed a full 8/8 pocket.
+- Optional Debug simulator replay timing capture exited in ProfileScenario.prepare
+  before samples were written; cause unresolved, no performance claim. Normal live
+  fixture tests passed. No phone testing per user instruction.
+- Broader canal-milestone fixture timeout reproduces with original source.
+  Details: docs/missions/thousand-islands.md.

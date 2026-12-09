@@ -54,3 +54,12 @@ VehicleCatalogTest enforces unique IDs, registered model naming, provider factor
 boundaries, family validation, independent lift instances and rigid UV mapping.
 The source guard is a development regression check, not a replacement for review:
 new provider families must extend it as part of their registration.
+
+## Floating recovery boom
+
+`sweep-boom` is bounded floating equipment, created by `VehicleCatalog.sweepBoom`.
+`SweepBoomVehicleModel` owns its retained rigid geometry, painted material faces,
+local mouth/shore footprint and per-instance Body. `FlotsamSweep` owns placement,
+debris, capture, spill and scoring rules. The shared tow graph connects its bridle
+to the tug. `FlotsamSweepTest` covers continuous width, independent instances and
+actual towing; `islands-sweep` is its native profiling/preview fixture.

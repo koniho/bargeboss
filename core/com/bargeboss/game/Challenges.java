@@ -3,7 +3,7 @@ package com.bargeboss.game;
 /** Append-only level catalog. Existing IDs stay stable in saved careers. */
 public final class Challenges {
     public static final int TWO_BANKS=0,SHARED_SLIP=1,LOCK=2,DEEP_CHANNEL=3,MONTROSE=4,INDIANA=5,RAFT_RESCUE=6,SWIMMER_RESCUE=7,HAULOUT=8,CHICAGO=9,
-            WAKE_PATROL=10,LOOSE_BOATS=11,WATER_TAXI=12,SANDBAR=13,REGATTA=14,FIREWORKS_NIGHT=15,DEEP_FREEZE=16,BOAT_TAG=17,BOAT_CHASE=18,ISLAND_TAG=19,ISLAND_CHASE=20,PAGE_SIZE=3;
+            WAKE_PATROL=10,LOOSE_BOATS=11,WATER_TAXI=12,SANDBAR=13,REGATTA=14,FIREWORKS_NIGHT=15,DEEP_FREEZE=16,BOAT_TAG=17,BOAT_CHASE=18,ISLAND_TAG=19,ISLAND_CHASE=20,ISLAND_SLALOM=21,ISLAND_COURIER=22,ISLAND_COVE=23,ISLAND_RESCUE=24,ISLAND_REMATCH=25,ISLAND_SWEEP=26,PAGE_SIZE=3;
     private static final class Definition {
         final int kind,quota,replaySeconds;
         final String title,description,summary,cardGoal,cardHint;
@@ -52,10 +52,22 @@ public final class Challenges {
                 "TAG / 2:00","TOUCH TO TAG / NO TAG-BACKS","BRIDGES AND GATES OPEN AS BOATS NEAR"),
         new Definition(BOAT_TAG,4,240,"BOAT CHASE","RAM BOATS TO STUN THEM, LASSO THEM AND TOW EACH INTO THE SHORTCUT CORRAL BEFORE TIME RUNS OUT.",
                 "CHASE / 3:00","RAM / LASSO / CORRAL","SHORTCUT THROUGH THE LOCK"),
-        new Definition(ISLAND_TAG,1,180,"ISLAND TAG","TAG AMONG THE THOUSAND ISLANDS. FOOTBRIDGES LIFT AS BOATS NEAR. DON'T BE IT AT THE HORN.",
-                "ISLAND TAG / 2:00","TOUCH TO TAG / NO TAG-BACKS","SLIP BETWEEN THE ISLANDS"),
-        new Definition(ISLAND_TAG,4,240,"ISLAND CHASE","RAM, LASSO AND TOW EVERY BOAT AMONG THE ISLANDS INTO THE BUOY CORRAL BEFORE TIME RUNS OUT.",
-                "ISLAND CHASE / 3:00","RAM / LASSO / CORRAL","CORNER THEM AGAINST THE ROCKS")
+        new Definition(ISLAND_TAG,1,240,"ISLAND GRAND PRIX","TWO LAPS AROUND THE ISLANDS. CROSS THE START LINE, FOLLOW THE GATES AND BEAT THREE RACERS.",
+                "2 LAPS / 3 RIVALS","NELL CALLS THE START","WIN TO UNLOCK THE SHOWDOWN"),
+        new Definition(ISLAND_TAG,3,300,"SORE LOSERS","THE RACERS WANT A REMATCH. BUMP, LASSO AND TIE EACH TO AN ISLAND. THREE RIVAL HITS SNAP YOUR TOWLINE.",
+                "3 RACERS / ISLAND TIE-UPS","BUMP / LASSO / HOLD AT MOORING","OTHER RACERS TRY TO FREE THEIR FRIENDS"),
+        new Definition(ISLAND_TAG,16,180,"BUOY BLITZ","CHAIN SIXTEEN GATES. EACH GATE ADDS TIME AND A SHORT NITRO BURST. KEEP THE STREAK ALIVE.",
+                "16 GATES / ROLLING CLOCK","EACH GATE ADDS 7 SECONDS","CHAIN GATES WITHIN 8 SECONDS FOR BONUS POINTS"),
+        new Definition(ISLAND_TAG,3,240,"SPECIAL DELIVERY","COLLECT THREE PARTY PARCELS AND RUN EACH TO ITS ISLAND RENDEZVOUS. RIVALS TRY TO KNOCK THE PARCEL OVERBOARD.",
+                "3 PARCEL RUNS","SLOW TO COLLECT / SPRINT TO DELIVER","A HARD BUMP DROPS YOUR PARCEL"),
+        new Definition(ISLAND_TAG,3,180,"KING OF THE COVE","HOLD THREE COVES FOR TEN SECONDS EACH WHILE RIVALS TRY TO PUSH YOU OUT. CONTESTED SECONDS DO NOT COUNT.",
+                "3 COVES / 10 SECONDS EACH","BUMP RIVALS OUT OF THE RING","BANKED HOLD TIME IS SAFE"),
+        new Definition(ISLAND_TAG,3,240,"LAST CALL RESCUE","THREE DISABLED RACERS ARE DRIFTING. LASSO THEM AND TIE THEM SAFELY TO THE NEAREST ASSIGNED ISLAND.",
+                "3 DRIFTERS / 3 MOORINGS","LASSO / TOW / HOLD STEADY","EACH RESCUE ADDS 30 SECONDS"),
+        new Definition(ISLAND_TAG,1,240,"WRONG WAY REMATCH","TWO LAPS IN REVERSE. THE RACERS ARE FASTER AND WILL CUT ACROSS TO BUMP YOU. WIN THE FINAL FLAG.",
+                "REVERSE CIRCUIT / 2 LAPS","3 RIVALS / NITRO BUOYS","FOLLOW THE CYAN GATE"),
+        new Definition(ISLAND_TAG,20,300,"FLOTSAM SWEEP","TOW THE FLOATING BOOM THROUGH DEBRIS PATCHES. WIDE TURNS KEEP YOUR LOAD. SLOW AT THE GOLD ISLAND DEPOT TO BANK TWENTY PIECES.",
+                "20 PIECES / 8 PER LOAD","SCOOP / WIDE TURNS / UNLOAD","BIG BATCHES AND GOLD BARRELS PAY MORE")
     };
     public static final int COUNT=LEVELS.length;
     // Hot scene queries need only primitive metadata. Object-array reads retain /
@@ -63,7 +75,7 @@ public final class Challenges {
     private static final int[] KINDS=kinds();
     private static int[] kinds(){int[] out=new int[COUNT];for(int i=0;i<COUNT;i++)out[i]=LEVELS[i].kind;return out;}
     private Challenges() {}
-    public static boolean standalone(int id) {return id==HAULOUT || id==MONTROSE || id==INDIANA || id==RAFT_RESCUE || id==SWIMMER_RESCUE || id==CHICAGO || id>=WAKE_PATROL && id<=DEEP_FREEZE || id==BOAT_TAG || id==BOAT_CHASE || id==ISLAND_TAG || id==ISLAND_CHASE;}
+    public static boolean standalone(int id) {return id==HAULOUT || id==MONTROSE || id==INDIANA || id==RAFT_RESCUE || id==SWIMMER_RESCUE || id==CHICAGO || id>=WAKE_PATROL && id<=DEEP_FREEZE || id==BOAT_TAG || id==BOAT_CHASE || kind(id)==ISLAND_TAG;}
     public static boolean valid(int id) { return id>=0 && id<COUNT; }
     private static Definition level(int id) { return LEVELS[valid(id)?id:0]; }
     public static int kind(int id) { return KINDS[valid(id)?id:0]; }
@@ -82,14 +94,14 @@ public final class Challenges {
     public static int quota(int id) { return level(id).quota; }
     public static final int LOCATION_COUNT=6;
     public static boolean calumet(int id){return id>=0 && id<=DEEP_CHANNEL;}
-    public static int stageEntry(int id){return calumet(id)?TWO_BANKS:id==HAULOUT || id==RAFT_RESCUE || id==SWIMMER_RESCUE || id>=WAKE_PATROL && id<=DEEP_FREEZE?MONTROSE:id==BOAT_CHASE?BOAT_TAG:id==ISLAND_CHASE?ISLAND_TAG:id;}
+    public static int stageEntry(int id){return calumet(id)?TWO_BANKS:id==HAULOUT || id==RAFT_RESCUE || id==SWIMMER_RESCUE || id>=WAKE_PATROL && id<=DEEP_FREEZE?MONTROSE:id==BOAT_CHASE?BOAT_TAG:kind(id)==ISLAND_TAG?ISLAND_TAG:id;}
     public static int menuId(int slot){return slot==0?TWO_BANKS:slot==1?MONTROSE:slot==2?INDIANA:slot==3?CHICAGO:slot==4?BOAT_TAG:slot==5?ISLAND_TAG:-1;}
     /** Selector index of a location entry; -1 for a job that is not an entry. */
     public static int locationIndex(int id){int entry=stageEntry(id);for(int i=0;i<LOCATION_COUNT;i++)if(menuId(i)==entry)return i;return -1;}
-    public static int[] locationJobs(int id){return calumet(id)?new int[]{0,1,2,3}:stageEntry(id)==MONTROSE?new int[]{8,4,6,7,10,11,13,14,15,16}:stageEntry(id)==CHICAGO?new int[]{CHICAGO}:stageEntry(id)==BOAT_TAG?new int[]{BOAT_TAG,BOAT_CHASE}:stageEntry(id)==ISLAND_TAG?new int[]{ISLAND_TAG,ISLAND_CHASE}:new int[]{5};}
+    public static int[] locationJobs(int id){return calumet(id)?new int[]{0,1,2,3}:stageEntry(id)==MONTROSE?new int[]{8,4,6,7,10,11,13,14,15,16}:stageEntry(id)==CHICAGO?new int[]{CHICAGO}:stageEntry(id)==BOAT_TAG?new int[]{BOAT_TAG,BOAT_CHASE}:stageEntry(id)==ISLAND_TAG?new int[]{ISLAND_TAG,ISLAND_CHASE,ISLAND_SLALOM,ISLAND_COURIER,ISLAND_COVE,ISLAND_RESCUE,ISLAND_REMATCH,ISLAND_SWEEP}:new int[]{5};}
     public static int nextStage(int id){int entry=stageEntry(id);return entry==TWO_BANKS?MONTROSE:entry==MONTROSE?INDIANA:entry==INDIANA?CHICAGO:-1;}
     public static String locationTitle(int id){return calumet(id)?"CALUMET RIVER":stageEntry(id)==MONTROSE?"MONTROSE HARBOR":stageEntry(id)==CHICAGO?"CHICAGO RIVER":stageEntry(id)==BOAT_TAG?"TAG CIRCUIT":stageEntry(id)==ISLAND_TAG?"THOUSAND ISLANDS":"INDIANA HARBOR";}
-    public static String locationDescription(int id){return calumet(id)?"LAKE MICHIGAN TO TURNING BASIN FIVE / FOUR CONTIGUOUS JOBS":stageEntry(id)==MONTROSE?"TEN JOBS / RESCUES / CHASES / FIREWORKS / BLIZZARD":stageEntry(id)==CHICAGO?"NAVY PIER TO WOLF POINT / HARBOR LOCK FIRE CALL":stageEntry(id)==BOAT_TAG?"LOOP CANAL / LIFT BRIDGES / LOCK / TAG AND CHASE":stageEntry(id)==ISLAND_TAG?"ST. LAWRENCE ISLANDS / FOOTBRIDGES / TAG AND CHASE":"OUTER HARBOR TO SOUTH MILL / STEEL TOW";}
+    public static String locationDescription(int id){return calumet(id)?"LAKE MICHIGAN TO TURNING BASIN FIVE / FOUR CONTIGUOUS JOBS":stageEntry(id)==MONTROSE?"TEN JOBS / RESCUES / CHASES / FIREWORKS / BLIZZARD":stageEntry(id)==CHICAGO?"NAVY PIER TO WOLF POINT / HARBOR LOCK FIRE CALL":stageEntry(id)==BOAT_TAG?"LOOP CANAL / LIFT BRIDGES / LOCK / TAG AND CHASE":stageEntry(id)==ISLAND_TAG?"EIGHT JOBS / RACING / RIVALRIES / RESCUE / BOOM SWEEP":"OUTER HARBOR TO SOUTH MILL / STEEL TOW";}
     public static int pageCount() { return (LOCATION_COUNT+PAGE_SIZE-1)/PAGE_SIZE; }
     public static int pageFor(int id) { return Math.max(0,locationIndex(id))/PAGE_SIZE; }
     public static int maxStars() { return COUNT*3; }

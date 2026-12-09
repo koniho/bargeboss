@@ -118,7 +118,19 @@ public final class OverviewMap {
         if(g.montroseStage() && g.tutorial==null)for(int k=0;k<MontroseTransit.count();k++){float bx=MontroseTransit.BUOYS[k*2],by=MontroseTransit.BUOYS[k*2+1];local.circle(mapX(g,bx,by),mapY(g,bx,by),1.1f,g.transit.spent[k]==0?0xcc2fe6ff:0x554a6670);}
         if(g.arenaStage() && g.arena!=null){
             TagArena a=g.arena;
-            if(a.mode==TagArena.CHASE)for(int k=0;k<a.penX.length;k++)target(g,local,a.penX[k],a.penY[k],TARGET);
+            if(a.islands!=null){
+                IslandMissions m=a.islands;
+                if(m.sweep!=null){
+                    FlotsamSweep s=m.sweep;target(g,local,FlotsamSweep.DEPOT_X,FlotsamSweep.DEPOT_Y,TARGET);
+                    for(int i=0;i<FlotsamSweep.PIECES;i++)if(s.state[i]==FlotsamSweep.FREE)local.circle(mapX(g,s.x[i],s.y[i]),mapY(g,s.x[i],s.y[i]),1.3f,s.kind[i]==2?TARGET:0xff79c9de);
+                }else if(m.race() || m.job==Challenges.ISLAND_SLALOM){
+                    for(int i=0;i<8;i++){int j=(i+1)%8;local.line(mapX(g,IslandMissions.X[i],IslandMissions.Y[i]),mapY(g,IslandMissions.X[i],IslandMissions.Y[i]),mapX(g,IslandMissions.X[j],IslandMissions.Y[j]),mapY(g,IslandMissions.X[j],IslandMissions.Y[j]),.8f,0x8879c9de);}
+                    int k=m.gate(m.progress);target(g,local,IslandMissions.X[k],IslandMissions.Y[k],TARGET);
+                }else if(m.towing()){
+                    for(int i=0;i<3;i++)if(!a.corralled[i] && a.towed(g,i))target(g,local,m.moorX[i],m.moorY[i],TARGET);
+                }else if(m.job==Challenges.ISLAND_COURIER && m.parcel<0)target(g,local,m.pickupX,m.pickupY,TARGET);
+                else{int k=m.job==Challenges.ISLAND_COVE?m.coveGate():IslandMissions.DESTINATIONS[Math.min(2,m.progress)];target(g,local,IslandMissions.X[k],IslandMissions.Y[k],TARGET);}
+            }else if(a.mode==TagArena.CHASE)for(int k=0;k<a.penX.length;k++)target(g,local,a.penX[k],a.penY[k],TARGET);
             for(int k=0;k<a.powerLive.length;k++)if(a.powerLive[k])local.circle(mapX(g,a.powerX[k],a.powerY[k]),mapY(g,a.powerX[k],a.powerY[k]),1.6f,0xff00f0ff);
             if(a.mode==TagArena.TAG && a.it>=0){Body it=a.npcs[a.it];local.circle(mapX(g,it.x,it.y),mapY(g,it.x,it.y),3.2f,0xffff4a3a);}
             if(a.mode==TagArena.CHASE)for(int i=0;i<a.npcs.length;i++)if(a.corralled[i]){Body b=a.npcs[i];local.rect(mapX(g,b.x,b.y)-1.2f,mapY(g,b.x,b.y)-1.2f,2.4f,2.4f,0x8896c5ce);}

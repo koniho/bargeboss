@@ -2,7 +2,7 @@ package com.bargeboss.game;
 
 /** Shared vehicle inventory and the only production entry point to model providers. */
 public final class VehicleCatalog {
-    public enum Family { CONSTRUCTION, BOAT_LIFT, CRANE, PAINTED_VESSEL, MARINA_VESSEL, PARKED_SCENERY }
+    public enum Family { CONSTRUCTION, BOAT_LIFT, CRANE, PAINTED_VESSEL, MARINA_VESSEL, PARKED_SCENERY, FLOATING_EQUIPMENT }
     public static final class Entry {
         public final String id,label,provider;
         public final Family family;
@@ -29,8 +29,9 @@ public final class VehicleCatalog {
         SAILBOAT_TALL=marina("sailboat-tall","Tall-mast sailboat",5,"HarborBoatModel"),
         RACER=marina("offshore-racer","Offshore racing boat",6,"RacingBoatArt"),
         POLICE=marina("police-m3","Police M3 boat",7,"PoliceBoatModel"),
+        SWEEP_BOOM=entry("sweep-boom","Floating recovery boom",Family.FLOATING_EQUIPMENT,0,-1,"SweepBoomVehicleModel"),
         PARKED_TRUCK=entry("parked-shore-truck","Parked shore truck",Family.PARKED_SCENERY,0,SpriteAtlas.SHORE_TRUCKS,"CalumetArt");
-    private static final Entry[] ALL={DUMP,EXCAVATOR,LOADER,TANKER,BOAT_LIFT,CARGO_CRANE,BOAT_HOIST,TUG,SHORT_TUG,TEACHER,BARGE,YACHT,MOTOR_LAUNCH,CABIN_CRUISER,FLYBRIDGE,SAILBOAT,SAILBOAT_LONG,SAILBOAT_TALL,RACER,POLICE,PARKED_TRUCK};
+    private static final Entry[] ALL={DUMP,EXCAVATOR,LOADER,TANKER,BOAT_LIFT,CARGO_CRANE,BOAT_HOIST,TUG,SHORT_TUG,TEACHER,BARGE,YACHT,MOTOR_LAUNCH,CABIN_CRUISER,FLYBRIDGE,SAILBOAT,SAILBOAT_LONG,SAILBOAT_TALL,RACER,POLICE,PARKED_TRUCK,SWEEP_BOOM};
     private static Entry entry(String id,String label,Family family,int variant,int atlas,String provider){return new Entry(id,label,family,variant,atlas,provider);}
     private static Entry marina(String id,String label,int variant,String provider){return entry(id,label,Family.MARINA_VESSEL,variant,SpriteAtlas.MOORED_BOATS,provider);}
     /** Hull construction controls collision Foley; paint and cargo do not change it. */
@@ -62,5 +63,6 @@ public final class VehicleCatalog {
     static int tugAtlas(Body b){return b.longTug?SpriteAtlas.TUG:SpriteAtlas.SHORT_TUG;}
     /** Service actors retain the compact footprint required by their authored routes. */
     public static Body serviceTug(float x,float y,float angle){return new Body(0,-1,x,y,angle,false,false,false,false);}
+    static SweepBoomVehicleModel sweepBoom(int id,float x,float y,float angle){return new SweepBoomVehicleModel(id,x,y,angle);}
     private VehicleCatalog(){}
 }
