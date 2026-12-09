@@ -9247,3 +9247,38 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   Vulkan in the training searchlight fixture. Frozen 360-sample draw median/p95
   4.24/5.72 ms; frame interval 16.65/18.62 ms. This is a stationary check, not a
   moving-game performance claim. Restored phone timeout. iOS not tested this round.
+
+## 2026-12-09 — AIR/LUT world grading prototype
+
+- Isolated `codex/time-of-day-lut` from main after yellow-tug merge. Added four
+  shared 17-cube sRGB LUTs with trilinear sampling and cyclic output interpolation.
+  One neutral rendering baseline avoids compounded warm dawn grading, material
+  hue jumps and cache retirement while scrubbing across time boundaries.
+- Dev panel now has a continuous time slider with pointer capture; scrubbing
+  enables LUT mode. A separate LUT toggle restores the original rendering.
+  UI is drawn after the grade. Time, pointer rules, LUT generation and reference
+  sampling remain pure Java; native hosts execute only the composition primitive.
+- GPU hosts retain a small 289x68 LUT and one reusable display-size world copy;
+  the additional pass stays after world weather and before screen controls/HUD.
+  CPU reference hosts use a bounded logical-resolution buffer. No production
+  artwork was replaced, and the prototype remains off until explicitly enabled.
+- Full shared checks and Android build passed. New coverage checks neutral gray
+  ramps, material colors, alpha, cyclic/fractional continuity, stable preparation
+  profiles, world/UI pixel separation, scaled viewports, captured continuous
+  drags and unchanged mission/tug state. Existing all-heading shore checks passed.
+- iOS Release Metal build passed. Simulator fractional-blend capture (180 frames,
+  60 warmup) measured frame median/p95 16.67/17.27 ms; draw 4.50/6.25 ms and GPU
+  0.11/0.14 ms. This is a frozen simulator fixture, not real-iPhone evidence.
+- Core Graphics reference pixels were reviewed; its earlier dawn run measured
+  roughly 10 FPS (draw median 84.21 ms), so CPU grading is not production-ready
+  for continuous mobile play. It is retained as a correctness/reference path.
+- Reviewed same-scene dawn/day/dusk/night and halfway-blend exports. Comparison
+  copied to the phone Photos folder; MediaStore entry 18914 verified. Sun motion
+  and an automatic day-cycle clock are outside this grading prototype.
+- Android Vulkan device validation: 360 measured frames after 120 warmup yielded
+  frame median/p95 16.67/17.70 ms and draw 4.97/6.47 ms. Native GPU time averaged
+  3.12 ms in the final reporting window; all 480 frames completed, none replaced.
+  These frozen-fixture measurements are not a full moving-scene performance claim.
+- Installed and launched the final Android APK. Native touch drag stopped between
+  dusk and night, enabled LUT grading, and retained the selected fractional time
+  while the mission was paused. Before/after captures are under ignored out/.

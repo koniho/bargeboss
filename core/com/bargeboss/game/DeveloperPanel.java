@@ -17,10 +17,11 @@ public final class DeveloperPanel {
         if(!open)return x>=12 && x<=172 && y>=BUTTON_Y && y<=BUTTON_Y+36?0:-1;
         float left=(g.layout.width-700)/2;
         if(x<left || x>left+700 || y<100 || y>552)return -1;
-        if(y>=508 && y<=540)return 4;
+        if(y>=508 && y<=540)return x<left+350?4:52;
         if(y<150)return x>left+600?0:-1;
         if(y>=158 && y<=202)return x<left+350?2:3;
         if(environment){
+            if(y>=410 && y<442)return 53;
             if(y>=218 && y<218+ENV_ROWS*ENV_ROW)return 30+(int)((y-218)/ENV_ROW)*2+(x>left+350?1:0);
             return y>=444?(x<left+350?50:51):-1;
         }
@@ -33,7 +34,8 @@ public final class DeveloperPanel {
         if(!enabled(g) || hit(g,x,y)<0)return null;
         if(!open)return new Layout.Box(12,BUTTON_Y,160,36);
         float left=(g.layout.width-700)/2;int action=hit(g,x,y);
-        if(action==4)return new Layout.Box(left+16,508,668,32);
+        if(action==53)return null; // Drag control: never defer release through button feedback.
+        if(action==4 || action==52)return new Layout.Box(left+(action==4?16:356),508,328,32);
         if(action==0)return new Layout.Box(left+600,108,88,36);
         if(action==2 || action==3)return new Layout.Box(left+(action==2?16:356),158,328,44);
         if(action>=JOBS)return jobBox(left,action-JOBS,jobs(g).length);
@@ -55,17 +57,28 @@ public final class DeveloperPanel {
     boolean down(Game g,int id,float x,float y){
         if(!enabled(g))return false;int action=hit(g,x,y);
         if(!open && action<0)return false;
-        if(pointer<0){g.cancelInputs();pointer=id;pressed=action;}return true;
+        if(pointer<0){g.cancelInputs();pointer=id;pressed=action;if(action==53)scrubTime(g,x);}return true;
     }
-    boolean move(Game g,int id){return enabled(g) && (open || pointer==id);}
+    private void scrubTime(Game root,float x){
+        Game g=root.activeGame();float left=(root.layout.width-700)/2;
+        float time=Math.max(0,Math.min(3.999999f,(x-left-110)/540*4));
+        g.settings.worldGrade=true;g.changeLighting((int)time);g.settings.worldGradeMix=time-(int)time;
+    }
+    boolean move(Game g,int id,float x,float y){
+        if(!enabled(g))return false;
+        if(pointer==id && pressed==53)scrubTime(g,x);
+        return open || pointer==id;
+    }
     boolean up(Game g,int id,float x,float y){
         if(!enabled(g) || (!open && pointer!=id))return false;
         if(pointer!=id)return true;
+        if(pressed==53){scrubTime(g,x);cancel();return true;}
         int action=hit(g,x,y),old=pressed;cancel();
         if(action!=old)return true;
         if(action==0)open=!open;
         else if(action==2 || action==3)environment=action==3;
         else if(action==4){g.settings.showFps=!g.settings.showFps;g.frameRate.reset();}
+        else if(action==52){g.activeGame().settings.worldGrade=!g.activeGame().settings.worldGrade;}
         else if(action>=JOBS){int mission=jobs(g)[action-JOBS];open=false;g.startDeveloperMission(mission);}
         else if(action>=30){
             Game active=g.activeGame();
@@ -83,19 +96,27 @@ public final class DeveloperPanel {
         p.rect(0,0,g.layout.width,g.layout.height,0xb8000814);
         float x=(g.layout.width-700)/2;
         PilotGlass.button(p,x,100,700,452,false);
-        button(p,x+16,508,668,32,"SHOW FPS: "+(g.settings.showFps?"ON":"OFF"),g.settings.showFps);
+        button(p,x+16,508,328,32,"SHOW FPS: "+(g.settings.showFps?"ON":"OFF"),g.settings.showFps);
+        button(p,x+356,508,328,32,"LUT GRADE: "+(g.activeGame().settings.worldGrade?"ON":"OFF"),g.activeGame().settings.worldGrade);
         Lettering.draw(p,"DEVELOPER / "+(g.activeGame().tutorial!=null?"TRAINING":Challenges.locationTitle(g.activeGame().challengeId)),x+20,120,18,0xfffff0ce);
         button(p,x+600,108,88,36,"CLOSE",false);
         button(p,x+16,158,328,44,"MISSIONS",!environment);
         button(p,x+356,158,328,44,"WEATHER / TIME",environment);
         if(environment){
             Game a=g.activeGame();
-            String[] labels={"WAVES "+a.settings.waveIntensity()+"X","DIRECTION "+a.settings.waveBearing()+" DEG","RAIN "+a.settings.rainLevel(),"LIGHTNING "+a.settings.lightningLevel(),"FOG "+a.settings.fogLevel(),"BLIZZARD "+BLIZZARD[a.settings.blizzardLevel()],"TIME "+a.lighting().name};
-            for(int i=0;i<labels.length;i++){
+            String[] labels={"WAVES "+a.settings.waveIntensity()+"X","DIRECTION "+a.settings.waveBearing()+" DEG","RAIN "+a.settings.rainLevel(),"LIGHTNING "+a.settings.lightningLevel(),"FOG "+a.settings.fogLevel(),"BLIZZARD "+BLIZZARD[a.settings.blizzardLevel()],"TIME "+LightingProfile.preset(a.selectedLighting()).name+(a.settings.worldGrade && a.settings.worldGradeMix>0?" + "+Math.round(a.settings.worldGradeMix*100)+"%":"")};
+            for(int i=0;i<labels.length-1;i++){
                 float y=218+i*ENV_ROW;button(p,x+16,y,54,ENV_ROW-4,"-",false);
                 Lettering.center(p,labels[i],x+350,y+8,13,PilotGlass.TEXT);
                 button(p,x+630,y,54,ENV_ROW-4,"+",false);
             }
+            Lettering.draw(p,"TIME",x+16,419,12,PilotGlass.TEXT);
+            float start=x+110,end=x+650,y=434;
+            p.line(start,y,end,y,3,0xff536372);
+            String[] times={"DAWN","DAY","DUSK","NIGHT","DAWN"};
+            for(int i=0;i<5;i++){float at=start+i*135;Lettering.center(p,times[i],at,412,9,PilotGlass.TEXT);p.line(at,y-3,at,y+3,1,0xffacb9bb);}
+            float knob=start+(a.gradeTime())/4*540;
+            p.line(start,y,knob,y,3,VisualStyle.GOLD);p.circle(knob,y,6,VisualStyle.GOLD);
             button(p,x+16,448,328,40,"TEST FLASH",false);button(p,x+356,448,328,40,"RESET WEATHER / TIME",false);return;
         }
         int[] jobs=jobs(g);

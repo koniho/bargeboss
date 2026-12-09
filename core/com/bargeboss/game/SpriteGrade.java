@@ -24,7 +24,7 @@ public final class SpriteGrade {
             // Legacy base pixels were authored at dusk, then halved by the bake.
             // Grade only that base band; RGB receiver bands are lighting data.
             if(profile==LightingProfile.DUSK)return pixel;
-            float gain=profile==LightingProfile.DAYLIGHT?4f:profile==LightingProfile.DAWN?2.6f:.7f;
+            float gain=profile.neutral || profile==LightingProfile.DAYLIGHT?4f:profile==LightingProfile.DAWN?2.6f:.7f;
             return (pixel&0xff000000)|(Math.min(255,Math.round(r*gain))<<16)
                     |(Math.min(255,Math.round(g*gain))<<8)|Math.min(255,Math.round(b*gain));
         }

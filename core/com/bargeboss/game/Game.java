@@ -130,8 +130,9 @@ public final class Game {
     final StageWeather weather=new StageWeather();
     private LightingProfile stageLighting=LightingProfile.DUSK;
     private int nextLighting=2;
-    public LightingProfile lighting(){return mode==TITLE || mode==CHALLENGES || mode==CAPTAINS?LightingProfile.DUSK:stageLighting;}
+    public LightingProfile lighting(){return mode==TITLE || mode==CHALLENGES || mode==CAPTAINS?LightingProfile.DUSK:settings.worldGrade?LightingProfile.neutral():stageLighting;}
     public int selectedLighting(){return nextLighting;}
+    public float gradeTime(){return stageLighting.id+settings.worldGradeMix;}
     /** A fresh morning starts the yacht job after the overnight raft rescue. */
     void yachtMorning(){weather.reset();changeLighting(LightingProfile.DAWN.id);harborTraffic.beginMorning(this);}
     /** Explicit live control replaces only this stage snapshot; hosts rebuild before advancing. */
@@ -492,7 +493,7 @@ public final class Game {
                 || Challenges.stageEntry(id)!=Challenges.stageEntry(activeGame().challengeId))return;
         cancelInputs();accumulator=visualAccumulator=0;
         Game test=new Game();test.settings=settings;test.configureCanvas(layout.width,layout.height);
-        test.selectLighting(activeGame().lighting().id);test.challengeId=id;test.developerStart=id;test.reset();
+        test.selectLighting(activeGame().stageLighting.id);test.challengeId=id;test.developerStart=id;test.reset();
         if(Challenges.calumet(id))test.voyage.developerJob(test,id);
         practice=test;returnToShift=false;
     }
@@ -631,7 +632,7 @@ public final class Game {
     public void pointerMove(int id,float x,float y) {
         if(menuFeedback.busy())return;
         menuFeedback.move(id,x,y);
-        if(developerPanel.move(this,id))return;
+        if(developerPanel.move(this,id,x,y))return;
         if(practice!=null) { practice.pointerMove(id,x,y); return; }
         if(job!=null && job.pointerMove(this,id,x,y))return;
         if(abilities.move(this,id,x,y))return;
