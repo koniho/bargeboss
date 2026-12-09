@@ -48,7 +48,10 @@ jobs:
           brew install maven xcodegen
       - name: Install Metal compiler
         run: xcodebuild -downloadComponent MetalToolchain
-      - uses: actions/cache@v4
+      # Restore/save separately: a combined cache step saves only when the whole
+      # job succeeds, so failed releases rebuilt J2ObjC from source (~12 min).
+      - uses: actions/cache/restore@v4
+        id: j2objc-cache
         with:
           path: |
             ios/vendor
@@ -58,16 +61,24 @@ jobs:
         env:
           JOBS: '3'
         run: ./ios/scripts/bootstrap.sh
+      - uses: actions/cache/save@v4
+        if: steps.j2objc-cache.outputs.cache-hit != 'true'
+        with:
+          path: |
+            ios/vendor
+            ~/.m2/repository
+          key: ${{ steps.j2objc-cache.outputs.cache-primary-key }}
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: '3.3'
           bundler-cache: true
+      # Native gesture UI tests (smoke.sh) run from "Verify iOS compatibility"
+      # with full_validation; they take 30+ minutes and do not gate uploads.
       - name: Verify shared and native behavior
         run: |
           ./check.sh
           ./ios/scripts/parity.sh
           CONFIGURATION=Release ./ios/scripts/build.sh
-          ./ios/scripts/smoke.sh
       - name: Build signed archive and IPA
         env:
           IOS_MATCH_GIT_PRIVATE_KEY: ${{ secrets.IOS_MATCH_GIT_PRIVATE_KEY }}

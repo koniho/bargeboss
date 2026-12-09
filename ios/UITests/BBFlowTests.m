@@ -38,6 +38,11 @@ static NSUInteger BBLessonMask(BBTutorialLesson lesson) {return (NSUInteger)1<<l
     XCTAssertEqual(result,XCTWaiterResultCompleted,@"Expected '%@'; actual status: %@",value,actual);
 }
 - (void)waitFor:(NSString *)value on:(XCUIElement *)stage { [self waitFor:value on:stage after:0]; }
+// --ios-live-scene exists only in BARGEBOSS_IOS_PROFILE=1 builds, never in release builds.
+- (void)requireLiveScenes {
+    if([NSProcessInfo.processInfo.environment[@"BB_LIVE_SCENES"] isEqualToString:@"1"]) return;
+    XCTSkip(@"Live scenes need BARGEBOSS_IOS_PROFILE=1");
+}
 // Mirror the small shared Viewport/Layout contract, not fixed device dimensions.
 - (CGSize)logicalSize:(XCUIElement *)stage {
     CGSize pixels=stage.frame.size; double scale=fmin(pixels.width/960,pixels.height/600);
@@ -131,6 +136,7 @@ static NSUInteger BBLessonMask(BBTutorialLesson lesson) {return (NSUInteger)1<<l
     [self waitFor:@"; dialogue 1;" on:stage after:1];
 }
 - (void)testIslandOrganizerStartsRace {
+    [self requireLiveScenes];
     XCUIApplication *app=[[XCUIApplication alloc] init];
     app.launchArguments=@[@"--ios-live-scene=islands-race-radio",@"--automation-status-for-ui-tests"];[app launch];
     XCUIElement *stage=app.otherElements[@"river-stage"];
@@ -147,6 +153,7 @@ static NSUInteger BBLessonMask(BBTutorialLesson lesson) {return (NSUInteger)1<<l
     [self tapPause:stage];[self waitFor:@"Paused;" on:stage];
 }
 - (void)testFlotsamBoomSweepsPatch {
+    [self requireLiveScenes];
     XCUIApplication *app=[[XCUIApplication alloc] init];
     app.launchArguments=@[@"--ios-live-scene=islands-sweep",@"--automation-status-for-ui-tests"];[app launch];
     XCUIElement *stage=app.otherElements[@"river-stage"];
@@ -204,15 +211,23 @@ static NSUInteger BBLessonMask(BBTutorialLesson lesson) {return (NSUInteger)1<<l
     CGPoint b=[self worldPosition:stage tag:@"cargo"];
     [[self river:stage x:b.x y:b.y] pressForDuration:duration];
 }
+// Match one whole "tag value" field: "tow bridge" must not match "tow bridge phase 1".
+- (NSString *)scalarInStatus:(NSString *)status tag:(NSString *)tag {
+    NSString *prefix=[tag stringByAppendingString:@" "];NSString *found=nil;NSUInteger matches=0;
+    for(NSString *field in [status componentsSeparatedByString:@"; "]) {
+        if(![field hasPrefix:prefix]) continue;
+        NSString *value=[field substringFromIndex:prefix.length];
+        if([value rangeOfString:@" "].location!=NSNotFound) continue;
+        found=value;matches++;
+    }
+    XCTAssertEqual(matches,1,@"Missing '%@' in status: %@",tag,status);
+    return found;
+}
 - (NSInteger)integerInStatus:(NSString *)status tag:(NSString *)tag {
-    NSArray<NSString *> *parts=[status componentsSeparatedByString:[NSString stringWithFormat:@"; %@ ",tag]];
-    XCTAssertEqual(parts.count,2,@"Missing '%@' in status: %@",tag,status);
-    return [[parts.lastObject componentsSeparatedByString:@";"].firstObject integerValue];
+    return [[self scalarInStatus:status tag:tag] integerValue];
 }
 - (double)numberInStatus:(NSString *)status tag:(NSString *)tag {
-    NSArray<NSString *> *parts=[status componentsSeparatedByString:[NSString stringWithFormat:@"; %@ ",tag]];
-    XCTAssertEqual(parts.count,2,@"Missing '%@' in status: %@",tag,status);
-    return [[parts.lastObject componentsSeparatedByString:@";"].firstObject doubleValue];
+    return [[self scalarInStatus:status tag:tag] doubleValue];
 }
 - (void)drivePracticeTug:(XCUIElement *)stage toX:(double)x toY:(double)y status:(NSString *)status thrust:(double)thrust {
     CGPoint boat=[self worldPositionInStatus:status tag:@"tug"];
@@ -497,7 +512,7 @@ static NSUInteger BBLessonMask(BBTutorialLesson lesson) {return (NSUInteger)1<<l
     [self waitFor:@"rank WAKE WRANGLER" on:stage];
     XCTAssertTrue([(NSString *)stage.value containsString:@"career stars 3;"]);
     XCTAssertTrue([(NSString *)stage.value containsString:@"stripes 2"]);
-    [self tapTitle:stage x:770 y:513]; [self waitFor:@"Challenges;" on:stage];
+    [self tapTitle:stage x:770 y:250]; [self waitFor:@"Challenges;" on:stage];
     // Locations are all selectable; old job IDs remain only for career rewards.
     [self tapMenu:stage x:790 y:302];
     [self waitFor:@"challenge 5;" on:stage];
@@ -510,11 +525,11 @@ static NSUInteger BBLessonMask(BBTutorialLesson lesson) {return (NSUInteger)1<<l
     XCTAssertTrue([(NSString *)stage.value containsString:@"rank WAKE WRANGLER;"]);
     XCTAssertTrue([(NSString *)stage.value containsString:@"career stars 3;"]);
     XCTAssertTrue([(NSString *)stage.value containsString:@"stripes 2"]);
-    [self tapTitle:stage x:770 y:513]; [self waitFor:@"Challenges;" on:stage];
+    [self tapTitle:stage x:770 y:250]; [self waitFor:@"Challenges;" on:stage];
     XCTAttachment *image=[XCTAttachment attachmentWithScreenshot:app.screenshot];
     image.name=@"native-saved-captain-challenges"; image.lifetime=XCTAttachmentLifetimeKeepAlways; [self addAttachment:image];
     [self tapMenu:stage x:150 y:544]; [self waitFor:@"Ready;" on:stage];
-    [self tapTitle:stage x:770 y:513]; [self waitFor:@"Challenges;" on:stage];
+    [self tapTitle:stage x:770 y:250]; [self waitFor:@"Challenges;" on:stage];
     [self tapMenu:stage x:790 y:544]; [self waitFor:@"Working;" on:stage];
     XCTAssertTrue([(NSString *)stage.value containsString:@"challenge 4;"]);
 }
