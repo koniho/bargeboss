@@ -8814,3 +8814,32 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
 - Native long-tug selection completed the handoff at restored scale; both settled
   choices reviewed without selector overlap. Original short selection and saved
   display timeout restored after device validation.
+
+### 2026-12-08 — compact title formation, quiet moorings and dev shortcut
+
+- Continued in `codex/title-vessel-size`. Bottom tug/captain card dimensions and
+  content are 75% of their former sizes, with matching hit boxes and centered row.
+  Restored-size convoy is centered farther right and lower in the open-water area.
+- Standby/passing offset reduced from 112 to 84 world units (25% closer vertically).
+  Camera is fixed throughout switchover; title transmission text and its preparation
+  are removed, while radio audio and vessel ownership remain. Nine bounded motion
+  substeps and a readable rope throw retain an 87-tick (about 1.5 second) exchange.
+- Selected tug centers account for hull half-length. Both hulls retain the original
+  compact-tug 18-unit stern-to-first-barge gap, initially and after either handoff.
+- Mooring-ball contacts use the existing soft thunk recording at 8% effects gain
+  (about -22 dB), with contact cooldown/radio priority and no new engine duck. Metal
+  channel markers and other collision families retain their existing sounds.
+  No new binary sound assets; shared Java selects cue and volume for all hosts.
+- DEV PANEL shortcut is at (12,12), above the captain portrait; drawing, touch
+  routing and menu acknowledgement all use the same location.
+- Focused checks passed: 1,280,880 handoff hull-clearance substeps, 135,120 zero-overlap
+  silhouette checks, fixed-camera checks, original gap for both tugs, responsive
+  framing, developer routing, all 21 HUD stages and quiet-thud gain/cooldown tests.
+  Native title previews and shared exports remain ignored under `out/`.
+- Gameplay replay change is audio only: overriding just CollisionSplashes dispatch
+  to its previous version reproduces `3830751e:2:1350` with identical drawing.
+  New state `44c71046:2:1350`, drawing `7b0d00cc`.
+- Full `check.sh` and Android build passed. Updated APK installed and launched on
+  the development phone; native title screenshot confirms compact controls and no
+  transmission overlay. Shared gameplay export confirms top-left developer button.
+  Mooring gain verified in shared tests; subjective device loudness not measured.

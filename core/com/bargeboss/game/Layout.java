@@ -64,10 +64,10 @@ public final class Layout {
     public Box titleBox(Box original) {
         if(original==LEARN)return new Box(48,250+offsetY,310,78);
         if(original==START)return new Box(width-332,296+offsetY,284,76);
-        if(original==SHORT_TUG)return new Box(width/2-452,height-116,240,96);
-        if(original==LONG_TUG)return new Box(width/2-196,height-116,240,96);
+        if(original==SHORT_TUG)return new Box(width/2-339,height-92,180,72);
+        if(original==LONG_TUG)return new Box(width/2-147,height-92,180,72);
         if(original==CHALLENGES)return new Box(width-332,228+offsetY,284,44);
-        if(original==CAPTAIN)return new Box(width/2+60,height-116,392,96);
+        if(original==CAPTAIN)return new Box(width/2+45,height-92,294,72);
         return box(original);
     }
     /** Other menus remain centered; live controls use the outer canvas edges. */

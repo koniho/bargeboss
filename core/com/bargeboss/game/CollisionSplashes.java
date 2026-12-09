@@ -42,6 +42,7 @@ public final class CollisionSplashes {
             vz[j]=(23+power[i]*48)*(.65f+.35f*((k*5+2)%7)/6f);
         }
     }
+    private static boolean mooringBall(Watercraft w){return w instanceof Buoys.Buoy && ((Buoys.Buoy)w).yielding;}
     static boolean involvesPlayer(Game g,Watercraft w){
         return w!=null && (w==g.tug || w instanceof Body && ((Body)w).lineAttached);
     }
@@ -59,7 +60,8 @@ public final class CollisionSplashes {
             HullDamage.contact(g,first[i],second[i],closing[i]);
             boolean player=involvesPlayer(g,first[i]) || involvesPlayer(g,second[i]);
             if(!player && !visible(g,originX[i],originY[i],0,40))continue;
-            if(metalContact[i])g.sounds.metalImpact(closing[i]);else g.sounds.otherImpact(closing[i]);
+            if(mooringBall(first[i]) || mooringBall(second[i]))g.sounds.mooringImpact(closing[i]);
+            else if(metalContact[i])g.sounds.metalImpact(closing[i]);else g.sounds.otherImpact(closing[i]);
             // Punch along the striker's projected travel: the view is shoved the way the hit went.
             float dx=(float)StrictMath.cos(direction[i]),dy=(float)StrictMath.sin(direction[i]);
             shake.hit(power[i],c.screenX(dx,dy)-c.screenX(0,0),c.screenY(dx,dy)-c.screenY(0,0),player);
