@@ -1,0 +1,21 @@
+{
+  "device": "41A4A4FD-42DB-4A05-A324-000757E700C9",
+  "arguments": [
+    "--ios-profile",
+    "--ios-metal",
+    "--ios-scene=montrose-overview",
+    "--ios-warmup=90",
+    "--ios-frames=120"
+  ],
+  "frames": 120,
+  "mean_ms": 49.99997166666666,
+  "median_ms": 50.0005,
+  "p95_ms": 50.0381,
+  "max_ms": 50.0943,
+  "fps": 20.000011333339756,
+  "draw_median_ms": 33.4928,
+  "draw_p95_ms": 34.0312,
+  "draw_max_ms": 34.6634,
+  "gpu_median_ms": 0.2372,
+  "gpu_p95_ms": 0.4683
+}

@@ -12,6 +12,7 @@ javac -Xlint:-options --release 8 -encoding UTF-8 -d build/check @build/check/so
 java -cp build/check com.bargeboss.game.CoreTest
 java -cp build/check com.bargeboss.game.MontroseParkTest
 java -cp build/check com.bargeboss.game.NaturalSurfaceTest
+java -cp build/check com.bargeboss.game.EarthSurfaceTest
 java -cp build/check com.bargeboss.game.MooredBoatsTest
 java -cp build/check com.bargeboss.game.PoliceBoatTest
 

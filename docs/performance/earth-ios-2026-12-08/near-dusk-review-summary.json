@@ -1,0 +1,22 @@
+{
+  "device": "41A4A4FD-42DB-4A05-A324-000757E700C9",
+  "arguments": [
+    "--ios-profile",
+    "--ios-metal",
+    "--ios-scene=montrose-green-shore",
+    "--ios-lighting=2",
+    "--ios-warmup=90",
+    "--ios-frames=120"
+  ],
+  "frames": 120,
+  "mean_ms": 16.665143333333337,
+  "median_ms": 16.6546,
+  "p95_ms": 18.1575,
+  "max_ms": 18.2727,
+  "fps": 60.00548450128341,
+  "draw_median_ms": 3.9809,
+  "draw_p95_ms": 4.4866,
+  "draw_max_ms": 4.99,
+  "gpu_median_ms": 0.1466,
+  "gpu_p95_ms": 0.1874
+}

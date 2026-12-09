@@ -50,17 +50,8 @@ final class MontrosePark {
             int alpha=35+Math.round((f[2]+f[5]+f[8])*1.2f);
             polygon(p,q,(color&0xffffff)|(Math.min(185,alpha)<<24),l,t,r,b);
         }
-        // Low-contrast blades replace the repeating painted lawn diamonds.
-        for(int row=(int)StrictMath.floor((t-12)/34);row<=StrictMath.ceil((b+12)/34);row++)
-            for(int col=(int)StrictMath.floor((l-12)/34);col<=StrictMath.ceil((r+12)/34);col++){
-                int seed=Math.floorMod(row*71+col*43,29);
-                float x=col*34+seed*.7f,y=row*34+Math.floorMod(seed*13,27),h=height(x,y),s=shift(h);
-                if(!lawn(x,y))continue;
-                polygon(p,new float[]{x+s,y-s,x+s+4+seed%5,y-s-1,x+s+6,y-s+1},
-                    p.lighting().scenery(seed%2==0?0x40869668:0x2025352d),l,t,r,b);
-            }
-        // Global staggered cells overlap tiles consistently; large patches and tiny clusters
-        // share the same authored surface height. No random state or new raster allocations.
+        // Sparse authored tufts remain above the continuous EarthSurface ground field.
+        // Global positions and shared surface height keep tile boundaries consistent.
         int firstX=(int)StrictMath.floor((l-220)/210),lastX=(int)StrictMath.ceil((r+220)/210);
         int firstY=(int)StrictMath.floor((t-220)/210),lastY=(int)StrictMath.ceil((b+220)/210);
         for(int row=firstY;row<=lastY;row++)for(int col=firstX;col<=lastX;col++){
@@ -70,7 +61,6 @@ final class MontrosePark {
             float size=100+seed%67;boolean safe=true;
             for(int k=0;k<8;k++){double a=k*StrictMath.PI/4;safe&=lawn(x+size*(float)StrictMath.cos(a),y+size*(float)StrictMath.sin(a));}
             if(!safe)continue;
-            patch(p,x,y,size,size*.61f,seed,seed%3==0?0x228c9769:seed%3==1?0x24577b72:0x20536749,l,t,r,b);
             if(seed%4==0)for(int k=0;k<3;k++){
                 float xx=x-18+k*13+Math.floorMod(seed+k*7,9),yy=y+Math.floorMod(seed+k*13,17)-8;
                 patch(p,xx,yy,9,4,seed+k,0x3043573d,l,t,r,b);

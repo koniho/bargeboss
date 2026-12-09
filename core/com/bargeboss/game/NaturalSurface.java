@@ -13,8 +13,10 @@ public final class NaturalSurface {
         int j=4;float det=0;
         for(;j<uv.length;j+=2){det=(uv[2]-uv[0])*(uv[j+1]-uv[1])-(uv[3]-uv[1])*(uv[j]-uv[0]);if(Math.abs(det)>.001f)break;}
         if(j==uv.length)return;
+        if(kind==SurfaceMaterial.GRASS)EarthSurface.draw(p,xy,uv,color,j,det);
         float l=uv[0],t=uv[1],r=l,b=t;
         for(int k=2;k<uv.length;k+=2){l=Math.min(l,uv[k]);r=Math.max(r,uv[k]);t=Math.min(t,uv[k+1]);b=Math.max(b,uv[k+1]);}
+        int colorBase=color;
         float step=Math.max(6,4*(float)StrictMath.ceil(Math.max(r-l,b-t)/40));
         int firstX=(int)StrictMath.floor(l/step),firstY=(int)StrictMath.floor(t/step);
         for(int row=firstY;row*step<b;row++)for(int col=firstX;col*step<r;col++){
@@ -25,7 +27,8 @@ public final class NaturalSurface {
             if(q.length<6)continue;
             for(int k=0;k<q.length;k+=2){float du=q[k]-uv[0],dv=q[k+1]-uv[1],a=(du*(uv[j+1]-uv[1])-dv*(uv[j]-uv[0]))/det,c=((uv[2]-uv[0])*dv-(uv[3]-uv[1])*du)/det;
                 q[k]=xy[0]+a*(xy[2]-xy[0])+c*(xy[j]-xy[0]);q[k+1]=xy[1]+a*(xy[3]-xy[1])+c*(xy[j+1]-xy[1]);}
-            int tone=kind==SurfaceMaterial.PAINTED_METAL?(seed%2==0?259:246):(seed%2==0?276:232);p.poly(q,tint(color,tone));
+            if(kind==SurfaceMaterial.GRASS)color=EarthSurface.color(u,v,colorBase);
+            int tone=kind==SurfaceMaterial.GRASS?(seed%2==0?260:250):kind==SurfaceMaterial.PAINTED_METAL?(seed%2==0?259:246):(seed%2==0?276:232);p.poly(q,tint(color,tone));
         }
     }
 }

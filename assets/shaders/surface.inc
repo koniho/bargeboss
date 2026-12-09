@@ -10,6 +10,23 @@ float surfaceNoise(float2 p) {
     return mix(mix(surfaceHash(i),surfaceHash(i+float2(1,0)),f.x),
         mix(surfaceHash(i+float2(0,1)),surfaceHash(i+float2(1,1)),f.x),f.y);
 }
+// Earth: two independently scaled/offset coherent fields, thresholded into soft patches.
+// Integer-valued float hash is mirrored by EarthSurface for cached/reference ground.
+float earthHash(float2 p) {
+    p-=floor(p/1021.0)*1021.0;
+    float h=p.x*37.0+p.y*97.0;h-=floor(h/1021.0)*1021.0;
+    return fract(h*(h+23.0)/1021.0);
+}
+float earthNoise(float2 p) {
+    float2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
+    return mix(mix(earthHash(i),earthHash(i+float2(1,0)),f.x),
+        mix(earthHash(i+float2(0,1)),earthHash(i+float2(1,1)),f.x),f.y);
+}
+float3 earthShade(float2 uv) {
+    float cool=smoothstep(0.32,0.72,earthNoise(uv*0.0065+float2(31.7,19.3)));
+    float dry=smoothstep(0.32,0.72,earthNoise(uv*0.018+float2(-8.1,47.2)))*0.64;
+    return mix(mix(float3(1.02,1.035,0.96),float3(0.78,0.94,0.89),cool),float3(1.13,1.045,0.78),dry);
+}
 float3 surfaceShade(float2 uv,float material,float wetness) {
     // Painted vehicle panels: neutral grain, no orange corrosion or panel grid.
     if(material>8.5) {
@@ -22,7 +39,7 @@ float3 surfaceShade(float2 uv,float material,float wetness) {
         float3 natural;
         if(material<6.5) {
             float blade=surfaceNoise(uv*float2(0.42,1.6));
-            natural=mix(float3(0.92,0.95,0.88),float3(1.04,1.06,0.98),broad)*(0.96+0.08*blade);
+            natural=earthShade(uv)*(0.985+0.03*blade);
         } else if(material<7.5) {
             float leaf=surfaceNoise(uv*float2(0.7,0.9));
             natural=mix(float3(0.89,0.94,0.88),float3(1.08,1.07,0.99),leaf)*(0.97+0.06*broad);

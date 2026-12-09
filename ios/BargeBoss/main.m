@@ -129,8 +129,11 @@
     if((self.profiling || self.liveScene) && self.profileScene && !self.profileConfigured) {
         [BBProfileScenario prepareWithBBGame:self.game withNSString:self.profileScene withFloat:[self.viewport logicalWidth] withFloat:[self.viewport logicalHeight]];
         if(self.profileZoom>0) [BBProfileScenario cameraZoomWithBBGame:self.game withFloat:[self.viewport logicalWidth] withFloat:[self.viewport logicalHeight] withFloat:self.profileZoom];
-        for(NSString *arg in NSProcessInfo.processInfo.arguments)
+        for(NSString *arg in NSProcessInfo.processInfo.arguments) {
             if([arg hasPrefix:@"--ios-water-detail="]) self.game->settings_->waterDetail_=MAX(0,MIN(2,[[arg substringFromIndex:19] intValue]));
+            // Fixtures can choose their own ambience; explicit review overrides apply afterward.
+            if([arg hasPrefix:@"--ios-lighting="]) [[self.game activeGame] changeLightingWithInt:MAX(0,MIN(3,[[arg substringFromIndex:15] intValue]))];
+        }
         self.game->settings_->waterCaustics_=[NSProcessInfo.processInfo.arguments containsObject:@"--ios-water-caustics"];
         self.game->settings_->waterCausticsLegacy_=[NSProcessInfo.processInfo.arguments containsObject:@"--ios-water-caustics-legacy"];
         self.game->settings_->waterCausticsUncoupled_=[NSProcessInfo.processInfo.arguments containsObject:@"--ios-water-uncoupled"];

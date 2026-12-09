@@ -66,11 +66,24 @@ public final class MontroseView {
                 float l=col*256-.5f,t=row*256-.5f;
                 float[] lawn={l,t,l+257,t,l+257,t+257,l,t+257};
                 world.surfacePolygon(lawn,lawn,SurfaceMaterial.GRASS,0xff52634a,0);
+                softenGroundEdge(world,col,row);
                 MontrosePark.ground(world,col*256,row*256,(col+1)*256,(row+1)*256);
                 serviceGround(world,col*256,row*256,(col+1)*256,(row+1)*256);
                 MontroseBeach.ground(world,col*256,row*256,(col+1)*256,(row+1)*256);
             }finally{p.popClip();}
         }
+    }
+    /** Blend the finite detail cache into the distant flat land, inside the same shore clip. */
+    private static void softenGroundEdge(Painter p,int col,int row){
+        if(col>=-5 && col<13 && row>=-17 && row<6)return;
+        float x=col*256,y=row*256;int color=p.lighting().scenery(0xff52634a)&0xffffff;
+        int a=edgeColor(x,y,color),b=edgeColor(x+256,y,color),c=edgeColor(x+256,y+256,color),d=edgeColor(x,y+256,color);
+        p.shadedTriangle(x,y,a,x+256,y,b,x+256,y+256,c);
+        p.shadedTriangle(x,y,a,x+256,y+256,c,x,y+256,d);
+    }
+    private static int edgeColor(float x,float y,int color){
+        float distance=Math.min(Math.min(x+7*256,15*256-x),Math.min(y+19*256,8*256-y));
+        return color|(Math.round(255*(1-Math.max(0,Math.min(1,distance/512))))<<24);
     }
     /** Construction-only bounds of visible rigid surfaces. Empty water never needs a raster.
      * Original camera, material clips and painter order stay in their 400x310 coordinates. */
