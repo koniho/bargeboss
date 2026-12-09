@@ -19,7 +19,10 @@ if sys.argv[1:] == ['android']:
     for key in ('versionCode', 'versionName'):
         assert root.get(ns + key) == expected.get(ns + key), key
     assert root.find('application').get(ns + 'debuggable', 'false') == 'false'
-    assert not root.findall('uses-permission'), 'Unexpected Android permission'
+    # Semantic haptics use Android's normal VIBRATE permission. Keep every
+    # other permission out of production artifacts unless explicitly reviewed.
+    permissions = {item.get(ns + 'name') for item in root.findall('uses-permission')}
+    assert permissions <= {'android.permission.VIBRATE'}, 'Unexpected Android permission: ' + str(permissions)
     with ZipFile('build/BargeBoss.aab') as bundle:
         for name in bundle.namelist():
             if not name.endswith('.dex'):
