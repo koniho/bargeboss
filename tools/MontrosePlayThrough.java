@@ -65,7 +65,7 @@ public final class MontrosePlayThrough {
     }
 
     public static void main(String[] a)throws Exception{
-        int[] all={Challenges.WAKE_PATROL,Challenges.LOOSE_BOATS,Challenges.WATER_TAXI,Challenges.SANDBAR,Challenges.REGATTA,Challenges.FIREWORKS_NIGHT,Challenges.DEEP_FREEZE};int[] ids=all;
+        int[] all={Challenges.WAKE_PATROL,Challenges.LOOSE_BOATS,Challenges.SANDBAR,Challenges.REGATTA,Challenges.FIREWORKS_NIGHT,Challenges.DEEP_FREEZE};int[] ids=all;
         if(a.length>1){ids=new int[a.length-1];for(int i=1;i<a.length;i++)ids[i-1]=Integer.parseInt(a[i]);}
         for(int id:ids){
             Game g=ReplayInput.montroseJob(id);g.configureCanvas(1333,750);g.mode=Game.PLAY;g.dialogue.close(g);

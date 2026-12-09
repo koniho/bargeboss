@@ -17,12 +17,13 @@ public final class LocationCatalogTest {
             int id=Challenges.menuId(location);check(Challenges.valid(id),"location entry exists");
             for(int job:Challenges.locationJobs(id)){seen[job]++;check(Challenges.stageEntry(job)==id,"every job maps to one geographic entry");}
         }
-        for(int count:seen)check(count==1,"all legacy rewards appear in exactly one location");
+        for(int id=0;id<seen.length;id++)check(seen[id]==(id==Challenges.WATER_TAXI?0:1),"active jobs appear once; the retired party raft stays hidden");
+        check(MontroseJob.next(Challenges.SWIMMER_RESCUE)==Challenges.SANDBAR,"rescue skips the retired party raft");
         Career marina=new Career();marina.record(4,3,1200);marina.record(6,2,2400);marina.record(7,3,2000);
         check(marina.locationStars(4)==8 && marina.locationRating(6)==0 && marina.locationScore(7)==5600,"Legacy Montrose rewards survive with the new haulout still unearned");
         marina.record(Challenges.HAULOUT,3,1200);check(marina.locationRating(4)==0 && marina.locationStars(4)==11,"Haulout adds its own reward slot; the new day's jobs are still unearned");
         for(int job=Challenges.WAKE_PATROL;job<=Challenges.DEEP_FREEZE;job++)marina.record(job,3,1000);
-        check(marina.locationRating(4)==2 && marina.locationStars(4)==32,"the seven new Montrose jobs add their own reward slots");
+        check(marina.locationRating(4)==2 && marina.locationStars(4)==29,"the six active Montrose jobs add their own reward slots");
         check(Challenges.nextStage(3)==4 && Challenges.nextStage(7)==5 && Challenges.nextStage(5)==Challenges.CHICAGO && Challenges.nextStage(Challenges.CHICAGO)==-1,"next-location flow does not expose a standalone job");
         System.out.println(checks+" location grouping and legacy career compatibility assertions passed");
     }
