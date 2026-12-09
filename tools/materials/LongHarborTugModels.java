@@ -3,7 +3,7 @@ package com.bargeboss.game;
 /** Offline source model: long working tug with open aft deck and forward bridge. */
 public final class LongHarborTugModels {
     public static final double LENGTH=145,BEAM=40,SPAN=LENGTH/.78,WORLD_SCALE=.55;
-    static final int HULL=0x164a86,INNER=0x2367a0,DECK=0x386683,WHITE=0xd9d8ca,RED=0xa63e32,RUBBER=0x24292b,GLASS=0x203641,METAL=0x848b80,GOLD=0xc59235,LAMP=0xffdd7d;
+    static final int HULL=0xe5ad28,INNER=0xf0bf43,DECK=0x9c792f,WHITE=0xd9d8ca,RED=0xa63e32,RUBBER=0x24292b,GLASS=0x203641,METAL=0x848b80,GOLD=0xc59235,LAMP=0xffdd7d;
     private final WatercraftMesh mesh=new WatercraftMesh();
     private void face(int color,double[]... p){mesh.face(p,color);}
     private void anchor(String id,String kind,double x,double y,double z,double nx,double ny,double nz,double radius){double n=Math.sqrt(nx*nx+ny*ny+nz*nz);mesh.anchor(id,kind,x,y,z,nx/n,ny/n,nz/n,radius);}
