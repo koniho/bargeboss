@@ -8945,3 +8945,21 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   visually verified the bubble-free gold callout in the native Vulkan fixture.
   Returned to normal launch and restored the previous screen timeout. iOS
   rendering was not validated in this round.
+
+### 2026-12-08 — supplied Comic Book Bold Italic boat speech
+
+- Retained the requested 153,604-byte OTF, bundled license and regeneration
+  instructions. Converted outlines offline with GenerateUiFont, preserving the
+  original italic face and open counters. Boat speech uses its own Lettering
+  style; HUD/radio/menu typography remains unchanged.
+- Harbor traffic, wake-patrol and tag-boat speech use the shared face. Tag speech
+  box width uses matching comic metrics. Existing gold/shadow styling remains.
+- Reused the existing 128-entry text cache; no host font API or unbounded cache.
+  The generated outline payload contains 166792 floats (651.5 KiB before array and
+  class/string overhead). Actual shared-renderer callout reviewed; glyph bounds
+  and distinct boat/body metrics are covered by TypographyTest.
+- Full shared and Android checks passed, including all three font-role bounds.
+  Installed and reviewed the native Vulkan comic callout. In 360 warmed frozen
+  frames, draw median/p95 was 3.75/5.30 ms; frame interval 16.65/17.67 ms.
+  This does not establish live cache-miss latency or iOS rendering parity.
+  Returned to normal launch and restored the prior phone display timeout.

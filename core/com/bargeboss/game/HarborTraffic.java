@@ -189,8 +189,8 @@ final class HarborTraffic {
             if(sx<-80 || sx>g.layout.width+80 || sy<-20 || sy>g.layout.height+20)continue;
             int age=110-c.shoutTicks;float pop=age<6?1.35f-age*.06f:1,size=Math.min(20,Math.max(12,14*cam.scale))*pop;
             float a=Physics.clamp(c.shoutTicks/20f,0,1);
-            Lettering.center(p,c.shout,sx+1.2f,sy+1.2f,size,SoftCue.alpha(0xff0a1016,.8f*a));
-            Lettering.center(p,c.shout,sx,sy-(1-a)*8,size,SoftCue.alpha(0xffffe27a,a));
+            Lettering.centerBoat(p,c.shout,sx+1.2f,sy+1.2f,size,SoftCue.alpha(0xff0a1016,.8f*a));
+            Lettering.centerBoat(p,c.shout,sx,sy-(1-a)*8,size,SoftCue.alpha(0xffffe27a,a));
         }
     }
 }

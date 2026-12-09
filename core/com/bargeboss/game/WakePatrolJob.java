@@ -198,8 +198,8 @@ final class WakePatrolJob extends MontroseJob {
         if(sx<-150 || sx>g.layout.width+150 || sy<-40 || sy>g.layout.height+40)return;
         float pop=age<6?1.35f-age*.06f:1,size=Math.min(20,Math.max(12,14*c.scale))*pop;
         float a=Physics.clamp(left/20f,0,1);
-        Lettering.center(p,text,sx+1.2f,sy+1.2f,size,SoftCue.alpha(0xff0a1016,.8f*a));
-        Lettering.center(p,text,sx,sy-(1-a)*8,size,SoftCue.alpha(0xffffe27a,a));
+        Lettering.centerBoat(p,text,sx+1.2f,sy+1.2f,size,SoftCue.alpha(0xff0a1016,.8f*a));
+        Lettering.centerBoat(p,text,sx,sy-(1-a)*8,size,SoftCue.alpha(0xffffe27a,a));
     }
     boolean done(Game g){return super.done(g) && !radio.busy();}
     void hud(Game g,Painter p){super.hud(g,p);radio.draw(g,p);}

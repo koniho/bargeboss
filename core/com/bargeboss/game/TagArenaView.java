@@ -152,12 +152,12 @@ final class TagArenaView {
     private static void bubble(Game g,Painter p,RiverCamera c,Body b,String text,int age,int left){
         float bx=sx(c,b.x,b.y),by=sy(c,b.x,b.y,26)-22;
         if(bx<-150 || bx>g.layout.width+150 || by<-40 || by>g.layout.height+40)return;
-        float pop=age<5?.6f+age*.08f:1,size=12*pop,w=Lettering.width(text,size)+16,h=size+12,x=bx-w*.5f,y=by-h,al=Physics.clamp(left/12f,0,1);
+        float pop=age<5?.6f+age*.08f:1,size=12*pop,w=Lettering.boatWidth(text,size)+16,h=size+12,x=bx-w*.5f,y=by-h,al=Physics.clamp(left/12f,0,1);
         int ink=SoftCue.alpha(0xff101014,al),paper=SoftCue.alpha(0xfffffbf0,al);
         p.poly(new float[]{bx-7,y+h-1,bx+7,y+h-1,bx+2,y+h+10},ink);p.rect(x-2,y-2,w+4,h+4,ink);p.rect(x,y,w,h,paper);
         p.poly(new float[]{bx-5,y+h-1,bx+5,y+h-1,bx+2,y+h+7},paper);
         int col=b.neon;int r=((col>>16)&255)*55/100,gg=((col>>8)&255)*55/100,bb=(col&255)*55/100;
-        Lettering.center(p,text,bx,y+5,size,SoftCue.alpha(0xff000000|(r<<16)|(gg<<8)|bb,al));
+        Lettering.centerBoat(p,text,bx,y+5,size,SoftCue.alpha(0xff000000|(r<<16)|(gg<<8)|bb,al));
     }
     /** Clock and, in tag, who is IT. */
     static void hud(Game g,Painter p){
