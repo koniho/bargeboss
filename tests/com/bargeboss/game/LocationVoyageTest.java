@@ -6,10 +6,26 @@ public final class LocationVoyageTest {
     private static void check(boolean ok,String message){checks++;if(!ok)throw new AssertionError(message);}
     public static void main(String[] args){run();}
     public static void run(){
-        check(Challenges.LOCATION_COUNT==6 && Challenges.pageCount()==2 && Challenges.pageFor(Challenges.CHICAGO)==1 && Challenges.pageFor(Challenges.ISLAND_TAG)==1,"six locations (four harbors and two arenas) page three cards at a time");
-        check(Challenges.menuId(0)==0 && Challenges.menuId(1)==4 && Challenges.menuId(2)==5 && Challenges.menuId(3)==Challenges.CHICAGO && Challenges.menuId(4)==Challenges.BOAT_TAG && Challenges.menuId(5)==Challenges.ISLAND_TAG && Challenges.menuId(6)==-1,"location selector excludes individual jobs");
+        check(Challenges.LOCATION_COUNT==5 && Challenges.pageCount()==2 && Challenges.pageFor(Challenges.CHICAGO)==1 && Challenges.pageFor(Challenges.ISLAND_TAG)==1,"five locations (four harbors and Thousand Islands) page three cards at a time");
+        check(Challenges.menuId(0)==0 && Challenges.menuId(1)==4 && Challenges.menuId(2)==5 && Challenges.menuId(3)==Challenges.CHICAGO && Challenges.menuId(4)==Challenges.ISLAND_TAG && Challenges.menuId(5)==-1,"location selector excludes individual jobs");
         for(int id=0;id<4;id++)check(Challenges.stageEntry(id)==0,"historic Calumet selection enters full voyage");
         check(Challenges.stageEntry(6)==4 && Challenges.stageEntry(7)==4,"historic Montrose rescue selection enters full harbor");
+        for(int retired:new int[]{Challenges.RETIRED_CIRCUIT,Challenges.RETIRED_CIRCUIT_CHASE}){
+            Game old=new Game();old.career.select(retired);old.career.record(retired,3,450);
+            Game restored=new Game();restored.restoreProgress(old.saveProgress());
+            check(restored.challengeId==Challenges.ISLAND_TAG && restored.career.selectedChallenge()==Challenges.ISLAND_TAG,"retired saved location moves to Thousand Islands");
+            check(restored.career.bestStars(retired)==3 && restored.career.bestScore(retired)==450,"retired rewards retain stable save slots");
+            check(!restored.selectChallenge(retired),"retired location cannot be selected");
+            check(Challenges.kind(retired)==-1 && Challenges.quota(retired)==0,"retired slots contain no playable mission definition");
+            boolean refused=false;try{restored.startArenaRound(retired);}catch(IllegalArgumentException expected){refused=true;}
+            check(refused,"removed circuit cannot be started directly");
+            restored.settings.developerTools=true;restored.startDeveloperMission(retired);
+            check(restored.activeGame()==restored,"retired mission cannot be opened through developer navigation");
+            restored.mode=Game.CHALLENGES;restored.selectChallenge(Challenges.CHICAGO);
+            check(restored.automationStatus().contains("challenge 9;"),"menu diagnostics do not query the previous location world");
+            restored.selectChallenge(Challenges.ISLAND_TAG);
+            check(HarborMasters.name(Challenges.ISLAND_TAG).equals("NELL") && DialogueBook.location(restored).equals("islands"),"island host and dialogue stay aligned after removing a location");
+        }
         calumet();montrose();
         System.out.println(checks+" continuous location, stable destinations, retained craft and reward assertions passed");
     }

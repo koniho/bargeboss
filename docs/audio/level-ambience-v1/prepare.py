@@ -38,7 +38,6 @@ CONFIG={
  'montrose':dict(seed=103,air=-11,db=-23,layers=[('lake',67,100,5200,1.05,0),('islands',9,600,3400,1.,-21),('traffic',2,100,1100,.60,-22)]),
  'indiana':dict(seed=104,air=-14,db=-23,layers=[('lake',42,65,2200,.70,0),('machine',4,55,750,.35,-6),('industrial',168,100,1700,.70,-12)]),
  'chicago':dict(seed=105,air=-15,db=-23,layers=[('lake',79,90,4100,.90,0),('traffic',6,90,2000,1.,-7),('industrial',234,160,1400,.60,-22)]),
- 'canal':dict(seed=106,air=-18,db=-24,layers=[('lake',17,120,2100,.32,0),('machine',6,90,550,.20,-12),('industrial',310,90,1000,.40,-16)]),
  'islands':dict(seed=107,air=-17,db=-24,layers=[('islands',18,70,6000,1.,0),('lake',55,170,3600,.85,-9)]),
  'montrose-storm':dict(seed=108,air=-2,db=-22,layers=[('lake',2,60,6200,1.1,0),('lake',71,120,4800,.9,-8)])}
 rows=[];reel=[]

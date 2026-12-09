@@ -38,7 +38,7 @@ public final class FireArtTest {
         check(g.smoke.emitted>emitted,"pavilion flames feed the shared smoke pool like the woodpiles");
 
         // Tug death, on any stage: the deck burns with the same flame sprites.
-        Game d=new Game();ReplayInput.veteran(d);d.challengeId=Challenges.BOAT_TAG;d.reset();d.configureCanvas(1333,750);d.mode=Game.PLAY;d.dialogue.close(d);
+        Game d=new Game();ReplayInput.veteran(d);d.challengeId=Challenges.ISLAND_TAG;d.reset();d.configureCanvas(1333,750);d.mode=Game.PLAY;d.dialogue.close(d);d.arena.islands.briefed=d.arena.islands.started=true;d.arena.islands.countdown=0;
         d.step();d.hull=0;d.step();while(d.deathTicks<TugDeath.BLAST+60)d.step();
         Capture death=new Capture();TugDeath.effects(d,death);
         check(death.flames>=3*FlameArt.INSTANCES,"the burning tug uses the shared flame sprites ("+death.flames+")");

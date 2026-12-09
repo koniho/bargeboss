@@ -3,8 +3,11 @@
 The existing island area now hosts eight sequential events. Geographic bounds,
 accepted vessel artwork, shared input, fixed steps and native Painter transport
 remain common to all hosts. The three island footbridges have been removed from
-both the rendering and collision geometry. The separate Tag Circuit retains its
-bridges and lock.
+both the rendering and collision geometry. Tag Circuit has been removed from playable locations. Its two historical reward
+slots remain readable so existing saves retain earned progress; a saved Tag
+Circuit selection now opens Thousand Islands. The loop geometry, tag/corral rules,
+bridge and gate rendering, greeting and dedicated canal ambience are deleted.
+The retained island runtime is `IslandArena` / `IslandArenaView`.
 
 | Saved ID | Event | Objective |
 | --- | --- | --- |

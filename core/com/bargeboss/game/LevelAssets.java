@@ -26,12 +26,13 @@ public final class LevelAssets {
     private static final Plan[] CHALLENGES=new Plan[Challenges.COUNT];
     static {
         for(int id=0;id<CHALLENGES.length;id++) {
+            if(Challenges.retired(id))continue;
             if(id==Challenges.INDIANA){CHALLENGES[id]=new Plan(true,SpriteAtlas.TUG,SpriteAtlas.BARGE,SpriteAtlas.STEEL);continue;}
             // Engine 2 fire barge: hull, deck monitors and the cargo family its berth selects.
             if(id==Challenges.CHICAGO){CHALLENGES[id]=new Plan(true,SpriteAtlas.FIRE_BARGE,SpriteAtlas.TUG,SpriteAtlas.BARGE,SpriteAtlas.BULK);continue;}
             if(Challenges.kind(id)==Challenges.MONTROSE){CHALLENGES[id]=MONTROSE;continue;}
-            // Tag circuit: tug plus the marina boat sprites its neon NPCs are drawn with.
-            if(Challenges.kind(id)==Challenges.BOAT_TAG || Challenges.kind(id)==Challenges.ISLAND_TAG){CHALLENGES[id]=new Plan(Challenges.kind(id)==Challenges.ISLAND_TAG?3:1,false,SpriteAtlas.TUG);continue;}
+            // Island rivals share the marina boat sprites.
+            if(Challenges.kind(id)==Challenges.ISLAND_TAG){CHALLENGES[id]=new Plan(3,false,SpriteAtlas.TUG);continue;}
             if(Challenges.calumet(id)){CHALLENGES[id]=new Plan(true,SpriteAtlas.TUG,SpriteAtlas.BARGE,SpriteAtlas.STEEL,SpriteAtlas.BULK,SpriteAtlas.CONTAINER);continue;}
             int[] sources=new int[2+Challenges.quota(id)];sources[0]=SpriteAtlas.TUG;sources[1]=SpriteAtlas.BARGE;
             for(int load=0;load<Challenges.quota(id);load++) {
@@ -41,10 +42,10 @@ public final class LevelAssets {
             CHALLENGES[id]=new Plan(sources);
         }
     }
-    static {TUTORIAL.dialogueLocation="training";for(int id=0;id<CHALLENGES.length;id++){CHALLENGES[id].dialogueLocation=DialogueBook.LOCATIONS[Challenges.locationIndex(id)];int host=HarborMasters.atlas(id);if(HarborMasters.newPortrait(host))CHALLENGES[id].host=host;}}
+    static {TUTORIAL.dialogueLocation="training";for(int id=0;id<CHALLENGES.length;id++){if(Challenges.retired(id))continue;CHALLENGES[id].dialogueLocation=DialogueBook.LOCATIONS[Challenges.locationIndex(id)];int host=HarborMasters.atlas(id);if(HarborMasters.newPortrait(host))CHALLENGES[id].host=host;}}
     private LevelAssets(){}
     public static Plan tutorial(){return TUTORIAL;}
-    public static Plan challenge(int id){return CHALLENGES[Challenges.valid(id)?id:0];}
+    public static Plan challenge(int id){return CHALLENGES[Challenges.retired(id)?Challenges.ISLAND_TAG:Challenges.valid(id)?id:0];}
     /** Menus retain a stable title convoy; only departure prepares a location manifest. */
     public static Plan upcoming(Game root){Game game=root.activeGame();return game.mode==Game.TITLE || game.mode==Game.CHALLENGES || game.mode==Game.CAPTAINS || game.mode==Game.SETTINGS && game.tutorial==null?MENU:game.tutorial!=null?TUTORIAL:challenge(game.challengeId);}
 }

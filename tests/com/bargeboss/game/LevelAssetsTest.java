@@ -11,9 +11,10 @@ final class LevelAssetsTest {
         check(!includes(tutorial,SpriteAtlas.STEEL) && !includes(tutorial,SpriteAtlas.CONTAINER),"Tutorial excludes unused cargo");
         check(!includes(tutorial,SurfaceLightArt.forSource(SpriteAtlas.STEEL)),"Unused cargo effects excluded too");
         for(int id=0;id<Challenges.COUNT;id++) {
+            if(Challenges.retired(id))continue;
             LevelAssets.Plan plan=LevelAssets.challenge(id);
             int[] scenery=plan.sceneryAtlases(),preparation=plan.preparationAtlases();
-            boolean marina=Challenges.kind(id)==Challenges.MONTROSE || Challenges.kind(id)==Challenges.BOAT_TAG || Challenges.kind(id)==Challenges.ISLAND_TAG;
+            boolean marina=Challenges.kind(id)==Challenges.MONTROSE || Challenges.kind(id)==Challenges.ISLAND_TAG;
             check(scenery.length==(marina?13:0),"Level prepares its permanent scenery family");
             int baseCount=plan.rotationAtlases().length+scenery.length+PlayerPortrait.COUNT+4+(HarborMasters.newPortrait(HarborMasters.atlas(id))?1:0);
             check(preparation.length>=baseCount && preparation.length<=baseCount+DialogueScript.SPEAKERS.length,"Complete preparation includes world art, captains and bounded authored portraits");
@@ -33,7 +34,7 @@ final class LevelAssetsTest {
                 if(id==Challenges.SWIMMER_RESCUE)check(java.util.Arrays.stream(preparation).noneMatch(a -> a==SpriteAtlas.SWIMMERS),"3D swimmers need no legacy atlas");
                 continue;
             }
-            if(Challenges.kind(id)==Challenges.BOAT_TAG || Challenges.kind(id)==Challenges.ISLAND_TAG){check(includes(plan,SpriteAtlas.TUG) && !includes(plan,SpriteAtlas.BULK),"Tag circuit prepares the tug and the marina boat sprites, no cargo");continue;}
+            if(Challenges.kind(id)==Challenges.ISLAND_TAG){check(includes(plan,SpriteAtlas.TUG) && !includes(plan,SpriteAtlas.BULK),"Thousand Islands prepares the tug and the marina boat sprites, no cargo");continue;}
             if(Challenges.kind(id)==Challenges.MONTROSE){
                 check(plan.rotationFrames()==2336,"Montrose prepares complete tug, yacht and fireworks-deck families");
                 check(includes(plan,SpriteAtlas.YACHT) && includes(plan,SpriteAtlas.YACHT_GOLD) && includes(plan,SpriteAtlas.YACHT_MINT) && includes(plan,ShadowArt.forSource(SpriteAtlas.YACHT)) && includes(plan,SurfaceLightArt.forSource(SpriteAtlas.YACHT)),"Yacht hull and every effect prepared");

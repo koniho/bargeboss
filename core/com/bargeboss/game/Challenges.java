@@ -3,7 +3,7 @@ package com.bargeboss.game;
 /** Append-only level catalog. Existing IDs stay stable in saved careers. */
 public final class Challenges {
     public static final int TWO_BANKS=0,SHARED_SLIP=1,LOCK=2,DEEP_CHANNEL=3,MONTROSE=4,INDIANA=5,RAFT_RESCUE=6,SWIMMER_RESCUE=7,HAULOUT=8,CHICAGO=9,
-            WAKE_PATROL=10,LOOSE_BOATS=11,WATER_TAXI=12,SANDBAR=13,REGATTA=14,FIREWORKS_NIGHT=15,DEEP_FREEZE=16,BOAT_TAG=17,BOAT_CHASE=18,ISLAND_TAG=19,ISLAND_CHASE=20,ISLAND_SLALOM=21,ISLAND_COURIER=22,ISLAND_COVE=23,ISLAND_RESCUE=24,ISLAND_REMATCH=25,ISLAND_SWEEP=26,PAGE_SIZE=3;
+            WAKE_PATROL=10,LOOSE_BOATS=11,WATER_TAXI=12,SANDBAR=13,REGATTA=14,FIREWORKS_NIGHT=15,DEEP_FREEZE=16,RETIRED_CIRCUIT=17,RETIRED_CIRCUIT_CHASE=18,ISLAND_TAG=19,ISLAND_CHASE=20,ISLAND_SLALOM=21,ISLAND_COURIER=22,ISLAND_COVE=23,ISLAND_RESCUE=24,ISLAND_REMATCH=25,ISLAND_SWEEP=26,PAGE_SIZE=3;
     private static final class Definition {
         final int kind,quota,replaySeconds;
         final String title,description,summary,cardGoal,cardHint;
@@ -48,10 +48,9 @@ public final class Challenges {
                 "2 BARGES / 60 SECOND SHOW","TOW / ANCHOR BOTH / FIRE","600 POINTS PER VOLLEY"),
         new Definition(MONTROSE,10,1200,"DEEP FREEZE","A BLIZZARD IS ROLLING IN. HAUL AS MANY BOATS TO THE TRAVEL LIFT AS YOU CAN BEFORE THE HARBOR FREEZES.",
                 "BLIZZARD / HAUL OUT","TOW TO THE LIFT / BEAT THE ICE","4 SAVES IT / 8 FOR THREE STARS"),
-        new Definition(BOAT_TAG,1,180,"BOAT TAG","A LOOP CANAL OF LIFT BRIDGES AND A LOCK. DON'T BE IT WHEN THE HORN GOES.",
-                "TAG / 2:00","TOUCH TO TAG / NO TAG-BACKS","BRIDGES AND GATES OPEN AS BOATS NEAR"),
-        new Definition(BOAT_TAG,4,240,"BOAT CHASE","RAM BOATS TO STUN THEM, LASSO THEM AND TOW EACH INTO THE SHORTCUT CORRAL BEFORE TIME RUNS OUT.",
-                "CHASE / 3:00","RAM / LASSO / CORRAL","SHORTCUT THROUGH THE LOCK"),
+        // Tombstones preserve historical BB1 reward positions; no playable definitions remain.
+        new Definition(-1,0,0,"RETIRED","","","",""),
+        new Definition(-1,0,0,"RETIRED","","","",""),
         new Definition(ISLAND_TAG,1,240,"ISLAND GRAND PRIX","TWO LAPS AROUND THE ISLANDS. CROSS THE START LINE, FOLLOW THE GATES AND BEAT THREE RACERS.",
                 "2 LAPS / 3 RIVALS","NELL CALLS THE START","WIN TO UNLOCK THE SHOWDOWN"),
         new Definition(ISLAND_TAG,3,300,"SORE LOSERS","THE RACERS WANT A REMATCH. BUMP, LASSO AND TIE EACH TO AN ISLAND. THREE RIVAL HITS SNAP YOUR TOWLINE.",
@@ -75,7 +74,7 @@ public final class Challenges {
     private static final int[] KINDS=kinds();
     private static int[] kinds(){int[] out=new int[COUNT];for(int i=0;i<COUNT;i++)out[i]=LEVELS[i].kind;return out;}
     private Challenges() {}
-    public static boolean standalone(int id) {return id==HAULOUT || id==MONTROSE || id==INDIANA || id==RAFT_RESCUE || id==SWIMMER_RESCUE || id==CHICAGO || id>=WAKE_PATROL && id<=DEEP_FREEZE || id==BOAT_TAG || id==BOAT_CHASE || kind(id)==ISLAND_TAG;}
+    public static boolean standalone(int id) {return id==HAULOUT || id==MONTROSE || id==INDIANA || id==RAFT_RESCUE || id==SWIMMER_RESCUE || id==CHICAGO || id>=WAKE_PATROL && id<=DEEP_FREEZE || id==RETIRED_CIRCUIT || id==RETIRED_CIRCUIT_CHASE || kind(id)==ISLAND_TAG;}
     public static boolean valid(int id) { return id>=0 && id<COUNT; }
     private static Definition level(int id) { return LEVELS[valid(id)?id:0]; }
     public static int kind(int id) { return KINDS[valid(id)?id:0]; }
@@ -92,16 +91,18 @@ public final class Challenges {
         return kind==SHARED_SLIP || kind==DEEP_CHANNEL?new int[]{2,0,1}[index]:index==0?2:1;
     }
     public static int quota(int id) { return level(id).quota; }
-    public static final int LOCATION_COUNT=6;
+    public static final int LOCATION_COUNT=5;
+    /** Retained reward slots only; never expose retired locations to player navigation. */
+    public static boolean retired(int id){return id==RETIRED_CIRCUIT || id==RETIRED_CIRCUIT_CHASE;}
     public static boolean calumet(int id){return id>=0 && id<=DEEP_CHANNEL;}
-    public static int stageEntry(int id){return calumet(id)?TWO_BANKS:id==HAULOUT || id==RAFT_RESCUE || id==SWIMMER_RESCUE || id>=WAKE_PATROL && id<=DEEP_FREEZE?MONTROSE:id==BOAT_CHASE?BOAT_TAG:kind(id)==ISLAND_TAG?ISLAND_TAG:id;}
-    public static int menuId(int slot){return slot==0?TWO_BANKS:slot==1?MONTROSE:slot==2?INDIANA:slot==3?CHICAGO:slot==4?BOAT_TAG:slot==5?ISLAND_TAG:-1;}
+    public static int stageEntry(int id){return calumet(id)?TWO_BANKS:id==HAULOUT || id==RAFT_RESCUE || id==SWIMMER_RESCUE || id>=WAKE_PATROL && id<=DEEP_FREEZE?MONTROSE:retired(id)?ISLAND_TAG:kind(id)==ISLAND_TAG?ISLAND_TAG:id;}
+    public static int menuId(int slot){return slot==0?TWO_BANKS:slot==1?MONTROSE:slot==2?INDIANA:slot==3?CHICAGO:slot==4?ISLAND_TAG:-1;}
     /** Selector index of a location entry; -1 for a job that is not an entry. */
-    public static int locationIndex(int id){int entry=stageEntry(id);for(int i=0;i<LOCATION_COUNT;i++)if(menuId(i)==entry)return i;return -1;}
-    public static int[] locationJobs(int id){return calumet(id)?new int[]{0,1,2,3}:stageEntry(id)==MONTROSE?new int[]{8,4,6,7,10,11,13,14,15,16}:stageEntry(id)==CHICAGO?new int[]{CHICAGO}:stageEntry(id)==BOAT_TAG?new int[]{BOAT_TAG,BOAT_CHASE}:stageEntry(id)==ISLAND_TAG?new int[]{ISLAND_TAG,ISLAND_CHASE,ISLAND_SLALOM,ISLAND_COURIER,ISLAND_COVE,ISLAND_RESCUE,ISLAND_REMATCH,ISLAND_SWEEP}:new int[]{5};}
+    public static int locationIndex(int id){if(retired(id))return -1;int entry=stageEntry(id);for(int i=0;i<LOCATION_COUNT;i++)if(menuId(i)==entry)return i;return -1;}
+    public static int[] locationJobs(int id){return calumet(id)?new int[]{0,1,2,3}:stageEntry(id)==MONTROSE?new int[]{8,4,6,7,10,11,13,14,15,16}:stageEntry(id)==CHICAGO?new int[]{CHICAGO}:stageEntry(id)==ISLAND_TAG?new int[]{ISLAND_TAG,ISLAND_CHASE,ISLAND_SLALOM,ISLAND_COURIER,ISLAND_COVE,ISLAND_RESCUE,ISLAND_REMATCH,ISLAND_SWEEP}:new int[]{5};}
     public static int nextStage(int id){int entry=stageEntry(id);return entry==TWO_BANKS?MONTROSE:entry==MONTROSE?INDIANA:entry==INDIANA?CHICAGO:-1;}
-    public static String locationTitle(int id){return calumet(id)?"CALUMET RIVER":stageEntry(id)==MONTROSE?"MONTROSE HARBOR":stageEntry(id)==CHICAGO?"CHICAGO RIVER":stageEntry(id)==BOAT_TAG?"TAG CIRCUIT":stageEntry(id)==ISLAND_TAG?"THOUSAND ISLANDS":"INDIANA HARBOR";}
-    public static String locationDescription(int id){return calumet(id)?"LAKE MICHIGAN TO TURNING BASIN FIVE / FOUR CONTIGUOUS JOBS":stageEntry(id)==MONTROSE?"TEN JOBS / RESCUES / CHASES / FIREWORKS / BLIZZARD":stageEntry(id)==CHICAGO?"NAVY PIER TO WOLF POINT / HARBOR LOCK FIRE CALL":stageEntry(id)==BOAT_TAG?"LOOP CANAL / LIFT BRIDGES / LOCK / TAG AND CHASE":stageEntry(id)==ISLAND_TAG?"EIGHT JOBS / RACING / RIVALRIES / RESCUE / BOOM SWEEP":"OUTER HARBOR TO SOUTH MILL / STEEL TOW";}
+    public static String locationTitle(int id){return calumet(id)?"CALUMET RIVER":stageEntry(id)==MONTROSE?"MONTROSE HARBOR":stageEntry(id)==CHICAGO?"CHICAGO RIVER":stageEntry(id)==ISLAND_TAG?"THOUSAND ISLANDS":"INDIANA HARBOR";}
+    public static String locationDescription(int id){return calumet(id)?"LAKE MICHIGAN TO TURNING BASIN FIVE / FOUR CONTIGUOUS JOBS":stageEntry(id)==MONTROSE?"TEN JOBS / RESCUES / CHASES / FIREWORKS / BLIZZARD":stageEntry(id)==CHICAGO?"NAVY PIER TO WOLF POINT / HARBOR LOCK FIRE CALL":stageEntry(id)==ISLAND_TAG?"EIGHT JOBS / RACING / RIVALRIES / RESCUE / BOOM SWEEP":"OUTER HARBOR TO SOUTH MILL / STEEL TOW";}
     public static int pageCount() { return (LOCATION_COUNT+PAGE_SIZE-1)/PAGE_SIZE; }
     public static int pageFor(int id) { return Math.max(0,locationIndex(id))/PAGE_SIZE; }
     public static int maxStars() { return COUNT*3; }

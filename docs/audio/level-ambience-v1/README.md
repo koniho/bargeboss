@@ -13,7 +13,6 @@ previews are lossy MP3 renditions, not pristine original WAVs.
 | ambience-montrose-v1.wav | Brighter open lake wash, air movement, faint distant wildlife/traffic |
 | ambience-indiana-v1.wav | Water with a stronger distant mechanical rumble and factory exterior |
 | ambience-chicago-v1.wav | Open water plus wider distant road traffic |
-| ambience-canal-v1.wav | Narrow water channel, subdued mechanical hum and industrial surroundings |
 | ambience-islands-v1.wav | Ontario river/distant wildlife field recording with softer lake movement |
 | ambience-montrose-storm-v1.wav | Two distinct wave excerpts, broader wind and fine rain-like noise |
 
@@ -23,7 +22,7 @@ Tucson, Brooklyn and Santa Cruz de Tenerife. The natural sources retain their
 own environmental details. No geographic authenticity or listening approval is
 claimed. Sources, full offsets and layer gains are recorded in the JSON files.
 
-Production RMS targets are -25 dBFS for training, -24 for canal/islands, -23
+Production RMS targets are -25 dBFS for training, -24 for islands, -23
 for the other normal locations and -22 for storm. A smooth soft-knee -8 dBFS crest ceiling restrains unusually close splashes or
 wildlife calls; level and crest control are balanced in five offline passes.
 No hard clipping is used. The
@@ -75,8 +74,8 @@ made. This is a development-machine side effect, not a game dependency.
 
 ## Final measured outputs
 
-Each runtime WAV is 3,175,244 bytes (3,175,200 bytes PCM); all eight total
-25,401,952 bytes. Every loop has exactly 793,800 stereo frames. All format,
+Each runtime WAV is 3,175,244 bytes (3,175,200 bytes PCM); all seven total
+22,226,708 bytes. Every loop has exactly 793,800 stereo frames. All format,
 length, RMS, peak, wrap, non-silence and SHA-256 checks passed.
 
 | Location | RMS dBFS | Peak dBFS | Wrap sample delta FS | 100 ms seam RMS change dB |
@@ -86,13 +85,12 @@ length, RMS, peak, wrap, non-silence and SHA-256 checks passed.
 | montrose | -23.24 | -13.48 | 0.012726 | +0.45 |
 | indiana | -23.23 | -13.63 | 0.001862 | +1.02 |
 | chicago | -23.24 | -13.31 | 0.030060 | -0.96 |
-| canal | -24.20 | -13.85 | 0.003235 | -1.16 |
 | islands | -24.35 | -12.68 | 0.024841 | +1.36 |
 | montrose-storm | -22.27 | -13.44 | 0.016998 | -0.43 |
 
 ## Runtime integration
 
-AmbienceAudio owns track selection for all six location entries and nested
+AmbienceAudio owns track selection for all five location entries and nested
 training. Jobs at a location share its setting; swimmer rescue and loose boats
 select the dedicated Montrose storm mix. The environmental bus follows Sound
 volume/mute, independently of Music, and is reduced to 25% during radio. It is
@@ -102,5 +100,5 @@ Android uses one asynchronously prepared MediaPlayer; iOS prepares one AVAudioPl
 on a worker with stale-result rejection and coalesced level changes. Desktop
 streams through an 8 KiB transfer buffer and 16 KiB line buffer. Hosts never
 select geography themselves. No ambience is loaded into SoundPool or the engine
-PCM arrays. Only the current loop is retained, rather than all eight decoded
+PCM arrays. Only the current loop is retained, rather than all seven decoded
 tracks. Actual native memory overhead depends on the platform decoder.

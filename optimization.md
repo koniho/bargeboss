@@ -9464,3 +9464,16 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
 - Integrated latest committed main lighting/Montrose changes in the facade worktree. Both branches assigned shader kind 50: moved world grading to reserved kind/family 60 consistently across Metal and Vulkan, retaining facade kinds 50–52. Extended the Vulkan transport check to require separate surface and grading dispatch. No grading curves or light behavior changed.
 - Wider approach fixture visually reviewed in Release Metal before LUT integration: Marina City fades before the previous window while the player remains visible; shore and adjacent tower remain solid. Full shared checks and both native builds passed before the LUT integration. Integrated validation follows below. No phone testing.
 - Final integration: full shared checks, facade coverage/budget cases, Vulkan shader compilation and transport/dispatch checks, signed Android APK, and Release iOS build passed. Actual native Marina fade and glass facade pixels reviewed with default lighting and explicitly enabled LUT; both effects coexist and HUD remains outside grading. Captures: ignored out/ios-profile/facade-{fade,glass}-lut-{integrated,enabled}/. These 30-frame smoke captures overlapped shared checks, so no new performance claim. Android APK not installed; no phone use.
+
+## 2026-12-09 — Remove Tag Circuit
+
+- Removed the retired circuit's course, rules, rendering, chart, radio greeting and
+  dedicated ambience track. Retained the shared island NPC/towing behavior under
+  IslandArena and IslandArenaView. No new rendering primitives or caches.
+- Five geographic locations remain. Legacy circuit save slots retain scores and
+  stars; saved selections migrate to Thousand Islands without renumbering missions.
+- Full ./check.sh passed. After the final menu diagnostic fix, the 61 voyage
+  assertions, eight island missions and flotsam sweep checks passed again.
+- iOS simulator tests passed for legacy-save migration, harbor selection and
+  launching Islands, and for the wave-following boom. Reviewed the native harbor
+  menu capture. Simulator validation only; no physical-device timing claim.

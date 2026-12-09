@@ -2,7 +2,7 @@ package com.bargeboss.game;
 
 /** Validated authored text, compiled once for identical native/desktop behavior. */
 final class DialogueBook {
-    static final String[] LOCATIONS={"calumet","montrose","indiana","chicago","tag","islands"};
+    static final String[] LOCATIONS={"calumet","montrose","indiana","chicago","islands"};
     static final class Entry {
         final String id,event,speaker,title,body,detail;final boolean enabled,once;final String[] locations,choices,next;final int cooldown,expiry;
         Entry(String id,String event,boolean enabled,String[] locations,String speaker,String title,String body,String detail,String[] choices,String[] next,boolean once,int cooldown,int expiry){this.id=id;this.event=event;this.enabled=enabled;this.locations=locations;this.speaker=speaker;this.title=title;this.body=body;this.detail=detail;this.choices=choices;this.next=next;this.once=once;this.cooldown=cooldown;this.expiry=expiry;}

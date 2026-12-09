@@ -17,7 +17,7 @@ public final class LocationCatalogTest {
             int id=Challenges.menuId(location);check(Challenges.valid(id),"location entry exists");
             for(int job:Challenges.locationJobs(id)){seen[job]++;check(Challenges.stageEntry(job)==id,"every job maps to one geographic entry");}
         }
-        for(int id=0;id<seen.length;id++)check(seen[id]==(id==Challenges.WATER_TAXI?0:1),"active jobs appear once; the retired party raft stays hidden");
+        for(int id=0;id<seen.length;id++)check(seen[id]==(id==Challenges.WATER_TAXI || Challenges.retired(id)?0:1),"active jobs appear once; retired jobs remain absent");
         check(MontroseJob.next(Challenges.SWIMMER_RESCUE)==Challenges.SANDBAR,"rescue skips the retired party raft");
         Career marina=new Career();marina.record(4,3,1200);marina.record(6,2,2400);marina.record(7,3,2000);
         check(marina.locationStars(4)==8 && marina.locationRating(6)==0 && marina.locationScore(7)==5600,"Legacy Montrose rewards survive with the new haulout still unearned");

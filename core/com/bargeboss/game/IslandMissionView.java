@@ -24,7 +24,7 @@ final class IslandMissionView {
         }else if(m.towing()){
             for(int i=0;i<3;i++){
                 Body b=m.a.npcs[i];
-                if(m.a.corralled[i]){
+                if(m.a.moored[i]){
                     p.ropeSegment(c.screenX(b.x,b.y),c.screenY(b.x,b.y)-4*c.scale,c.screenX(m.cleatX[i],m.cleatY[i]),c.screenY(m.cleatX[i],m.cleatY[i])-6*c.scale,Math.max(1,1.5f*c.scale),0,100,0xffd4be83);
                 }else if(m.a.towed(g,i)){
                     MontroseJob.ring(g,p,m.moorX[i],m.moorY[i],65,SoftCue.CYAN,1);
@@ -52,7 +52,7 @@ final class IslandMissionView {
             else{tx=s.x[nearest];ty=s.y[nearest];}
         }else if(m.towing()){
             int target=-1;float nearest=Float.MAX_VALUE;
-            for(int i=0;i<3;i++)if(!m.a.corralled[i]){
+            for(int i=0;i<3;i++)if(!m.a.moored[i]){
                 if(m.a.towed(g,i)){target=i;break;}
                 Body b=m.a.npcs[i];float d=Physics.length(b.x-g.tug.x,b.y-g.tug.y);if(d<nearest){nearest=d;target=i;}
             }

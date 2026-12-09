@@ -13,9 +13,9 @@ class CatalogTest(unittest.TestCase):
   for field,value in [('id','../bad'),('event','missing.event'),('speaker','unknown'),('locations',['invalid']),('enabled','yes'),('title',''),('cooldown_seconds',-1),('expires_seconds',999),('body','BAD {unknown}')]:
    with self.subTest(field=field):self.bad(lambda d:d['entries'][0].__setitem__(field,value))
   self.bad(lambda d:d['entries'].append(copy.deepcopy(d['entries'][0])))
-  self.bad(lambda d:d['entries'][5]['choices'].pop())
-  self.bad(lambda d:d['entries'][5]['choices'][0].__setitem__('next','other'))
-  self.bad(lambda d:d['entries'][6]['choices'][0].__setitem__('next','missing'))
+  self.bad(lambda d:next(e for e in d['entries'] if e['id']=='training.driving')['choices'].pop())
+  self.bad(lambda d:next(e for e in d['entries'] if e['id']=='training.driving')['choices'][0].__setitem__('next','other'))
+  self.bad(lambda d:next(e for e in d['entries'] if e['id']=='example.tow')['choices'][0].__setitem__('next','missing'))
  def test_wake_dispatch_contract(self):
   e=next(e for e in self.data['entries'] if e['event']=='montrose.wake_patrol')
   self.assertEqual(e['speaker'],'gavin');self.assertEqual(len(e['choices']),1)
@@ -29,7 +29,7 @@ class CatalogTest(unittest.TestCase):
   e['choices'].append({'text':'WRONG SECOND ACTION','next':''})
   with self.assertRaisesRegex(ValueError,'replies'):c.validate(self.data)
  def test_graph_validation(self):
-  d=copy.deepcopy(self.data);root=d['entries'][6];root['enabled']=True
+  d=copy.deepcopy(self.data);root=next(e for e in d['entries'] if e['id']=='example.tow');root['enabled']=True
   a=copy.deepcopy(root);a.update(id='follow.a',event='',choices=[{'text':'Continue','next':'follow.b'}])
   b=copy.deepcopy(a);b.update(id='follow.b',choices=[{'text':'Done','next':''}]);d['entries'] += [a,b];root['choices'][0]['next']='follow.a'
   c.validate(d);b['choices'][0]['next']='follow.a'

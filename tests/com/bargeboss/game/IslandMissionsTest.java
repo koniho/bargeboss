@@ -38,7 +38,7 @@ public final class IslandMissionsTest {
         check(!g.arena.finished,"snapped line is recoverable, not mission failure");
         for(int i=0;i<3;i++){
             b=g.arena.npcs[i];m.bumped[i]=true;check(g.tow.attach(g,b,g.tug),"recapture after line snap");b.x=m.moorX[i];b.y=m.moorY[i];b.vx=b.vy=0;
-            for(int t=0;t<119;t++)m.tieStep(g);check(!g.arena.corralled[i],"must hold full tie duration");m.tieStep(g);check(g.arena.corralled[i] && b.awaitingPickup && !g.tow.connected(b,g.tug),"island tie detaches and anchors boat");
+            for(int t=0;t<119;t++)m.tieStep(g);check(!g.arena.moored[i],"must hold full tie duration");m.tieStep(g);check(g.arena.moored[i] && b.awaitingPickup && !g.tow.connected(b,g.tug),"island tie detaches and anchors boat");
         }
         check(g.arena.won,"three tied racers complete showdown");
         g=game(Challenges.ISLAND_SLALOM);m=g.arena.islands;int initial=g.arena.limit;

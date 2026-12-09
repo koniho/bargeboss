@@ -19,6 +19,7 @@ public final class AmbienceAudioTest {
     public static void run(){
         Game g=new Game();
         for(int id=0;id<Challenges.COUNT;id++){
+            if(Challenges.retired(id))continue;
             g.challengeId=id;
             int expected=id==Challenges.SWIMMER_RESCUE || id==Challenges.LOOSE_BOATS?AmbienceAudio.STORM:Challenges.locationIndex(id);
             check(AmbienceAudio.track(g)==expected,"correct location/mission track "+id);

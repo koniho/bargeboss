@@ -112,6 +112,24 @@ static NSUInteger BBLessonMask(BBTutorialLesson lesson) {return (NSUInteger)1<<l
     [self waitFor:@"ready to tie 2" on:stage];
     return stage;
 }
+- (void)testRemovedCircuitMigratesToIslands {
+    XCUIApplication *app=[[XCUIApplication alloc] init];
+    NSMutableString *save=[NSMutableString stringWithString:@"BB1|17"];
+    for(int i=0;i<27;i++)[save appendString:i==17?@"|3,450":@"|0,0"];
+    app.launchArguments=@[@"--automation-status-for-ui-tests",@"--progress-fixture-for-ui-tests",save];[app launch];
+    XCUIElement *stage=app.otherElements[@"river-stage"];
+    XCTAssertTrue([stage waitForExistenceWithTimeout:20]);
+    [self waitFor:@"challenge 19;" on:stage];
+    [self tapTitle:stage x:770 y:250];[self waitFor:@"Challenges;" on:stage];
+    [self tapMenu:stage x:790 y:302];
+    XCTAssertTrue([(NSString *)stage.value containsString:@"challenge 19;"]);
+    [self tapMenu:stage x:180 y:302];[self waitFor:@"challenge 9;" on:stage];
+    [self tapMenu:stage x:490 y:302];[self waitFor:@"challenge 19;" on:stage];
+    XCTAttachment *image=[XCTAttachment attachmentWithScreenshot:stage.screenshot];
+    image.name=@"locations-without-tag-circuit";image.lifetime=XCTAttachmentLifetimeKeepAlways;[self addAttachment:image];
+    [self tapMenu:stage x:790 y:544];[self waitFor:@"Working;" on:stage];
+    [self waitFor:@"; dialogue 1;" on:stage after:1];
+}
 - (void)testIslandOrganizerStartsRace {
     XCUIApplication *app=[[XCUIApplication alloc] init];
     app.launchArguments=@[@"--ios-live-scene=islands-race-radio",@"--automation-status-for-ui-tests"];[app launch];
