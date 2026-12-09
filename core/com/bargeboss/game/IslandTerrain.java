@@ -35,7 +35,7 @@ final class IslandTerrain {
             surfaces.add(cliff);surfaces.add(shelf);
             grass[j*3]=ax*inset;grass[j*3+1]=ay*inset;grass[j*3+2]=z;
         }
-        b.materialPolygon(node,0xff586b54,SurfaceMaterial.GRASS,grass);surfaces.add(grass);surface=surfaces.toArray(new float[surfaces.size()][]);
+        b.materialPolygon(node,0xff586b54,TerrainPreset.GRASS.material,grass);surfaces.add(grass);surface=surfaces.toArray(new float[surfaces.size()][]);
         // Sparse, irregular lichen and grass grain. All marks are retained geometry:
         // no per-frame noise, new textures, or changes to the solid-shore contour.
         for(int j=0;j<18;j++){

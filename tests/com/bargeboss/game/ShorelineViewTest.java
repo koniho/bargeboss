@@ -10,7 +10,7 @@ public final class ShorelineViewTest {
             check(xy.length==8 && uv.length==8,"bounded four-corner strip");
             check(energy>=0 && energy<=1,"wake response bounded");
             check(phase>=0,"simulation phase");
-            if(kind==0)foam++;else walls++;maxEnergy=Math.max(maxEnergy,energy);
+            if(kind==0 || kind==4)foam++;else walls++;maxEnergy=Math.max(maxEnergy,energy);
             for(float v:xy){check(Float.isFinite(v),"finite projected shore");hash=hash*31+Float.floatToIntBits(v);}
             for(float v:uv)hash=hash*31+Float.floatToIntBits(v);
             hash=hash*31+Float.floatToIntBits(phase);hash=hash*31+Float.floatToIntBits(energy);

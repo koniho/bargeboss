@@ -41,8 +41,10 @@ public final class WaterCausticsTest {
             "larger repeat domain preserves drift speed");
         check(WaterCaustics.ripplePhase(137)==WaterCaustics.ripplePhase(137+5760),"long ripple cycle repeats");
         check(WaterCaustics.ripplePhase(137)!=WaterCaustics.ripplePhase(137+1440),"no old short repeat");
-        Game g=new Game();g.reset();Trace off=new Trace();WaterTexture.draw(g,off,0xff102030);
-        check(off.patches==0,"experiment disabled by default");g.settings.waterCaustics=true;
+        Game g=new Game();g.reset();
+        check(g.settings.waterCaustics && !g.settings.waterCausticsLegacy && !g.settings.waterCausticsUncoupled,"refined coupled water enabled by default");
+        g.settings.waterCaustics=false;Trace off=new Trace();WaterTexture.draw(g,off,0xff102030);
+        check(off.patches==0,"diagnostic switch disables surface");g.settings.waterCaustics=true;
         for(float zoom:new float[]{.02f,.25f,.65f,1,2,5}){
             g.layout=Layout.focused(1300,600,300,400,zoom,650,300);
             Trace on=new Trace();int tick=g.visualTicks;float x=g.tug.x,y=g.tug.y;

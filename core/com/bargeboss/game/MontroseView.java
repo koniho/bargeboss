@@ -65,7 +65,7 @@ public final class MontroseView {
             try{
                 float l=col*256-.5f,t=row*256-.5f;
                 float[] lawn={l,t,l+257,t,l+257,t+257,l,t+257};
-                world.surfacePolygon(lawn,lawn,SurfaceMaterial.GRASS,0xff52634a,0);
+                world.surfacePolygon(lawn,lawn,TerrainPreset.GRASS.material,0xff52634a,0);
                 softenGroundEdge(world,col,row);
                 MontrosePark.ground(world,col*256,row*256,(col+1)*256,(row+1)*256);
                 serviceGround(world,col*256,row*256,(col+1)*256,(row+1)*256);

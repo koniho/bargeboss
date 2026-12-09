@@ -1,6 +1,6 @@
 # Water surface response to swell and wind
 
-The opt-in refined water surface now deforms from shared wave and weather state.
+The refined water surface deforms from shared wave and weather state.
 `WaterRippleMesh` samples the same `SeaWaves` orbital displacement used for hulls,
 with a restrained visual multiplier. Gusts add bounded oscillatory chop along
 `StageWeather.windAngle`. The existing wind source is currently blizzard weather;
@@ -29,7 +29,9 @@ interpolate a triangle fan. Canvas now splits this mode into the same two affine
 triangles instead of incorrectly mapping a deformed quad as one affine surface.
 `--water-uncoupled` on the iOS profiling launcher selects the previous soft-cell
 surface in the same executable for comparison. Effective mode is recorded in
-capture metadata. The production waterCaustics switch remains off by default.
+capture metadata. As of 2026-12-09, production `waterCaustics` is enabled by
+default. Profiling fixtures still require the explicit water-caustics flag for
+controlled comparisons. The measurements below predate the default change.
 
 Fixtures: `water-response-calm`, `water-response-swell`, `water-response-wind`.
 They use the same beach camera, dusk lighting and respectively zero swell,

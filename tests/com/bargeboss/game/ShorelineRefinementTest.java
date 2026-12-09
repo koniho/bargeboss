@@ -22,7 +22,8 @@ public final class ShorelineRefinementTest {
         Game root=new Game();root.startTutorial();Game g=root.activeGame();
         ShorelineView.Segment[] segments=ShorelineView.segments(g);ShorelineView.Segment s=segments[segments.length/2];
         g.layout=Layout.focused(960,600,s.ax,s.ay,2,480,300);
-        Trace off=new Trace();ShorelineView.refinedWater(g,off);check(off.wash==0,"default off");
+        check(g.settings.waterCaustics,"shore refinement enabled with default ripples");g.settings.waterCaustics=false;
+        Trace off=new Trace();ShorelineView.refinedWater(g,off);check(off.wash==0,"diagnostic disable");
         g.settings.waterCaustics=true;int tick=g.visualTicks,emitted=g.water.emitted;
         Trace on=new Trace();ShorelineView.refinedWater(g,on);check(on.wash>0 && on.wash==on.shade && on.wash==on.crest,"complete shore layers");
         Trace again=new Trace();ShorelineView.refinedWater(g,again);check(on.hash==again.hash,"repeatable projection");
@@ -45,6 +46,6 @@ public final class ShorelineRefinementTest {
             check(a==0,"outer band fades completely to deep water");
             for(int j=0;j<=20;j++){a=ShorelineMaterial.refinedCoverage(i*3,j/20f,1,.7f,mode);check(a>=0 && a<=1,"bounded coverage");}
         }
-        System.out.println("Shoreline refinement: opt-in, stable shore UVs, waterward bounds, fade and purity passed");
+        System.out.println("Shoreline refinement: default on, stable shore UVs, waterward bounds, fade and purity passed");
     }
 }

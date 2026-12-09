@@ -19,12 +19,12 @@ public final class NaturalSurfaceTest {
     }
     public static void main(String[] args){
         int cases=0;
-        for(int m=SurfaceMaterial.GRASS;m<=SurfaceMaterial.PAINTED_METAL;m++)for(float scale:new float[]{.05f,.5f,1,4})for(boolean reverse:new boolean[]{false,true}){
+        for(int m=SurfaceMaterial.GRASS;m<=SurfaceMaterial.SAND;m++)for(float scale:new float[]{.05f,.5f,1,4})for(boolean reverse:new boolean[]{false,true}){
             float[] uv=reverse?new float[]{12,96,104,78,84,4,4,16}:new float[]{4,16,84,4,104,78,12,96},xy=uv.clone();
             for(int k=0;k<xy.length;k+=2){xy[k]*=scale;xy[k+1]*=scale;}
             Capture a=new Capture();a.bounds=xy;NaturalSurface.draw(a,xy,uv,m|SurfaceMaterial.LIT,0xffffffff);
             Capture b=new Capture();b.bounds=xy;NaturalSurface.draw(b,xy,uv,m|SurfaceMaterial.LIT,0xffffffff);
-            if(a.hash!=b.hash || a.calls>(m==SurfaceMaterial.GRASS?250:122))throw new AssertionError("Bounded deterministic texture");
+            if(a.hash!=b.hash || a.calls>(TerrainPreset.forMaterial(m)!=null?250:122))throw new AssertionError("Bounded deterministic texture");
             if(scale<.1f && a.calls!=1)throw new AssertionError("Distant face omits grain");cases++;
         }
         for(float extent:new float[]{257,4096,1000000}){
@@ -36,7 +36,7 @@ public final class NaturalSurfaceTest {
         Capture translucent=new Capture();translucent.alpha=128;translucent.bounds=new float[]{0,0,100,0,100,100,0,100};
         NaturalSurface.draw(translucent,translucent.bounds,translucent.bounds,SurfaceMaterial.GRASS,0x80ffffff);
         if(translucent.calls!=1)throw new AssertionError("Transparent faces must not accumulate grain opacity");
-        for(int m=0;m<=SurfaceMaterial.PAINTED_METAL;m++){int code=SurfaceMaterial.shaderKind(m|SurfaceMaterial.LIT);if(m<6?code!=14+m:code!=38+m)throw new AssertionError("Distinct material shader transport");}
+        for(int m=0;m<=SurfaceMaterial.SAND;m++){int code=SurfaceMaterial.shaderKind(m|SurfaceMaterial.LIT);if(m<6?code!=14+m:code!=38+m)throw new AssertionError("Distinct material shader transport");}
         System.out.println(cases+" reference texture clipping, alpha, LOD and deterministic cases passed");
     }
 }
