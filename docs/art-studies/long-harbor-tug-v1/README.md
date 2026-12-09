@@ -108,3 +108,14 @@ equipment, directional lighting masks, glow and shadows. Waterline clips, lamp
 visibility and projected emitters use the same pose. Legacy 32-pose artwork keeps
 its existing short crossfade. `WatercraftPoseTest` rejects blend submissions and
 checks registered layer poses through negative angles, sector transitions and wraps.
+
+## Yellow working livery (2026-12-09)
+
+The long player tug now uses warm yellow hull paint (`#e5ad28`), brighter
+inner bulwarks (`#f0bf43`) and an ochre working deck (`#9c792f`) so its
+silhouette separates from the cool dusk water. The ivory cabin, rubber,
+glass, metal, lamps and model-local wear retain their authored materials.
+The palette lives in `tools/materials/LongHarborTugModels.java`; regenerate
+with `LongHarborTugStudy` and `InstallModelVessels` using the recipe above.
+All 64 poses keep identical alpha coverage, normals, material maps, AO,
+shadows and anchors. The existing `comparison.png` is the compact reference.
