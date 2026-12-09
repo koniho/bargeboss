@@ -9231,3 +9231,22 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
 - After merging the reusable foundation, assigned GRASS to Calumet vegetation, Indiana grass and Chicago parks, DIRT to both industrial surveys' aggregate yards, and SAND to Montrose beach. Montrose lawns and Thousand Islands already use GRASS. Kept every authored base color, concrete/rail/road assignment and production lighting default; flat vegetation starts dry and existing aggregate wetness remains unchanged.
 - Triangulated the concave beach once and clipped those world-UV triangles during existing bounded tile preparation. No new cache, native primitive, per-frame triangulation or gameplay changes. Retained path/plant geometry and the existing solid-shore cutouts.
 - Expanded actual-renderer day/dusk previews across all geographic levels and inspected the affected grass/beach frames. All-heading Montrose hull/cargo regression passed 6,167,130 pixel assertions. Combined native/shared build validation is recorded below. Subsequent testing is simulator/desktop only per the user's current instruction; no further phone use.
+
+## 2026-12-09 — Montrose overview shoreline working-set churn (iOS simulator)
+
+- Isolated from terrain changes at3248ad62. Native CPU sample: roughly41% of shared
+  render samples in WaveView.surface and33% rebuilding shore masks. Cumulative
+  native texture fallbacks are not evidence of steady-state per-frame fallback.
+- Actual frozen shared overview requests135 distinct masks/frame at1333×600.
+  General FIFO has128 slots:135 warm misses/frame despite no byte-limit eviction.
+ 256 slots eliminate warm misses while preserving the1MiB canonical-float budget.
+- Clean Release Metal A/B/B/A: baseline20.00FPS, draw31.747/32.983ms; candidate
+ 41.27/41.68FPS, draw21.372/21.291ms. All four native PNGs byte-identical.
+- Added whole-fixture CI warm-cache regression: overview/marina/haulout/dawn traffic,
+  three widths, union/disjoint masks, frozen and settled replay/zoom/pan.96 checks
+  pass;128-slot red control rebuilds399 masks across three warmed frames and fails.
+  Updated development rules to check entry count and bytes separately.
+- Diagnostic water-detail0 with cache fix:60.01FPS, draw6.489ms. Production detail
+  unchanged; water composition remains the next CPU target, not a60FPS claim.
+- Evidence: docs/performance/montrose-overview-2026-12-09. Simulator/desktop only,
+  no phone. Parent owns combined current-main full checks and final native builds.

@@ -236,15 +236,18 @@ public final class MontroseHarbor {
         }
         return out.toArray(new float[out.size()][]);
     }
-    /** At most 32 exact masks / 256KiB float payload per render thread. Geometry is immutable. */
+    /** At most 256 exact masks / 1MiB canonical float payload per render thread.
+     * Projected copies are retained separately. Geometry is immutable. */
     /** Shore masks are built once in a fixed reference camera and mapped to the live camera: the
      * projection is a uniform scale plus a shift, so the mapping is exact. Keys are world-space (the
      * screen-space depth line becomes a world line), so a static box such as a moored boat's ripple
      * area is built once and reused every frame even while the camera follows the tug. */
     private static final RiverCamera CANON=new RiverCamera(0,0,1,0,0,1);
-    static final int SHORE_CACHE_SLOTS=128;
+    static final int SHORE_CACHE_SLOTS=256;
+    static final int SHORE_CACHE_FLOAT_BUDGET=1<<18;
     private static final class ShoreCache {
-        static final int SLOTS=SHORE_CACHE_SLOTS,BUDGET=1<<18;
+        static final int SLOTS=SHORE_CACHE_SLOTS,BUDGET=SHORE_CACHE_FLOAT_BUDGET;
+        long builds;
         final float[][] keys=new float[SLOTS][6],masks=new float[SLOTS][],mapped=new float[SLOTS][];final RiverCamera[] mappedFor=new RiverCamera[SLOTS];int next,retained;
         int find(float l,float t,float r,float b,float depth,boolean union){
             for(int i=0;i<SLOTS;i++){float[] key=keys[i];if(masks[i]!=null && key[0]==l && key[1]==t && key[2]==r && key[3]==b && key[4]==depth && key[5]==(union?1:0))return i;}
@@ -271,6 +274,9 @@ public final class MontroseHarbor {
     private static final ThreadLocal<ShoreCache> SHORE_CACHE=new ThreadLocal<ShoreCache>(){
         protected ShoreCache initialValue(){return new ShoreCache();}
     };
+    /** Observational counters for whole-scene cache regressions; never affect rendering. */
+    static long shoreMaskBuilds(){return SHORE_CACHE.get().builds;}
+    static int shoreRetainedFloats(){return SHORE_CACHE.get().retained;}
     static float[] shore(RiverCamera c,float l,float t,float r,float b,float depth){
         return shore(c,l,t,r,b,depth,false);
     }
@@ -279,9 +285,10 @@ public final class MontroseHarbor {
         float world=depth==Float.NEGATIVE_INFINITY?depth:Math.round(((depth-c.top)/(RiverCamera.Q*RiverCamera.DEPTH*c.scale)+c.worldTop-c.worldRight)*8)/8f;
         ShoreCache cache=SHORE_CACHE.get();int slot=cache.find(l,t,r,b,world,union);
         if(slot<0){
+            cache.builds++;
             float[] mask=buildShore(CANON,l,t,r,b,depth==Float.NEGATIVE_INFINITY?depth:RiverCamera.Q*RiverCamera.DEPTH*world,union);
             slot=cache.put(l,t,r,b,world,union,mask);
-            if(slot<0)return buildShore(c,l,t,r,b,depth,union);
+            if(slot<0){cache.builds++;return buildShore(c,l,t,r,b,depth,union);}
         }
         return cache.in(slot,c);
     }

@@ -22,6 +22,12 @@ development phone's measurements, not guarantees for every device/backend.
   consume 53 MiB for the tutorial, 86 MiB for the entire catalog). This is CPU bitmap storage, not an Android GPU-residency limit. Eviction must not recycle images
   still referenced by recorded hardware drawing commands. Exercise eviction and
   reload, not just a stationary warm cache.
+- For bounded geometry caches, render complete representative scenes repeatedly
+  and assert that warmed static requests stop rebuilding. Cover crowded fixtures,
+  viewport sizes, clipping modes, and settling after camera/scene changes. Check
+  entry capacity separately from retained bytes: a sequential request stream just
+  larger than the entry limit can miss on every frame despite ample byte budget.
+  Keep this working-set regression in CI when adding consumers or changing limits.
 - Declare upcoming assets in shared `LevelAssets.Plan` manifests, including future
   feeder deliveries and later tutorial phases. Expand each listed watercraft into
   every heading/effect variant with `SpriteAtlas.rotationAtlases(sources)`. Native
