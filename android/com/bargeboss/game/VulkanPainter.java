@@ -58,6 +58,17 @@ final class VulkanPainter implements Painter,AutoCloseable {
         images.clear();bitmapImages.clear();textureBytes=0;meshes.clear();meshBytes=0;
         lightingProfile=next;resources.lighting(next);
     }
+    private Bitmap gradeLut;
+    public boolean supportsWorldGrade(){return true;}
+    public void beginWorldGrade(float w,float h) {}
+    public void endWorldGrade(float time){
+        if(clipDepth!=0)throw new IllegalStateException("World grade inside clip");
+        if(gradeLut==null)gradeLut=Bitmap.createBitmap(WorldGrade.pixels(),WorldGrade.WIDTH,WorldGrade.HEIGHT,Bitmap.Config.ARGB_8888);
+        int lut=texture(Long.MIN_VALUE+50,gradeLut);
+        batch(used,0,0,0,6);
+        int first=used;for(int k=0;k<6;k++){int i=QUAD[k];float u=i&1,v=i>>1;vertex(width*u,height*v,u,v,0xffffffff,1,50,WorldGrade.time(time),0,0,0,0,0);}
+        batch(first,6,-1,lut,0);
+    }
     public void beginFrame(){resources.beginFrame();}
     void present(Viewport v){
         // Never publish an incomplete shore frame. Continue traversing layer requests
@@ -70,7 +81,7 @@ final class VulkanPainter implements Painter,AutoCloseable {
     }
     public void close(){if(nativeHandle!=0){destroy(nativeHandle);nativeHandle=0;}images.clear();bitmapImages.clear();textureBytes=0;}
     private void space(int count){if(used+count>MAX_FLOATS)throw new IllegalStateException("Vulkan vertex limit");if(used+count>vertices.length){vertices=Arrays.copyOf(vertices,Math.min(MAX_FLOATS,Math.max(used+count,vertices.length*2)));vertexBuffer=ByteBuffer.allocateDirect(vertices.length*4).order(ByteOrder.nativeOrder());}}
-    private static int shaderFamily(float kind){return kind>=44 && kind<=49?14:kind==40?40:kind>=32?32:kind==30?30:kind>=20?20:kind>=14?14:kind>=11?11:kind==10?10:kind>=2?2:0;}
+    private static int shaderFamily(float kind){return kind==50?50:kind>=44 && kind<=49?14:kind==40?40:kind>=32?32:kind==30?30:kind>=20?20:kind>=14?14:kind>=11?11:kind==10?10:kind>=2?2:0;}
     private void batch(int first,int count,int a,int b,int mode){
         if(count==0 && mode<3)return;referenced.add(a);referenced.add(b);
         int at=commandUsed-5;if((mode<3 || mode==5) && at>=0 && commands[at]+commands[at+1]*(mode==5?6:STRIDE)==first && commands[at+2]==a && commands[at+3]==b && commands[at+4]==mode && (mode!=0 || shaderFamily(vertices[commands[at]+8])==shaderFamily(vertices[first+8]))){commands[at+1]+=count;return;}

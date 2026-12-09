@@ -141,7 +141,7 @@ public final class CoreTest {
         ShorelineRefinementTest.run();
         SurfaceMaterialTest.run();
         FoamBatchTest.run();
-        SceneLightingTest.run();LightingProfileTest.run();
+        SceneLightingTest.run();LightingProfileTest.run();WorldGradeTest.run();
         WaterEnergyBoundsTest.run();WaterClipTest.run();SeaWaveZoomTest.run();WeatherTest.run();
         UnionClipTest.run();
         ShorelineMaterialTest.run();

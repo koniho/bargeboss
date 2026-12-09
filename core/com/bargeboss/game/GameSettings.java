@@ -25,6 +25,9 @@ public final class GameSettings {
     public boolean developerWaves,developerTools;
     /** Session-only renderer diagnostic, shared with practice. */
     public boolean showFps;
+    /** Session-only AIR/LUT comparison, deliberately opt-in. */
+    public boolean worldGrade;
+    public float worldGradeMix;
     /** Render-only diagnostic: 0 solid water, 1 vessel effects, 2 all detail. Never persisted. */
     public int waterDetail=2;
     /** Refined surface ripples; renderer-only and never used by physics. */

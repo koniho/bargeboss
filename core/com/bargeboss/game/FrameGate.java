@@ -6,6 +6,7 @@ public final class FrameGate {
     private LightingProfile lighting;
     private Layout rootLayout,activeLayout;
     private int feedback,rootFeedback;
+    private float gradeMix;
     private int rootMode,activeMode,ticks,visualTicks,progressVersion;
     private boolean haptics,dirty=true;
 
@@ -15,14 +16,14 @@ public final class FrameGate {
     /** Repeated requests are harmless; only an actual completed draw consumes a dirty state. */
     public boolean needsFrame(Game game) {
         Game current=game.activeGame();
-        return dirty || feedback!=current.menuFeedback.revision || rootFeedback!=game.menuFeedback.revision || lighting!=current.lighting() || root!=game || active!=current || rootLayout!=game.layout || activeLayout!=current.layout
+        return dirty || gradeMix!=current.settings.worldGradeMix || feedback!=current.menuFeedback.revision || rootFeedback!=game.menuFeedback.revision || lighting!=current.lighting() || root!=game || active!=current || rootLayout!=game.layout || activeLayout!=current.layout
                 || rootMode!=game.mode || activeMode!=current.mode || ticks!=current.ticks
                 || visualTicks!=current.visualTicks || haptics!=current.hapticsEnabled
                 || progressVersion!=game.progressVersion();
     }
 
     public void rendered(Game game) {
-        root=game;active=game.activeGame();feedback=active.menuFeedback.revision;rootFeedback=game.menuFeedback.revision;lighting=active.lighting();rootLayout=game.layout;activeLayout=active.layout;
+        root=game;active=game.activeGame();gradeMix=active.settings.worldGradeMix;feedback=active.menuFeedback.revision;rootFeedback=game.menuFeedback.revision;lighting=active.lighting();rootLayout=game.layout;activeLayout=active.layout;
         rootMode=game.mode;activeMode=active.mode;ticks=active.ticks;visualTicks=active.visualTicks;
         haptics=active.hapticsEnabled;progressVersion=game.progressVersion();dirty=false;
     }

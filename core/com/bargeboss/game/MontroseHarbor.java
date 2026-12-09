@@ -13,7 +13,7 @@ public final class MontroseHarbor {
     // Ordered survey-image landmarks, traced from the official 1824x1368 dock map.
     // Harbor trace retained; northern beach/breakwater is a representative Maps reference extension.
     private static final float[] COAST_MAP={210,1600,225,1368,242,1210,257,1050,255,980,238,932,205,891,155,843,111,769,84,691,76,620,83,551,108,479,146,410,194,359,255,323,332,296,455,277,650,248,820,220,1000,188,1026.25f,198.75f,1026.25f,266.25f,1045.0f,266.25f,1045.0f,213.75f,1075.0f,213.75f,1075.0f,266.25f,1093.75f,266.25f,1093.75f,186.0f,1185,153,1350,130,1440,125,1515,137,1585,165,1645,203,1695,252,1725,308,1736,365,1726,424,1703,479,1664,543,1623,599,1563,663,1494,730,1423,794,1348,851,1264,907,1176,949,1090,970,1005,977,930,973,853,955,779,928,716,894,653,853,596,811,554,783,527,777,498,783,469,800,441,824,419,855,405,894,401,935,409,981,426,1023,452,1064,491,1100,546,1128,634,1151,763,1180,910,1208,1049,1230,1150,1234,1256,1210,1360,1166,1468,1101,1567,1023,1665,925,1747,824,1824,700,1935,530,2050,370,2180,160,2185,-80,2155,-330,2140,-580,2180,-860,2240,-1150,2290,-1370,2285,-1440,2240,-1490,2180,-1500,2125,-1470,2095,-1410,2115,-1350,2133,-1360,2118,-1410,2140,-1450,2183,-1472,2228,-1465,2260,-1428,2263,-1375,2210,-1160,2150,-870,2107,-610,2070,-570,1990,-552,1870,-560,1710,-595,1520,-660,1320,-750,1100,-860,860,-1000,620,-1160,370,-1350,100,-1590,-200,-1900};
-    public static final float[] COAST=world(COAST_MAP),WATER_POLYGON=water(),LAND_POLYGON=land();
+    public static final float[] COAST=world(roundedHorn()),WATER_POLYGON=water(),LAND_POLYGON=land();
     private static final RayIndex WATER_RAYS=new RayIndex(WATER_POLYGON);
     public static final float[][] WATER_TRIANGLES=PolygonWater.triangles(WATER_POLYGON),LAND_TRIANGLES=PolygonWater.triangles(LAND_POLYGON);
     // Source-map spine endpoints drive docks and lights together; do not duplicate in rendering.
@@ -42,6 +42,24 @@ public final class MontroseHarbor {
     private static final float[][] WATER_BOUNDS=bounds(WATER_TRIANGLES),DOCK_BOUNDS=bounds(DOCKS),LAND_BOUNDS=bounds(LAND_TRIANGLES);
     public static final float[][] MOORINGS=moorings();
     private static float[] world(float[] p){float[] out=p.clone();for(int i=0;i<p.length;i+=2){out[i]=mapX(p[i]);out[i+1]=mapY(p[i+1]);}return out;}
+    /** Round the two horn edges together with the authoritative shore polygon.
+     * Keep the short open tip's cap and all marina survey vertices unchanged. */
+    private static float[] roundedHorn(){java.util.ArrayList<Float> out=new java.util.ArrayList<Float>();
+        for(int i=0;i<COAST_MAP.length-2;i+=2){
+            float x=COAST_MAP[i],y=COAST_MAP[i+1],xx=COAST_MAP[i+2],yy=COAST_MAP[i+3];
+            boolean curved=x>2090 && xx>2090 && y<=-610 && yy<=-610;
+            boolean cap=x==2115 && y==-1350;
+            int count=curved && !cap?6:1;
+            int before=i==0 || (x==2133 && y==-1360)?i:i-2;
+            int after=i+4>=COAST_MAP.length || (xx==2115 && yy==-1350)?i+2:i+4;
+            for(int k=0;k<count;k++){float u=k/(float)count;
+                for(int axis=0;axis<2;axis++){float a=COAST_MAP[before+axis],b=COAST_MAP[i+axis],c=COAST_MAP[i+2+axis],d=COAST_MAP[after+axis];
+                    out.add(k==0?b:.5f*(2*b+(-a+c)*u+(2*a-5*b+4*c-d)*u*u+(-a+3*b-3*c+d)*u*u*u));
+                }
+            }
+        }
+        out.add(COAST_MAP[COAST_MAP.length-2]);out.add(COAST_MAP[COAST_MAP.length-1]);float[] result=new float[out.size()];for(int i=0;i<result.length;i++)result[i]=out.get(i);return result;
+    }
     private static float[] water(){return append(COAST,new float[]{-200,-10000,10000,-10000,10000,10000,-10000,10000,-10000,1600});}
     private static float[] land(){return append(COAST,new float[]{-10000,-1900,-10000,1600});}
     private static float[] append(float[] first,float[] map){float[] tail=world(map),p=new float[first.length+tail.length];System.arraycopy(first,0,p,0,first.length);System.arraycopy(tail,0,p,first.length,tail.length);return p;}
