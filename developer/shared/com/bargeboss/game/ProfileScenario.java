@@ -2,7 +2,7 @@ package com.bargeboss.game;
 
 /** Debug-only fixtures reached through real tutorial input; no alternate gameplay implementation. */
 public final class ProfileScenario {
-    public static final String[] NAMES={"montrose-adrift-brief","montrose-adrift-dock","montrose-adrift-tied","montrose-adrift-search","montrose-wake-beach","montrose-wake-pen","montrose-wake-callouts","montrose-yacht-dawn","montrose-rescue-dock","training-construction-dump","training-construction-loader","training-construction-tanker","tutorial-first-tow","montrose-powerup-review","montrose-markers-review","montrose-boost-review","damage-sink-review","damage-impact-review","montrose-pavilion-study","montrose-concession-study","islands-cottage-study","islands-channel-study","islands-lift-study","training-spotlight","montrose-tow-one","montrose-tow-two","sink-demo","montrose-chas","montrose-storm-return","montrose-racer","montrose-police","montrose-police-radio","montrose-arrival","land-bridge-lit","land-workers-lit","montrose-moorings-lit","montrose-swimmers-lit","montrose-moorings-day","montrose-moorings-dusk","montrose-bimini-day","montrose-bimini-dusk","montrose-bimini-night","montrose-dock-i","montrose-dispatch","montrose-haulout","montrose-lift-lowering","montrose-lift-carry","montrose-lift-water","tutorial-fireworks","tutorial-firefight","seawall-audio","barge-abilities","instructor-teach","instructor-call","instructor-choice","tutorial-yard","calumet-offload","calumet-bridge","calumet-skyway","indiana-bridges","calumet-inlet","calumet-basin","shared-slip-wide","montrose-raft","montrose-swimmers","tutorial-entrance","canal-radio","canal-operator","canal-opening","canal-follow","canal-milestone","seawall-corner","buoy-complete","tow-tight-circle","indiana-harbor","indiana-hick","chicago-start","chicago-downtown","chicago-wolf","splash-impact","basin-entry","canal-entry","canal-middle","barge-arrival","barge-push","harbor-close","barge-tow","barge-bridge","montrose-inlet","montrose-lights","montrose-docks","montrose-overview","montrose-green-shore","montrose-beach","montrose-beacon","montrose-marina","towing-challenge","towing-challenge-wide","tutorial-six-fires"};
+    public static final String[] NAMES={"montrose-adrift-brief","montrose-adrift-dock","montrose-adrift-tied","montrose-adrift-search","montrose-wake-pen-full","montrose-radio-typography","montrose-wake-beach","montrose-wake-pen","montrose-wake-callouts","montrose-yacht-dawn","montrose-rescue-dock","training-construction-dump","training-construction-loader","training-construction-tanker","tutorial-first-tow","montrose-powerup-review","montrose-markers-review","montrose-boost-review","damage-sink-review","damage-impact-review","montrose-pavilion-study","montrose-concession-study","islands-cottage-study","islands-channel-study","islands-lift-study","training-spotlight","montrose-tow-one","montrose-tow-two","sink-demo","montrose-chas","montrose-storm-return","montrose-racer","montrose-police","montrose-police-radio","montrose-arrival","land-bridge-lit","land-workers-lit","montrose-moorings-lit","montrose-swimmers-lit","montrose-moorings-day","montrose-moorings-dusk","montrose-bimini-day","montrose-bimini-dusk","montrose-bimini-night","montrose-dock-i","montrose-dispatch","montrose-haulout","montrose-lift-lowering","montrose-lift-carry","montrose-lift-water","tutorial-fireworks","tutorial-firefight","seawall-audio","barge-abilities","instructor-teach","instructor-call","instructor-choice","tutorial-yard","calumet-offload","calumet-bridge","calumet-skyway","indiana-bridges","calumet-inlet","calumet-basin","shared-slip-wide","montrose-raft","montrose-swimmers","tutorial-entrance","canal-radio","canal-operator","canal-opening","canal-follow","canal-milestone","seawall-corner","buoy-complete","tow-tight-circle","indiana-harbor","indiana-hick","chicago-start","chicago-downtown","chicago-wolf","splash-impact","basin-entry","canal-entry","canal-middle","barge-arrival","barge-push","harbor-close","barge-tow","barge-bridge","montrose-inlet","montrose-lights","montrose-docks","montrose-overview","montrose-green-shore","montrose-beach","montrose-beacon","montrose-marina","towing-challenge","towing-challenge-wide","tutorial-six-fires"};
     private static final java.util.WeakHashMap<Game,float[]> CONSTRUCTION=new java.util.WeakHashMap<Game,float[]>();
     private static final java.util.WeakHashMap<Game,Boolean> RECEIVERS=new java.util.WeakHashMap<Game,Boolean>();
     private static final java.util.WeakHashMap<Game,Boolean> CIRCLES=new java.util.WeakHashMap<Game,Boolean>();
@@ -175,6 +175,14 @@ public final class ProfileScenario {
             }
             return;
         }
+        if(name.equals("montrose-radio-typography")){
+            root.selectChallenge(Challenges.HAULOUT);root.reset();root.montroseArrival.clear();root.dialogue.close(root);root.mode=Game.PLAY;
+            root.tug.x=MontroseHaulout.X;root.tug.y=MontroseHaulout.Y+140;
+            root.layout=Layout.focused(width,height,root.tug.x,root.tug.y,2,width*.5f,height*.65f);
+            root.radio.reply("TRAVEL LIFT, REQUESTING THE STRAPS DOWN.");root.portrait.step(root);
+            root.dialogue.showFrom(root,RadioAudio.DOCKMASTER,"TRAVEL LIFT / MONTROSE","HOLD. AREA NOT CLEAR.","MOVE ALL BOATS OUT OF THE WELL AND CALL AGAIN.","COPY. CLEARING THE AREA.");
+            for(int i=0;i<60;i++){root.dialogue.step();root.portrait.step(root);}return;
+        }
         if(name.startsWith("montrose-wake-")){
             root.selectChallenge(Challenges.MONTROSE);root.reset();root.montroseArrival.clear();root.challengeId=Challenges.WAKE_PATROL;
             for(int i=0;i<root.cargo.length;i++)root.cargo[i]=null;
@@ -185,6 +193,13 @@ public final class ProfileScenario {
                 j.shout[0]="CAN WE TALK ABOUT THIS?";j.shoutTicks[0]=90;
                 root.tug.x=b.x+80;root.tug.y=b.y-50;
                 root.layout=Layout.focused(width,height,b.x,b.y,2.2f,width*.5f,height*.56f);return;
+            }
+            if(name.endsWith("pen-full")){
+                WakePatrolJob j=(WakePatrolJob)root.job;
+                for(int i=0;i<WakePatrolJob.SPEEDERS;i++){Body b=j.speeders[i];b.x=b.tiedX=PoliceQuay.X[i];b.y=b.tiedY=PoliceQuay.Y[i];b.angle=b.tiedAngle=PoliceQuay.ANGLE[i];b.vx=b.vy=b.spin=0;
+                    b.awaitingPickup=b.deliveryRecorded=true;j.ticketed[i]=j.impounded[i]=true;j.slot[i]=i;root.cargo[i]=b;}
+                j.slotsUsed=root.delivered=6;root.tug.x=WakePatrolJob.RING_X;root.tug.y=WakePatrolJob.RING_Y+80;
+                root.layout=Layout.focused(width,height,WakePatrolJob.RING_X,PoliceQuay.Y[2],.95f,width*.5f,height*.56f);return;
             }
             boolean pen=name.endsWith("pen");float x=pen?WakePatrolJob.RING_X:1650,y=pen?WakePatrolJob.SLOT_Y[2]:-2270;
             root.tug.x=pen?x-90:1500;root.tug.y=pen?y+80:-2650;

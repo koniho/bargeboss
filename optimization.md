@@ -8985,3 +8985,27 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   draw median/p95 2.85/4.64 ms; interval 16.65/17.09 ms. This does not measure
   live multi-boat overlap or iOS rendering. Restored normal launch and the prior
   display timeout after review.
+
+### 2026-12-08 — northwest seawall police quay and smaller radio text
+
+- Replaced the floating buoy pen with six alongside moorings derived from actual
+  northwest shoreline segments. Shared rigid cap/bollard/fender/ladder/rail models
+  are prepared once and merged by ground depth. Bow/stern ropes connect each
+  secured hull to land-based bollards. Existing land collision and cutouts remain.
+- Crew transfers first enter the outer berth aisle, rotate, then approach the wall.
+  Tests check all 150 transfer ticks, hull clearance, six parallel separated final
+  poses, dry-land cleats and ordered scenery. Reauthored the roaming graph around
+  the reserved quay: 100 points, 588 swept-clear spans; long roaming/pursuit tests pass.
+- Added no textures or unbounded cache. Scenery is bounded to six static assemblies
+  and twelve mooring ropes; viewport culling skips offscreen assemblies.
+- Unified transmitted radio messages, incoming titles/body and reply choices on
+  the smaller upright body face. Speaker/badge metadata retains its compact size.
+  Radio ownership/timing remains unchanged. Actual shared full-quay and paired
+  transmit/receive panel previews reviewed; references recorded in
+  docs/art-direction/montrose-police-quay.md.
+- Full shared checks and Android debug build passed; installed and launched on the
+  development phone. Vulkan screenshots verified all six seawall berths and the
+  paired radio typography. Frozen full-quay profile (360 samples): draw median/p95
+  5.17/6.51 ms, frame interval median/p95 16.65/22.08 ms. Interval jitter remains
+  unresolved; this is not a full interactive towing performance measurement.
+  Shared tests cover every transfer tick; iOS/device touch behavior was not tested.

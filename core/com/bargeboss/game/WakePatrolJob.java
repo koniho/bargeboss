@@ -22,12 +22,10 @@ final class WakePatrolJob extends MontroseJob {
             for(MooredBoats.Berth b:MooredBoats.BERTHS)if(b!=skip && !MooredFleet.away(b) && Math.abs(x-b.x)<70 && Math.abs(y-b.y)<70 && Physics.length(x-b.x,y-b.y)<b.length*.5f+20)return false;}
         return true;
     }
-    /** Northwest shoreline compound; the southern opening faces the clear marina approach. */
-    static final float POLICE_X=-270,POLICE_Y=-260,RING_X=-330,RING_Y=-220,RING_REACH=50,SLOT_ANGLE=0;
-    static final float[] SLOT_X={-335,-335,-335,-335,-335,-335};
-    static final float[] SLOT_Y={-580,-532,-484,-436,-388,-340};
-    static final int WARP=70;
-    static final float[] PEN={-390,-290,-390,-375,-390,-460,-390,-545,-390,-630,-335,-630,-280,-630,-280,-545,-280,-460,-280,-375,-280,-290};
+    /** Delivery approach opens onto six alongside berths on the northwest seawall. */
+    static final float POLICE_X=-370,POLICE_Y=-250,RING_X=-300,RING_Y=-260,RING_REACH=50;
+    static final float[] SLOT_X=PoliceQuay.X,SLOT_Y=PoliceQuay.Y;
+    static final int WARP=150;
     static final float[] BEACHGOERS={450,-1230,800,-980,1100,-800,1500,-610,1800,-530};
     final PoliceRadio radio=new PoliceRadio();
     Body police;final boolean[] impounded=new boolean[SPEEDERS];final int[] warp=new int[SPEEDERS];
@@ -70,17 +68,17 @@ final class WakePatrolJob extends MontroseJob {
     Body[] bodies(){int n=0;for(int i=0;i<SPEEDERS;i++)live[n++]=ticketed[i]?null:speeders[i];live[n]=police;return live;}
     boolean towable(Body b){for(int i=0;i<SPEEDERS;i++)if(speeders[i]==b)return ticketed[i] && !impounded[i] && warp[i]==0;return b!=police && !b.deliveryRecorded;}
     void objective(Game g,Painter canvas){
-        for(int i=0;i<SPEEDERS;i++)if(ticketed[i] && !impounded[i] && warp[i]==0 && g.tow.connected(speeders[i],g.tug)){arrow(g,canvas,RING_X,RING_Y,"SHORELINE POLICE PEN");return;}
+        for(int i=0;i<SPEEDERS;i++)if(ticketed[i] && !impounded[i] && warp[i]==0 && g.tow.connected(speeders[i],g.tug)){arrow(g,canvas,RING_X,RING_Y,"NORTHWEST SEAWALL / POLICE BERTHS");return;}
         Body waiting=null;float wait=Float.MAX_VALUE;
         for(int i=0;i<SPEEDERS;i++)if(ticketed[i] && !impounded[i] && warp[i]==0){float d=Physics.length(speeders[i].x-g.tug.x,speeders[i].y-g.tug.y);if(d<wait){wait=d;waiting=speeders[i];}}
         Body near=null;float best=Float.MAX_VALUE;
         for(int i=0;i<SPEEDERS;i++){Body b=speeders[i];if(!b.active || ticketed[i])continue;float d=Physics.length(b.x-g.tug.x,b.y-g.tug.y);if(d<best){best=d;near=b;}}
-        if(waiting!=null && (near==null || wait<best))arrow(g,canvas,waiting.x,waiting.y,"TOW TO SHORELINE POLICE PEN");
+        if(waiting!=null && (near==null || wait<best))arrow(g,canvas,waiting.x,waiting.y,"TOW TO NORTHWEST SEAWALL / POLICE BERTHS");
         else if(near!=null)arrow(g,canvas,near.x,near.y,"SPEEDER");
     }
     String status(Game g){
-        for(int i=0;i<SPEEDERS;i++)if(ticketed[i] && !impounded[i] && g.tow.connected(speeders[i],g.tug))return "TOW TO THE SHORELINE POLICE PEN / SLOW DOWN INSIDE THE BLUE RING";
-        for(int i=0;i<SPEEDERS;i++)if(ticketed[i] && !impounded[i] && warp[i]==0)return "TICKETED SPEEDER DEAD IN THE WATER / LASSO IT AND TOW TO SHORELINE POLICE PEN";
+        for(int i=0;i<SPEEDERS;i++)if(ticketed[i] && !impounded[i] && g.tow.connected(speeders[i],g.tug))return "TOW TO THE NORTHWEST SEAWALL / POLICE BERTHS / SLOW DOWN INSIDE THE BLUE RING";
+        for(int i=0;i<SPEEDERS;i++)if(ticketed[i] && !impounded[i] && warp[i]==0)return "TICKETED SPEEDER DEAD IN THE WATER / LASSO IT AND TOW TO NORTHWEST SEAWALL / POLICE BERTHS";
         return "BUMP THE SPEEDERS TO TICKET THEM / "+g.delivered+" OF "+SPEEDERS+" IMPOUNDED";
     }
     private int random(int n){seed=seed*1103515245+12345;return Math.floorMod(seed>>>8,n);}
@@ -103,20 +101,20 @@ final class WakePatrolJob extends MontroseJob {
                 b.awaitingPickup=true;b.tiedX=b.x;b.tiedY=b.y;b.tiedAngle=b.angle;g.cargo[i]=b;
                 RiverCamera c=g.layout.camera;g.splashes.shake.hit(.45f,c.screenX(b.x-g.tug.x,b.y-g.tug.y)-c.screenX(0,0),c.screenY(b.x-g.tug.x,b.y-g.tug.y)-c.screenY(0,0),true);
                 int bonus=Math.round(g.tug.speed()*2);g.score+=150+bonus;g.haptic(Game.HAPTIC_SUCCESS);
-                pop(b.x,b.y,"TICKETED! +"+(150+bonus));yell(i,BUSTED,true);g.tell("TICKETED! NOW TOW IT TO THE SHORELINE POLICE PEN");
+                pop(b.x,b.y,"TICKETED! +"+(150+bonus));yell(i,BUSTED,true);g.tell("TICKETED! NOW TOW IT TO THE NORTHWEST SEAWALL / POLICE BERTHS");
                 continue;
             }
             if(impounded[i])continue;
             if(warp[i]>0){
                 // Police crew walks it into its holding slot.
                 float t=Math.min(1,++warp[i]/(float)WARP),e=t*t*(3-2*t),sx=SLOT_X[slot[i]],sy=SLOT_Y[slot[i]];
-                float px,py;
-                if(e<.25f){float u=e*4;px=fromX[i]+(-275-fromX[i])*u;py=fromY[i]+(-250-fromY[i])*u;}
-                else if(e<.8f){float u=(e-.25f)/.55f;px=-275;py=-250+(sy+250)*u;}
-                else {float u=(e-.8f)/.2f;px=-275+(sx+275)*u;py=sy;}
-                b.x=b.tiedX=px;b.y=b.tiedY=py;b.angle=b.tiedAngle=fromAngle[i]+Physics.angle(SLOT_ANGLE-fromAngle[i])*e;
+                int berth=slot[i];float ax=sx+PoliceQuay.NX[berth]*90,ay=sy+PoliceQuay.NY[berth]*90;
+                float u=Math.min(1,e/.75f),v=Math.max(0,(e-.75f)/.25f);
+                float px=fromX[i]+(ax-fromX[i])*u,py=fromY[i]+(ay-fromY[i])*u;
+                px+=(sx-ax)*v;py+=(sy-ay)*v;
+                b.x=b.tiedX=px;b.y=b.tiedY=py;b.angle=b.tiedAngle=fromAngle[i]+Physics.angle(PoliceQuay.ANGLE[berth]-fromAngle[i])*Math.min(1,e/.6f);
                 b.vx=b.vy=b.spin=0;b.awaitingPickup=true;
-                if(t>=1){impounded[i]=true;secure(b,sx,sy,SLOT_ANGLE);yell(i,JAILED,true);
+                if(t>=1){impounded[i]=true;secure(b,sx,sy,PoliceQuay.ANGLE[slot[i]]);yell(i,JAILED,true);
                     score(g,sx,sy,400,g.delivered+1==SPEEDERS?"LAST ONE IMPOUNDED! BEACH CLEAR":"IMPOUNDED!");}
                 continue;
             }
@@ -173,16 +171,10 @@ final class WakePatrolJob extends MontroseJob {
         float dvx=c*go-b.vx,dvy=s*go-b.vy,f=Physics.length(dvx,dvy),max=180*Physics.DT;
         if(f>max){dvx*=max/f;dvy*=max/f;}b.vx+=dvx;b.vy+=dvy;
     }
+    int sceneCount(){return PoliceQuay.COUNT;}
+    float sceneDepth(Game g,int id){return PoliceQuay.depth(g,id);}
+    void sceneDraw(Game g,Painter p,int id){PoliceQuay.draw(g,p,this,id);}
     void water(Game g,Painter p){
-        // A floating boundary, open on the approach side. All anchors are on clear water.
-        RiverCamera camera=g.layout.camera;
-        for(int i=0;i<PEN.length;i+=2){
-            float sx=camera.screenX(PEN[i],PEN[i+1]),sy=camera.screenY(PEN[i],PEN[i+1]);
-            if(i>0)p.line(camera.screenX(PEN[i-2],PEN[i-1]),camera.screenY(PEN[i-2],PEN[i-1]),sx,sy,1.2f*camera.scale,0xaae8c47c);
-            p.material(sx,sy,10*camera.scale,0,0,5*camera.scale,EffectMaterial.RING,.1f,1,0xffdeb74b);
-            p.line(sx,sy,sx,sy-5*camera.scale,3*camera.scale,0xffffce52);
-            p.circle(sx,sy-5*camera.scale,2*camera.scale,0xffffefb2);
-        }
         PoliceBoatArt.water(g,p,police);
         boolean towing=false;
         for(int i=0;i<SPEEDERS;i++){

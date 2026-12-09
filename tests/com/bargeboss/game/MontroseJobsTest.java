@@ -18,7 +18,7 @@ public final class MontroseJobsTest {
         check(WakePatrolJob.RING_X<0 && WakePatrolJob.RING_Y<-150,"pen is on the upper-left harbor shoreline");
         WakePatrolRoutesTest.run();
         for(int i=0;i<WakePatrolJob.BEACHGOERS.length;i+=2)check(!MontroseHarbor.openWater(MontroseHarbor.mapX(WakePatrolJob.BEACHGOERS[i]),MontroseHarbor.mapY(WakePatrolJob.BEACHGOERS[i+1])),"beachgoers stand on dry sand");
-        for(int i=0;i<WakePatrolJob.PEN.length;i+=2)check(MontroseHarbor.contains(WakePatrolJob.PEN[i],WakePatrolJob.PEN[i+1]),"pen buoy stays in water");
+        PoliceQuayTest.run();
         check(MontroseHarbor.contains(WakePatrolJob.POLICE_X,WakePatrolJob.POLICE_Y),"police boat floats clear of breakwater");
         for(int i=0;i<WakePatrolJob.SPEEDERS;i++)check(WakePatrolJob.clearOfDocks(WakePatrolJob.RING_X,WakePatrolJob.RING_Y,WakePatrolJob.SLOT_X[i],WakePatrolJob.SLOT_Y[i]),"crew transfer stays on water");
         for(int t=0;t<120;t++)g.step();

@@ -30,7 +30,7 @@ final class WakePatrolRoutes {
         return true;
     }
     static boolean clearPoint(float x,float y){
-        if(x>-420 && x<-240 && y>-660 && y<-180)return false;
+        if(PoliceQuay.reserved(x,y))return false;
         if(!MontroseHarbor.contains(x,y) || nearEdges(MontroseHarbor.COAST,x,y,CLEARANCE,false))return false;
         for(float[] d:MontroseHarbor.DOCKS)if(nearEdges(d,x,y,CLEARANCE,true))return false;
         for(MooredBoats.Berth b:MooredBoats.BERTHS)
