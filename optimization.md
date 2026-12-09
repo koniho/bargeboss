@@ -8963,3 +8963,25 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   frames, draw median/p95 was 3.75/5.30 ms; frame interval 16.65/17.67 ms.
   This does not establish live cache-miss latency or iOS rendering parity.
   Returned to normal launch and restored the prior phone display timeout.
+
+### 2026-12-08 — small angled boat speech and dynamic leader
+
+- Consolidated harbor, wake-patrol and tag speech into BoatCallout. Removed the
+  remaining tag speech box/tail. Text sits to the boat’s right, wraps at 180
+  logical pixels, and clamps its full angled bounds inside the canvas. A thin
+  leader follows the current projected boat anchor and points to the first line.
+- Halved the prior 12–20 logical-pixel type to 6–10, applied an 8-degree upward
+  angle and a dark drop shadow. User clarified that boat speech should use the
+  existing italic Barge Display face; RADIO TRAVELIFT labels stay unchanged.
+  Removed unused Comic Book glyph data; retained the requested source font trial.
+- Reuses existing heading outlines with a separate 64-entry bounded immutable
+  wrapped-text layer cache. Position/leader movement and fades do not create
+  fresh text layers. No added native primitives or font APIs.
+- Added wrapping, edge containment and stable layer reuse checks. Reviewed the
+  actual shared renderer; corrected the ticketed-boat fixture’s cargo registration
+  so the boat remains visible beneath its callout.
+- Full shared and Android checks passed. Installed and reviewed final native
+  angled/wrapped speech and leader pixels. Frozen fixture, 360 warmed frames:
+  draw median/p95 2.85/4.64 ms; interval 16.65/17.09 ms. This does not measure
+  live multi-boat overlap or iOS rendering. Restored normal launch and the prior
+  display timeout after review.

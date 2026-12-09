@@ -7,10 +7,9 @@ unmodified LICENSE.txt. The bundled terms permit software embedding, require a
 separate license for commercial use, and restrict standalone font redistribution.
 No commercial-license receipt was supplied with this archive.
 
-Boat speech uses generated shared Java outlines, including counters and authored
-italic geometry. Native hosts do not load fonts or select typography. HUD, radio
-and menu text retain their existing faces. The font joins Lettering's existing
-128-entry bounded text-layer cache.
+The source is retained from the requested font trial. The user subsequently chose
+Barge Display, the existing italic in-game heading face, for boat speech instead.
+The Comic Book generated glyph table is no longer included in the shared game.
 
 Regenerate from the retained source:
 

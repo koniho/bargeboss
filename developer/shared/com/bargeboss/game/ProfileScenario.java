@@ -181,9 +181,9 @@ public final class ProfileScenario {
             root.job=MontroseJob.create(Challenges.WAKE_PATROL);root.job.setup(root);root.dialogue.close(root);
             if(name.endsWith("callouts")){
                 WakePatrolJob j=(WakePatrolJob)root.job;Body b=j.speeders[0];
-                b.x=WakePatrolJob.RING_X;b.y=WakePatrolJob.RING_Y;b.vx=b.vy=0;j.ticketed[0]=true;
+                b.x=WakePatrolJob.RING_X;b.y=WakePatrolJob.RING_Y;b.vx=b.vy=0;j.ticketed[0]=true;root.cargo[0]=b;
                 j.shout[0]="CAN WE TALK ABOUT THIS?";j.shoutTicks[0]=90;
-                root.tug.x=b.x-90;root.tug.y=b.y+40;
+                root.tug.x=b.x+80;root.tug.y=b.y-50;
                 root.layout=Layout.focused(width,height,b.x,b.y,2.2f,width*.5f,height*.56f);return;
             }
             boolean pen=name.endsWith("pen");float x=pen?WakePatrolJob.RING_X:1650,y=pen?WakePatrolJob.SLOT_Y[2]:-2270;

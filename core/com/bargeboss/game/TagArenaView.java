@@ -110,7 +110,7 @@ final class TagArenaView {
             if(a.stunned[i]>0)dizzy(g,p,c,b,a.stunned[i]);
             if(a.mode==TagArena.TAG && a.towed(g,i)){float x=sx(c,b.x,b.y),y=sy(c,b.x,b.y,40);float f=1-a.holdTicks/(float)TagArena.HOLD_SNAP;
                 p.rect(x-22,y-4,44,6,0xe6050a10);p.rect(x-21,y-3,42*f,4,f<.3f?0xffff5a4a:0xffffd166);}
-            if(a.shoutTicks[i]>0)bubble(g,p,c,b,a.shout[i],110-a.shoutTicks[i],a.shoutTicks[i]);
+            if(a.shoutTicks[i]>0)BoatCallout.draw(g,p,b,a.shout[i],110-a.shoutTicks[i],a.shoutTicks[i]);
         }
         if(a.mode==TagArena.TAG && a.it<0)itMarker(g,p,c,g.tug);
     }
@@ -148,16 +148,6 @@ final class TagArenaView {
         p.material(x,y,r*2,0,0,r*2*RiverCamera.DEPTH,EffectMaterial.RING,.06f,1,SoftCue.alpha(0xffff3a3a,pulse));
         float ly=sy(c,b.x,b.y,44)-6;float size=Physics.clamp(18*c.scale,16,30);
         Lettering.center(p,"IT",x+1.5f,ly+1.5f,size,0xcc000000);Lettering.center(p,"IT",x,ly,size,0xffff4a3a);
-    }
-    private static void bubble(Game g,Painter p,RiverCamera c,Body b,String text,int age,int left){
-        float bx=sx(c,b.x,b.y),by=sy(c,b.x,b.y,26)-22;
-        if(bx<-150 || bx>g.layout.width+150 || by<-40 || by>g.layout.height+40)return;
-        float pop=age<5?.6f+age*.08f:1,size=12*pop,w=Lettering.boatWidth(text,size)+16,h=size+12,x=bx-w*.5f,y=by-h,al=Physics.clamp(left/12f,0,1);
-        int ink=SoftCue.alpha(0xff101014,al),paper=SoftCue.alpha(0xfffffbf0,al);
-        p.poly(new float[]{bx-7,y+h-1,bx+7,y+h-1,bx+2,y+h+10},ink);p.rect(x-2,y-2,w+4,h+4,ink);p.rect(x,y,w,h,paper);
-        p.poly(new float[]{bx-5,y+h-1,bx+5,y+h-1,bx+2,y+h+7},paper);
-        int col=b.neon;int r=((col>>16)&255)*55/100,gg=((col>>8)&255)*55/100,bb=(col&255)*55/100;
-        Lettering.centerBoat(p,text,bx,y+5,size,SoftCue.alpha(0xff000000|(r<<16)|(gg<<8)|bb,al));
     }
     /** Clock and, in tag, who is IT. */
     static void hud(Game g,Painter p){
