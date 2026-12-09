@@ -1259,7 +1259,7 @@ public final class Game {
         engineDemand=Math.max(engineDemand,Math.min(1,tow.pullLoad(tug)/180));
         SurveyLevel level=level();
         if(lockStage())lock.integrate(tug);else if(level!=null)level.integrate(this,tug);else Physics.integrate(tug);
-        if(level!=null){damage(level.collide(tug,splashes));damage(level.obstacles(this,tug,splashes));}else if(arenaStage())damage(arena.collide(tug,splashes));else if(!montroseStage()){float hit=CalumetMap.collide(tug,splashes);if(tutorial==null)damage(hit);}else damage(MontroseHarbor.collide(this,tug,splashes));
+        if(level!=null){damage(level.collide(tug,splashes));damage(level.obstacles(this,tug,splashes));}else if(arenaStage())damage(arena.collide(tug,splashes)/arena.speedFactor());else if(!montroseStage()){float hit=CalumetMap.collide(tug,splashes);if(tutorial==null)damage(hit);}else damage(MontroseHarbor.collide(this,tug,splashes));
         damage(passages.collide(tug,splashes));
         if(hasBridge()) damage(bridge.collide(tug,splashes));
         if(lockStage()) damage(lock.collide(tug,splashes));
@@ -1364,8 +1364,8 @@ public final class Game {
         float desired=(float)StrictMath.atan2(dy,dx)+(astern?(float)Math.PI:0), error=Physics.angle(desired-tug.angle);
         tug.spin+=Physics.clamp(error*6-tug.spin*3,-7,7)*Physics.DT;
         float load=tow.loadMass(tug);
-        float nitro=(arenaStage() && arena!=null && arena.nitro>0?1.45f:1)*(montroseStage()?transit.speedFactor(this):1);
-        float speed=Math.min(topSpeed*nitro*tow.speedFactor(tug),(float)StrictMath.sqrt(distance*100)*nitro);
+        float boost=(arenaStage() && arena!=null?arena.speedFactor():1)*(montroseStage()?transit.speedFactor(this):1);
+        float speed=Math.min(topSpeed*boost*tow.speedFactor(tug),(float)StrictMath.sqrt(distance*100)*boost);
         speed*=Math.max(.1f,1-Math.abs(error)*.45f);
         // Manual gestures steer toward the pointer but drive along the actual keel.
         // Otherwise dragging behind a turning tug could translate astern despite
@@ -1374,7 +1374,7 @@ public final class Game {
         float thrustX=hullThrust?sign*(float)StrictMath.cos(tug.angle):dx/distance;
         float thrustY=hullThrust?sign*(float)StrictMath.sin(tug.angle):dy/distance;
         float dvx=thrustX*speed-tug.vx, dvy=thrustY*speed-tug.vy;
-        float force=Physics.length(dvx,dvy), maxChange=Physics.TUG_ACCELERATION*nitro*Physics.DT/(1+.05f*load);
+        float force=Physics.length(dvx,dvy), maxChange=Physics.TUG_ACCELERATION*boost*Physics.DT/(1+.05f*load);
         engineDemand=Physics.clamp(.15f+.4f*speed/95+.45f*Math.min(1,force/maxChange),0,1);
         if(force>maxChange) { dvx*=maxChange/force; dvy*=maxChange/force; }
         tug.vx+=dvx; tug.vy+=dvy;

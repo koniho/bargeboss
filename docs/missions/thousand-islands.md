@@ -11,13 +11,13 @@ The retained island runtime is `IslandArena` / `IslandArenaView`.
 
 | Saved ID | Event | Objective |
 | --- | --- | --- |
-| 19 | Island Grand Prix | Cross the start stripe and eight ordered gates for two laps, ahead of three rivals. |
+| 19 | Island Grand Prix | Two laps of the 20-gate island weave, riding boost arrows, ahead of three rivals. |
 | 20 | Sore Losers | Bump and lasso each actual race opponent, then hold it steady at its island mooring for two seconds. Three distinct rival impacts snap the towline. |
-| 21 | Buoy Blitz | Chain sixteen gates. Each grants seven seconds and nitro; gates within eight seconds build a scoring streak. |
+| 21 | Buoy Blitz | Sixteen gates round a figure-eight, an east hairpin and the bottom-row gaps. Fifteen seconds to start; each gate adds four seconds and a boost; gates within five seconds build a scoring streak. |
 | 22 | Special Delivery | Slow to collect three parcels and run each to its destination. Rival impacts drop a recoverable parcel. |
 | 23 | King of the Cove | Bank ten uncontested seconds in each of three coves. Bump or tow rivals out. |
 | 24 | Last Call Rescue | Tow three disabled boats to island moorings. Each safe tie adds thirty seconds. |
-| 25 | Wrong Way Rematch | Two reverse laps against faster rivals that cut across to bump the player. |
+| 25 | Wrong Way Rematch | The island weave reversed (arrows flip) against faster rivals that cut across to bump the player. |
 | 26 | Flotsam Sweep | Tow the recovery boom through thirty pieces of debris and bank at least twenty. |
 
 Nell owns one authored radio acknowledgement per event. The field and event
@@ -26,6 +26,44 @@ The race-to-showdown transition preserves opponent identities and locations.
 Later events prepare a fresh field. Each win records its career slot; retries
 restart the current event. Selecting the location starts the series from the race.
 Existing IDs are preserved and six new slots are appended to BB1 saves.
+
+## Island routes and boost arrows
+
+Route events no longer share the eight event points. `IslandMissions.RACE_X/Y` is a
+20-gate weave: it threads every middle-row gap, alternately south of island 6, north
+of 7 and south of 8, swings past the east corner, then threads the bottom-row gaps
+back west (south of 13, north of 12, south of 11, north of 10) and up the west channel.
+`BLITZ_X/Y` is a figure-eight round the two largest islands, a hairpin round the east
+island and a snake back through the bottom-row gaps. Courier, cove, rescue and sweep
+keep the shared points. Every leg keeps full hull clearance; the tightest legs hug rims
+at hairpins by design.
+
+Race gates are directed crossings between two buoys. Each buoy sits up to 130 units
+either side of the gate point, clipped to open water at setup, and the crossing test
+uses the same span, so the drawn buoys are the gate. The start/finish stripe spans gate 0.
+The grid lines up behind the start along its approach leg, which also gives the
+reverse rematch its own grid.
+
+`IslandBoosts` lays one-way arrows on every route leg, about one per 230 units
+(46 per race lap pair). The tug or a rival crossing an arrow within 55 degrees of
+its direction at 20+ units/s gets an 80-tick burst (x1.4). Arrows within the
+200-tick combo window chain up to x4 (x1.7), scoring 25 per combo step for the tug.
+Each boat's arrow rearms after 240 ticks. Buoy Blitz gates also grant a burst.
+`IslandBoostView` draws three open cyan chevrons with a forward chase under the
+island ground, a white-to-cyan forward surge when taken, and a dim rest while the
+tug's pickup rearms. The nitro orbs, spawn timer and NITRO HUD are removed.
+
+Rivals take the arrows too, rubber-band (x0.9 two gates ahead, x1.06/x1.14 one/two
+behind) and swerve into a level tug for brief windows. Ramming stuns rivals; during
+route events they take no hull damage. In any island event a sunk rival never fails
+the mission: the wreck resurfaces dizzy at the nearest clear route point away from
+the tug. Island rim impacts are divided by the tug's boost factor, so a boosted
+crash costs no more hull than one at normal top speed.
+
+With the tug idle off the route, integrated rivals finish both race laps in about
+85 seconds, take 25-30 of 46 arrows and never stall more than 9 seconds between
+gates. A plain full-throttle bot aimed past each gate wins the Grand Prix, wins the
+rematch by a gate, and clears the Blitz in about 20 seconds.
 
 ## Boom roundup
 

@@ -6,20 +6,12 @@ final class IslandMissionView {
     static void water(Game g,Painter p){
         IslandMissions m=g.arena.islands;RiverCamera c=g.layout.camera;
         if(m.sweep!=null){FlotsamView.draw(g,p,m.sweep);return;}
-        if(m.race() || m.job==Challenges.ISLAND_SLALOM){
-            for(int i=0;i<8;i++){
-                int col=i==m.gate(m.progress)?SoftCue.CYAN:0xff597b89;
-                MontroseJob.ring(g,p,IslandMissions.X[i],IslandMissions.Y[i],i==m.gate(m.progress)?85:28,col,1);
-            }
-            if(m.race()){
-                // Start / finish stripe across the first approach, in shared world coordinates.
-                boolean reverse=m.job==Challenges.ISLAND_REMATCH;
-                for(int i=0;i<12;i++){
-                    float offset=-100+i*200f/12,next=offset+200f/12;
-                    float x=IslandMissions.X[0],y=IslandMissions.Y[0];
-                    p.line(c.screenX(x+(reverse?offset:0),y+(reverse?0:offset)),c.screenY(x+(reverse?offset:0),y+(reverse?0:offset)),
-                        c.screenX(x+(reverse?next:0),y+(reverse?0:next)),c.screenY(x+(reverse?next:0),y+(reverse?0:next)),5*c.scale,i%2==0?0xffffeed0:0xff11212b);
-                }
+        if(m.race()){raceGates(g,p,m);
+        }else if(m.job==Challenges.ISLAND_SLALOM){
+            int n=m.count(),current=m.gate(m.progress),next=m.gate(m.progress+1);
+            for(int k=0;k<n;k++){
+                boolean now=k==current;
+                MontroseJob.ring(g,p,m.gx(k),m.gy(k),now?85:k==next?50:28,now?SoftCue.CYAN:k==next?SoftCue.alpha(SoftCue.CYAN,.55f):0xff597b89,1);
             }
         }else if(m.towing()){
             for(int i=0;i<3;i++){
@@ -41,6 +33,29 @@ final class IslandMissionView {
             SoftCue.ring(p,c.screenX(IslandMissions.X[k],IslandMissions.Y[k]),c.screenY(IslandMissions.X[k],IslandMissions.Y[k]),32,m.hold/600f,SoftCue.YELLOW,2);
         }
     }
+    /** Race gates: a buoy pair across the open channel, the live gate joined by a cyan line,
+     * the next one dimmer, plus a checkered start/finish stripe. */
+    private static void raceGates(Game g,Painter p,IslandMissions m){
+        RiverCamera c=g.layout.camera;Painter water=new RiverPainter(p,c);int n=m.count();
+        int current=m.gate(m.progress),next=m.gate(m.progress+1);
+        for(int s=0;s<n;s++){
+            int k=m.gate(s);float x=m.gx(k),y=m.gy(k),nx=-m.legY(s),ny=m.legX(s);
+            float lx=x-nx*m.postLeft[k],ly=y-ny*m.postLeft[k],rx=x+nx*m.postRight[k],ry=y+ny*m.postRight[k];
+            if(s==0)for(int i=0;i<12;i++){
+                float a=i/12f,b=(i+1)/12f;
+                water.line(lx+(rx-lx)*a,ly+(ry-ly)*a,lx+(rx-lx)*b,ly+(ry-ly)*b,5,i%2==0?0xffffeed0:0xff11212b);
+            }
+            boolean now=k==current,soon=k==next;
+            if(now)water.line(lx,ly,rx,ry,2.6f,SoftCue.alpha(SoftCue.CYAN,.55f+.25f*(float)StrictMath.sin(g.visualTicks*.12f)));
+            int col=now?SoftCue.CYAN:soon?SoftCue.alpha(SoftCue.CYAN,.6f):0xff597b89;float r=now?9:soon?7:5;
+            buoy(g,p,c,lx,ly,r,col,now);buoy(g,p,c,rx,ry,r,col,now);
+        }
+    }
+    private static void buoy(Game g,Painter p,RiverCamera c,float x,float y,float r,int col,boolean glow){
+        float sx=c.screenX(x,y),sy=c.screenY(x,y),bob=2*(float)StrictMath.sin(g.visualTicks*.1f+x*.01f);
+        if(glow)p.material(sx,sy,r*3.2f*c.scale,0,0,r*1.6f*c.scale,EffectMaterial.GLOW,0,1,SoftCue.alpha(col,.4f));
+        p.circle(sx,sy-(6+bob)*c.scale,r*c.scale,col);p.circle(sx,sy-(6+bob)*c.scale,r*.55f*c.scale,0xff101418);
+    }
     static void hud(Game g,Painter p){
         IslandMissions m=g.arena.islands;
         if(!m.started && m.briefed && !g.dialogue.active){Lettering.center(p,m.countdown>0?Integer.toString((m.countdown+59)/60):"GO!",g.layout.width*.5f,160,44,SoftCue.YELLOW);return;}
@@ -59,7 +74,8 @@ final class IslandMissionView {
             if(target<0)return;
             boolean tow=m.a.towed(g,target);tx=tow?m.moorX[target]:m.a.npcs[target].x;ty=tow?m.moorY[target]:m.a.npcs[target].y;
         }else if(m.job==Challenges.ISLAND_COURIER && m.parcel<0){tx=m.pickupX;ty=m.pickupY;}
-        else{int k=m.job==Challenges.ISLAND_COVE?m.coveGate():m.job==Challenges.ISLAND_COURIER?IslandMissions.DESTINATIONS[Math.min(2,m.progress)]:m.gate(m.progress);tx=IslandMissions.X[k];ty=IslandMissions.Y[k];}
+        else if(m.routed()){int k=m.gate(m.progress);tx=m.gx(k);ty=m.gy(k);}
+        else{int k=m.job==Challenges.ISLAND_COVE?m.coveGate():IslandMissions.DESTINATIONS[Math.min(2,m.progress)];tx=IslandMissions.X[k];ty=IslandMissions.Y[k];}
         RiverCamera c=g.layout.camera;float x=c.screenX(tx,ty),y=c.screenY(tx,ty);
         float cx=Physics.clamp(x,48,g.layout.width-48),cy=Physics.clamp(y,140,g.layout.height-140);
         if(cx!=x || cy!=y){

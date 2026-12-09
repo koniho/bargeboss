@@ -1,6 +1,6 @@
 package com.bargeboss.game;
 
-/** Shared Thousand Islands rivals, collisions, towing and power-ups. */
+/** Shared Thousand Islands rivals, collisions and towing. */
 final class IslandArena {
     final ArenaCourse.Islands course;
     IslandMissions islands;
@@ -13,10 +13,6 @@ final class IslandArena {
     /** Rammed boats are stunned (dizzy, drifting) for STUN_TICKS: easy to lasso. */
     int[] stunned=new int[0];static final int STUN_TICKS=100;static final float STUN_SPEED=8;
     boolean[] moored=new boolean[0];
-    /** Power-up buoys and the tug's active power-ups (ticks left). */
-    static final int NITRO=0,POWER_SPAWN=540;
-    float[] powerX=new float[3],powerY=new float[3];int[] powerType=new int[3];boolean[] powerLive=new boolean[3];int powerTimer=240;
-    int nitro;
     static final int FUEL_BURN=270,FUEL_REFILL=10*60,SPUTTER_TICKS=150;static final float SPUTTER=.45f;
     int ticks,limit;boolean finished,won;
     private int seed;
@@ -41,6 +37,7 @@ final class IslandArena {
         g.tug.x=nx[startNode];g.tug.y=ny[startNode];g.tug.angle=0;g.tug.vx=g.tug.vy=g.tug.spin=0;
         limit=180*60;
     }
+    boolean rival(Body b){for(Body n:npcs)if(n==b)return true;return false;}
     boolean towed(Game g,int i){return !moored[i] && g.tow.connected(npcs[i],g.tug);}
     /** Walls, islands and closed gates for one hull; returns the hardest inward impact speed. */
     float collide(Body b,CollisionSplashes splashes){
@@ -63,34 +60,34 @@ final class IslandArena {
         return step;
     }
 
-    /** One fixed step of rivals, power-ups, impacts and mission objectives. */
+    /** One fixed step of rivals, impacts and mission objectives. */
     void step(Game g,CollisionSplashes splashes){
         if(finished)return;
         ticks++;
         // The swell pushes the NPC boats just as it pushes the tug.
         for(Body b:npcs)if(b.active)g.water.affect(g,b);
-        if(nitro>0)nitro--;
-        powerUps(g);
         for(int i=0;i<npcs.length;i++){if(moored[i] && npcs[i].tieBurstTicks>0)npcs[i].tieBurstTicks--;if(stunned[i]>0)stunned[i]--;if(sputter[i]>0)sputter[i]--;if(shoutTicks[i]>0)shoutTicks[i]--;if(shoutCooldown[i]>0)shoutCooldown[i]--;}
         // Ramming a boat stuns it: dizzy, drifting, easy to rope.
         for(int i=0;i<npcs.length;i++){Body b=npcs[i];
             if(moored[i] || stunned[i]>0 || !Physics.touching(g.tug,b,4))continue;
             float closing=Physics.length(g.tug.vx-b.vx,g.tug.vy-b.vy);
             if(closing>=STUN_SPEED){if(islands!=null)islands.bumped[i]=true;stunned[i]=STUN_TICKS;b.vx+=g.tug.vx*.5f;b.vy+=g.tug.vy*.5f;b.spin+=3;yell(i,DIZZY,true);g.haptic(Game.HAPTIC_IMPACT);}}
+        for(int i=0;i<npcs.length;i++)if(npcs[i].sunk && npcs[i].sinkTicks>=HullDamage.SINK+HullDamage.FAIL_DELAY)refloat(g,i);
         islands.step(g);
     }
-    /** Power-up buoys: one spawns every POWER_SPAWN ticks at a random route node (three at most). */
-    private void powerUps(Game g){
-        if(--powerTimer<=0){powerTimer=POWER_SPAWN;
-            for(int k=0;k<powerLive.length;k++)if(!powerLive[k]){int n=random(course.nodeX.length);powerX[k]=course.nodeX[n];powerY[k]=course.nodeY[n];
-                if(islands!=null){int gate=random(IslandMissions.X.length);powerX[k]=IslandMissions.X[gate];powerY[k]=IslandMissions.Y[gate];}
-                powerType[k]=NITRO;powerLive[k]=true;break;}}
-        for(int k=0;k<powerLive.length;k++){
-            if(!powerLive[k] || Physics.length(g.tug.x-powerX[k],g.tug.y-powerY[k])>34)continue;
-            powerLive[k]=false;g.haptic(Game.HAPTIC_SUCCESS);g.sounds.complete();
-            nitro=240;g.tell("NITRO!");
-        }
+    /** A wrecked rival is towed off and back on the water: resurfaces at the nearest clear route
+     * point away from the tug, dizzy, with a full hull. Events never stall on a missing boat. */
+    private void refloat(Game g,int i){
+        Body b=npcs[i];int n=node(b.x,b.y);
+        if(Physics.length(course.nodeX[n]-g.tug.x,course.nodeY[n]-g.tug.y)<160){float far=-1;for(int m:course.links[n]){float d=Physics.length(course.nodeX[m]-g.tug.x,course.nodeY[m]-g.tug.y);if(d>far){far=d;n=m;}}}
+        b.x=course.nodeX[n];b.y=course.nodeY[n];b.vx=b.vy=b.spin=0;
+        b.active=true;b.sunk=false;b.sinkTicks=0;b.health=b.healthBefore=100;b.damagedTick=g.ticks;
+        goal[i]=n;stunned[i]=STUN_TICKS;yell(i,REFLOAT,true);
+        if(islands!=null){islands.oldX[i+1]=b.x;islands.oldY[i+1]=b.y;}
     }
+    static final String[] REFLOAT={"I'M BACK, BABY!","STILL FLOATING!","YOU OWE ME A HULL!"};
+    /** Tug drive multiplier from route boost arrows (1 when none are active). */
+    float speedFactor(){return islands==null || islands.boosts==null?1:islands.boosts.factor(0);}
     /** Lasso reach multiplier: arena throws carry 30% farther. */
     float reach(){return 1.3f;}
     /** NPC pilots, motion, walls, gates and hull contacts; called once per physics sub-step. */

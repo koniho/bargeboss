@@ -118,7 +118,7 @@ final class MontroseTransit {
             try{BoostPickupArt.water(g,p,i);
             }finally{p.popClip();}
         }
-        if(open)TransitEffects.bow(g,p,boostTicks>0);
+        if(open)TransitEffects.bow(g,p,boostTicks);
     }
 
     /** Screen layer: boost bar and combo, and the travel radio. */

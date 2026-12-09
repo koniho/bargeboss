@@ -4,14 +4,16 @@ package com.bargeboss.game;
  * no emitters, accumulated particle storage or additional atlases. */
 final class TransitEffects {
     private TransitEffects(){}
-    static void bow(Game g,Painter p,boolean boosted){
+    /** boostTicks: the active burst's remaining ticks (0 when not boosted), from the caller's boost owner. */
+    static void bow(Game g,Painter p,int boostTicks){
+        boolean boosted=boostTicks>0;
         Body t=g.tug;float speed=t.speed();if(speed<=55)return;
         RiverCamera c=g.layout.camera;float s=c.scale,k=Math.min(1,(speed-55)/50f),strength=k*(boosted?1.25f:1);
         float ca=(float)StrictMath.cos(t.angle),sa=(float)StrictMath.sin(t.angle);
         p.pushClipOutside(ShoreOcclusion.region(g,c,t.x-150,t.y-150,t.x+150,t.y+150,Float.NEGATIVE_INFINITY,p.supportsUnionClips()));
         try{
             if(boosted){Painter water=new RiverPainter(p,c);
-                float fade=Math.min(1,g.transit.boostTicks/18f)*k;
+                float fade=Math.min(1,boostTicks/18f)*k;
                 for(int side=-1;side<=1;side+=2){
                     float x=t.x-ca*(t.half+24)-sa*side*7,y=t.y-sa*(t.half+24)+ca*side*7;
                     WavePatch.sprite(g,water,SpriteAtlas.FOAM,side<0?2:3,x,y,ca*75,sa*75,-sa*19,ca*19,.32f*fade);

@@ -9,8 +9,10 @@ final class IslandArenaView {
         if((g.renderExclusions&RenderExclusions.AMBIENT_WATER)==0){WaterTexture.draw(g,canvas,g.lighting().water);WaveView.surface(g,canvas);}
         g.water.draw(g,new RiverPainter(canvas,c));HullDamage.water(g,canvas);
         float[] view=SurveyGround.visible(g);
+        if(a.islands!=null && a.islands.boosts!=null)IslandBoostView.water(g,canvas,a.islands.boosts);
         IslandArt.draw(g,canvas,c,a.course,view);
-        IslandMissionView.water(g,canvas);powerUps(g,canvas,c,a);
+        IslandMissionView.water(g,canvas);
+        if(a.islands!=null && a.islands.boosts!=null)TransitEffects.bow(g,canvas,a.islands.boosts.ticks[0]);
         WeatherView.scenery(g,canvas);
         // Boats, nearest last.
         FlotsamSweep sweep=a.islands==null?null:a.islands.sweep;
@@ -33,24 +35,13 @@ final class IslandArenaView {
             if(a.shoutTicks[i]>0)BoatCallout.draw(g,p,b,a.shout[i],110-a.shoutTicks[i],a.shoutTicks[i]);
         }
     }
-    /** Power-up buoys: bobbing glowing orbs with their letter. */
-    private static void powerUps(Game g,Painter p,RiverCamera c,IslandArena a){
-        for(int k=0;k<a.powerLive.length;k++){
-            if(!a.powerLive[k])continue;
-            int col=0xffff6a00;String label="N";
-            float bob=4+3*(float)StrictMath.sin(g.visualTicks*.12f+k*2),x=sx(c,a.powerX[k],a.powerY[k]),y=sy(c,a.powerX[k],a.powerY[k],bob+6),r=9*c.scale;
-            p.material(x,sy(c,a.powerX[k],a.powerY[k],0),r*4,0,0,r*2,EffectMaterial.GLOW,0,1,SoftCue.alpha(col,.45f));
-            p.circle(x,y,r,col);p.circle(x,y,r*.7f,0xff101418);
-            Lettering.center(p,label,x,y-r*.55f,Math.max(10,r*1.1f),col);
-        }
-    }
     /** Stunned boat: stars circling over the hull. */
     private static void dizzy(Game g,Painter p,RiverCamera c,Body b,int left){
         float x=sx(c,b.x,b.y),y=sy(c,b.x,b.y,32),r=10*c.scale;
         for(int k=0;k<3;k++){double t=g.visualTicks*.18+k*2.094;ScreenView.star(p,x+(float)Math.cos(t)*r,y+(float)Math.sin(t)*r*.45f,3.5f*c.scale,SoftCue.alpha(0xffffe27a,Math.min(1,left/20f)));}
     }
 
-    /** Mission clock and active power-up. */
+    /** Mission clock and active boost. */
     static void hud(Game g,Painter p){
         IslandArena a=g.arena;if(a==null || g.mode!=Game.PLAY)return;
         if(a.islands!=null)IslandMissionView.hud(g,p);
@@ -58,8 +49,6 @@ final class IslandArenaView {
         int left=a.secondsLeft();String text=left/60+":"+(left%60<10?"0":"")+left%60;boolean hurry=left<=10;
         float x=g.layout.width-84,y=66,size=hurry?26+4*(.5f+.5f*(float)StrictMath.sin(g.visualTicks*.3f)):24;
         Lettering.center(p,text,x+1.5f,y+1.5f,size,0xcc0a1016);Lettering.center(p,text,x,y,size,hurry?0xffff5a4a:0xffffe27a);
-        // Active power-ups.
-        float py=104;
-        if(a.nitro>0){Lettering.center(p,"NITRO "+((a.nitro+59)/60),x,py,14,0xffff6a00);py+=18;}
+        if(a.islands!=null && a.islands.boosts!=null)IslandBoostView.hud(g,p,a.islands.boosts);
     }
 }

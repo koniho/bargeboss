@@ -43,6 +43,8 @@ final class HullDamage {
     private static boolean traffic(Watercraft w){return w instanceof Body && ((Body)w).traffic;}
     private static boolean hit(Game g,Watercraft w,float closing){
         if(!(w instanceof Body) || w==g.tug)return false;
+        // Island race rivals are bumper boats: rams stun them (IslandArena) but never sink them.
+        if(g.arenaStage() && g.arena!=null && g.arena.islands!=null && g.arena.islands.routed())return false;
         Body b=(Body)w;
         if(!b.active || b.sinkTicks>0 || b.health<=0 || g.ticks-b.damagedTick<COOLDOWN)return false;
         // Parked traffic hulls (a police boat, impounded or ticketed boats awaiting a tow) cannot be wrecked.
@@ -102,7 +104,8 @@ final class HullDamage {
     /** Fixed-step sinking: the hull loses way and rolls, vents smoke, pops twice, plunges, then leaves
      * play; its oil slick lingers for SLICK ticks afterwards. */
     static void step(Game g){
-        for(Body b:g.cargo)step(g,b,true);
+        // Island rivals ride in cargo slots for the shared lasso, but losing one never fails the event.
+        for(Body b:g.cargo)step(g,b,!(g.arenaStage() && g.arena!=null && g.arena.rival(b)));
         for(HarborTraffic.Craft c:g.harborTraffic.craft)step(g,c.body,false);
     }
     /** One hull's sinking step; only required (cargo) hulls fail the mission when they go down. */

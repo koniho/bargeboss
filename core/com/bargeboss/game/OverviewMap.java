@@ -123,14 +123,14 @@ public final class OverviewMap {
                     FlotsamSweep s=m.sweep;target(g,local,FlotsamSweep.DEPOT_X,FlotsamSweep.DEPOT_Y,TARGET);
                     for(int i=0;i<FlotsamSweep.PIECES;i++)if(s.state[i]==FlotsamSweep.FREE)local.circle(mapX(g,s.x[i],s.y[i]),mapY(g,s.x[i],s.y[i]),1.3f,s.kind[i]==2?TARGET:0xff79c9de);
                 }else if(m.race() || m.job==Challenges.ISLAND_SLALOM){
-                    for(int i=0;i<8;i++){int j=(i+1)%8;local.line(mapX(g,IslandMissions.X[i],IslandMissions.Y[i]),mapY(g,IslandMissions.X[i],IslandMissions.Y[i]),mapX(g,IslandMissions.X[j],IslandMissions.Y[j]),mapY(g,IslandMissions.X[j],IslandMissions.Y[j]),.8f,0x8879c9de);}
-                    int k=m.gate(m.progress);target(g,local,IslandMissions.X[k],IslandMissions.Y[k],TARGET);
+                    int n=m.count();
+                    for(int i=0;i<n;i++){int j=(i+1)%n;local.line(mapX(g,m.gx(i),m.gy(i)),mapY(g,m.gx(i),m.gy(i)),mapX(g,m.gx(j),m.gy(j)),mapY(g,m.gx(j),m.gy(j)),.8f,0x8879c9de);}
+                    int k=m.gate(m.progress);target(g,local,m.gx(k),m.gy(k),TARGET);
                 }else if(m.towing()){
                     for(int i=0;i<3;i++)if(!a.moored[i] && a.towed(g,i))target(g,local,m.moorX[i],m.moorY[i],TARGET);
                 }else if(m.job==Challenges.ISLAND_COURIER && m.parcel<0)target(g,local,m.pickupX,m.pickupY,TARGET);
                 else{int k=m.job==Challenges.ISLAND_COVE?m.coveGate():IslandMissions.DESTINATIONS[Math.min(2,m.progress)];target(g,local,IslandMissions.X[k],IslandMissions.Y[k],TARGET);}
             }
-            for(int k=0;k<a.powerLive.length;k++)if(a.powerLive[k])local.circle(mapX(g,a.powerX[k],a.powerY[k]),mapY(g,a.powerX[k],a.powerY[k]),1.6f,0xff00f0ff);
             for(int i=0;i<a.npcs.length;i++)if(a.moored[i]){Body b=a.npcs[i];local.rect(mapX(g,b.x,b.y)-1.2f,mapY(g,b.x,b.y)-1.2f,2.4f,2.4f,0x8896c5ce);}
         }
         float x=mapX(g,g.tug.x,g.tug.y),y=mapY(g,g.tug.x,g.tug.y),pulse=pulse(g.visualTicks);

@@ -32,7 +32,7 @@ final class EffectsStyleTest {
         Capture off=new Capture();IslandArt.ripples(g,off,g.layout.camera,new float[]{-10000,-10000,-9000,-9000});check(off.stamps==0,"Offscreen islands submit no ripples");
         g.settings.waterDetail=0;Capture low=new Capture();IslandArt.ripples(g,low,g.layout.camera,view);check(low.stamps==0,"Water detail toggle removes ambient ripple cost");
         g.selectChallenge(Challenges.MONTROSE);g.reset();g.montroseArrival.clear();g.tug.x=1300;g.tug.y=1000;g.tug.vx=90;g.tug.angle=0;g.transit.boostTicks=80;
-        Capture boost=new Capture();TransitEffects.bow(g,boost,true);check(boost.stamps<=8 && boost.spray==6 && boost.clips==0,"Boost has six spray packets, two prop lanes and restored clips");
+        Capture boost=new Capture();TransitEffects.bow(g,boost,g.transit.boostTicks);check(boost.stamps<=8 && boost.spray==6 && boost.clips==0,"Boost has six spray packets, two prop lanes and restored clips");
         int navigationCount=NavigationLights.count(g),remaining=g.transit.boostTicks;
         g.transit.flash=0;g.transit.spent[3]=0;
         Capture ready=new Capture(),repeat=new Capture();BoostPickupArt.water(g,ready,3);BoostPickupArt.water(g,repeat,3);
