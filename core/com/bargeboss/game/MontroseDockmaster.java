@@ -48,8 +48,9 @@ public final class MontroseDockmaster {
                 detail="PROVE THE COURSE: DOWN THE BEACH, ROUND THE BREAKWATER, HOME TO THE HARBOR MOUTH. CLOCK STARTS AT GATE ONE.";
                 reply="COPY. FULL THROTTLE.";break;
             case Challenges.FIREWORKS_NIGHT:
+                if(DialogueBook.showOverride(g,"montrose.fireworks"))return;
                 title="LAST JOB OF THE DAY. THE BIG ONE";
-                detail="FIREWORKS BARGE TO THE SHOW MARK BEFORE SHOWTIME. THEN LIGHT IT UP.";
+                detail="TWO BARGES BY THE INLET LIGHTHOUSE. ANCHOR BOTH AT THE SHOW MARKS, THEN FIRE FOR 60 SECONDS. EVERY VOLLEY SCORES.";
                 reply="COPY. LET'S GIVE THEM A SHOW.";break;
             case Challenges.DEEP_FREEZE:
                 title="BLIZZARD WARNING. THE HARBOR'S GOING TO FREEZE";
@@ -122,7 +123,7 @@ public final class MontroseDockmaster {
             case Challenges.FIREWORKS_NIGHT:return pick(tier,
                 new String[]{"BEST SHOW MONTROSE HAS EVER SEEN!","THE WHOLE LAKEFRONT IS ON ITS FEET. TAKE A BOW, CAPTAIN.","WHAT A NIGHT."},
                 new String[]{"NICE SHOW!","THE CROWD LOVED IT. TIMING WAS A LITTLE TIGHT, BUT THAT ADDS DRAMA.","COPY. LIGHTS OUT."},
-                new String[]{"THE SHOW... HAPPENED","THREE FIREWORKS AND A LOT OF WAITING. THE KIDS STILL CLAPPED.","EVERYONE'S A CRITIC."});
+                new String[]{"THE SHOW... HAPPENED","A FEW FIREWORKS AND A LOT OF WAITING. THE KIDS STILL CLAPPED.","EVERYONE'S A CRITIC."});
             default:return null;
         }
     }

@@ -19,6 +19,7 @@ final class DialogueScript {
         new DialogueBook.Entry("montrose.boats-adrift","montrose.loose_boats",true,new String[]{"montrose"},"gavin","WINDSTORM / HOOLIGANS UNTIED THE BOATS","TOW FOUR BOATS HOME. DRAG LINES TO DOCK PEDESTALS.","",new String[]{"COPY. SECURE THE BOATS, THEN SEARCH THE DOCKS."},new String[]{""},true,1800,1800),
         new DialogueBook.Entry("montrose.boats-adrift.search","montrose.loose_boats.search",true,new String[]{"montrose"},"host","BOATS SAFE / FIND THE HOOLIGANS","TAP YOUR TUG TO AIM THE SEARCHLIGHT. HOLD THE BEAM ON EACH OF THREE HOOLIGANS.","",new String[]{},new String[]{},true,1800,1800),
         new DialogueBook.Entry("montrose.boats-adrift.complete","montrose.loose_boats.complete",true,new String[]{"montrose"},"host","BOATS SECURE / CULPRITS IDENTIFIED","FOUR BOATS SAFE. THREE CULPRITS REPORTED TO POLICE.","",new String[]{},new String[]{},true,1800,1800),
+        new DialogueBook.Entry("montrose.fireworks","montrose.fireworks",true,new String[]{"montrose"},"gavin","TWO BARGES. ONE BIG SHOW.","COLLECT BOTH FIREWORKS BARGES BY THE INLET LIGHTHOUSE. ANCHOR THEM AT THEIR SHOW MARKS. THEN FIRE AS MANY VOLLEYS AS YOU CAN IN 60 SECONDS.","",new String[]{"COPY. TWO BARGES, THEN LIGHT IT UP."},new String[]{""},true,1800,1800),
     };
     static final DialogueBook.Speaker[] SPEAKERS={
         new DialogueBook.Speaker("instructor","INSTRUCTOR",RadioAudio.TEACHER,SpriteAtlas.INSTRUCTOR_PORTRAIT),

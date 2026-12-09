@@ -219,6 +219,7 @@ public final class SceneryOcclusion implements Painter {
         if(nonVesselDepth==0 && (atlas==SpriteAtlas.SHORT_TUG || atlas==SpriteAtlas.TEACHER_TUG || atlas==SpriteAtlas.YACHT || atlas>=SpriteAtlas.TUG && atlas<=SpriteAtlas.BULK) && alpha>=.15f && w>0 && h>0)
             {Sprite vessel=new Sprite(atlas,frame,x,y,w,h,r);vessel.groundDepth=recordingDepth;vessel.hidden=recordingClip;vessels.add(vessel);}
     }
+    public void spriteTint(int a,int f,float x,float y,float w,float h,float r,float alpha,int color){target.spriteTint(a,f,x,y,w,h,r,alpha,color);}
     public void sprite(int a,int f,float x,float y,float w,float h,float r,float alpha){remember(a,f,x,y,w,h,r,alpha);target.sprite(a,f,x,y,w,h,r,alpha);}
     public void spriteBlend(int a,int f,int ff,float x,float y,float w,float h,float r,float mix,float alpha){
         remember(a,f,x,y,w,h,r,(1-mix)*alpha);remember(a,ff,x,y,w,h,r,mix*alpha);

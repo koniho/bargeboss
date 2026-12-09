@@ -201,6 +201,12 @@ final class VulkanPainter implements Painter,AutoCloseable {
         Bitmap bitmap=resources.profileFrameImage(atlas,frame);Rect src=resources.gpuSource(atlas,frame);float[] crop=resources.gpuCrop(atlas,frame);int image=texture(((long)atlas<<32)|frame,bitmap);
         quad(left+ax*crop[0]+bx*crop[1],top+ay*crop[0]+by*crop[1],ax*crop[2],ay*crop[2],bx*crop[3],by*crop[3],0xffffffff,alpha,image,0,0,0,src.left/(float)bitmap.getWidth(),src.top/(float)bitmap.getHeight(),src.right/(float)bitmap.getWidth(),src.bottom/(float)bitmap.getHeight(),0,0,0,0);
     }
+    public void spriteTint(int atlas,int frame,float x,float y,float w,float h,float rotation,float alpha,int color){
+        w*=SpriteAtlas.widthScale(atlas,frame);h*=SpriteAtlas.heightScale(atlas,frame);float c=(float)StrictMath.cos(rotation),s=(float)StrictMath.sin(rotation),ax=w*c,ay=w*s,bx=-h*s,by=h*c;
+        float px=SpriteAtlas.pivotX(atlas,frame),py=SpriteAtlas.pivotY(atlas,frame),left=x-ax*px-bx*py,top=y-ay*px-by*py;if(alpha<=0||!visible(left,top,ax,ay,bx,by))return;
+        Bitmap bitmap=resources.profileFrameImage(atlas,frame);Rect src=resources.gpuSource(atlas,frame);float[] crop=resources.gpuCrop(atlas,frame);int image=texture(((long)atlas<<32)|frame,bitmap);
+        quad(left+ax*crop[0]+bx*crop[1],top+ay*crop[0]+by*crop[1],ax*crop[2],ay*crop[2],bx*crop[3],by*crop[3],color,alpha,image,0,0,0,src.left/(float)bitmap.getWidth(),src.top/(float)bitmap.getHeight(),src.right/(float)bitmap.getWidth(),src.bottom/(float)bitmap.getHeight(),0,0,0,0);
+    }
     public void spriteBlend(int atlas,int a,int b,float x,float y,float w,float h,float rotation,float blend,float alpha){
         blend=Math.max(0,Math.min(1,blend));if(a==b||blend==0||blend==1){sprite(atlas,blend==1?b:a,x,y,w,h,rotation,alpha);return;}
         float aw=w*SpriteAtlas.widthScale(atlas,a),ah=h*SpriteAtlas.heightScale(atlas,a),bw=w*SpriteAtlas.widthScale(atlas,b),bh=h*SpriteAtlas.heightScale(atlas,b);

@@ -7,6 +7,7 @@ SOURCE=ROOT/'assets/dialogue/dialogue.json'
 GENERATED=ROOT/'core/com/bargeboss/game/DialogueScript.java'
 LOCATIONS=['calumet','montrose','indiana','chicago','tag','islands','training']
 EVENTS={
+ 'montrose.fireworks':{'label':'Two-barge fireworks dispatch','mode':'override','description':'Lighthouse pickups and a timed scored show. One acknowledgement.','locations':['montrose']},
  'title.tug.request':{'label':'Title tug relief request','mode':'copy','description':'Incoming tug announces itself before the line releases.','locations':LOCATIONS},
  'title.tug.takeover':{'label':'Title tug takeover','mode':'copy','description':'Nonmodal source-tug caption when it reaches the convoy.','locations':LOCATIONS},
  'title.tug.released':{'label':'Title tug falls back','mode':'copy','description':'Nonmodal outgoing tug acknowledgement.','locations':LOCATIONS},
@@ -50,9 +51,9 @@ def validate(data):
   for field,lo,hi in [('cooldown_seconds',0,3600),('expires_seconds',5,120)]:
    if type(e[field]) is not int or not lo<=e[field]<=hi:fail(ident+': invalid '+field)
   if mode!='copy' and e['detail']:fail(ident+': second line is reserved for arrival welcomes; put the message in body')
-  choices=e['choices'];required=0 if mode=='copy' else (1 if e['event'] in ('montrose.wake_patrol','montrose.loose_boats') else 3) if mode=='override' else None
+  choices=e['choices'];required=0 if mode=='copy' else (1 if e['event'] in ('montrose.wake_patrol','montrose.loose_boats','montrose.fireworks') else 3) if mode=='override' else None
   if not isinstance(choices,list) or (len(choices)!=required if required is not None else not 1<=len(choices)<=4):fail(ident+': wrong number of replies')
-  if mode=='copy' and e['speaker']!='host' or mode=='override' and e['speaker']!=('gavin' if e['event'] in ('montrose.wake_patrol','montrose.loose_boats') else 'instructor'):fail(ident+': this built-in hook keeps its mission speaker')
+  if mode=='copy' and e['speaker']!='host' or mode=='override' and e['speaker']!=('gavin' if e['event'] in ('montrose.wake_patrol','montrose.loose_boats','montrose.fireworks') else 'instructor'):fail(ident+': this built-in hook keeps its mission speaker')
   for c in choices:
    if not isinstance(c,dict) or set(c)!={'text','next'}:fail(ident+': invalid choice')
    text(c['text'],ident+'.reply',100,False)

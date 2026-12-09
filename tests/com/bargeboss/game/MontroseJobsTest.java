@@ -73,12 +73,7 @@ public final class MontroseJobsTest {
         g=job(Challenges.REGATTA);frames(g,RegattaJob.START_SECONDS*60+120);check(!g.goalFailed(),"the regatta clock waits for gate one");
         at(g,RegattaJob.GATES[0],RegattaJob.GATES[1]);frames(g,(RegattaJob.START_SECONDS+RegattaJob.GATE_SECONDS)*60+60);check(g.goalFailed(),"the regatta clock runs out after gate one");
 
-        g=job(Challenges.FIREWORKS_NIGHT);FireworksNightJob show=(FireworksNightJob)g.job;
-        check(g.weather.evening,"fireworks night brings on the dusk");
-        show.barge.awaitingPickup=false;show.barge.x=FireworksNightJob.MARK_X;show.barge.y=FireworksNightJob.MARK_Y;frames(g,1);
-        check(show.onStation && !g.tow.canAttach(g,show.barge,g.tug),"the barge anchors on the show mark");
-        for(int v=0;v<3;v++){g.abilities.launches++;frames(g,1);}
-        check(g.delivered==3,"three volleys complete the show");
+        FireworksNightTest.run();
 
         // Deep freeze: the blizzard builds, the lift cycles boat by boat, and the freeze decides the outcome.
         g=job(Challenges.DEEP_FREEZE);DeepFreezeJob ice=(DeepFreezeJob)g.job;
@@ -104,7 +99,7 @@ public final class MontroseJobsTest {
         for(int k=0;k<order.length;k++){
             check(g.challengeId==order[k] && g.job!=null,"montrose day reaches job "+order[k]);
             float tx=g.tug.x,ty=g.tug.y;
-            g.delivered=g.quota();if(g.job instanceof LooseBoatsJob){LooseBoatsJob adrift=(LooseBoatsJob)g.job;adrift.suspects.identified=AdriftSuspects.COUNT;adrift.suspects.finishTicks=90;}g.step();
+            g.delivered=g.quota();if(g.job instanceof FireworksNightJob){FireworksNightJob f=(FireworksNightJob)g.job;f.showing=true;f.showTicks=FireworksNightJob.SHOW_TICKS;}if(g.job instanceof LooseBoatsJob){LooseBoatsJob adrift=(LooseBoatsJob)g.job;adrift.suspects.identified=AdriftSuspects.COUNT;adrift.suspects.finishTicks=90;}g.step();
             if(k<order.length-1)check(Physics.length(g.tug.x-tx,g.tug.y-ty)<10,"job "+order[k]+" hands off without moving the tug");
             g.dialogue.close(g);g.dialogue.clearQueue();
             if(k<order.length-1){check(g.challengeId==order[k+1] && g.delivered==0,"job "+order[k]+" hands off to "+order[k+1]);Parity.frame(g);}

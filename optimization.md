@@ -9009,3 +9009,25 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   5.17/6.51 ms, frame interval median/p95 16.65/22.08 ms. Interval jitter remains
   unresolved; this is not a full interactive towing performance measurement.
   Shared tests cover every transfer tick; iOS/device touch behavior was not tested.
+
+## 2026-12-08 — two lighthouse fireworks barges and colored burst receivers
+
+- Reused registered production barge/fireworks artwork for two pickups beside the
+  west inlet lighthouse. Separate offshore stations start a 60-second show only
+  after both hulls anchor. Each accepted launch earns 600 points; per-hull counters
+  prevent duplicate credit and preserve independent cooldowns.
+- Burst sources are simulation-owned: 16 fixed slots, 36-tick quadratic fades,
+  exact particle colors, bounded distance falloff. Existing normal receivers light
+  marina boats; registered albedo overlays and directional shade removal light
+  tugs, barges and equipment. No new textures or pose caches.
+- Added an RGB sprite primitive using existing texture multiplication on Vulkan
+  and Metal, a Canvas color filter, a Java2D pixel composite and Core Graphics
+  multiply. Shared wrappers preserve coordinates, clips and opacity; no native
+  host chooses sources, timing, colors or mission state.
+- Full shared checks and Android profile build passed. Actual shared renderer
+  pickup/show and red/cyan comparison previews reviewed. Native validation below.
+- Android Vulkan show fixture verified colored illumination on the tug and both
+  barges. Frozen 360-sample profile: draw median/p95 5.73/7.29 ms; frame interval
+  median/p95 16.67/23.65 ms. Another app's picture-in-picture overlay was active,
+  so timing is not an isolated performance claim. iOS/J2ObjC is unavailable in
+  this checkout; Metal/Core Graphics changes remain unvalidated on device.

@@ -26,7 +26,8 @@ public final class ScreenView {
             subtitle=g.goalProgress()+" / "+g.quota()+" THROUGH LOCK / "+(window?
                     (g.lock.phase==Lock.ENTRY?"ENTRY CLOSES IN ":"EXIT CLOSES IN ")+g.lock.secondsRemaining()+"S":g.lock.signal());
             subtitle+=" / WATER "+Math.round(g.lock.waterLevel()*100)+"%"+(g.lock.phase==Lock.FILLING?" RISING":"");
-        } else subtitle=g.goalProgress()+" / "+g.quota()+" / "+g.goalStatus();
+        } else if(g.job instanceof FireworksNightJob)subtitle=g.goalStatus();
+        else subtitle=g.goalProgress()+" / "+g.quota()+" / "+g.goalStatus();
         // The captain's transmission panel opens below the ribbon (y=68), so the ribbon stays centered.
         PilotGlass.ribbon(p,x,8,width,48);
         headingCenter(p,title,x+width*.5f,14,16,width-24,PAPER);

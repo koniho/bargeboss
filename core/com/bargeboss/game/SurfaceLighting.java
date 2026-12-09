@@ -49,6 +49,7 @@ public final class SurfaceLighting {
             add(weights,x,y,side==0?Physics.LEFT:Physics.RIGHT,LockView.gateY(gate),32,125,.65f);
         if(receiver!=g.tug)add(weights,x,y,g.tug.x,g.tug.y,TugSpotlight.HEIGHT,TugSpotlight.RANGE,
                 TugSpotlight.POWER*g.spotlight.cone(g,x,y));
+        g.abilities.burstLight.sample(weights,x,y);
         // Bound overlapping lamps together; never flash white where pools overlap.
         float total=0;for(float w:weights)total+=w;
         if(total>1)for(int i=0;i<4;i++)weights[i]/=total;
@@ -115,6 +116,7 @@ public final class SurfaceLighting {
                 else canvas.spriteBlend(atlas,SurfaceLightArt.frame(source,d,a),SurfaceLightArt.frame(source,d,b),sx,sy,s,s,0,mix,shade);
             }
         }
+        g.abilities.burstLight.tint(canvas,source,mix==0?a:b,sx,sy,s,worldX,worldY,alpha);
     }
     /** Affine receiver path also supports future explicitly enabled static/rigid scenery. */
     public static void affine(Game g,Painter p,int source,int frame,float wx,float wy,float x,float y,float ax,float ay,float bx,float by,float roll){
