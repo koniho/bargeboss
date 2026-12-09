@@ -9326,3 +9326,20 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   dusk are visible together. iOS was not revalidated this round. Existing terrain
   tile-edge lines remain visible at close zoom; this change does not alter cache
   clipping. Restored the phone display timeout after review.
+
+## 2026-12-09 — Continuous Montrose turnaround/road connection
+
+- Replaced the pointed closed outer loop tip with an open throat aligned to the
+  road's edge positions and direction. Removed the short reverse spur and the
+  curb across the entrance. The grass island remains inside the turning lane.
+- Both road routes now use prepared smooth centerlines and paired edge ribbons,
+  matching the turnaround pavement/curb palette. The connecting road widens from
+  20 to 32 world units, with a continuous flared transition. Existing connector
+  pavement uses the same color. Geometry stays in the bounded terrain caches;
+  no gameplay/collision change or additional active-frame draw pass.
+- Reviewed the actual shared-renderer turnaround-day frame. Existing terrain
+  tile-edge lines remain a separate issue. Native validation follows below.
+- Full shared checks and Android APK build passed. Reviewed the wider road route
+  in out/road-day.png and the installed Vulkan junction in out/road-join-android.png.
+  Phone install/launch succeeded and display timeout was restored. iOS was not
+  revalidated in this shared-geometry-only round.
