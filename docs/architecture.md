@@ -255,8 +255,12 @@ transparent pixels.
   does not silently alter the physics path.
 - CI compilation proves native API wiring; it does not prove visual pixel
   identity or physical-device responsiveness. Native antialiasing, alpha blending and bitmap sampling can differ.
-- The iPhone simulator smoke test delivers cargo by holding and lassoing, completes all tutorial lessons, and
-  verifies pause/resume and background lifecycle transitions through UIKit.
+- The iPhone simulator smoke test (`ios/scripts/smoke.sh`) runs short native gesture checks: it delivers
+  cargo by holding and lassoing, enters the first lesson and drives forward, turns and goes astern with
+  the joystick, answers the instructor radio, and verifies pause/resume and background lifecycle
+  transitions through UIKit. The full tutorial is played headlessly through the public touch API by
+  `ContinuousTutorialTest` and `TutorialTowCourseTest` in `check.sh`; the smoke suite runs from
+  "Verify iOS compatibility" with full validation and does not gate releases.
 
 ## Device acceptance before release
 
