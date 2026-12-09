@@ -61,10 +61,13 @@ replaced or revoked. The profile is encrypted in the private match repository
 at commit `e4d4f19bc54736ba4001a7f606060aa76a3cc7e1` alongside the unchanged
 DDDumpling assets. The normal release lane remains read-only.
 
-The iOS AppIcon catalog supplies opaque 1024px light, dark and grayscale tinted
-renditions of the existing Android tugboat mark. Regenerate them with
-`swift ios/scripts/generate-icon.swift`. The Release simulator build compiled
-the catalog and the installed Home Screen icon was visually checked. Native
+The iOS AppIcon catalog supplies opaque 1024px default, dark and grayscale tinted
+renditions of the painted short tug. Android launcher density resources and the
+512px Google Play icon use the same canonical image in
+`assets/branding/tug-icon-v1.png`. Regenerate them with
+`swift ios/scripts/generate-icon.swift`; see
+[the icon prompt and provenance](art-prompts/tug-app-icon-v1.md).
+The 2026-12-09 Release simulator build compiled the new catalog. Native
 signing/export and App Store processing remain separate validation steps.
 
 Build numbers come from `github.run_number.github.run_attempt` and are checked in
@@ -91,6 +94,8 @@ before the Publishing API accepts uploads for the new app.
 Android versionCode remains explicit in `AndroidManifest.xml`. Increment it for
 every new Play upload; retries with an already-used versionCode will be rejected.
 The bundle build forces profiling off and never creates or replaces a debug key.
+Artifact verification allows only the existing `android.permission.VIBRATE`
+permission used by semantic haptics; unexpected permissions still fail the gate.
 
 ## Commands
 
@@ -178,3 +183,21 @@ certificate. Only match-encrypted profile data left the runner. The temporary
 setup workflow was removed after use. No store upload was requested by this setup.
 The simulator app was built, installed and launched without resetting saved data.
 No physical iOS or Android device was connected for installation checks.
+
+### Internal testing preparation (2026-12-09)
+
+The painted short-tug icon is installed in Android launcher resources and the
+iOS asset catalog. Google Play's default listing draft has the 512px icon saved;
+the rest of the public listing remains incomplete. The local Android build
+passed the full shared/asset/renderer checks and was installed and launched on
+the Pixel 11 Pro using the existing debug key. Wireless incremental install did
+not persist despite reporting success; `adb install --no-incremental -r` worked,
+and package presence and a live process were verified afterward. The Release
+iOS simulator build passed; physical iOS behavior was not validated.
+
+[Android release run 48259542675](https://github.com/koniho/bargeboss/actions/runs/48259542675)
+built and verified the signed 0.1.0 (versionCode 1) bundle at `2bfd104e`, then
+Google Play rejected the API upload with "The caller does not have permission."
+The artifact `bargeboss-android-release-4-1` is suitable for manual Console
+upload. Service-account presence does not establish Barge Boss release access.
+No Play internal release was activated by that run.
