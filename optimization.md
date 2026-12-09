@@ -9220,3 +9220,7 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   to the development phone Photos folder and MediaStore entry 18913 verified.
   Initial native validation was interrupted by a separate shore fixture/build
   on the shared phone; those timings are not evidence for this livery.
+- Reinstalled this branch and verified the yellow hull with white cabin on Android
+  Vulkan in the training searchlight fixture. Frozen 360-sample draw median/p95
+  4.24/5.72 ms; frame interval 16.65/18.62 ms. This is a stationary check, not a
+  moving-game performance claim. Restored phone timeout. iOS not tested this round.
