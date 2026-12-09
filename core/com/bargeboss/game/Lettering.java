@@ -4,6 +4,7 @@ package com.bargeboss.game;
 public final class Lettering {
     private Lettering() {}
     public static float width(String text,float size){return width(text,size,false);}
+    public static float boatWidth(String text,float size){return headingWidth(text,size);}
     public static float headingWidth(String text,float size){return width(text,size,true);}
     private static float width(String text,float size,boolean heading){
         float width=0;for(int n=0;n<text.length();n++)width+=advance(text.charAt(n),heading);

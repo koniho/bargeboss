@@ -41,7 +41,17 @@ public final class SoundEffectsTest {
         check(SoundEffects.cue(shore)==SoundEffects.OTHER_HIT_A,"shore uses pitched hit rather than container impact");
         Game soft=new Game();soft.mode=Game.PLAY;
         soft.splashes.contact(soft.tug,new Buoys.Buoy(300,500,30,true),300,500,40,0,0,0,40);soft.splashes.step(soft);
-        check(SoundEffects.cue(soft)==SoundEffects.OTHER_HIT_A,"soft buoy collision uses pitched family");
+        check(SoundEffects.cue(soft)==SoundEffects.MOORING_THUD,"mooring ball uses soft thud");
+        check(Math.abs(SoundEffects.gain(soft)-SoundEffects.gain(shore)*.08f)<.00001f,"mooring thud is 8 percent of regular contact volume");
+        check(SoundEffects.asset(SoundEffects.cue(soft)).equals(SoundEffects.asset(SoundEffects.BUMP)),"reuse existing soft thud recording");
+        check(SoundEffects.engineGain(soft)==1,"quiet mooring tap does not duck engine");
+        int mooringSequence=SoundEffects.sequence(soft);soft.sounds.mooringImpact(90);
+        check(SoundEffects.sequence(soft)==mooringSequence,"mooring taps share the collision cooldown");
+        for(int n=0;n<18;n++)soft.sounds.step();soft.sounds.mooringImpact(90);
+        check(SoundEffects.cue(soft)==SoundEffects.MOORING_THUD && SoundEffects.gain(soft)<.07f,"harder mooring contact remains a very quiet thud");
+        Game reversed=new Game();reversed.mode=Game.PLAY;
+        reversed.splashes.contact(new Buoys.Buoy(300,500,30,true),reversed.tug,300,500,0,0,40,0,40);reversed.splashes.step(reversed);
+        check(SoundEffects.cue(reversed)==SoundEffects.MOORING_THUD,"mooring sound is independent of solver argument order");
         Game gate=new Game();gate.mode=Game.PLAY;
         gate.splashes.contact(gate.tug,null,300,500,90,0,0,0,90,ContactMaterial.METAL);
         gate.splashes.step(gate);check(SoundEffects.cue(gate)==SoundEffects.METAL_HEAVY,"explicit steel machinery sounds");

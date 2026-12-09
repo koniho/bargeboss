@@ -129,7 +129,7 @@ public final class Dialogue {
             int ink=PilotGlass.buttonText(selected);
             glass.circle(b.x+32,b.y+25,14,selected?PilotGlass.NAVY:0xff26334a);
             Lettering.draw(glass,"0"+(i+1),b.x+26,b.y+18,11,PilotGlass.AMBER);
-            float size=Math.min(14,14*(b.w-92)/Math.max(1,Lettering.width(choices[i],14)));
+            float size=Math.min(RadioText.SIZE,RadioText.SIZE*(b.w-92)/Math.max(1,Lettering.width(choices[i],RadioText.SIZE)));
             Lettering.draw(glass,choices[i],b.x+61,b.y+17,size,ink);
         }
     }

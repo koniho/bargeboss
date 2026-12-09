@@ -57,13 +57,14 @@ public final class TitleView {
     static RiverCamera camera(Game g){
         float menuLeft=g.layout.width-352,available=menuLeft-64;
         // Three loaded barges and the leading tug occupy one horizontal open-water lane.
-        float scale=Math.min(1.4f,available/(360+TitleHandoff.AHEAD+(TugArt.PLAYER_LENGTH-55)));
-        float tugX=menuLeft-32-(34+TitleHandoff.AHEAD+(TugArt.PLAYER_LENGTH-55)*.5f)*scale,waterY=g.layout.height-220;
+        float scale=Math.min(2.35f,available/(360+TitleHandoff.AHEAD+(TugArt.PLAYER_LENGTH-55)));
+        // Center the convoy in open water while reserving the standby lane above the controls.
+        float lane=TitleHandoff.SIDE;
+        float tugX=menuLeft-32-(34+TitleHandoff.AHEAD*.6f+(TugArt.PLAYER_LENGTH-55)*.5f)*scale,waterY=Math.min(g.layout.height-208,g.controlBox(Layout.SHORT_TUG).y-12-(lane*RiverCamera.DEPTH+12)*scale);
         RiverCamera origin=new RiverCamera(0,0,scale);
         return new RiverCamera(tugX-origin.screenX(300,300),waterY-origin.screenY(300,300),scale);
     }
     public static void voyage(Game g,Painter canvas) {
-        g.titleHandoff.prepareRadio(g,canvas);
         int tick=g.visualTicks;RiverCamera c=camera(g);Painter p=new RiverPainter(canvas,c);
         Body tug=g.titleHandoff.boats[g.titleHandoff.leader];
         Body other=g.titleHandoff.boats[1-g.titleHandoff.leader];
@@ -98,7 +99,6 @@ public final class TitleView {
         if(TitleHandoff.lateral(other)>=0){VesselView.draw(g,p,other,true,false);TitleWaterView.foreground(water,other,tick);}
         RopeAttachment.fitting(g,p,other,-1);
         g.titleSmoke.draw(canvas,c,g.layout.width,g.layout.height);
-        g.titleHandoff.radio(g,canvas);
     }
     /** Shared pose for the title renderer and fixed-step exhaust emitter. */
     static void tugPose(Body tug,int tick) {

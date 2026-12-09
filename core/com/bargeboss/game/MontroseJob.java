@@ -50,6 +50,15 @@ abstract class MontroseJob {
     /** Stars for the finished job. */
     int stars(Game g){return Challenges.stars(g.challengeId,g.delivered,g.lost,g.hull);}
     int secondsLeft(){return limit<=0?0:Math.max(0,(limit-ticks+59)/60);}
+    /** Mission-owned raised actors in increasing ground depth; drawn with the shared vessel merge. */
+    boolean inputActive(){return false;}
+    boolean pointerDown(Game g,int id,float x,float y){return false;}
+    boolean pointerMove(Game g,int id,float x,float y){return false;}
+    boolean pointerUp(Game g,int id,float x,float y){return false;}
+    void cancelInput(int id){}
+    int sceneCount(){return 0;}
+    float sceneDepth(Game g,int id){return Float.MAX_VALUE;}
+    void sceneDraw(Game g,Painter p,int id){}
     void water(Game g,Painter p){}
     void overlay(Game g,Painter p){
         RiverCamera c=g.layout.camera;
@@ -82,10 +91,13 @@ abstract class MontroseJob {
     /** A soft pulsing target ring on the water. */
     static void ring(Game g,Painter p,float x,float y,float radius,int color,float strength){
         RiverCamera c=g.layout.camera;float sx=c.screenX(x,y),sy=c.screenY(x,y),r=radius*c.scale*RiverCamera.Q*2;
-        float breathe=.85f+.15f*(float)StrictMath.sin(g.visualTicks*.09f+x*.01f);
+        float breathe=.98f+.02f*(float)StrictMath.sin(g.visualTicks*.025f+x*.01f);
         if(sx<-r*1.4f || sx>g.layout.width+r*1.4f || sy<-r || sy>g.layout.height+r)return;
-        p.material(sx,sy,r*2*breathe,0,0,r*2*breathe*RiverCamera.DEPTH,EffectMaterial.RING,.05f,1,SoftCue.alpha(color,.75f*strength));
-        p.material(sx,sy,r*1.6f,0,0,r*1.6f*RiverCamera.DEPTH,EffectMaterial.GLOW,0,1,SoftCue.alpha(color,.18f*strength));
+        float diameter=r*2*breathe;
+        // Thin nested contours suggest depth without filling the target or covering its hull.
+        p.material(sx,sy+1.5f*c.scale,diameter*1.06f,0,0,diameter*1.06f*RiverCamera.DEPTH,EffectMaterial.RING,.008f,1,SoftCue.alpha(color,.13f*strength));
+        p.material(sx,sy-1*c.scale,diameter*.94f,0,0,diameter*.94f*RiverCamera.DEPTH,EffectMaterial.RING,.009f,1,SoftCue.alpha(color,.18f*strength));
+        p.material(sx,sy,diameter,0,0,diameter*RiverCamera.DEPTH,EffectMaterial.RING,.014f,1,SoftCue.alpha(color,.46f*strength));
     }
     /** Hull-to-hull contacts for this job's own hulls against the tug, cargo and each other. */
     static float collide(Game g,Body[] hulls,CollisionSplashes splashes){

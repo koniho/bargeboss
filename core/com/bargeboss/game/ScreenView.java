@@ -61,8 +61,8 @@ public final class ScreenView {
             Layout.Box box=g.controlBox(choice==0?Layout.SHORT_TUG:Layout.LONG_TUG);
             PilotGlass.selection(p,box.x,box.y,box.w,box.h,g.settings.tugChoice()==choice);
             int ink=g.settings.tugChoice()==choice?0xff101c30:PAPER;
-            heading(p,choice==0?"SHORT TUG":"LONG TUG",box.x+18,box.y+13,18,box.w-36,ink);
-            p.sprite(choice==0?SpriteAtlas.SHORT_TUG:SpriteAtlas.TUG,0,box.centerX(),box.y+80,choice==0?92:128,choice==0?92:128,0,1);
+            heading(p,choice==0?"SHORT TUG":"LONG TUG",box.x+13.5f,box.y+9.75f,13.5f,box.w-27,ink);
+            p.sprite(choice==0?SpriteAtlas.SHORT_TUG:SpriteAtlas.TUG,0,box.centerX(),box.y+60,choice==0?69:96,choice==0?69:96,0,1);
         }
         titleAction(p,g.controlBox(Layout.START),"SET SAIL","BEGIN JOBS AT THIS HARBOR",true);
         titleCaptain(g,p);
@@ -71,9 +71,9 @@ public final class ScreenView {
     private static void titleCaptain(Game g,Painter p){
         Layout.Box b=g.controlBox(Layout.CAPTAIN);boolean chosen=g.settings.captainChosen();
         PilotGlass.button(p,b.x,b.y,b.w,b.h,false);
-        p.sprite(PlayerPortrait.atlas(g.settings.captain()),0,b.x+52,b.y+b.h-46,98,98,0,chosen?1:.55f);
-        heading(p,chosen?PlayerPortrait.name(g.settings.captain()):"YOUR CAPTAIN",b.x+110,b.y+22,20,b.w-146,PAPER);
-        text(p,chosen?"CHANGE CAPTAIN":"PICK ON FIRST SAIL",b.x+110,b.y+55,11,MUTED);
+        p.sprite(PlayerPortrait.atlas(g.settings.captain()),0,b.x+39,b.y+b.h-34.5f,73.5f,73.5f,0,chosen?1:.55f);
+        heading(p,chosen?PlayerPortrait.name(g.settings.captain()):"YOUR CAPTAIN",b.x+82.5f,b.y+16.5f,15,b.w-109.5f,PAPER);
+        text(p,chosen?"CHANGE CAPTAIN":"PICK ON FIRST SAIL",b.x+82.5f,b.y+41.25f,8.25f,MUTED);
         PilotGlass.chevron(p,b.x+b.w-16,b.centerY(),1,GOLD);
     }
     private static String[][] stories;

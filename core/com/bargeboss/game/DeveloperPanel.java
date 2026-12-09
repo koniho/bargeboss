@@ -5,8 +5,8 @@ public final class DeveloperPanel {
     boolean open;
     /** Job buttons use action codes from here up, clear of the weather controls (30..51) however many jobs a location has. */
     static final int JOBS=100;
-    /** Closed DEV PANEL button sits below the always-visible captain portrait. */
-    static final float BUTTON_Y=PlayerPortrait.BOTTOM+8;
+    /** Closed DEV PANEL button occupies the top-left, above the captain portrait. */
+    static final float BUTTON_Y=12;
     private boolean environment;
     /** Weather/time rows: waves, direction, rain, lightning, fog, blizzard, time; they end above the 444 buttons. */
     private static final int ENV_ROWS=7,ENV_ROW=32;

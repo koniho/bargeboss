@@ -166,3 +166,11 @@ red stop stroke outside the leading hull edge indicates an obstructed requested
 push direction. Initial hold progress, tutorial demonstrations before engagement,
 berth readiness and lasso feedback retain their own meanings. Test clearance in
 shared simulation; never mutate physics or scan scenery during drawing.
+
+## Montrose water objective rings
+
+The December 8 refinement uses three thin, open contours: a main ring and two
+fainter inset/outset layers with small vertical separation. Radius breathing is
+only ±2% at a slower pace. Keep the main opacity below half strength, supporting
+layers below one fifth, and remove the filled center glow. This supersedes the
+heavy pulsing water-target treatment; progress arcs still report real progress.

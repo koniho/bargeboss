@@ -257,6 +257,80 @@
       "once": false,
       "cooldown_seconds": 0,
       "expires_seconds": 5
+    },
+    {
+      "id": "montrose.wake-patrol",
+      "event": "montrose.wake_patrol",
+      "enabled": true,
+      "locations": [
+        "montrose"
+      ],
+      "speaker": "gavin",
+      "title": "WAKE CHASERS OFF THE BEACH",
+      "body": "SIX SPEEDERS ARE SWAMPING THE BEACH. BUMP THEM AND TOW THEM TO THE NORTHWEST SEAWALL.",
+      "detail": "",
+      "choices": [
+        {
+          "text": "COPY. TAKING THEM TO THE SEAWALL POLICE BERTHS.",
+          "next": ""
+        }
+      ],
+      "once": true,
+      "cooldown_seconds": 30,
+      "expires_seconds": 30
+    },
+    {
+      "id": "montrose.boats-adrift",
+      "event": "montrose.loose_boats",
+      "enabled": true,
+      "locations": [
+        "montrose"
+      ],
+      "speaker": "gavin",
+      "title": "WINDSTORM / HOOLIGANS UNTIED THE BOATS",
+      "body": "TOW FOUR BOATS HOME. DRAG LINES TO DOCK PEDESTALS.",
+      "detail": "",
+      "choices": [
+        {
+          "text": "COPY. SECURE THE BOATS, THEN SEARCH THE DOCKS.",
+          "next": ""
+        }
+      ],
+      "once": true,
+      "cooldown_seconds": 30,
+      "expires_seconds": 30
+    },
+    {
+      "id": "montrose.boats-adrift.search",
+      "event": "montrose.loose_boats.search",
+      "enabled": true,
+      "locations": [
+        "montrose"
+      ],
+      "speaker": "host",
+      "title": "BOATS SAFE / FIND THE HOOLIGANS",
+      "body": "TAP YOUR TUG TO AIM THE SEARCHLIGHT. HOLD THE BEAM ON EACH OF THREE HOOLIGANS.",
+      "detail": "",
+      "choices": [],
+      "once": true,
+      "cooldown_seconds": 30,
+      "expires_seconds": 30
+    },
+    {
+      "id": "montrose.boats-adrift.complete",
+      "event": "montrose.loose_boats.complete",
+      "enabled": true,
+      "locations": [
+        "montrose"
+      ],
+      "speaker": "host",
+      "title": "BOATS SECURE / CULPRITS IDENTIFIED",
+      "body": "FOUR BOATS SAFE. THREE CULPRITS REPORTED TO POLICE.",
+      "detail": "",
+      "choices": [],
+      "once": true,
+      "cooldown_seconds": 30,
+      "expires_seconds": 30
     }
   ]
 }

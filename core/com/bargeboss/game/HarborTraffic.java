@@ -185,12 +185,7 @@ final class HarborTraffic {
         RiverCamera cam=g.layout.camera;
         for(Craft c:craft){
             if(c.shoutTicks<=0 || !c.body.active)continue;
-            Body b=c.body;float sx=cam.screenX(b.x,b.y),sy=cam.screenY(b.x,b.y)-(30*ArticulatedModel.Z_SCALE+WaterSurface.lift(g,b))*cam.scale-26;
-            if(sx<-80 || sx>g.layout.width+80 || sy<-20 || sy>g.layout.height+20)continue;
-            int age=110-c.shoutTicks;float pop=age<6?1.35f-age*.06f:1,size=Math.min(20,Math.max(12,14*cam.scale))*pop;
-            float a=Physics.clamp(c.shoutTicks/20f,0,1);
-            Lettering.center(p,c.shout,sx+1.2f,sy+1.2f,size,SoftCue.alpha(0xff0a1016,.8f*a));
-            Lettering.center(p,c.shout,sx,sy-(1-a)*8,size,SoftCue.alpha(0xffffe27a,a));
+            BoatCallout.draw(g,p,c.body,c.shout,110-c.shoutTicks,c.shoutTicks);
         }
     }
 }

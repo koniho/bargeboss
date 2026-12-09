@@ -22,6 +22,10 @@ count and tow count to check supported substitutions.
 | --- | --- |
 | `harbor.welcome` | Existing arrival greeting for Calumet, Indiana, Chicago, Tag Circuit and Thousand Islands. No choices. Montrose still has its mission-owned arrival. |
 | `instructor.driving_question` | First training question. Three answers retain the existing actions: first lesson, refresher, experienced. Disabling the override restores built-in text. |
+| `montrose.wake_patrol` | Montrose beach patrol dispatch. One acknowledgement retains mission progression. |
+| `montrose.loose_boats` | Windstorm dispatch. One Gavin acknowledgement retains mission progression; tow and drag each boat’s line to its pedestal. |
+| `montrose.loose_boats.search` | Two-sentence instruction-panel copy after all four boats are tied; aim and hold the searchlight on three dockside culprits. |
+| `montrose.loose_boats.complete` | Debrief copy after all boats and identifications are complete; retains the mission-owned acknowledgement. |
 | `tow.connected` | A successful tow connection, including scripted attachments. Failed attempts emit nothing. |
 | `cargo.delivered` | A load newly finishes the existing unloading operation. |
 | `tug.damaged` | Actual tug hull damage from a hard impact or tow slam. |
@@ -92,26 +96,19 @@ JSON must not be able to change gameplay or execute code.
 
 ### Title convoy tug exchange
 
-`title.tug.request`, `title.tug.takeover` and `title.tug.released` are nonmodal copy hooks owned by
-TitleHandoff. They display the authored body text under the actual SHORT TUG or
-LONG TUG source label and emit the existing crew radio chirp/arcs. The catalog's
-host speaker placeholder does not select a harbor-master portrait for these hooks.
-The incoming tug announces its approach at the beginning, before line release.
-The takeover call fires only after the replacement occupies the towing position
-and its whipped line connects. The old tug first retracts its line, accelerates
-ahead and clears to starboard, then waits there until takeover. The outgoing reply
-follows after 98 fixed ticks (about 1.63 seconds), independently of motion speed.
-Title motion runs ten physics substeps per fixed tick with tighter steering
-targets; the normal handoff takes 1.5 seconds. Retraction retains a 0.15-second beat and the throw 0.25 seconds, and captions last 1.5 seconds.
-Reselecting cancels a pending obsolete reply.
-These hooks never open Dialogue or consume title selection input.
+`title.tug.request`, `title.tug.takeover` and `title.tug.released` remain nonmodal
+copy hooks owned by TitleHandoff. They emit the existing crew radio chirp/arcs;
+the title screen no longer displays transmission headings or captions. The
+incoming tug announces its approach before line release. The takeover call fires
+once the replacement occupies the towing position and its whipped line connects.
+The outgoing reply follows after 98 fixed ticks, independently of motion speed.
+Title motion runs nine substeps per fixed tick and retains an approximately
+1.5-second exchange. Reselecting cancels a pending obsolete reply. These hooks
+never open Dialogue or consume title selection input. The camera remains fixed
+throughout the exchange.
 
-Title entry prepares both radio headers and all three captions at their exact draw
-scales before use, avoiding first-transmission text rasterization stalls.
-
-Player and title radio messages use the incoming heading size (19), wrapping
-instead of shrinking. Player status badges/subtitles are omitted. Wrapped
-lines are cached and prepared at the same size used for drawing.
+Player radio messages retain the incoming heading size (19), wrapping instead
+of shrinking. Wrapped lines are prepared and cached at their drawing size.
 
 The outgoing tug only turns into the passing lane after the other hull clears
 its forward route. Selection changes during an exchange queue until a safe

@@ -8936,3 +8936,228 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   Physical native performance and Canvas antialiasing remain unvalidated.
 - Raw evidence: docs/performance/water-weather-ios-2026-12-08. Details/limits and
   fixtures in water-weather-response.md. Simulator left on swell preview.
+
+### 2026-12-08 — restore title watercraft size
+
+- Isolated worktree `.worktrees/title-vessel-size`, based on `b6a9d381`.
+  That commit capped the convoy camera at 1.4 rather than the earlier 2.35.
+  Restored the 2.35 cap with the existing viewport-fit calculation, preserving
+  vessel proportions, selection thumbnails, physics and tug relief paths.
+- Adjusted vertical composition to keep the standby lane above the bottom
+  selectors as camera scale grows. Existing title framing checks now include
+  the short tug silhouette and enforce clearance above the actual selector box.
+- Shared title and both handoff directions reviewed at 960/1300/1333 widths.
+  Review exports stay in ignored `out/`. No new binary assets or caches.
+  Targeted framing suite passed 1219 checks; gameplay replay is unchanged at
+  `3830751e:2:1350`, intended drawing fingerprint is `a725bfd`.
+- Final full `build-android.sh` / `check.sh` passed, including 1,423,200
+  handoff hull-clearance substeps and 135,120 zero-overlap silhouette checks.
+  Existing debug key reused; streamed reinstall succeeded. Native foreground
+  title screenshots on the unlocked development phone confirm the larger convoy
+  and bottom-selector clearance. No native frame-timing or iOS parity claim from
+  this small composition change.
+- Native long-tug selection completed the handoff at restored scale; both settled
+  choices reviewed without selector overlap. Original short selection and saved
+  display timeout restored after device validation.
+
+### 2026-12-08 — compact title formation, quiet moorings and dev shortcut
+
+- Continued in `codex/title-vessel-size`. Bottom tug/captain card dimensions and
+  content are 75% of their former sizes, with matching hit boxes and centered row.
+  Restored-size convoy is centered farther right and lower in the open-water area.
+- Standby/passing offset reduced from 112 to 84 world units (25% closer vertically).
+  Camera is fixed throughout switchover; title transmission text and its preparation
+  are removed, while radio audio and vessel ownership remain. Nine bounded motion
+  substeps and a readable rope throw retain an 87-tick (about 1.5 second) exchange.
+- Selected tug centers account for hull half-length. Both hulls retain the original
+  compact-tug 18-unit stern-to-first-barge gap, initially and after either handoff.
+- Mooring-ball contacts use the existing soft thunk recording at 8% effects gain
+  (about -22 dB), with contact cooldown/radio priority and no new engine duck. Metal
+  channel markers and other collision families retain their existing sounds.
+  No new binary sound assets; shared Java selects cue and volume for all hosts.
+- DEV PANEL shortcut is at (12,12), above the captain portrait; drawing, touch
+  routing and menu acknowledgement all use the same location.
+- Focused checks passed: 1,280,880 handoff hull-clearance substeps, 135,120 zero-overlap
+  silhouette checks, fixed-camera checks, original gap for both tugs, responsive
+  framing, developer routing, all 21 HUD stages and quiet-thud gain/cooldown tests.
+  Native title previews and shared exports remain ignored under `out/`.
+- Gameplay replay change is audio only: overriding just CollisionSplashes dispatch
+  to its previous version reproduces `3830751e:2:1350` with identical drawing.
+  New state `44c71046:2:1350`, drawing `7b0d00cc`.
+- Full `check.sh` and Android build passed. Updated APK installed and launched on
+  the development phone; native title screenshot confirms compact controls and no
+  transmission overlay. Shared gameplay export confirms top-left developer button.
+  Mooring gain verified in shared tests; subjective device loudness not measured.
+## 2026-12-02 — Montrose daytime beach wake patrol
+
+- Shared Java, isolated in `codex/montrose-wake-patrol`. Moved the six speeders
+  from marina fairways to hull-clear beach routes; dispatch selects daylight and
+  clears inherited mission weather. The following squall returns to dusk.
+- Loose speeders emit three-times-strength wake packets and wider foam using the
+  existing 192-packet / 160-decal pools, emission cadence and lifetimes. Ticketing
+  restores ordinary wake strength. No new textures, cache or platform draw API.
+- Added ten waving beachgoers using the existing articulated crew mesh, with
+  offscreen rejection, and an eleven-buoy open pen beside the lighthouse. Six
+  holding slots and every transfer path are checked against survey collision.
+- Inlet lights now sit ten world units inside their flat pier ends; the beach
+  lighthouse sits within the hooked breakwater. Whole foundation corners and
+  light/model registration are covered by shared checks.
+- Full `check.sh` (via Android build) passes, including dialogue schema/editor,
+  mission completion, scenery, rendering and bounded replay checks. Montrose
+  all-heading shoreline regression passes 4,037,082 production hull/cargo pixel
+  assertions, plus 42,460 cached wall probes. Java2D review includes beach chase,
+  empty/full pen and all three lighthouse foundations (`WakePatrolReview`).
+- Checked APK built with the existing debug key and installed over the development
+  phone app. Android accepted the launch, but keyguard/AOD prevented the mission
+  from becoming visible or producing samples. Native pixel/performance validation
+  awaits phone unlock; no claim of 60 FPS or iOS device parity. Review images and
+  logs remain ignored under this worktree's `out/` directory.
+
+### 2026-12-08 — shoreline police pen and connected wake-chaser routes
+
+- Integrated the earlier daytime beach/wake mission with current title work,
+  preserving the newer pier-based lighthouse anchors and full-foundation tests.
+- Aligned the six-slot police pen along the upper-left harbor shoreline, clear of
+  moored sailboats, with its delivery ring at the open approach. Crew handovers
+  use a side aisle; police, objectives, radio copy and review cameras follow it.
+- Replaced stale-waypoint flee shortcuts with 99 clear turn pockets, 579 swept
+  spans and a bounded next-hop table. Offline grid authoring owns geometry scans;
+  normal steering uses table lookups. Recovery searches are delayed until a
+  150-tick failure to progress. No added runtime textures or raster caches.
+- Retained graph payload is approximately 55 KiB (primitive elements, excluding
+  VM array headers); the temporary shortest-path matrix is approximately 39 KiB.
+  This is a storage count, not a native frame-time measurement.
+- Shared tests verify every span, all-pairs connectivity, ten-minute roaming,
+  star-dock/long-row/beach coverage, pursuit and forced-stall recovery. Montrose
+  mission captures/deliveries and 11,439 lighthouse checks pass. Reviewed actual
+  shared-renderer empty/full pen; disposable outputs remain under ignored out/.
+- Full shared checks, shoreline pixel regressions and Android/native encoding
+  checks passed. State replay remains `44c71046:2:1350`; draw is `788229a4`.
+  Isolated NavigationLights rollback restores `7b0d00cc`, confirming that the
+  draw difference comes from lamps following the inset lighthouse anchors.
+- Installed the checked APK and reviewed the native Vulkan compound fixture:
+  daylight, open shore-aligned pen, clear moored boats, large wakes, and DEV PANEL
+  at the safe top-left are visible. The fixture completed; returned to normal
+  launch afterward. This frozen-camera review does not measure live pursuit or
+  iOS rendering/touch behavior.
+- Native Vulkan frozen-pen sample (360 warmed frames): draw median/p95
+  4.92/6.09 ms; frame interval median/p95 16.67/17.80 ms, max 25.15 ms.
+  Restored the phone's original 300000 ms display timeout after verification.
+
+### 2026-12-08 — Boats Adrift windstorm and manual mooring
+
+- Added four explicit line-handle-to-pedestal drops, using existing dock pedestal
+  geometry and shared pointer ownership/cancellation. Arrival alone never secures
+  a boat; a successful drop releases its tug line and the crew eases it into berth.
+- Added three dockside culprits using existing worker geometry and shared scene
+  depth ordering. After all four ties, a sustained searchlight beam identifies
+  each culprit; the campaign waits for both objectives. Authored dispatch, search
+  instructions and debrief in the dialogue source with stable acknowledgement.
+- No added textures, raster caches or vehicle models. Four tie candidates and
+  three suspects bound the new work; land-occlusion sampling is limited by the
+  existing searchlight range. Render paths do not advance mission state.
+- Reviewed actual shared-renderer briefing, ready-to-tie, tied and search frames.
+  Added matching Montrose profiling fixtures. Pointer tests cover wrong owners,
+  misses, cancellation, background/resize, one-time scoring and wind immunity;
+  search tests cover sequencing, beam dwell, pause and completion.
+- Reduced hooligan geometry to 40% of the dock-worker dimensions at the user’s
+  request, keeping feet on the dock and the progress ring above the smaller head.
+- Refined Montrose water objective rings to three thin open contours, ±2%
+  slower breathing, lower alpha and no center glow. Adds one bounded material
+  primitive per visible target, with no new texture or cache.
+- Full shared checks and Android build/encoding checks passed. Replay remains
+  `44c71046:2:1350` / `788229a4`. The last ring-only refinement also passed
+  focused mission tests and actual-renderer review; APK bytecode was checked
+  for the final ring constants before installation.
+- Installed and reviewed final Vulkan dock and search fixtures on the development
+  phone. Layered dock rings: draw median/p95 5.86/7.29 ms; frame intervals
+  16.66/17.81 ms over 360 warmed frames. Smaller-suspect search: draw
+  5.34/7.09 ms; intervals 16.66/21.10 ms. These frozen samples do not prove
+  live gameplay frame pacing.
+- Native live drag attempts did not confirm a completed tie: the live fixture's
+  tow moved the boat away from its initial handle position. Shared public-pointer
+  completion/cancellation tests pass; a complete native touch playthrough and
+  iOS validation remain unverified.
+
+### 2026-12-08 — wake patrol boat callouts
+
+- Removed the rounded-up speeders’ white speech boxes and tails. Their taunts,
+  ticketed, towing and impounded messages now match HarborTraffic callouts:
+  open gold lettering, dark offset shadow, zoom-clamped size, pop and fade.
+- Removed bubble polygon/rectangle draws and added no textures or caches.
+  Reviewed the actual shared renderer with a ticketed-boat callout fixture.
+- Full shared checks and Android build/encoding checks passed. Installed and
+  visually verified the bubble-free gold callout in the native Vulkan fixture.
+  Returned to normal launch and restored the previous screen timeout. iOS
+  rendering was not validated in this round.
+
+### 2026-12-08 — supplied Comic Book Bold Italic boat speech
+
+- Retained the requested 153,604-byte OTF, bundled license and regeneration
+  instructions. Converted outlines offline with GenerateUiFont, preserving the
+  original italic face and open counters. Boat speech uses its own Lettering
+  style; HUD/radio/menu typography remains unchanged.
+- Harbor traffic, wake-patrol and tag-boat speech use the shared face. Tag speech
+  box width uses matching comic metrics. Existing gold/shadow styling remains.
+- Reused the existing 128-entry text cache; no host font API or unbounded cache.
+  The generated outline payload contains 166792 floats (651.5 KiB before array and
+  class/string overhead). Actual shared-renderer callout reviewed; glyph bounds
+  and distinct boat/body metrics are covered by TypographyTest.
+- Full shared and Android checks passed, including all three font-role bounds.
+  Installed and reviewed the native Vulkan comic callout. In 360 warmed frozen
+  frames, draw median/p95 was 3.75/5.30 ms; frame interval 16.65/17.67 ms.
+  This does not establish live cache-miss latency or iOS rendering parity.
+  Returned to normal launch and restored the prior phone display timeout.
+
+### 2026-12-08 — small angled boat speech and dynamic leader
+
+- Consolidated harbor, wake-patrol and tag speech into BoatCallout. Removed the
+  remaining tag speech box/tail. Text sits to the boat’s right, wraps at 180
+  logical pixels, and clamps its full angled bounds inside the canvas. A thin
+  leader follows the current projected boat anchor and points to the first line.
+- Halved the prior 12–20 logical-pixel type to 6–10, applied an 8-degree upward
+  angle and a dark drop shadow. User clarified that boat speech should use the
+  existing italic Barge Display face; RADIO TRAVELIFT labels stay unchanged.
+  Removed unused Comic Book glyph data; retained the requested source font trial.
+- Reuses existing heading outlines with a separate 64-entry bounded immutable
+  wrapped-text layer cache. Position/leader movement and fades do not create
+  fresh text layers. No added native primitives or font APIs.
+- Added wrapping, edge containment and stable layer reuse checks. Reviewed the
+  actual shared renderer; corrected the ticketed-boat fixture’s cargo registration
+  so the boat remains visible beneath its callout.
+- Full shared and Android checks passed. Installed and reviewed final native
+  angled/wrapped speech and leader pixels. Frozen fixture, 360 warmed frames:
+  draw median/p95 2.85/4.64 ms; interval 16.65/17.09 ms. This does not measure
+  live multi-boat overlap or iOS rendering. Restored normal launch and the prior
+  display timeout after review.
+
+### 2026-12-08 — northwest seawall police quay and smaller radio text
+
+- Replaced the floating buoy pen with six alongside moorings derived from actual
+  northwest shoreline segments. Shared rigid cap/bollard/fender/ladder/rail models
+  are prepared once and merged by ground depth. Bow/stern ropes connect each
+  secured hull to land-based bollards. Existing land collision and cutouts remain.
+- Crew transfers first enter the outer berth aisle, rotate, then approach the wall.
+  Tests check all 150 transfer ticks, hull clearance, six parallel separated final
+  poses, dry-land cleats and ordered scenery. Reauthored the roaming graph around
+  the reserved quay: 100 points, 588 swept-clear spans; long roaming/pursuit tests pass.
+- Added no textures or unbounded cache. Scenery is bounded to six static assemblies
+  and twelve mooring ropes; viewport culling skips offscreen assemblies.
+- Unified transmitted radio messages, incoming titles/body and reply choices on
+  the smaller upright body face. Speaker/badge metadata retains its compact size.
+  Radio ownership/timing remains unchanged. Actual shared full-quay and paired
+  transmit/receive panel previews reviewed; references recorded in
+  docs/art-direction/montrose-police-quay.md.
+- Full shared checks and Android debug build passed; installed and launched on the
+  development phone. Vulkan screenshots verified all six seawall berths and the
+  paired radio typography. Frozen full-quay profile (360 samples): draw median/p95
+  5.17/6.51 ms, frame interval median/p95 16.65/22.08 ms. Interval jitter remains
+  unresolved; this is not a full interactive towing performance measurement.
+  Shared tests cover every transfer tick; iOS/device touch behavior was not tested.
+
+## 2026-12-08 — water POC merge validation
+
+- Integrated main f814ead2, preserving both water-response and BoatsAdrift profiling fixtures and both performance-log histories.
+- Fixed iOS profiling translation to discover every developer/shared Java source; the new BoatsAdriftFixture otherwise lacked a translated header.
+- Combined full Android checks, Vulkan transport checks and signed APK build passed. iOS Release Metal build passed and installed/launched in the dedicated simulator; inspected the live water-response-swell frame. Prior water A/B performance evidence remains in docs/performance/water-weather-response.md.
+- Simulator-only validation per user instruction; no phone install or physical GPU claim. Water POC remains opt-in.

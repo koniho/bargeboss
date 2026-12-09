@@ -28,8 +28,8 @@ public final class VesselFoam {
                 float yy=b.y+s*end+b.radius*dy*.62f+shoulder*dx*side*.8f;
                 float outward=shedding?.16f:.09f;
                 add(xx,yy,b.vx*.0015f-dy*side*outward,b.vy*.0015f+dx*side*outward,
-                        (float)StrictMath.atan2(dy,dx),shedding?18+motion*12:32+motion*24,
-                        shedding?10+motion*8:18+motion*18,.32f+motion*.65f,shedding?72:90,(shedding?4:0)+(side<0?0:1));
+                        (float)StrictMath.atan2(dy,dx),(shedding?18+motion*12:32+motion*24)*(1+(b.wakeScale-1)*.5f),
+                        (shedding?10+motion*8:18+motion*18)*(1+(b.wakeScale-1)*.5f),.32f+motion*.65f,shedding?72:90,(shedding?4:0)+(side<0?0:1));
             }
         }
         float load=Physics.clamp((b.engineLoad-.12f)/.88f,0,1);

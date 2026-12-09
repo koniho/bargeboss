@@ -14,14 +14,22 @@ public final class MontroseJobsTest {
         for(int i=0;i<RegattaJob.GATES.length;i+=2)check(MontroseHarbor.contains(RegattaJob.GATES[i],RegattaJob.GATES[i+1]),"regatta gate "+i/2+" is on the water");
 
         Game g=job(Challenges.WAKE_PATROL);WakePatrolJob wake=(WakePatrolJob)g.job;
+        check(g.lighting()==LightingProfile.DAYLIGHT && g.weather.onset()==0,"beach patrol starts in clear daylight");
+        check(WakePatrolJob.RING_X<0 && WakePatrolJob.RING_Y<-150,"pen is on the upper-left harbor shoreline");
+        WakePatrolRoutesTest.run();
+        for(int i=0;i<WakePatrolJob.BEACHGOERS.length;i+=2)check(!MontroseHarbor.openWater(MontroseHarbor.mapX(WakePatrolJob.BEACHGOERS[i]),MontroseHarbor.mapY(WakePatrolJob.BEACHGOERS[i+1])),"beachgoers stand on dry sand");
+        PoliceQuayTest.run();
+        check(MontroseHarbor.contains(WakePatrolJob.POLICE_X,WakePatrolJob.POLICE_Y),"police boat floats clear of breakwater");
+        for(int i=0;i<WakePatrolJob.SPEEDERS;i++)check(WakePatrolJob.clearOfDocks(WakePatrolJob.RING_X,WakePatrolJob.RING_Y,WakePatrolJob.SLOT_X[i],WakePatrolJob.SLOT_Y[i]),"crew transfer stays on water");
         for(int t=0;t<120;t++)g.step();
-        float moved=0;for(Body b:wake.speeders)moved=Math.max(moved,b.speed());check(moved>40,"speeders tear around the marina");
-        for(int i=0;i<WakePatrolJob.SPEEDERS;i++)check(MontroseHarbor.contains(WakePatrolJob.SLOT_X[i],WakePatrolJob.SLOT_Y),"impound slot "+i+" is on the water");
+        float moved=0;for(Body b:wake.speeders)moved=Math.max(moved,b.speed());check(moved>40,"speeders race off the beach");
+        for(int i=0;i<WakePatrolJob.SPEEDERS;i++)check(MontroseHarbor.contains(WakePatrolJob.SLOT_X[i],WakePatrolJob.SLOT_Y[i]),"impound slot "+i+" is on the water");
         for(int i=0;i<WakePatrolJob.SPEEDERS;i++){Body b=wake.speeders[i];g.tug.angle=b.angle;float reach=b.half+g.tug.half;at(g,b.x-reach*(float)StrictMath.cos(b.angle),b.y-reach*(float)StrictMath.sin(b.angle));frames(g,1);
+            check(b.wakeScale==1,"ticket stops exaggerated wake emission");
             check(wake.ticketed[i] && g.cargo[i]==b && b.awaitingPickup && g.delivered==i,"bumping speeder "+i+" tickets it; it waits dead in the water for a tow");
             check(g.tow.canAttach(g,b,g.tug) || Physics.length(b.x-g.tug.x,b.y-g.tug.y)>0,"a ticketed speeder takes a line");
             b.awaitingPickup=false;b.x=WakePatrolJob.RING_X;b.y=WakePatrolJob.RING_Y;b.vx=b.vy=0;frames(g,WakePatrolJob.WARP+2);
-            check(wake.impounded[i] && g.delivered==i+1 && Physics.length(b.x-WakePatrolJob.SLOT_X[wake.slot[i]],b.y-WakePatrolJob.SLOT_Y)<1,"dropping speeder "+i+" at the police boat impounds it in the holding row");
+            check(wake.impounded[i] && g.delivered==i+1 && Physics.length(b.x-WakePatrolJob.SLOT_X[wake.slot[i]],b.y-WakePatrolJob.SLOT_Y[wake.slot[i]])<1,"dropping speeder "+i+" at the police boat impounds it in the holding row");
             check(!g.tow.canAttach(g,b,g.tug),"an impounded speeder stays put");}
         for(int t=0;t<300;t++)g.step();
         for(int i=0;i<WakePatrolJob.SPEEDERS && g.challengeId==Challenges.WAKE_PATROL;i++)check(wake.speeders[i].active,"impounded speeders remain in the holding area");
@@ -31,12 +39,13 @@ public final class MontroseJobsTest {
         float x0=g.cargo[0].x;for(int t=0;t<300;t++)g.step();check(g.cargo[0].x!=x0,"the squall pushes the drifters");
         for(int i=0;i<LooseBoatsJob.BOATS;i++){
             Body b=g.cargo[i];MooredBoats.Berth slip=loose.slips[i];check(MooredFleet.away(slip),"drifter "+i+" returns to an empty slip");
-            b.x=slip.x+20;b.y=slip.y;b.vx=b.vy=0;frames(g,LooseBoatsJob.WARP+2);
+            BoatsAdriftTest.place(g,loose,i);BoatsAdriftTest.drag(g,loose,i);frames(g,LooseBoatsJob.WARP+2);
             check(b.deliveryRecorded && b.awaitingPickup && Physics.length(b.x-slip.x,b.y-slip.y)<1,"dock crew warps drifter "+i+" into its slip");
             check(!g.tow.canAttach(g,b,g.tug),"a docked drifter cannot be towed away again");
         }
-        check(g.delivered==LooseBoatsJob.BOATS,"four drifters home completes loose boats");
+        check(g.delivered==LooseBoatsJob.BOATS,"four explicit ties secure the loose boats");
 
+        BoatsAdriftTest.run();
         g=job(Challenges.WATER_TAXI);WaterTaxiJob taxi=(WaterTaxiJob)g.job;
         for(int guard=0;guard<40000 && g.delivered<g.quota();guard++){
             int target=-1;for(int s=0;s<taxi.waiting.length;s++)if(taxi.waiting[s]>0){target=s;break;}
@@ -95,7 +104,7 @@ public final class MontroseJobsTest {
         for(int k=0;k<order.length;k++){
             check(g.challengeId==order[k] && g.job!=null,"montrose day reaches job "+order[k]);
             float tx=g.tug.x,ty=g.tug.y;
-            g.delivered=g.quota();g.step();
+            g.delivered=g.quota();if(g.job instanceof LooseBoatsJob){LooseBoatsJob adrift=(LooseBoatsJob)g.job;adrift.suspects.identified=AdriftSuspects.COUNT;adrift.suspects.finishTicks=90;}g.step();
             if(k<order.length-1)check(Physics.length(g.tug.x-tx,g.tug.y-ty)<10,"job "+order[k]+" hands off without moving the tug");
             g.dialogue.close(g);g.dialogue.clearQueue();
             if(k<order.length-1){check(g.challengeId==order[k+1] && g.delivered==0,"job "+order[k]+" hands off to "+order[k+1]);Parity.frame(g);}

@@ -6,24 +6,31 @@ final class TitleHandoffTest {
         float[] vx={g.titleHandoff.boats[0].vx,g.titleHandoff.boats[1].vx},vy={g.titleHandoff.boats[0].vy,g.titleHandoff.boats[1].vy};
         float[] x={g.titleHandoff.boats[0].x,g.titleHandoff.boats[1].x},y={g.titleHandoff.boats[0].y,g.titleHandoff.boats[1].y};
         g.advance(1.0/60);
-        for(int i=0;i<2;i++){Body b=g.titleHandoff.boats[i];check(Physics.length(b.vx-vx[i],b.vy-vy[i])<1000*Physics.DT,"ten gameplay acceleration substeps, including drag");check(Physics.length(b.x-x[i],b.y-y[i])<16,"no teleporting actor");}
+        for(int i=0;i<2;i++){Body b=g.titleHandoff.boats[i];check(Physics.length(b.vx-vx[i],b.vy-vy[i])<1000*Physics.DT,"bounded gameplay acceleration substeps, including drag");check(Physics.length(b.x-x[i],b.y-y[i])<16,"no teleporting actor");}
+    }
+    private static void towGap(Game g){
+        Body tug=g.titleHandoff.boats[g.titleHandoff.leader],barge=new Body(1,0,0,0,0);
+        TitleView.bargePose(barge,0,0);
+        float gap=TitleHandoff.along(tug)-tug.half-tug.radius-(TitleHandoff.along(barge)+barge.half+barge.radius);
+        check(Math.abs(gap-TitleView.GAP)<.1f,"both selected hulls retain original stern-to-barge gap");
     }
     static void run(){
+        for(int choice=0;choice<2;choice++){
+            Game spacing=new Game();spacing.settings.setTugChoice(choice);spacing.titleHandoff.reset(choice);towGap(spacing);
+            spacing.settings.setTugChoice(1-choice);spacing.titleHandoff.select(1-choice);
+            RiverCamera fixed=TitleView.camera(spacing);
+            for(int n=0;n<600;n++){
+                spacing.advance(1.0/60);RiverCamera camera=TitleView.camera(spacing);
+                check(camera.screenX(300,300)==fixed.screenX(300,300) && camera.screenY(300,300)==fixed.screenY(300,300),"convoy camera remains fixed throughout either handoff");
+            }
+            check(spacing.titleHandoff.leader==1-choice,"spacing checked after either handoff");towGap(spacing);
+        }
         Game warm=new Game();warm.configureCanvas(960,600);
-        java.util.Set<String> prepared=new java.util.HashSet<String>();
-        Painter cache=(Painter)java.lang.reflect.Proxy.newProxyInstance(Painter.class.getClassLoader(),new Class<?>[]{Painter.class},(proxy,method,args)->{
-            if(method.getName().equals("preparesLayers"))return true;
-            if(method.getName().equals("prepareLayer")){prepared.add(((StaticLayer)args[0]).key()+":"+args[1]);return null;}
-            if(method.getName().equals("layer")){check(prepared.contains(((StaticLayer)args[0]).key()+":"+args[3]),"radio text prepared at exact draw scale before first transmission");return null;}
-            if(method.getReturnType()==boolean.class)return false;
-            return null;
-        });
-        warm.titleHandoff.prepareRadio(warm,cache);check(prepared.size()>=5 && prepared.size()<=11,"bounded wrapped captions and two headers prepared");
         warm.settings.setTugChoice(0);warm.titleHandoff.select(0);tick(warm);
         check(warm.radio.transmitting(warm,warm.titleHandoff.boats[0]) && warm.titleHandoff.phase==TitleHandoff.RETRACT,"incoming tug calls before releasing tow");
-        for(int n=0;n<300;n++){warm.titleHandoff.radio(warm,cache);tick(warm);}
+        for(int n=0;n<300;n++){tick(warm);}
         warm.settings.setTugChoice(1);warm.titleHandoff.select(1);
-        for(int n=0;n<300;n++){tick(warm);warm.titleHandoff.radio(warm,cache);}
+        for(int n=0;n<300;n++){tick(warm);}
         Game selection=new Game();selection.configureCanvas(960,600);
         Layout.Box card=selection.controlBox(Layout.SHORT_TUG);
         selection.pointerDown(99,card.centerX(),card.centerY());selection.pointerUp(99,card.centerX(),card.centerY());
@@ -36,7 +43,7 @@ final class TitleHandoffTest {
         check(SoundEffects.sequence(selection)==revSequence,"acceleration rev emitted once per departure");
         for(int width:new int[]{960,1300}){
             selection.configureCanvas(width,600);Layout.Box shortBox=selection.controlBox(Layout.SHORT_TUG),longBox=selection.controlBox(Layout.LONG_TUG),captain=selection.controlBox(Layout.CAPTAIN);
-            check(shortBox.y==longBox.y && longBox.y==captain.y && shortBox.x>=0 && shortBox.x+shortBox.w<longBox.x && longBox.x+longBox.w<captain.x && captain.x+captain.w<=width,"large bottom selectors remain separate and on screen");
+            check(shortBox.y==longBox.y && longBox.y==captain.y && shortBox.x>=0 && shortBox.x+shortBox.w<longBox.x && longBox.x+longBox.w<captain.x && captain.x+captain.w<=width,"compact bottom selectors remain separate and on screen");
         }
         Game g=new Game();g.configureCanvas(960,600);
         for(int i=0;i<8;i++){int choice=i%2;tap(g,choice,i+1);check(g.settings.tugChoice()==choice && !g.pointer,"repeated alternating selection releases pointer");}
