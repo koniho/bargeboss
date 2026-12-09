@@ -12,12 +12,17 @@ float foamNoise(float2 p) {
 }
 float foamCoverage(float2 uv, float phase, float kind) {
     if(kind >= 10.5) {
-        // Finer open-water glints: avoid the first POC's large closed contour loops.
-        float2 q=uv*6.283185307;
-        float bend=.85*sin(3.0*q.x-5.0*q.y-phase)+.3*sin(q.x+2.0*q.y+phase);
-        float ridge=1.0-smoothstep(.12,.52,abs(sin(12.0*q.y+3.0*q.x+bend+phase)));
-        float breaks=.5+.5*sin(5.0*q.x-7.0*q.y+phase)*sin(3.0*q.x+2.0*q.y-phase);
-        return ridge*smoothstep(.42,.86,breaks)*.75;
+        // Broad, curved ripple crests advect together in world +X. Integer
+        // frequencies keep both tile boundaries and the 24-second clock seamless.
+        float2 q=uv*6.283185307-float2(phase,0.0);
+        float bend=.7*sin(q.x+q.y)+.28*sin(2.0*q.x-q.y);
+        float wave=sin(2.0*q.x+3.0*q.y+bend);
+        float patches=smoothstep(-.65,.65,sin(q.x-2.0*q.y)+.35*cos(3.0*q.x+q.y));
+        float crest=smoothstep(.68,.97,wave);
+        float shoulder=smoothstep(-.15,.85,wave)*.18;
+        float crossWave=sin(3.0*q.x+2.0*q.y+.5*sin(q.y)-phase);
+        return (crest*.65+shoulder)*(.25+.75*patches)
+            +.12*smoothstep(.8,.99,crossWave)*patches;
     }
     if(kind >= 9.5) {
         // POC: periodic analytic stand-ins for the article's two sampled textures.

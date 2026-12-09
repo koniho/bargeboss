@@ -85,6 +85,10 @@ public final class WaveView {
                 life+=(waveLife-life)*Physics.clamp(rough,0,1);
                 fade=life*life;detail*=1+rough*.25f;
             }
+            // The ripple POC supplies the calm surface crests. Keep the old fine
+            // strokes subdued there, but restore their storm-weather contribution.
+            if(g.settings.waterCaustics && !g.settings.waterCausticsLegacy)
+                detail*=.18f+.82f*Physics.clamp(rough-1,0,1);
             float span=10+noise(seed+7)*23,rise=.8f+noise(seed+13)*2.3f;
             // Broad dark trough and a discontinuous highlight, each with a
             // slightly different phase. No evenly spaced full-width bands.

@@ -149,3 +149,33 @@ SIMULATOR_ID=<device-uuid> python3 ios/scripts/profile.py <unique-name> \
   --metal --replay --scene=canal-middle --warmup=240 --frames=600 --water-caustics
 # Add --water-caustics-legacy for the original POC.
 ```
+
+## Soft directional ripples — 2026-12-08
+
+User review found the fine glints hair-like and requested subtle ripples closer
+in character to the article. Replaced kind11's high-frequency thin ridges with
+broad curved crests, soft shoulders and irregular gaps. The primary pattern
+advects in world +X at 8 world units/second (192-unit tile /24-second cycle),
+with a weaker crossing ripple moving at a different speed. Integer spatial and
+time frequencies preserve tile/clock continuity. This is an analytic stylization,
+not the tutorial's sampled texture pair or a fluid simulation. Direction is
+currently fixed; it does not drive gameplay currents or boat movement.
+
+Raised the restrained overlay alpha from .032 to .055 to retain readable broad
+crests. Reduced the older ambient line highlights to 18% in calm POC water;
+rough-weather contribution returns gradually to full intensity. Legacy mode and
+production default-off behavior remain unchanged. Software fallback uses bounded
+curved strokes drifting in the same direction, not pixel-identical shader output.
+No new textures, render passes or caches were introduced.
+
+Validation: Release Metal simulator build, full check.sh and a CoreTest rerun
+with the final WaveView change passed. Default replay signature remains
+state=3830751e:2:1350 draw=fd7b0ae9. Reviewed close dock screenshot and frames
+from a 12-second live simulator recording. Local review artifacts:
+`out/ios-profile/ripples-dock/native.png` and `motion.mp4`.
+
+One matched before/after canal simulator pair (240 warmup +600 frames): mean
+interval16.666/16.667ms, p95 interval16.707/17.128ms, median draw5.144/4.295ms,
+median simulator GPU0.133/0.125ms. Both averaged60 FPS. Single pair only, no
+reverse-order repeat; not physical iOS/Android performance evidence. Timings and
+metadata retained in `water-ripples-ios-2026-12-08/`.

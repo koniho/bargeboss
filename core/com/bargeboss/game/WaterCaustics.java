@@ -20,7 +20,7 @@ final class WaterCaustics {
         for(int row=top;row<=bottom;row++)for(int col=left;col<=right;col++){
             float x=c.screenX((col+.5f)*step,(row+.5f)*step),y=c.screenY((col+.5f)*step,(row+.5f)*step);
             if(x+ax<0 || x-ax>g.layout.width || y-ay<0 || y+ay>g.layout.height)continue;
-            p.waterFoam(x,y,ax,ay,ax,-ay,phase,g.settings.waterCausticsLegacy?KIND:REFINED,g.settings.waterCausticsLegacy?ALPHA:.032f);
+            p.waterFoam(x,y,ax,ay,ax,-ay,phase,g.settings.waterCausticsLegacy?KIND:REFINED,g.settings.waterCausticsLegacy?ALPHA:.055f);
         }
     }
     /** Deliberately coarse software reference; no image generation/cache in active draws. */
@@ -36,16 +36,24 @@ final class WaterCaustics {
         }
     }
     static void rippleFallback(Painter p,float x,float y,float ax,float ay,float bx,float by,float phase,float alpha){
-        // Sparse curved glints replace the first POC's blocky software cells.
-        for(int row=0;row<12;row++)for(int segment=0;segment<4;segment++){
-            float u=segment/4f-.5f,v=row/12f-.5f;
-            float fade=.5f+.5f*(float)StrictMath.sin(row*2.7f+segment*3.1f+phase);
-            if(fade<.65f)continue;
-            float bend=.018f*(float)StrictMath.sin(u*9+phase+row);
-            p.line(x+ax*u+bx*(v+bend),y+ay*u+by*(v+bend),x+ax*(u+.12f)+bx*v,y+ay*(u+.12f)+by*v,
-                Math.max(.5f,Physics.length(bx,by)*.003f),(Math.round(alpha*fade*255)<<24)|0xb4d2d1);
+        // Coarse curved crests for software painters. Same world +X drift,
+        // bounded stroke count, and no raster preparation in an active draw.
+        float drift=phase/(float)(2*StrictMath.PI);
+        for(int row=-2;row<5;row++)for(int segment=0;segment<12;segment++){
+            float u=segment/12f,uu=(segment+1)/12f;
+            float v=rippleV(u,drift,row),vv=rippleV(uu,drift,row);
+            if(v<0 || v>1 || vv<0 || vv>1)continue;
+            float fade=.35f+.65f*(.5f+.5f*(float)StrictMath.sin((u-drift-v*2)*StrictMath.PI*2));
+            p.line(x+ax*(u-.5f)+bx*(v-.5f),y+ay*(u-.5f)+by*(v-.5f),
+                x+ax*(uu-.5f)+bx*(vv-.5f),y+ay*(uu-.5f)+by*(vv-.5f),
+                Math.max(.65f,Physics.length(bx,by)*.018f),(Math.round(alpha*fade*255)<<24)|0xb4d2d1);
         }
     }
+    private static float rippleV(float u,float drift,int row){
+        float moving=u-drift;
+        return (row+.25f-2*moving-.1f*(float)StrictMath.sin(moving*StrictMath.PI*2))/3;
+    }
+
     static float coverage(float u,float v,float phase){
         double x=u*StrictMath.PI*2,y=v*StrictMath.PI*2;
         double wx=StrictMath.sin(y+phase)+.35*StrictMath.sin(2*y-x-phase);

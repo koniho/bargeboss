@@ -8873,3 +8873,17 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   screenshots; left dedicated simulator running refined dock scene.
 - Evidence/reproduction in docs/performance/water-shore-refinement.md and
   water-shore-ios-2026-12-08/. Physical iOS and Core Graphics remain unvalidated.
+
+### 2026-12-08 — soft directional water ripples, simulator
+
+- User rejected hair-like surface marks. Replaced refined kind11 fine ridges with
+  curved crests, soft shoulders and irregular gaps, advecting world +X. Kept
+  bounded existing tiles and phase; no new textures/caches/passes. Subdued old
+  ambient strokes in calm POC water, retaining rough-weather contribution.
+- Release Metal build, full check.sh, final CoreTest rerun passed; default replay
+  unchanged. Reviewed native close dock and video frames; simulator left running.
+- One matching canal pair,240warmup/600samples: both60 FPS; median draw
+  5.144→4.295ms, simulator GPU0.133→0.125ms. No reverse-order repeat or physical
+  device validation. Raw evidence in docs/performance/water-ripples-ios-2026-12-08.
+- Fixed visual flow direction is not gameplay current. Java fallback is a coarse
+  directional stroke reference. See water-shore-refinement.md for limitations.
