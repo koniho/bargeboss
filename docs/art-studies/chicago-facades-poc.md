@@ -112,3 +112,23 @@ checkout. They are also retained alongside each local simulator capture.
 
 All-heading Montrose shoreline check: 6,167,130 production hull/cargo pixel
 assertions passed, plus 42,460 cached wall pixels.
+
+
+## Main integration and approach fading
+
+Chicago building fade probes now extend twice the original hull-relative distance
+in both screen axes, retaining the original inner probes, foreground-depth gate,
+minimum opacity and timing. `chicago-fade-approach` puts the player at a navigable
+Marina City approach outside the old window and settles the fade for review.
+Shore remains solid.
+
+The subsequent main merge includes the separate optional time-of-day LUT work.
+Its transport kind was moved to `60` to avoid the facade kinds `50`–`52` on both
+native renderers. `chicago-lut-fade-approach` and `chicago-lut-glass-study` explicitly
+enable the LUT; ordinary Chicago fixtures retain the default grading setting.
+The 360-frame timing table above predates this integration. Later 30-frame visual
+smoke captures run alongside shared tests and are not replacement benchmarks.
+
+Integrated validation passed: full shared checks, Vulkan shader/transport checks,
+signed Android APK and Release iOS build. Native Marina fade and glass facade
+frames were reviewed with LUT both off and on. No physical device was used.
