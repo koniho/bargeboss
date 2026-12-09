@@ -15,7 +15,7 @@ final class DialogueScript {
         new DialogueBook.Entry("title.tug.request","title.tug.request",true,new String[]{"calumet","montrose","indiana","chicago","tag","islands","training"},"host","TUG HANDOFF","COMING ALONGSIDE. STAND BY TO HAND OVER.","",new String[]{},new String[]{},false,0,300),
         new DialogueBook.Entry("title.tug.takeover","title.tug.takeover",true,new String[]{"calumet","montrose","indiana","chicago","tag","islands","training"},"host","TUG HANDOFF","I HAVE THE TOW. YOU'RE CLEAR TO FALL BACK.","",new String[]{},new String[]{},false,0,300),
         new DialogueBook.Entry("title.tug.released","title.tug.released",true,new String[]{"calumet","montrose","indiana","chicago","tag","islands","training"},"host","TUG HANDOFF","ROGER. SHE'S ALL YOURS. DROPPING ASTERN.","",new String[]{},new String[]{},false,0,300),
-        new DialogueBook.Entry("montrose.wake-patrol","montrose.wake_patrol",true,new String[]{"montrose"},"gavin","WAKE CHASERS OFF THE BEACH","SIX SPEEDERS ARE SWAMPING THE BEACHGOERS. BUMP THEM, LASSO THEM AND TOW THEM TO THE PEN BY THE LIGHTHOUSE.","",new String[]{"COPY. CLEARING THE BEACH. TAKING THEM TO THE PEN."},new String[]{""},true,1800,1800),
+        new DialogueBook.Entry("montrose.wake-patrol","montrose.wake_patrol",true,new String[]{"montrose"},"gavin","WAKE CHASERS OFF THE BEACH","SIX SPEEDERS ARE SWAMPING THE BEACHGOERS. BUMP THEM, LASSO THEM AND TOW THEM TO THE PEN BY THE UPPER-LEFT HARBOR SHORELINE.","",new String[]{"COPY. CLEARING THE BEACH. TAKING THEM TO THE PEN."},new String[]{""},true,1800,1800),
     };
     static final DialogueBook.Speaker[] SPEAKERS={
         new DialogueBook.Speaker("instructor","INSTRUCTOR",RadioAudio.TEACHER,SpriteAtlas.INSTRUCTOR_PORTRAIT),

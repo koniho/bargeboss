@@ -28,7 +28,7 @@ public final class MontroseDockmaster {
             case Challenges.WAKE_PATROL:
                 if(DialogueBook.showOverride(g,"montrose.wake_patrol"))return;
                 title="WAKE CHASERS OFF THE BEACH";
-                detail="SIX SPEEDERS ARE SWAMPING THE BEACHGOERS. BUMP THEM, LASSO THEM AND TOW THEM TO THE PEN BY THE LIGHTHOUSE.";
+                detail="SIX SPEEDERS ARE SWAMPING THE BEACHGOERS. BUMP THEM, LASSO THEM AND TOW THEM TO THE PEN BY THE UPPER-LEFT HARBOR SHORELINE.";
                 reply="COPY. TIME TO WRITE SOME TICKETS.";break;
             case Challenges.LOOSE_BOATS:
                 title="SQUALL JUST BLEW THROUGH";

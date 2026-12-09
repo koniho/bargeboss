@@ -93,26 +93,19 @@ JSON must not be able to change gameplay or execute code.
 
 ### Title convoy tug exchange
 
-`title.tug.request`, `title.tug.takeover` and `title.tug.released` are nonmodal copy hooks owned by
-TitleHandoff. They display the authored body text under the actual SHORT TUG or
-LONG TUG source label and emit the existing crew radio chirp/arcs. The catalog's
-host speaker placeholder does not select a harbor-master portrait for these hooks.
-The incoming tug announces its approach at the beginning, before line release.
-The takeover call fires only after the replacement occupies the towing position
-and its whipped line connects. The old tug first retracts its line, accelerates
-ahead and clears to starboard, then waits there until takeover. The outgoing reply
-follows after 98 fixed ticks (about 1.63 seconds), independently of motion speed.
-Title motion runs ten physics substeps per fixed tick with tighter steering
-targets; the normal handoff takes 1.5 seconds. Retraction retains a 0.15-second beat and the throw 0.25 seconds, and captions last 1.5 seconds.
-Reselecting cancels a pending obsolete reply.
-These hooks never open Dialogue or consume title selection input.
+`title.tug.request`, `title.tug.takeover` and `title.tug.released` remain nonmodal
+copy hooks owned by TitleHandoff. They emit the existing crew radio chirp/arcs;
+the title screen no longer displays transmission headings or captions. The
+incoming tug announces its approach before line release. The takeover call fires
+once the replacement occupies the towing position and its whipped line connects.
+The outgoing reply follows after 98 fixed ticks, independently of motion speed.
+Title motion runs nine substeps per fixed tick and retains an approximately
+1.5-second exchange. Reselecting cancels a pending obsolete reply. These hooks
+never open Dialogue or consume title selection input. The camera remains fixed
+throughout the exchange.
 
-Title entry prepares both radio headers and all three captions at their exact draw
-scales before use, avoiding first-transmission text rasterization stalls.
-
-Player and title radio messages use the incoming heading size (19), wrapping
-instead of shrinking. Player status badges/subtitles are omitted. Wrapped
-lines are cached and prepared at the same size used for drawing.
+Player radio messages retain the incoming heading size (19), wrapping instead
+of shrinking. Wrapped lines are prepared and cached at their drawing size.
 
 The outgoing tug only turns into the passing lane after the other hull clears
 its forward route. Selection changes during an exchange queue until a safe

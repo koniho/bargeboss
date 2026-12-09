@@ -178,7 +178,7 @@ public final class ProfileScenario {
             root.selectChallenge(Challenges.MONTROSE);root.reset();root.montroseArrival.clear();root.challengeId=Challenges.WAKE_PATROL;
             for(int i=0;i<root.cargo.length;i++)root.cargo[i]=null;
             root.job=MontroseJob.create(Challenges.WAKE_PATROL);root.job.setup(root);root.dialogue.close(root);
-            boolean pen=name.endsWith("pen");float x=pen?2650:1650,y=pen?-3260:-2270;
+            boolean pen=name.endsWith("pen");float x=pen?WakePatrolJob.RING_X:1650,y=pen?WakePatrolJob.SLOT_Y[2]:-2270;
             root.tug.x=pen?x-90:1500;root.tug.y=pen?y+80:-2650;
             for(int i=0;i<120;i++){root.visualTicks++;root.job.motion(root);root.water.step(root);}
             root.layout=Layout.focused(width,height,x,y,pen?.9f:1.0f,width*.5f,height*.56f);

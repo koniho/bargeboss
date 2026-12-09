@@ -21,7 +21,7 @@ final class PoliceRadio {
             String[] received={"WE'LL TAKE IT FROM HERE, CAPTAIN.","ANOTHER ONE OFF THE FAST LANE. THANK YOU.","HANDOVER COMPLETE. NICE WORK OUT THERE."};
             panel.reset();
             content=new InstructionPanel.Content("police-"+(++serial),drop?received[boat%3]:caught[boat%3],
-                    drop?"OUR CREW HAS THE BOAT. YOU'RE CLEAR TO GO.":"TOW THEM INTO THE BLUE RING BY THE LIGHTHOUSE.",
+                    drop?"OUR CREW HAS THE BOAT. YOU'RE CLEAR TO GO.":"TOW THEM INTO THE BLUE RING BY THE UPPER-LEFT HARBOR SHORELINE.",
                     drop?"M3 / CHICAGO POLICE MARINE UNIT":"SLOW DOWN AS YOU ENTER THE PEN.",-1,0,"POLICE CAPTAIN / M3","RADIO / RX");
             visible=SHOW_TICKS;g.radio.receivePolice();
         }

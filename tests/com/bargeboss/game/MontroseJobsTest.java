@@ -15,25 +15,21 @@ public final class MontroseJobsTest {
 
         Game g=job(Challenges.WAKE_PATROL);WakePatrolJob wake=(WakePatrolJob)g.job;
         check(g.lighting()==LightingProfile.DAYLIGHT && g.weather.onset()==0,"beach patrol starts in clear daylight");
-        check(Physics.length(WakePatrolJob.RING_X-MontroseBeaconArt.x(2),WakePatrolJob.RING_Y-MontroseBeaconArt.y(2))<550,"pen is beside the lighthouse");
-        for(int i=0;i<WakePatrolJob.SPOTS.length/2;i++){
-            int links=0;for(boolean linked:WakePatrolJob.LINKS[i])if(linked)links++;
-            check(links>=2,"beach route has safe alternatives at "+i);
-            check(WakePatrolJob.SPOTS[i*2+1]<-2200,"speeders stay off the beach, outside the marina");
-        }
+        check(WakePatrolJob.RING_X<0 && WakePatrolJob.RING_Y<-150,"pen is on the upper-left harbor shoreline");
+        WakePatrolRoutesTest.run();
         for(int i=0;i<WakePatrolJob.BEACHGOERS.length;i+=2)check(!MontroseHarbor.openWater(MontroseHarbor.mapX(WakePatrolJob.BEACHGOERS[i]),MontroseHarbor.mapY(WakePatrolJob.BEACHGOERS[i+1])),"beachgoers stand on dry sand");
         for(int i=0;i<WakePatrolJob.PEN.length;i+=2)check(MontroseHarbor.contains(WakePatrolJob.PEN[i],WakePatrolJob.PEN[i+1]),"pen buoy stays in water");
         check(MontroseHarbor.contains(WakePatrolJob.POLICE_X,WakePatrolJob.POLICE_Y),"police boat floats clear of breakwater");
-        for(int i=0;i<WakePatrolJob.SPEEDERS;i++)check(WakePatrolJob.clearOfDocks(WakePatrolJob.RING_X,WakePatrolJob.RING_Y,WakePatrolJob.SLOT_X[i],WakePatrolJob.SLOT_Y),"crew transfer stays on water");
+        for(int i=0;i<WakePatrolJob.SPEEDERS;i++)check(WakePatrolJob.clearOfDocks(WakePatrolJob.RING_X,WakePatrolJob.RING_Y,WakePatrolJob.SLOT_X[i],WakePatrolJob.SLOT_Y[i]),"crew transfer stays on water");
         for(int t=0;t<120;t++)g.step();
         float moved=0;for(Body b:wake.speeders)moved=Math.max(moved,b.speed());check(moved>40,"speeders race off the beach");
-        for(int i=0;i<WakePatrolJob.SPEEDERS;i++)check(MontroseHarbor.contains(WakePatrolJob.SLOT_X[i],WakePatrolJob.SLOT_Y),"impound slot "+i+" is on the water");
+        for(int i=0;i<WakePatrolJob.SPEEDERS;i++)check(MontroseHarbor.contains(WakePatrolJob.SLOT_X[i],WakePatrolJob.SLOT_Y[i]),"impound slot "+i+" is on the water");
         for(int i=0;i<WakePatrolJob.SPEEDERS;i++){Body b=wake.speeders[i];g.tug.angle=b.angle;float reach=b.half+g.tug.half;at(g,b.x-reach*(float)StrictMath.cos(b.angle),b.y-reach*(float)StrictMath.sin(b.angle));frames(g,1);
             check(b.wakeScale==1,"ticket stops exaggerated wake emission");
             check(wake.ticketed[i] && g.cargo[i]==b && b.awaitingPickup && g.delivered==i,"bumping speeder "+i+" tickets it; it waits dead in the water for a tow");
             check(g.tow.canAttach(g,b,g.tug) || Physics.length(b.x-g.tug.x,b.y-g.tug.y)>0,"a ticketed speeder takes a line");
             b.awaitingPickup=false;b.x=WakePatrolJob.RING_X;b.y=WakePatrolJob.RING_Y;b.vx=b.vy=0;frames(g,WakePatrolJob.WARP+2);
-            check(wake.impounded[i] && g.delivered==i+1 && Physics.length(b.x-WakePatrolJob.SLOT_X[wake.slot[i]],b.y-WakePatrolJob.SLOT_Y)<1,"dropping speeder "+i+" at the police boat impounds it in the holding row");
+            check(wake.impounded[i] && g.delivered==i+1 && Physics.length(b.x-WakePatrolJob.SLOT_X[wake.slot[i]],b.y-WakePatrolJob.SLOT_Y[wake.slot[i]])<1,"dropping speeder "+i+" at the police boat impounds it in the holding row");
             check(!g.tow.canAttach(g,b,g.tug),"an impounded speeder stays put");}
         for(int t=0;t<300;t++)g.step();
         for(int i=0;i<WakePatrolJob.SPEEDERS && g.challengeId==Challenges.WAKE_PATROL;i++)check(wake.speeders[i].active,"impounded speeders remain in the holding area");

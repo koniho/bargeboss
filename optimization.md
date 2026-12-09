@@ -8867,3 +8867,34 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   from becoming visible or producing samples. Native pixel/performance validation
   awaits phone unlock; no claim of 60 FPS or iOS device parity. Review images and
   logs remain ignored under this worktree's `out/` directory.
+
+### 2026-12-08 — shoreline police pen and connected wake-chaser routes
+
+- Integrated the earlier daytime beach/wake mission with current title work,
+  preserving the newer pier-based lighthouse anchors and full-foundation tests.
+- Aligned the six-slot police pen along the upper-left harbor shoreline, clear of
+  moored sailboats, with its delivery ring at the open approach. Crew handovers
+  use a side aisle; police, objectives, radio copy and review cameras follow it.
+- Replaced stale-waypoint flee shortcuts with 99 clear turn pockets, 579 swept
+  spans and a bounded next-hop table. Offline grid authoring owns geometry scans;
+  normal steering uses table lookups. Recovery searches are delayed until a
+  150-tick failure to progress. No added runtime textures or raster caches.
+- Retained graph payload is approximately 55 KiB (primitive elements, excluding
+  VM array headers); the temporary shortest-path matrix is approximately 39 KiB.
+  This is a storage count, not a native frame-time measurement.
+- Shared tests verify every span, all-pairs connectivity, ten-minute roaming,
+  star-dock/long-row/beach coverage, pursuit and forced-stall recovery. Montrose
+  mission captures/deliveries and 11,439 lighthouse checks pass. Reviewed actual
+  shared-renderer empty/full pen; disposable outputs remain under ignored out/.
+- Full shared checks, shoreline pixel regressions and Android/native encoding
+  checks passed. State replay remains `44c71046:2:1350`; draw is `788229a4`.
+  Isolated NavigationLights rollback restores `7b0d00cc`, confirming that the
+  draw difference comes from lamps following the inset lighthouse anchors.
+- Installed the checked APK and reviewed the native Vulkan compound fixture:
+  daylight, open shore-aligned pen, clear moored boats, large wakes, and DEV PANEL
+  at the safe top-left are visible. The fixture completed; returned to normal
+  launch afterward. This frozen-camera review does not measure live pursuit or
+  iOS rendering/touch behavior.
+- Native Vulkan frozen-pen sample (360 warmed frames): draw median/p95
+  4.92/6.09 ms; frame interval median/p95 16.67/17.80 ms, max 25.15 ms.
+  Restored the phone's original 300000 ms display timeout after verification.

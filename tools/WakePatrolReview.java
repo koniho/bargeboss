@@ -15,7 +15,7 @@ public final class WakePatrolReview {
             for(int t=0;t<WakePatrolJob.WARP+2;t++)job.step(held);
         }
         held.tug.x=WakePatrolJob.RING_X;held.tug.y=WakePatrolJob.RING_Y+80;
-        held.layout=Layout.focused(1333,750,2650,-3260,.9f,666,420);
+        held.layout=Layout.focused(1333,750,WakePatrolJob.RING_X,WakePatrolJob.SLOT_Y[2],.9f,666,420);
         MontroseReview.capture(held,"montrose-wake-pen-full");
         Game g=ReplayInput.montroseJob(Challenges.WAKE_PATROL);g.configureCanvas(1333,750);
         for(int id=0;id<3;id++){

@@ -2,7 +2,7 @@ package com.bargeboss.game;
 
 public final class CoreTest {
     /** Strict gameplay replay hash, and the advisory draw-command hash (see Parity). */
-    static final String STATE_BASELINE="state=44c71046:2:1350",DRAW_BASELINE="7b0d00cc";
+    static final String STATE_BASELINE="state=44c71046:2:1350",DRAW_BASELINE="788229a4";
     private static int assertions;
     private static void check(boolean condition,String message) {
         assertions++; if(!condition) throw new AssertionError(message);
@@ -274,6 +274,8 @@ public final class CoreTest {
         // only BBG4 serialization and the old grade reproduce b91dc514:2:1350 exactly.
         // Mooring balls now emit a quiet thud. Restoring only CollisionSplashes audio
         // dispatch in isolated classes reproduces 3830751e:2:1350 with identical drawing.
+        // Lighthouse navigation lights now share their inset pier anchors. Restoring only
+        // NavigationLights to 55bcc235 reproduces the previous draw 7b0d00cc; state is unchanged.
         check(state.equals(STATE_BASELINE),"gameplay replay changed; bisect and document before updating STATE_BASELINE: "+state);
         if(!draw.equals(DRAW_BASELINE))System.out.println("NOTE: draw hash changed "+DRAW_BASELINE+" -> "+draw+" (visual-only; update DRAW_BASELINE if intended)");
         System.out.println(assertions+" assertions passed; bounded player delivered "+g.delivered+", score "+g.score+", hull "+g.hull);
