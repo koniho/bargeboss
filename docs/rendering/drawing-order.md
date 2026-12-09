@@ -163,6 +163,12 @@ front of a vessel, and overlap actual visible opaque vessel/cargo pixels.
 Proximity, transparent sprite padding, wake, smoke, rope, arrows, glow and
 screen-space bounding rectangles alone do not qualify.
 
+Chicago's surveyed extruded buildings use `ChicagoView.Fades` instead of painted
+sprite masks. At the user's request, their approach window extends twice the
+original hull-relative reach in both screen axes, while retaining the inner
+probes and foreground-depth gate. This anticipatory exception applies only to
+Chicago buildings; it does not make solid shores or machinery translucent.
+
 `SceneryOcclusion` tests the masks; `BuildingFades` stores opacity by world
 placement and advances at 60 Hz. Full fade-out takes 18 ticks (0.3 seconds),
 return takes 27 (0.45 seconds). Pause freezes it; reset clears it. Rendering

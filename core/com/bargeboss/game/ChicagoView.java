@@ -137,7 +137,7 @@ public final class ChicagoView {
     }
     /** Building fades for towers that cover the tug or its tow; advanced at 60 Hz. */
     static final class Fades {
-        private static final float OUT=.72f/18,IN=.72f/27,MIN=.2f;
+        private static final float OUT=.72f/18,IN=.72f/27,MIN=.2f,REACH=2;
         private final float[] alpha=new float[ChicagoCity.COUNT];
         private final float[] box=new float[4];
         Fades(){java.util.Arrays.fill(alpha,1);}
@@ -151,11 +151,14 @@ public final class ChicagoView {
             }
         }
         /** A tower fades only when it stands in front of a hull and its projected solid covers
-         * the hull or a narrow margin around it. Nearby towers that do not hide it stay solid. */
+         * the hull or its approach window. Keep the inner probes so widening the window
+         * never skips a narrow building that already faded. */
         private boolean covers(Game g,int i,Body b,float depth){RiverCamera c=g.layout.camera;float x=c.screenX(b.x,b.y),y=c.screenY(b.x,b.y);
-            if(y>=depth)return false;float r=(b.radius+8)*c.scale,up=(b.radius+20)*c.scale;
+            if(y>=depth)return false;float r=(b.radius+8)*c.scale*REACH,up=(b.radius+20)*c.scale*REACH;
             if(x+r<box[0] || x-r>box[2] || y+r*.5f<box[1] || y-up>box[3])return false;
             return ChicagoCity.covers(g,i,x,y) || ChicagoCity.covers(g,i,x-r,y) || ChicagoCity.covers(g,i,x+r,y)
-                    || ChicagoCity.covers(g,i,x,y-up) || ChicagoCity.covers(g,i,x,y+r*.5f);}
+                    || ChicagoCity.covers(g,i,x,y-up) || ChicagoCity.covers(g,i,x,y+r*.5f)
+                    || ChicagoCity.covers(g,i,x-r*.5f,y) || ChicagoCity.covers(g,i,x+r*.5f,y)
+                    || ChicagoCity.covers(g,i,x,y-up*.5f) || ChicagoCity.covers(g,i,x,y+r*.25f);}
     }
 }

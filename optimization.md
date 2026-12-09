@@ -9303,3 +9303,8 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
 - Isolated iPhone 17 Pro / iOS 26.5 Release Metal captures: all five views averaged 60 FPS over 360 samples after 120 warmup. Marina close median/p95 draw 7.370/7.765 ms; full Chicago overview 12.482/12.955 ms, frame interval p95 17.276 ms. Material close views 3.761–4.421 ms median. Candidate-only frozen samples, not an A/B improvement or moving/physical-device claim.
 - Earlier shared-simulator timing attempt was interrupted by a different task's install and rejected. Separate simulator now owns this review. Evidence and limitations: docs/art-studies/chicago-facades-poc.md, docs/performance/chicago-facades-2026-12-09/. Moving LOD transitions, cold entry and physical-device rendering remain open.
 - Final all-heading Montrose shoreline regression passed 6,167,130 hull/cargo pixel assertions; cached training wall check passed 42,460 pixels. No shoreline masks or watercraft geometry changed.
+
+## 2026-12-09 — wider Chicago building fade approach
+
+- Doubled the hull-relative horizontal and vertical approach window for Chicago building translucency, including Marina City. Retained the inner probes to preserve narrow-building triggers and the existing foreground-depth gate, minimum opacity and fade timing. No light/material changes. The same window follows cargo as before.
+- Continuing in the facade worktree; merge into main is explicitly requested after validation. Simulator-only testing remains in force.
