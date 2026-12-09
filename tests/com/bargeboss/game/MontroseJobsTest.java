@@ -14,7 +14,7 @@ public final class MontroseJobsTest {
         for(int i=0;i<RegattaJob.GATES.length;i+=2)check(MontroseHarbor.contains(RegattaJob.GATES[i],RegattaJob.GATES[i+1]),"regatta gate "+i/2+" is on the water");
 
         Game g=job(Challenges.WAKE_PATROL);WakePatrolJob wake=(WakePatrolJob)g.job;
-        check(g.lighting()==LightingProfile.DAYLIGHT && g.weather.onset()==0,"beach patrol starts in clear daylight");
+        check(g.timeOfDay()==LightingProfile.DAYLIGHT && g.weather.onset()==0,"beach patrol starts in clear daylight");
         check(WakePatrolJob.RING_X<0 && WakePatrolJob.RING_Y<-150,"pen is on the upper-left harbor shoreline");
         WakePatrolRoutesTest.run();
         for(int i=0;i<WakePatrolJob.BEACHGOERS.length;i+=2)check(!MontroseHarbor.openWater(MontroseHarbor.mapX(WakePatrolJob.BEACHGOERS[i]),MontroseHarbor.mapY(WakePatrolJob.BEACHGOERS[i+1])),"beachgoers stand on dry sand");
@@ -95,7 +95,7 @@ public final class MontroseJobsTest {
         check(g.job.done(g) && !g.goalFailed() && g.job.stars(g)==2,"six boats saved by the freeze earn two stars");
         Parity.frame(g);
         // The whole Montrose day hands off job to job and ends after the fireworks.
-        g=job(Challenges.SANDBAR);int[] order=java.util.Arrays.copyOfRange(MontroseJob.ORDER,1,MontroseJob.ORDER.length);
+        g=job(Challenges.SANDBAR);int sandbar=0;while(MontroseDay.ORDER[sandbar]!=Challenges.SANDBAR)sandbar++;int[] order=java.util.Arrays.copyOfRange(MontroseDay.ORDER,sandbar,MontroseDay.ORDER.length);
         for(int k=0;k<order.length;k++){
             check(g.challengeId==order[k] && g.job!=null,"montrose day reaches job "+order[k]);
             float tx=g.tug.x,ty=g.tug.y;
@@ -112,7 +112,7 @@ public final class MontroseJobsTest {
             g.dialogue.close(g);check(g.dialogue.showQueued(g) && g.dialogue.active,"the next dispatch follows the debrief");}
         check(!heard[0].equals(heard[1]),"a great job and a rough one get different debriefs");
         g=ReplayInput.montroseJob(Challenges.SWIMMER_RESCUE);g.mode=Game.PLAY;g.delivered=g.quota();for(int i=0;i<MontroseRescue.PEOPLE;i++){g.rescue.state[i]=4;g.rescue.barge.timer[i]=RescueBarge.CLIMB+RescueBarge.CHEER;}RescueBargeTest.dock(g);
-        check(g.challengeId==Challenges.SANDBAR && !g.montroseComplete && g.job!=null,"the swimmer rescue leads into the new day's jobs");
+        check(g.challengeId==Challenges.MONTROSE && !g.montroseComplete && g.timeOfDay()==LightingProfile.DAWN,"the swimmer rescue night gives way to the dawn yacht tow");
         // Arcade layer: a clean high-speed skim past traffic pays out; finishing under par pays a quick-job bonus and shows the banner.
         g=job(Challenges.REGATTA);HarborTraffic.Craft craft=g.harborTraffic.craft[0];Body boat=craft.body;
         int before=g.score;float side=boat.radius+g.tug.radius+g.tug.half+4;

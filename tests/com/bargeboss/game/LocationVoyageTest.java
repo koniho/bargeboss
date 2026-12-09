@@ -64,23 +64,30 @@ public final class LocationVoyageTest {
         int stars=g.career.totalStars();g.voyage.step(g);check(g.career.totalStars()==stars,"completed voyage cannot farm repeated rewards");
     }
     private static void montrose(){
+        // MontroseDay: Rafted Cruisers (night) -> Swimmer Rescue (night) -> yacht (dawn) -> beach jobs (day) ...
         Game g=ReplayInput.montroseJob(Challenges.RAFT_RESCUE);Body tug=g.tug,first=g.cargo[0],second=g.cargo[1];
+        check(g.lutActive() && g.selectedLighting()==LightingProfile.NIGHT.id,"overnight rescue renders through the LUT at night");
         first.deliveryRecorded=second.deliveryRecorded=true;g.delivered=2;g.ticks=500;g.visualTicks=500;float x=tug.x,y=tug.y;g.step();
-        check(g.challengeId==Challenges.MONTROSE && g.mode==Game.PLAY,"cruiser rescue continues into yacht tow");
+        check(g.challengeId==Challenges.SWIMMER_RESCUE && g.mode==Game.PLAY,"cruiser rescue continues into the night swimmer rescue");
         check(g.tug==tug && Physics.length(tug.x-x,tug.y-y)<1 && g.ticks==501,"Montrose transition preserves tug and simulation clock");
-        Body yacht=g.cargo[0];check(yacht.yacht && !yacht.cruiser,"new yacht uses its own actor slot");
-        yacht.deliveryRecorded=true;yacht.awaitingPickup=true;yacht.tiedX=yacht.x;yacht.tiedY=yacht.y;yacht.tiedAngle=yacht.angle;
-        g.delivered=1;g.step();
-        check(g.challengeId==Challenges.SWIMMER_RESCUE && g.mode==Game.PLAY,"yacht continues into swimmer rescue on same scene");
-        boolean a=false,b=false,c=false;for(Body boat:g.cargo){a|=boat==first;b|=boat==second;c|=boat==yacht;}
-        check(a && b && c && yacht.active,"all delivered watercraft survive later Montrose job");
+        check(!g.easingTime() && g.selectedLighting()==LightingProfile.NIGHT.id,"night to night needs no time change");
         check(g.rescue.x[0]!=0 && g.delivered==0,"new job initializes only its swimmer objectives and counter");
         for(int i=0;i<MontroseRescue.PEOPLE;i++){g.rescue.state[i]=4;g.rescue.barge.timer[i]=RescueBarge.CLIMB+RescueBarge.CHEER;}g.delivered=MontroseRescue.PEOPLE;g.step();check(g.challengeId==Challenges.SWIMMER_RESCUE,"Passengers aboard still require a return to the loading dock");RescueBargeTest.dock(g);
-        check(g.challengeId==Challenges.SANDBAR && !g.montroseComplete && g.mode==Game.PLAY,"swimmer rescue continues into the new day's jobs, starting at the beach");
+        check(g.challengeId==Challenges.MONTROSE && g.mode==Game.PLAY,"the rescue night gives way to the dawn yacht tow");
+        check(g.easingTime() && g.selectedLighting()==LightingProfile.DAWN.id && Math.abs(g.gradeTime()-LightingProfile.NIGHT.id)<.01f,"dawn eases in from night instead of jumping");
+        Body yacht=g.cargo[0];check(yacht.yacht && !yacht.cruiser,"new yacht uses its own actor slot");
+        boolean a=false,b=false,c=false;for(Body boat:g.cargo){a|=boat==first;b|=boat==second;}
+        check(a && b,"delivered cruisers stay berthed into the morning");
+        g.dialogue.close(g);g.dialogue.clearQueue();
+        yacht.deliveryRecorded=true;yacht.awaitingPickup=true;yacht.tiedX=yacht.x;yacht.tiedY=yacht.y;yacht.tiedAngle=yacht.angle;
+        g.delivered=1;g.step();
+        check(g.challengeId==Challenges.SANDBAR && !g.montroseComplete && g.mode==Game.PLAY,"the yacht tow continues into the day's jobs, starting at the beach");
         check(g.dialogue.active && g.dialogue.dockmasterConversation(),"the dockmaster debriefs the finished job");
+        check(g.selectedLighting()==LightingProfile.DAYLIGHT.id,"the beach day follows dawn");
         a=b=c=false;for(Body boat:g.cargo){a|=boat==first;b|=boat==second;c|=boat==yacht;}
-        check(a && b && c,"delivered watercraft stay berthed through the new day");
-        for(int k=1;k<MontroseJob.ORDER.length;k++){int job=MontroseJob.ORDER[k];check(g.challengeId==job && g.mode==Game.PLAY,"job "+job+" is live before the finale");g.dialogue.close(g);g.dialogue.clearQueue();g.delivered=g.quota();if(g.job instanceof FireworksNightJob){FireworksNightJob f=(FireworksNightJob)g.job;f.showing=true;f.showTicks=FireworksNightJob.SHOW_TICKS;}if(g.job instanceof LooseBoatsJob){LooseBoatsJob loose=(LooseBoatsJob)g.job;loose.suspects.identified=AdriftSuspects.COUNT;loose.suspects.finishTicks=90;}g.step();}
+        check(a && b && c && yacht.active,"delivered watercraft stay berthed through the new day");
+        int sandbar=0;while(MontroseDay.ORDER[sandbar]!=Challenges.SANDBAR)sandbar++;
+        for(int k=sandbar;k<MontroseDay.ORDER.length;k++){int job=MontroseDay.ORDER[k];check(g.challengeId==job && g.mode==Game.PLAY,"job "+job+" is live before the finale");g.dialogue.close(g);g.dialogue.clearQueue();g.delivered=g.quota();if(g.job instanceof FireworksNightJob){FireworksNightJob f=(FireworksNightJob)g.job;f.showing=true;f.showTicks=FireworksNightJob.SHOW_TICKS;}if(g.job instanceof LooseBoatsJob){LooseBoatsJob loose=(LooseBoatsJob)g.job;loose.suspects.identified=AdriftSuspects.COUNT;loose.suspects.finishTicks=90;}g.step();}
         check(g.montroseComplete && g.mode==Game.FINISH,"only final Montrose job reaches finish screen");
         check(g.career.bestStars(4)==3 && g.career.bestStars(6)==3 && g.career.bestStars(7)==3,"each legacy Montrose reward keeps its existing save slot");
     }

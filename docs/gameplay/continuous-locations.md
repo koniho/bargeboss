@@ -19,11 +19,21 @@ old body's berth coordinates from the current job: use the body overloads of
 tangent. `CalumetRiver.CONVOY_GATE` is a point and normalized forward vector;
 the tug and both connected full hulls must clear its plane.
 
-Montrose runs yacht delivery, rafted cruiser recovery and swimmer rescue in that
-order. The yacht remains in its delivered slip; cruiser slots are reserved from
-location entry. Starting later jobs initializes their actors and counters, without
-moving the tug or restarting the harbor. Both delivered cruisers remain present
-through the swimmer assignment. Indiana currently has one steel-delivery job.
+Montrose runs as one natural day (`MontroseDay`): haulout (dusk), rafted cruiser
+recovery and swimmer rescue (the overnight storm, night), the yacht tow (dawn),
+sandbar, regatta and wake patrol (day), boats adrift (windy dusk), then fireworks
+and the deep freeze (night). Delivered cruisers and the yacht stay in their slips;
+cruiser slots are reserved from location entry. Starting later jobs initializes
+their actors and counters, without moving the tug or restarting the harbor.
+
+Each mission owns its time of day. A fresh entry starts at it; a chained start eases
+the world LUT forward to it over 15 s of simulation (`Game.TIME_EASE`, smoothstep,
+always forward, so night eases into dawn). Pause freezes the ease. The ease is pure
+simulation and runs on every host; only hosts whose painter reports
+`fastWorldGrade()` (Vulkan, Metal, desktop review) display Montrose through the LUT.
+CPU fallbacks (Android Canvas, Core Graphics) keep the preset look, switching at
+mission start, because CPU grading measured about 10 FPS. Developer time controls
+stay immediate. Indiana currently has one steel-delivery job.
 
 The legacy BB1 career reward slots remain unchanged: Calumet jobs use 0–3,
 Montrose uses 4/6/7, and Indiana uses 5. Old job selections enter the corresponding

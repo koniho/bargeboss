@@ -45,7 +45,7 @@ public final class ChasRadioTest {
    boat.awaitingPickup=true;g.rescue.towed[i]=true;g.rescue.settled[i]=59;}
   g.step();check(g.delivered==2 && g.challengeId==Challenges.RAFT_RESCUE,"Simultaneous delivery waits for both thank-yous");
   for(int i=0;i<2*ChasRadio.SHOW_TICKS+5;i++)g.step();
-  check(g.challengeId==Challenges.MONTROSE && g.dialogue.dockmasterConversation(),"Gavin dispatches next job only after both thanks");
+  check(g.challengeId==Challenges.SWIMMER_RESCUE && g.dialogue.dockmasterConversation(),"Gavin dispatches next job only after both thanks");
   System.out.println("Chas nonblocking tow chatter, slip reveal/assignment, per-boat thanks, source and reset passed");
  }
  public static void main(String[] args){run();}

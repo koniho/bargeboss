@@ -59,6 +59,8 @@ public final class DesktopPainter implements Painter {
     private BufferedImage gradeBuffer;
     private static final ThreadLocal<BufferedImage> WORLD_GRADE_BUFFER=new ThreadLocal<BufferedImage>();
     public boolean supportsWorldGrade(){return true;}
+    /** Desktop renders review frames, not timed play; grade like the GPU hosts it previews. */
+    @Override public boolean fastWorldGrade(){return true;}
     public void beginWorldGrade(float width,float height){
         if(gradeTarget!=null)throw new IllegalStateException("Nested world grade");
         int w=(int)Math.ceil(width),h=(int)Math.ceil(height);

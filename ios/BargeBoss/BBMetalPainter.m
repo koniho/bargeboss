@@ -398,6 +398,7 @@ static vector_float4 BBColor(jint argb) {
     }});
 }
 - (jboolean)supportsWorldGrade {return YES;}
+- (jboolean)fastWorldGrade {return YES;}
 - (void)beginWorldGradeWithFloat:(jfloat)width withFloat:(jfloat)height {}
 - (void)endWorldGradeWithFloat:(jfloat)time {
     NSAssert(self.clips.count==0,@"Grade inside stencil scope");

@@ -130,13 +130,39 @@ public final class Game {
     final StageWeather weather=new StageWeather();
     private LightingProfile stageLighting=LightingProfile.DUSK;
     private int nextLighting=2;
-    public LightingProfile lighting(){return mode==TITLE || mode==CHALLENGES || mode==CAPTAINS?LightingProfile.DUSK:settings.worldGrade?LightingProfile.neutral():stageLighting;}
+    public LightingProfile lighting(){return mode==TITLE || mode==CHALLENGES || mode==CAPTAINS?LightingProfile.DUSK:settings.worldGrade || gradedFrame?LightingProfile.neutral():stageLighting;}
+    /** Montrose time of day moves through the world LUT (or the LUT is forced on). Pure simulation: the
+     * time ease runs on every host; only Renderer decides whether this host can display it graded. */
+    public boolean lutActive(){return settings.worldGrade || montroseStage() && tutorial==null && mode!=TITLE && mode!=CHALLENGES && mode!=CAPTAINS;}
+    /** Render-scope only (like Renderer's shaken layout): set while a frame is drawn through the LUT, so
+     * scenery uses the neutral baseline. Hosts without fast GPU grading keep the preset look instead. */
+    boolean gradedFrame;
     public int selectedLighting(){return nextLighting;}
-    public float gradeTime(){return stageLighting.id+settings.worldGradeMix;}
-    /** A fresh morning starts the yacht job after the overnight raft rescue. */
-    void yachtMorning(){weather.reset();changeLighting(LightingProfile.DAWN.id);harborTraffic.beginMorning(this);}
+    /** The stage's time-of-day preset (what the LUT eases toward), independent of LUT rendering. */
+    public LightingProfile timeOfDay(){return stageLighting;}
+    /** Mission time changes ease the LUT forward in time over this many fixed ticks (15 s). */
+    static final int TIME_EASE=15*60;
+    private float timeFrom;private int timeEase;
+    public float gradeTime(){
+        float target=stageLighting.id+settings.worldGradeMix;
+        if(timeEase<=0)return target;
+        // Always forward through the day (night eases into dawn), smoothstep in and out.
+        float t=1-timeEase/(float)TIME_EASE,s=t*t*(3-2*t),span=timeFrom+(target-timeFrom-(float)StrictMath.floor((target-timeFrom)/4)*4)*s;
+        return WorldGrade.time(span);
+    }
+    boolean easingTime(){return timeEase>0;}
+    /** A fresh morning starts the yacht job after the overnight rescues. */
+    void yachtMorning(){weather.reset();easeLighting(LightingProfile.DAWN.id);harborTraffic.beginMorning(this);}
     /** Explicit live control replaces only this stage snapshot; hosts rebuild before advancing. */
-    public void changeLighting(int id){weather.manualLighting=true;stageLighting=LightingProfile.preset(id);nextLighting=id;}
+    public void changeLighting(int id){weather.manualLighting=true;stageLighting=LightingProfile.preset(id);nextLighting=id;timeEase=0;}
+    /** A mission sets the time of day: on a running LUT stage it eases there over TIME_EASE;
+     * a freshly reset stage (or one without the LUT) starts at it. */
+    void easeLighting(int id){
+        if(id==stageLighting.id)return;
+        float from=gradeTime();boolean ease=ticks>0 && lutActive();
+        changeLighting(id);
+        if(ease){timeFrom=from;timeEase=TIME_EASE;}
+    }
     /** Selection only affects the next entry, never the live stage or a sibling practice. */
     public void selectLighting(int id){LightingProfile.preset(id);nextLighting=id;}
     public GameSettings settings=new GameSettings();
@@ -536,7 +562,7 @@ public final class Game {
         if(challengeId==Challenges.MONTROSE)challengeId=Challenges.HAULOUT;
         if(developerStart>=0){challengeId=developerStart;developerStart=-1;}
         constructionYard=practiceYard?new ConstructionYard():null;
-        weather.reset();if(Challenges.stageEntry(challengeId)==Challenges.MONTROSE){stageLighting=LightingProfile.DUSK;nextLighting=LightingProfile.DUSK.id;}
+        timeEase=0;weather.reset();if(Challenges.stageEntry(challengeId)==Challenges.MONTROSE){stageLighting=LightingProfile.preset(MontroseDay.time(challengeId));nextLighting=stageLighting.id;}
         dialogue.reset(this);practice=null; tutorial=null; tow=new Towline(); towReleases=0; towAimBody=ropeTowTarget=null; ropeToTug=towAiming=false; pushing=false; ropeDragging=false; reversing=false; manualSteering=false; control=IDLE;
         mapPointer=-1; hapticPending=hapticCooldown=contactCooldown=0; contactId=-1;
         joystick.resetGuide();
@@ -1081,6 +1107,7 @@ public final class Game {
         if(mode!=PLAY) return;
         if(constructionYard!=null)constructionYard.step();
         if(tug.lineSnapTicks>0)tug.lineSnapTicks--;if(tug.tieBurstTicks>0)tug.tieBurstTicks--;
+        if(timeEase>0)timeEase--;
         weather.step(this);crew.step(this);abilities.step(this);sounds.step();radio.step();dialogue.step();visualTicks++;portrait.step(this);harborMasters.step(this);eventDialogue.step(this);
         if(montroseStage())haulout.effects.step();
         if(MontroseHaulout.active(this))haulout.radio.step(this);
@@ -1178,31 +1205,39 @@ public final class Game {
         int jobStars=arcadeJob?job.stars(this):Challenges.stars(challengeId,delivered==0?0:delivered+Challenges.quota(challengeId)-quota(),lost,hull);
         arcade.complete(this,challengeId,jobStars,score-montroseJobScore);
         int before=career.rank();career.record(challengeId,jobStars,score-montroseJobScore);rankPromoted|=career.rank()>before;
-        int nextJob=MontroseJob.next(challengeId);int finishedJob=challengeId,finishedSecs=finishedSeconds();
-        if(challengeId==Challenges.SWIMMER_RESCUE || MontroseJob.is(challengeId)){
-            if(nextJob<0){montroseComplete=true;return;}
-            // Job props leave with the job; hulls from earlier jobs (retained at the end) stay berthed.
+        int nextJob=MontroseDay.next(challengeId);int finishedJob=challengeId,finishedSecs=finishedSeconds();
+        if(nextJob<0){montroseComplete=true;return;}
+        // MontroseDay order: Haulout, Rafted Cruisers, Swimmer Rescue (the overnight storm), the dawn
+        // yacht, then the arcade jobs. Each start eases the LUT to the mission's time of day.
+        if(MontroseJob.is(challengeId) || challengeId==Challenges.MONTROSE){
+            // The berthed yacht stays; job props leave with the job; earlier retained hulls stay berthed.
+            if(challengeId==Challenges.MONTROSE){retain(0);harborTraffic.endMorning();}
             tow.detachBody(this,tug);for(int i=0;i<6;i++)if(cargo[i]!=null){tow.detachBody(this,cargo[i]);cargo[i]=null;}
-            if(challengeId==Challenges.SWIMMER_RESCUE)weather.reset();
-            int finished=challengeId,seconds=finishedSeconds();
             challengeId=nextJob;delivered=0;job=MontroseJob.create(nextJob);jobContinuing=true;job.setup(this);jobContinuing=false;
-            montroseJobScore=score;jobStartTick=ticks;cancelInputs();MontroseDockmaster.dispatch(this);MontroseDockmaster.debrief(this,finished,jobStars,seconds);tell(goalStatus());return;
+            easeLighting(MontroseDay.time(challengeId));
+            montroseJobScore=score;jobStartTick=ticks;cancelInputs();MontroseDockmaster.dispatch(this);MontroseDockmaster.debrief(this,finishedJob,jobStars,finishedSecs);tell(goalStatus());return;
         }
         if(challengeId==Challenges.HAULOUT){
             Body boat=cargo[0];cargo[0]=null;cargo[cargo.length-1]=boat;
             challengeId=Challenges.RAFT_RESCUE;rescue=new MontroseRescue();rescue.setupContinuation(this);rescue.touring=true;weather.evening=true;
         }else if(challengeId==Challenges.RAFT_RESCUE){
-            for(int i=0;i<2;i++){Body boat=cargo[i];cargo[i]=null;int slot=cargo.length-1;while(slot>1 && cargo[slot]!=null)slot--;cargo[slot]=boat;}
+            retain(0);retain(1);
+            challengeId=Challenges.SWIMMER_RESCUE;rescue=new MontroseRescue();rescue.setupContinuation(this);
+        }else{
+            // Swimmer Rescue: the rescue barge leaves with the night; morning brings the yacht.
+            tow.detachBody(this,tug);for(int i=0;i<6;i++)if(cargo[i]!=null){tow.detachBody(this,cargo[i]);cargo[i]=null;}
             challengeId=Challenges.MONTROSE;mission=new MontroseHarbor();yachtMorning();
             cargo[0]=new Body(nextId++,2,MontroseHarbor.mapX(453),MontroseHarbor.mapY(1417),-(float)Math.PI/2,true);
             cargo[0].awaitingPickup=true;cargo[0].tiedX=cargo[0].x;cargo[0].tiedY=cargo[0].y;cargo[0].tiedAngle=cargo[0].angle;
-        }else{
-            Body yacht=cargo[0];cargo[0]=null;int slot=cargo.length-1;while(slot>1 && cargo[slot]!=null)slot--;
-            if(slot<=1)throw new IllegalStateException("No retained yacht slot");cargo[slot]=yacht;challengeId=Challenges.SWIMMER_RESCUE;
-            stageLighting=LightingProfile.DUSK;nextLighting=LightingProfile.DUSK.id;harborTraffic.endMorning();
-            rescue=new MontroseRescue();rescue.setupContinuation(this);
         }
+        easeLighting(MontroseDay.time(challengeId));
         delivered=0;montroseJobScore=score;jobStartTick=ticks;cancelInputs();MontroseDockmaster.dispatch(this);MontroseDockmaster.debrief(this,finishedJob,jobStars,finishedSecs);tell(goalStatus());
+    }
+    /** Keep a finished mission's hull berthed in a retained slot at the end of the cargo array. */
+    private void retain(int index){
+        Body b=cargo[index];if(b==null)return;cargo[index]=null;
+        int slot=cargo.length-1;while(slot>1 && cargo[slot]!=null)slot--;
+        if(slot<=1)throw new IllegalStateException("No retained hull slot");cargo[slot]=b;
     }
     /** Set while a follow-on Montrose job is set up, so it starts wherever the tug already is. */
     boolean jobContinuing;

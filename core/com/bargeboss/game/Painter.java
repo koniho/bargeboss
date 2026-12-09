@@ -13,6 +13,8 @@ public interface Painter {
     default void beginFrame() {}
     /** Full world composition only; UI is submitted after endWorldGrade. */
     default boolean supportsWorldGrade(){return false;}
+    /** World grading runs as a cheap GPU pass here, so stages may grade continuously (Montrose time of day). */
+    default boolean fastWorldGrade(){return false;}
     default void beginWorldGrade(float width,float height) {}
     default void endWorldGrade(float time) {}
 

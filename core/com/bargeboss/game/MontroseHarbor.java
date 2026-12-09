@@ -355,6 +355,7 @@ public final class MontroseHarbor {
     /** Painter's even-odd native cutout requires nonoverlapping holes. Dock junctions and
      * raised receivers overlap, so retain their union as disjoint convex pieces before fanning. */
     public void setup(Game g){
+        g.easeLighting(MontroseDay.time(g.challengeId));
         if(MontroseJob.is(g.challengeId)){g.job=MontroseJob.create(g.challengeId);g.job.setup(g);return;}
         if(MontroseHaulout.active(g)){g.haulout.setup(g);return;}
         if(MontroseRescue.active(g)){g.rescue.setup(g);return;}

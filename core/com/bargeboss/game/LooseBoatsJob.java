@@ -17,7 +17,7 @@ final class LooseBoatsJob extends MontroseJob {
     private static final float[] START={1300,-660,1000,-560,700,-480,400,-400};
 
     void setup(Game g){
-        g.weather.reset();g.changeLighting(LightingProfile.DUSK.id);
+        g.weather.reset();
         g.weather.storm=true;g.weather.stormTicks=StageWeather.STORM_TICKS;g.weather.waveFloor=2;
         // Empty slips (their boats are the drifters) that open straight onto the fairway, best first.
         float[] best=new float[BOATS];java.util.Arrays.fill(best,Float.MAX_VALUE);

@@ -24,12 +24,7 @@ abstract class MontroseJob {
             default:return new FireworksNightJob();
         }
     }
-    /** The Montrose day after the storm rescue, ordered by where the tug already is: the beach jobs
-     * first (the rescue ends off the beach), a regatta run back to the harbor mouth, then the marina. */
-    static final int[] ORDER={Challenges.SWIMMER_RESCUE,Challenges.SANDBAR,Challenges.REGATTA,
-        Challenges.WAKE_PATROL,Challenges.LOOSE_BOATS,Challenges.FIREWORKS_NIGHT,Challenges.DEEP_FREEZE};
-    /** The job after this one in the Montrose day; -1 ends the location. */
-    static int next(int id){for(int i=0;i<ORDER.length-1;i++)if(ORDER[i]==id)return ORDER[i+1];return -1;}
+    // Play order and time of day live in MontroseDay.
 
     abstract void setup(Game g);
     abstract String status(Game g);

@@ -26,8 +26,8 @@ public final class MontroseRescueTest {
             g.tug.x=300;g.tug.y=-400;g.rescue.towed[i]=true;
             steps(g,600);check(boat.deliveryRecorded,"Dock C slot "+i+" holds real hull clear of all docks/NPCs");
         }
-        check(g.challengeId==Challenges.MONTROSE && g.career.bestStars(Challenges.RAFT_RESCUE)>0,"Both returned cruisers complete mission");
-        check(g.lighting()==LightingProfile.DAWN && g.weather.night()==0 && g.harborTraffic.craft.length==20,"overnight raft rescue hands off to busy dawn yacht mission");
+        check(g.challengeId==Challenges.SWIMMER_RESCUE && g.career.bestStars(Challenges.RAFT_RESCUE)>0,"Both returned cruisers complete mission");
+        check(g.timeOfDay()==LightingProfile.NIGHT && !g.easingTime() && g.harborTraffic.craft.length==12,"raft rescue hands off to the night swimmer rescue without a time change");
         RescueBargeTest.run();
         System.out.println(checks+" rescue input, mission, geometry, camera and safety assertions passed");
     }

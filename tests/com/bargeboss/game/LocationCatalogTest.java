@@ -18,7 +18,8 @@ public final class LocationCatalogTest {
             for(int job:Challenges.locationJobs(id)){seen[job]++;check(Challenges.stageEntry(job)==id,"every job maps to one geographic entry");}
         }
         for(int id=0;id<seen.length;id++)check(seen[id]==(id==Challenges.WATER_TAXI || Challenges.retired(id)?0:1),"active jobs appear once; retired jobs remain absent");
-        check(MontroseJob.next(Challenges.SWIMMER_RESCUE)==Challenges.SANDBAR,"rescue skips the retired party raft");
+        check(MontroseDay.next(Challenges.RAFT_RESCUE)==Challenges.SWIMMER_RESCUE && MontroseDay.next(Challenges.SWIMMER_RESCUE)==Challenges.MONTROSE && MontroseDay.next(Challenges.MONTROSE)==Challenges.SANDBAR,"overnight rescues lead into the dawn yacht, then the beach day");
+        check(MontroseDay.next(Challenges.DEEP_FREEZE)<0,"the blizzard ends the Montrose day");
         Career marina=new Career();marina.record(4,3,1200);marina.record(6,2,2400);marina.record(7,3,2000);
         check(marina.locationStars(4)==8 && marina.locationRating(6)==0 && marina.locationScore(7)==5600,"Legacy Montrose rewards survive with the new haulout still unearned");
         marina.record(Challenges.HAULOUT,3,1200);check(marina.locationRating(4)==0 && marina.locationStars(4)==11,"Haulout adds its own reward slot; the new day's jobs are still unearned");

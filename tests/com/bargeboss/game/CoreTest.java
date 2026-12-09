@@ -2,7 +2,7 @@ package com.bargeboss.game;
 
 public final class CoreTest {
     /** Strict gameplay replay hash, and the advisory draw-command hash (see Parity). */
-    static final String STATE_BASELINE="state=a8849246:2:1350",DRAW_BASELINE="7d3b08dd";
+    static final String STATE_BASELINE="state=a8849246:2:1350",DRAW_BASELINE="c4ade43d";
     private static int assertions;
     private static void check(boolean condition,String message) {
         assertions++; if(!condition) throw new AssertionError(message);
@@ -282,6 +282,7 @@ public final class CoreTest {
         // An isolated Career.save override serializing only the original 21 entries
         // reproduces state=44c71046:2:1350 exactly. New catalog/menu copy changes draw
         // to 160ad3fd; the bounded delivery still finishes two loads for 1350 points.
+        // c4ade43d: the parity swimmer replay now hands off to the dawn yacht (MontroseDay), 2026-12-09.
         // Main already drew 7d3b08dd before the island route rework (CI parity, 2026-12-09);
         // the island weave/boost changes leave both replay hashes unchanged.
         check(state.equals(STATE_BASELINE),"gameplay replay changed; bisect and document before updating STATE_BASELINE: "+state);

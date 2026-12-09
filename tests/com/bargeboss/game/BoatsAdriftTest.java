@@ -20,7 +20,7 @@ public final class BoatsAdriftTest {
     }
     public static void run(){
         Game g=ReplayInput.montroseJob(Challenges.LOOSE_BOATS);g.mode=Game.PLAY;LooseBoatsJob j=(LooseBoatsJob)g.job;
-        check(g.weather.storm && g.weather.onset()==1 && g.lighting()==LightingProfile.DUSK,"windstorm starts for direct mission entry");
+        check(g.weather.storm && g.weather.onset()==1 && g.timeOfDay()==LightingProfile.DUSK,"windstorm starts for direct mission entry");
         for(int i=0;i<3;i++){aim(g,j.suspects,i);for(int t=0;t<130;t++)j.step(g);check(!j.suspects.found[i],"search cannot skip securing boats");}
         for(int i=0;i<4;i++){
             place(g,j,i);Body b=j.boats[i];

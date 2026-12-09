@@ -53,7 +53,7 @@ final class WakePatrolJob extends MontroseJob {
         return best;
     }
     void setup(Game g){
-        g.weather.reset();g.changeLighting(LightingProfile.DAYLIGHT.id);
+        g.weather.reset();
         for(int i=0;i<SPEEDERS;i++){
             int s=spawn(i);at[i]=s;goal[i]=(s+37)%WakePatrolRoutes.COUNT;spot[i]=WakePatrolRoutes.NEXT[s][goal[i]];
             Body b=new Body(g.nextId++,-1,SPOTS[s*2],SPOTS[s*2+1],(float)StrictMath.atan2(SPOTS[spot[i]*2+1]-SPOTS[s*2+1],SPOTS[spot[i]*2]-SPOTS[s*2]),false,true,i%3==0);

@@ -13,7 +13,9 @@ public final class Renderer {
         if(g.mode==Game.CHALLENGES) { ScreenView.challenges(g,p); return; }
         if(g.mode==Game.CAPTAINS) { ScreenView.captains(g,p); return; }
         // Impact shake moves only the world projection; HUD, controls and input keep the live layout.
-        boolean grade=g.settings.worldGrade && terminal.supportsWorldGrade();
+        // Montrose grades only where a GPU pass is cheap: CPU grading measured ~10 FPS (optimization.md).
+        boolean grade=terminal.supportsWorldGrade() && (g.settings.worldGrade || g.lutActive() && terminal.fastWorldGrade());
+        g.gradedFrame=grade;
         if(grade)terminal.beginWorldGrade(g.layout.width,g.layout.height);
         Layout live=g.layout;
         try {g.layout=g.splashes.shaken(g);WorldArrows.begin(g);SceneryLighting.begin(g);
@@ -47,7 +49,7 @@ public final class Renderer {
         TowRelease.draw(g,p);g.abilities.drawUI(g,p);
         if(g.mode==Game.PLAY){g.harborMasters.draw(g,p);g.rescue.radio.draw(g,p);if(MontroseHaulout.active(g))g.haulout.radio.draw(g,p);g.dialogue.draw(g,p);}
         g.waveControls.draw(g,p);
-        } finally {if(grade)terminal.endWorldGrade(g.gradeTime());g.layout=live;WorldArrows.end();}
+        } finally {if(grade)terminal.endWorldGrade(g.gradeTime());g.gradedFrame=false;g.layout=live;WorldArrows.end();}
     }
     static void river(Game g,Painter p) {
         HarborView.draw(g,p);

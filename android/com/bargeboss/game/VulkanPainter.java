@@ -60,6 +60,7 @@ final class VulkanPainter implements Painter,AutoCloseable {
     }
     private Bitmap gradeLut;
     public boolean supportsWorldGrade(){return true;}
+    @Override public boolean fastWorldGrade(){return true;}
     public void beginWorldGrade(float w,float h) {}
     public void endWorldGrade(float time){
         if(clipDepth!=0)throw new IllegalStateException("World grade inside clip");

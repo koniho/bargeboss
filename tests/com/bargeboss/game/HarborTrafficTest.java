@@ -21,7 +21,7 @@ public final class HarborTrafficTest {
     }
     public static void run(){
         Game morning=ReplayInput.montroseJob(Challenges.MONTROSE);
-        check(morning.lighting()==LightingProfile.DAWN && morning.weather.night()==0,"yacht mission starts at dawn without the earlier storm-night overlay");
+        check(morning.timeOfDay()==LightingProfile.DAWN && morning.weather.night()==0,"yacht mission starts at dawn without the earlier storm-night overlay");
         check(morning.harborTraffic.craft.length==20,"yacht morning adds eight harbor arrivals/departures");
         for(int dir:new int[]{-1,1})check(laneClearance(HarborTraffic.morningLane(dir),false)>=20,"morning passing lane has full hull clearance");
         int inbound=0,outbound=0;for(int i=12;i<20;i++){HarborTraffic.Craft c=morning.harborTraffic.craft[i];if(c.dir>0)inbound++;else outbound++;for(int j=0;j<i;j++)check(Physics.length(c.body.x-morning.harborTraffic.craft[j].body.x,c.body.y-morning.harborTraffic.craft[j].body.y)>40,"morning traffic spawns without overlapping boats");}

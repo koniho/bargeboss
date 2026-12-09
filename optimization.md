@@ -9477,3 +9477,21 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
 - iOS simulator tests passed for legacy-save migration, harbor selection and
   launching Islands, and for the wave-following boom. Reviewed the native harbor
   menu capture. Simulator validation only; no physical-device timing claim.
+
+## 2026-12-09 — Montrose time of day through the LUT, natural mission day
+
+- Rafted Cruisers completion called `changeLighting(DAWN)`: an instant preset swap
+  (retiring lighting-keyed caches, the visible hitch) straight from storm night to dawn.
+- Missions now chain in `MontroseDay` order (haulout dusk → rafted cruisers, swimmer
+  rescue night → yacht dawn → sandbar, regatta, wake patrol day → boats adrift dusk →
+  fireworks, deep freeze night); each mission owns its time.
+- Chained starts ease `gradeTime()` forward over 900 fixed ticks (smoothstep, shortest
+  forward path). Pure simulation; pause freezes it. Developer controls stay immediate.
+- On GPU-graded hosts (`Painter.fastWorldGrade`: Vulkan, Metal, desktop review) Montrose
+  renders through the neutral baseline plus LUT for the whole stage, so time changes no
+  longer swap presets or retire caches. Canvas and Core Graphics fallbacks keep presets,
+  because CPU grading measured about 10 FPS (entry above). No new pass or cache: it reuses
+  the measured world-grade pass (Vulkan draw p95 6.47 ms, Metal 6.25 ms frozen fixture).
+- Not yet measured: the moving Montrose scene with the grade always on, on a device.
+- Evidence: `StageWeatherTest` (ease monotonic, 15 s endpoint, pause freeze, manual
+  immediate), updated Montrose flow tests; review frames out/montrose-day/.
