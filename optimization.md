@@ -8855,3 +8855,21 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
 - Evidence is a single pair, not a completed reverse-order comparison. Hardware
   Canvas refinements and physical iOS remain unvalidated. See
   docs/performance/water-shore-refinement.md for exact scope and raw evidence.
+
+### 2026-12-08 — water shoreline iOS simulator follow-up
+
+- User redirected testing to simulator; phone left alone. Added iOS profile/live
+  launch switches for shared waterCaustics/legacy settings and effective-mode
+  capture metadata. Release Metal build and JVM/J2ObjC default parity passed.
+- Dedicated iPhone 17 Pro iOS26.5 simulator, 2622×1206: legacy/refined/refined/legacy
+  canal replay, each 240 warmup +600 samples, all ~60 FPS. Draw medians
+  5.093/4.738/5.201/4.941 ms; no consistent regression across order reversal.
+  These are simulator callback intervals and host GPU diagnostics, not physical
+  iPhone presentation/GPU evidence. Existing-simulator runs with account alert
+  and overlapping build work were excluded.
+- All four runs have identical texture residency167,770,848 bytes, uploads3363
+  and evictions2770. Cumulative cache churn remains unresolved; no claim that
+  active draws have no uploads. Reviewed actual Metal beach, canal and dock
+  screenshots; left dedicated simulator running refined dock scene.
+- Evidence/reproduction in docs/performance/water-shore-refinement.md and
+  water-shore-ios-2026-12-08/. Physical iOS and Core Graphics remain unvalidated.

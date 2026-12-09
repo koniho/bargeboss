@@ -93,3 +93,59 @@ Reference previews after `./check.sh`:
 javac --release 8 -cp build/check -d build/check developer/shared/com/bargeboss/game/ProfileScenario.java tools/WaterCausticsPreview.java
 java -Djava.awt.headless=true -cp build/check com.bargeboss.game.WaterCausticsPreview
 ```
+
+## iOS simulator follow-up — 2026-12-08
+
+The user requested simulator testing in place of further phone use. Built the
+actual Release profiling app with J2ObjC 3.1 and Xcode's Metal Toolchain 27B47.
+Added `--water-caustics` and `--water-caustics-legacy` to the iOS profiling
+launcher and recorded both effective settings in native capture metadata.
+These select the shared Java implementation; no second water implementation
+was added. Default production settings remain unchanged.
+
+Used a dedicated **BargeBoss Water POC** iPhone 17 Pro simulator, iOS 26.5,
+2622×1206 screenshots. The first existing-simulator captures were excluded:
+an Apple Account alert covered the app and parity compilation overlapped them.
+The dedicated simulator's initial beach capture had a transient system banner;
+a subsequent capture was used for visual review.
+
+Release compilation, Python syntax validation and the JVM/J2ObjC default replay
+parity check passed (`state=3830751e:2:1350 draw=fd7b0ae9`). This parity check
+covers default behavior, not an enabled-water pixel comparison.
+
+Measurements below are host-backed simulator diagnostics, not physical iPhone
+GPU timings or compositor presentation measurements. `interval_ms` records
+completed draw callback intervals. Each canal replay has 240 warmup draws and
+600 samples, in legacy/refined/refined/legacy order.
+
+| Mode/run | Mean interval ms | p95 interval ms | Median draw ms | Median simulator GPU ms |
+|---|---:|---:|---:|---:|
+| legacy-a | 16.668 | 17.096 | 5.093 | 0.116 |
+| refined-a | 16.667 | 16.764 | 4.738 | 0.107 |
+| refined-b | 16.667 | 17.062 | 5.201 | 0.144 |
+| legacy-b | 16.667 | 17.223 | 4.941 | 0.133 |
+
+All four runs held approximately 60 FPS. Draw/GPU differences changed direction
+between repeats; no consistent regression is demonstrated. Both modes reported
+identical texture counters: 167,770,848 resident bytes, 3,363 uploads and 2,770
+evictions accumulated over the session. This existing cache churn remains an
+unresolved renderer concern; these counters do not isolate active-draw uploads.
+Raw timings and metadata are in `water-shore-ios-2026-12-08/`.
+
+Reviewed unobstructed Metal screenshots for the curved beach, canal replay and
+`montrose-dock-i`: shoreline bands follow the water-facing boundary, the beach
+transition is wider than the dock transition, and the sampled frames show no
+obvious land overdraw. Screenshots remain in ignored
+`out/ios-profile/shore-clean-{beach-review,dock-review,refined-a}/native.png`.
+The dedicated simulator is left running the refined dock scene via
+`--ios-live-scene=montrose-dock-i --ios-water-caustics --ios-metal`.
+Physical iOS performance, Core Graphics refinement pixels and touch/lifecycle
+behavior remain unvalidated in this follow-up. No phone installation was made.
+
+Reproduce after a Release build with `BARGEBOSS_IOS_PROFILE=1`:
+
+```sh
+SIMULATOR_ID=<device-uuid> python3 ios/scripts/profile.py <unique-name> \
+  --metal --replay --scene=canal-middle --warmup=240 --frames=600 --water-caustics
+# Add --water-caustics-legacy for the original POC.
+```

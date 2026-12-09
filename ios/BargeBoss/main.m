@@ -131,6 +131,8 @@
         if(self.profileZoom>0) [BBProfileScenario cameraZoomWithBBGame:self.game withFloat:[self.viewport logicalWidth] withFloat:[self.viewport logicalHeight] withFloat:self.profileZoom];
         for(NSString *arg in NSProcessInfo.processInfo.arguments)
             if([arg hasPrefix:@"--ios-water-detail="]) self.game->settings_->waterDetail_=MAX(0,MIN(2,[[arg substringFromIndex:19] intValue]));
+        self.game->settings_->waterCaustics_=[NSProcessInfo.processInfo.arguments containsObject:@"--ios-water-caustics"];
+        self.game->settings_->waterCausticsLegacy_=[NSProcessInfo.processInfo.arguments containsObject:@"--ios-water-caustics-legacy"];
         self.profileConfigured=YES;
     }
 #endif
@@ -229,7 +231,9 @@
         if(self.profileDraws==self.profileWarmup+self.profileSamples+1) {
             self.displayLink.paused=YES;
             NSData *intervals=[self.profileIntervals copy];
-            NSDictionary *diagnostics=[self.painter isKindOfClass:BBMetalPainter.class]?[(BBMetalPainter *)self.painter diagnostics]:@{};
+            NSMutableDictionary *diagnostics=[([self.painter isKindOfClass:BBMetalPainter.class]?[(BBMetalPainter *)self.painter diagnostics]:@{}) mutableCopy];
+            diagnostics[@"waterCaustics"]=@(self.game->settings_->waterCaustics_);
+            diagnostics[@"waterCausticsLegacy"]=@(self.game->settings_->waterCausticsLegacy_);
             dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY,0), ^{
                 NSMutableString *csv=[NSMutableString stringWithString:@"interval_ms,draw_ms,gpu_ms\n"];
                 const double *values=intervals.bytes;

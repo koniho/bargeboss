@@ -1,0 +1,22 @@
+{
+  "device": "41A4A4FD-42DB-4A05-A324-000757E700C9",
+  "arguments": [
+    "--ios-profile",
+    "--ios-water-caustics",
+    "--ios-metal",
+    "--ios-scene=montrose-beach",
+    "--ios-warmup=120",
+    "--ios-frames=120"
+  ],
+  "frames": 120,
+  "mean_ms": 16.671294166666662,
+  "median_ms": 16.6694,
+  "p95_ms": 17.2663,
+  "max_ms": 17.3484,
+  "fps": 59.983345624087484,
+  "draw_median_ms": 3.9647,
+  "draw_p95_ms": 4.5118,
+  "draw_max_ms": 5.016,
+  "gpu_median_ms": 0.1465,
+  "gpu_p95_ms": 0.2293
+}
