@@ -8898,3 +8898,38 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
 - Native Vulkan frozen-pen sample (360 warmed frames): draw median/p95
   4.92/6.09 ms; frame interval median/p95 16.67/17.80 ms, max 25.15 ms.
   Restored the phone's original 300000 ms display timeout after verification.
+
+### 2026-12-08 — Boats Adrift windstorm and manual mooring
+
+- Added four explicit line-handle-to-pedestal drops, using existing dock pedestal
+  geometry and shared pointer ownership/cancellation. Arrival alone never secures
+  a boat; a successful drop releases its tug line and the crew eases it into berth.
+- Added three dockside culprits using existing worker geometry and shared scene
+  depth ordering. After all four ties, a sustained searchlight beam identifies
+  each culprit; the campaign waits for both objectives. Authored dispatch, search
+  instructions and debrief in the dialogue source with stable acknowledgement.
+- No added textures, raster caches or vehicle models. Four tie candidates and
+  three suspects bound the new work; land-occlusion sampling is limited by the
+  existing searchlight range. Render paths do not advance mission state.
+- Reviewed actual shared-renderer briefing, ready-to-tie, tied and search frames.
+  Added matching Montrose profiling fixtures. Pointer tests cover wrong owners,
+  misses, cancellation, background/resize, one-time scoring and wind immunity;
+  search tests cover sequencing, beam dwell, pause and completion.
+- Reduced hooligan geometry to 40% of the dock-worker dimensions at the user’s
+  request, keeping feet on the dock and the progress ring above the smaller head.
+- Refined Montrose water objective rings to three thin open contours, ±2%
+  slower breathing, lower alpha and no center glow. Adds one bounded material
+  primitive per visible target, with no new texture or cache.
+- Full shared checks and Android build/encoding checks passed. Replay remains
+  `44c71046:2:1350` / `788229a4`. The last ring-only refinement also passed
+  focused mission tests and actual-renderer review; APK bytecode was checked
+  for the final ring constants before installation.
+- Installed and reviewed final Vulkan dock and search fixtures on the development
+  phone. Layered dock rings: draw median/p95 5.86/7.29 ms; frame intervals
+  16.66/17.81 ms over 360 warmed frames. Smaller-suspect search: draw
+  5.34/7.09 ms; intervals 16.66/21.10 ms. These frozen samples do not prove
+  live gameplay frame pacing.
+- Native live drag attempts did not confirm a completed tie: the live fixture's
+  tow moved the boat away from its initial handle position. Shared public-pointer
+  completion/cancellation tests pass; a complete native touch playthrough and
+  iOS validation remain unverified.

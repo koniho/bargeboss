@@ -10,6 +10,9 @@ EVENTS={
  'title.tug.request':{'label':'Title tug relief request','mode':'copy','description':'Incoming tug announces itself before the line releases.','locations':LOCATIONS},
  'title.tug.takeover':{'label':'Title tug takeover','mode':'copy','description':'Nonmodal source-tug caption when it reaches the convoy.','locations':LOCATIONS},
  'title.tug.released':{'label':'Title tug falls back','mode':'copy','description':'Nonmodal outgoing tug acknowledgement.','locations':LOCATIONS},
+ 'montrose.loose_boats':{'label':'Boats adrift dispatch','mode':'override','description':'Four tow returns followed by searchlight identification. One acknowledgement.','locations':['montrose']},
+ 'montrose.loose_boats.complete':{'label':'Boats adrift debrief','mode':'copy','description':'Completed towing and searchlight identification.','locations':['montrose']},
+ 'montrose.loose_boats.search':{'label':'Boats adrift search instructions','mode':'copy','description':'Nonmodal instruction after all four boats are secured.','locations':['montrose']},
  'montrose.wake_patrol':{'label':'Montrose beach wake patrol','mode':'override','description':'Mission dispatch with one acknowledgement; the mission owns progression.','locations':['montrose']},
  'harbor.welcome':{'label':'Harbor arrival welcome','mode':'copy','description':'Existing harbor-master greeting; no gameplay interruption. Montrose keeps its mission-owned arrival.','locations':['calumet','indiana','chicago','tag','islands']},
  'instructor.driving_question':{'label':'Instructor: do you know how to drive?','mode':'override','description':'Three existing choices: first lesson, refresher, experienced. Keep their meaning/order.','locations':['training']},
@@ -47,9 +50,9 @@ def validate(data):
   for field,lo,hi in [('cooldown_seconds',0,3600),('expires_seconds',5,120)]:
    if type(e[field]) is not int or not lo<=e[field]<=hi:fail(ident+': invalid '+field)
   if mode!='copy' and e['detail']:fail(ident+': second line is reserved for arrival welcomes; put the message in body')
-  choices=e['choices'];required=0 if mode=='copy' else (1 if e['event']=='montrose.wake_patrol' else 3) if mode=='override' else None
+  choices=e['choices'];required=0 if mode=='copy' else (1 if e['event'] in ('montrose.wake_patrol','montrose.loose_boats') else 3) if mode=='override' else None
   if not isinstance(choices,list) or (len(choices)!=required if required is not None else not 1<=len(choices)<=4):fail(ident+': wrong number of replies')
-  if mode=='copy' and e['speaker']!='host' or mode=='override' and e['speaker']!=('gavin' if e['event']=='montrose.wake_patrol' else 'instructor'):fail(ident+': this built-in hook keeps its mission speaker')
+  if mode=='copy' and e['speaker']!='host' or mode=='override' and e['speaker']!=('gavin' if e['event'] in ('montrose.wake_patrol','montrose.loose_boats') else 'instructor'):fail(ident+': this built-in hook keeps its mission speaker')
   for c in choices:
    if not isinstance(c,dict) or set(c)!={'text','next'}:fail(ident+': invalid choice')
    text(c['text'],ident+'.reply',100,False)

@@ -289,7 +289,7 @@ public final class Game {
     /** Hosts supply available logical bounds; resizing never advances physics or clocks. */
     public void configureCanvas(float width,float height) {
         if(Math.abs(layout.width-width)<.01f && Math.abs(layout.height-height)<.01f) return;
-        cancel();
+        cancel();if(job!=null)job.cancelInput(-1);
         RiverCamera c=layout.camera;
         layout=new Layout(width,height,c.worldTop,c.worldRight,c.zoom);
         if(tutorial!=null) fitTutorialCamera();
@@ -398,7 +398,7 @@ public final class Game {
         if(montroseArrival.active()){montroseArrival.camera(this);return;}
         RiverCamera c=layout.camera;
         if(pinchZoom.active())return;
-        if(ropeDragging || towAiming || ropePhase!=0 || MontroseRescue.swimmers(this) && (rescue.aiming>=0 || rescue.flying>=0)){cameraZoomHoldTicks=90;return;}
+        if(ropeDragging || towAiming || ropePhase!=0 || job!=null && job.inputActive() || MontroseRescue.swimmers(this) && (rescue.aiming>=0 || rescue.flying>=0)){cameraZoomHoldTicks=90;return;}
         boolean steering=joystick.active || pointer && (holdingTug() || manualSteering);
         if(steering)cameraZoomHoldTicks=90;else if(cameraZoomHoldTicks>0)cameraZoomHoldTicks--;
         Layout desired;
@@ -577,7 +577,7 @@ public final class Game {
     }
     public float engineRumble(){Game g=activeGame();return g.engineHaptics.strength(g);}
     public void cancelInputs() {
-        menuFeedback.cancel();
+        menuFeedback.cancel();if(job!=null)job.cancelInput(-1);
         developerPanel.cancel();
         rescue.aiming=-1;waveControls.cancel();abilities.cancel();towRelease.cancel();
         if(practice!=null) { practice.cancelInputs(); return; }
@@ -595,6 +595,7 @@ public final class Game {
         if(mode==PLAY && deathTicks>0){if(TugDeath.skippable(this))deathTicks=TugDeath.TICKS;return;}
         if(waveControls.down(this,id,x,y))return;
         if(mode==PLAY && conversation()){dialogue.down(this,id,x,y);return;}
+        if(job!=null && job.pointerDown(this,id,x,y))return;
         if(abilities.down(this,id,x,y))return;
         // Outside the HUD, a visible hull owns its gesture even beneath a nearby
         // rope's generous tap area.
@@ -632,6 +633,7 @@ public final class Game {
         menuFeedback.move(id,x,y);
         if(developerPanel.move(this,id))return;
         if(practice!=null) { practice.pointerMove(id,x,y); return; }
+        if(job!=null && job.pointerMove(this,id,x,y))return;
         if(abilities.move(this,id,x,y))return;
         if(towRelease.move(id,x,y))return;
         if(waveControls.owns(id))return;
@@ -654,6 +656,7 @@ public final class Game {
         }
         if(developerPanel.up(this,id,x,y))return;
         if(practice!=null) { practice.pointerUp(id,x,y); finishPractice(); return; }
+        if(job!=null && job.pointerUp(this,id,x,y))return;
         if(abilities.up(this,id,x,y))return;
         if(towRelease.up(this,id,x,y))return;
         if(waveControls.up(this,id,x,y))return;
@@ -675,7 +678,7 @@ public final class Game {
     }
     private boolean liveRiverInput() { return mode==PLAY && (tutorial==null || tutorial.lesson!=Tutorial.DONE); }
     public void pointerCancel(int id) {
-        menuFeedback.cancel(id);
+        menuFeedback.cancel(id);if(job!=null)job.cancelInput(id);
         developerPanel.cancel();
         if(practice!=null) { practice.pointerCancel(id); return; }
         if(waveControls.owns(id)){waveControls.cancel();return;}

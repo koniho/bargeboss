@@ -64,7 +64,7 @@ public final class LocationVoyageTest {
         check(g.dialogue.active && g.dialogue.dockmasterConversation(),"the dockmaster debriefs the finished job");
         a=b=c=false;for(Body boat:g.cargo){a|=boat==first;b|=boat==second;c|=boat==yacht;}
         check(a && b && c,"delivered watercraft stay berthed through the new day");
-        for(int k=1;k<MontroseJob.ORDER.length;k++){int job=MontroseJob.ORDER[k];check(g.challengeId==job && g.mode==Game.PLAY,"job "+job+" is live before the finale");g.dialogue.close(g);g.dialogue.clearQueue();g.delivered=g.quota();g.step();}
+        for(int k=1;k<MontroseJob.ORDER.length;k++){int job=MontroseJob.ORDER[k];check(g.challengeId==job && g.mode==Game.PLAY,"job "+job+" is live before the finale");g.dialogue.close(g);g.dialogue.clearQueue();g.delivered=g.quota();if(g.job instanceof LooseBoatsJob){LooseBoatsJob loose=(LooseBoatsJob)g.job;loose.suspects.identified=AdriftSuspects.COUNT;loose.suspects.finishTicks=90;}g.step();}
         check(g.montroseComplete && g.mode==Game.FINISH,"only final Montrose job reaches finish screen");
         check(g.career.bestStars(4)==3 && g.career.bestStars(6)==3 && g.career.bestStars(7)==3,"each legacy Montrose reward keeps its existing save slot");
     }

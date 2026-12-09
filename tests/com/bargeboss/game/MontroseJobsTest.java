@@ -39,12 +39,13 @@ public final class MontroseJobsTest {
         float x0=g.cargo[0].x;for(int t=0;t<300;t++)g.step();check(g.cargo[0].x!=x0,"the squall pushes the drifters");
         for(int i=0;i<LooseBoatsJob.BOATS;i++){
             Body b=g.cargo[i];MooredBoats.Berth slip=loose.slips[i];check(MooredFleet.away(slip),"drifter "+i+" returns to an empty slip");
-            b.x=slip.x+20;b.y=slip.y;b.vx=b.vy=0;frames(g,LooseBoatsJob.WARP+2);
+            BoatsAdriftTest.place(g,loose,i);BoatsAdriftTest.drag(g,loose,i);frames(g,LooseBoatsJob.WARP+2);
             check(b.deliveryRecorded && b.awaitingPickup && Physics.length(b.x-slip.x,b.y-slip.y)<1,"dock crew warps drifter "+i+" into its slip");
             check(!g.tow.canAttach(g,b,g.tug),"a docked drifter cannot be towed away again");
         }
-        check(g.delivered==LooseBoatsJob.BOATS,"four drifters home completes loose boats");
+        check(g.delivered==LooseBoatsJob.BOATS,"four explicit ties secure the loose boats");
 
+        BoatsAdriftTest.run();
         g=job(Challenges.WATER_TAXI);WaterTaxiJob taxi=(WaterTaxiJob)g.job;
         for(int guard=0;guard<40000 && g.delivered<g.quota();guard++){
             int target=-1;for(int s=0;s<taxi.waiting.length;s++)if(taxi.waiting[s]>0){target=s;break;}
@@ -103,7 +104,7 @@ public final class MontroseJobsTest {
         for(int k=0;k<order.length;k++){
             check(g.challengeId==order[k] && g.job!=null,"montrose day reaches job "+order[k]);
             float tx=g.tug.x,ty=g.tug.y;
-            g.delivered=g.quota();g.step();
+            g.delivered=g.quota();if(g.job instanceof LooseBoatsJob){LooseBoatsJob adrift=(LooseBoatsJob)g.job;adrift.suspects.identified=AdriftSuspects.COUNT;adrift.suspects.finishTicks=90;}g.step();
             if(k<order.length-1)check(Physics.length(g.tug.x-tx,g.tug.y-ty)<10,"job "+order[k]+" hands off without moving the tug");
             g.dialogue.close(g);g.dialogue.clearQueue();
             if(k<order.length-1){check(g.challengeId==order[k+1] && g.delivered==0,"job "+order[k]+" hands off to "+order[k+1]);Parity.frame(g);}

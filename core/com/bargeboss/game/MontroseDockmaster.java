@@ -31,8 +31,9 @@ public final class MontroseDockmaster {
                 detail="SIX SPEEDERS ARE SWAMPING THE BEACHGOERS. BUMP THEM, LASSO THEM AND TOW THEM TO THE PEN BY THE UPPER-LEFT HARBOR SHORELINE.";
                 reply="COPY. TIME TO WRITE SOME TICKETS.";break;
             case Challenges.LOOSE_BOATS:
-                title="SQUALL JUST BLEW THROUGH";
-                detail="FOUR BOATS SNAPPED THEIR LINES AND THEY'RE DRIFTING. GET THEM HOME.";
+                if(DialogueBook.showOverride(g,"montrose.loose_boats"))return;
+                title="HOOLIGANS HAVE CUT THE BOATS LOOSE";
+                detail="HOOLIGANS UNTIED FOUR BOATS IN THE WINDSTORM. TOW THEM HOME AND DRAG THEIR LINES TO THE DOCK PEDESTALS. THEN FIND THE CULPRITS WITH YOUR SEARCHLIGHT.";
                 reply="COPY. ROUNDING UP STRAYS.";break;
             case Challenges.WATER_TAXI:
                 title="MORNING, CAPTAIN. THE BEACH IS PACKED";
@@ -64,6 +65,7 @@ public final class MontroseDockmaster {
     public static void debrief(Game g,int job,int stars,int seconds){
         String[] lines=lines(job,Math.max(0,Math.min(3,stars)));
         if(lines==null)return;
+        if(job==Challenges.LOOSE_BOATS){DialogueBook.Entry e=DialogueBook.find("montrose.loose_boats.complete",g);if(e!=null)lines=new String[]{e.title,e.body,lines[2]};}
         String detail=lines[1]+" "+hullRemark(g.hull,stars)+" "+clock(seconds);
         g.dialogue.interject(g,RadioAudio.DOCKMASTER,"GAVIN / MONTROSE DOCKMASTER",lines[0],detail.trim(),lines[2]);
     }
