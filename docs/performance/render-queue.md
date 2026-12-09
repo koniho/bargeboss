@@ -88,4 +88,4 @@ obvious repetition. This is recorded for follow-up, not implemented in this chan
 
 Raw comparisons and the app-filtered trace summary are in
 [render-queue-2026-11-15](render-queue-2026-11-15/comparison.json).
-Cross-agent progress is maintained in [optimization.md](../../optimization.md).
+Durable learnings live in [optimization.md](../../optimization.md); the full history is `git show 0b063835:optimization.md`.

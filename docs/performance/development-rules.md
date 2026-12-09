@@ -172,7 +172,7 @@ with wakes or effects can visit one bridge hundreds of times per frame; scanning
 all vertices to rediscover those bounds in each slice can dominate CPU time.
 Reject empty pose intervals early, preserve clipping and painter order, and
 compare exact before/after command traces as well as native timing. See the
-2026-11-21 bridge-depth investigation in `optimization.md`.
+2026-11-21 bridge-depth investigation in the archived log (`git show 0b063835:optimization.md`).
 
 ### Animated progress text and speculative preparation
 
