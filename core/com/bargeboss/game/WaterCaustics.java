@@ -8,19 +8,22 @@ final class WaterCaustics {
     static final float TILE=192,ALPHA=.075f;
     private WaterCaustics(){}
     static float phase(int tick){return Math.floorMod(tick,PERIOD)*(float)(StrictMath.PI*2/PERIOD);}
+    static float ripplePhase(int tick){return Math.floorMod(tick,PERIOD*4)*(float)(StrictMath.PI*2/(PERIOD*4));}
     static void draw(Game g,Painter p){
         RiverCamera c=g.layout.camera;float[] b=SurveyGround.visible(g);
-        float step=TILE;
+        float step=g.settings.waterCausticsLegacy?TILE:TILE*4;
         // Bound even extreme overview layouts. Normal gameplay keeps fixed world scale.
         while((StrictMath.ceil((b[2]-b[0])/step)+2)*(StrictMath.ceil((b[3]-b[1])/step)+2)>256)step*=2;
         float ax=RiverCamera.Q*c.scale*step,ay=-ax*RiverCamera.DEPTH;
         int left=(int)StrictMath.floor(b[0]/step),right=(int)StrictMath.floor(b[2]/step);
         int top=(int)StrictMath.floor(b[1]/step),bottom=(int)StrictMath.floor(b[3]/step);
-        float phase=phase(g.visualTicks);
+        // A four-times larger repeat area retains the same 8-unit/second drift.
+        float phase=g.settings.waterCausticsLegacy?phase(g.visualTicks):
+            ripplePhase(g.visualTicks);
         for(int row=top;row<=bottom;row++)for(int col=left;col<=right;col++){
             float x=c.screenX((col+.5f)*step,(row+.5f)*step),y=c.screenY((col+.5f)*step,(row+.5f)*step);
             if(x+ax<0 || x-ax>g.layout.width || y-ay<0 || y+ay>g.layout.height)continue;
-            p.waterFoam(x,y,ax,ay,ax,-ay,phase,g.settings.waterCausticsLegacy?KIND:REFINED,g.settings.waterCausticsLegacy?ALPHA:.055f);
+            p.waterFoam(x,y,ax,ay,ax,-ay,phase,g.settings.waterCausticsLegacy?KIND:REFINED,g.settings.waterCausticsLegacy?ALPHA:.045f);
         }
     }
     /** Deliberately coarse software reference; no image generation/cache in active draws. */
@@ -36,24 +39,40 @@ final class WaterCaustics {
         }
     }
     static void rippleFallback(Painter p,float x,float y,float ax,float ay,float bx,float by,float phase,float alpha){
-        // Coarse curved crests for software painters. Same world +X drift,
-        // bounded stroke count, and no raster preparation in an active draw.
-        float drift=phase/(float)(2*StrictMath.PI);
-        for(int row=-2;row<5;row++)for(int segment=0;segment<12;segment++){
-            float u=segment/12f,uu=(segment+1)/12f;
-            float v=rippleV(u,drift,row),vv=rippleV(uu,drift,row);
-            if(v<0 || v>1 || vv<0 || vv>1)continue;
-            float fade=.35f+.65f*(.5f+.5f*(float)StrictMath.sin((u-drift-v*2)*StrictMath.PI*2));
-            p.line(x+ax*(u-.5f)+bx*(v-.5f),y+ay*(u-.5f)+by*(v-.5f),
-                x+ax*(uu-.5f)+bx*(vv-.5f),y+ay*(uu-.5f)+by*(vv-.5f),
-                Math.max(.65f,Physics.length(bx,by)*.018f),(Math.round(alpha*fade*255)<<24)|0xb4d2d1);
+        // March the zero contour of the same shared cell field for software hosts.
+        // Fixed grid: no runtime textures or unbounded refinement with zoom.
+        final int n=48;
+        float[] previous=new float[n+1],next=new float[n+1];
+        for(int col=0;col<=n;col++)previous[col]=rippleField(col/(float)n,0,phase);
+        for(int row=0;row<n;row++){
+            float v=row/(float)n,vv=(row+1)/(float)n;
+            for(int col=0;col<=n;col++)next[col]=rippleField(col/(float)n,vv,phase);
+            for(int col=0;col<n;col++){
+                float u=col/(float)n,uu=(col+1)/(float)n;
+                float firstU=0,firstV=0;int hits=0;
+                for(int edge=0;edge<4;edge++){
+                    float ua=edge<2?u:uu,va=edge==0||edge==3?v:vv;
+                    float ub=edge==0||edge==3?u:uu,vb=edge<2?vv:v;
+                    // Clockwise: left, bottom, right, top.
+                    float fa=edge==0?previous[col]:edge==1?next[col]:edge==2?next[col+1]:previous[col+1];
+                    float fb=edge==0?next[col]:edge==1?next[col+1]:edge==2?previous[col+1]:previous[col];
+                    if((fa<0)==(fb<0))continue;
+                    float t=fa/(fa-fb),hu=ua+(ub-ua)*t,hv=va+(vb-va)*t;
+                    if((hits++&1)==0){firstU=hu;firstV=hv;continue;}
+                    p.line(x+ax*(firstU-.5f)+bx*(firstV-.5f),y+ay*(firstU-.5f)+by*(firstV-.5f),
+                        x+ax*(hu-.5f)+bx*(hv-.5f),y+ay*(hu-.5f)+by*(hv-.5f),
+                        Math.max(.6f,Physics.length(bx,by)*.0025f),(Math.round(alpha*255)<<24)|0xb4d2d1);
+                }
+            }
+            float[] swap=previous;previous=next;next=swap;
         }
     }
-    private static float rippleV(float u,float drift,int row){
-        float moving=u-drift;
-        return (row+.25f-2*moving-.1f*(float)StrictMath.sin(moving*StrictMath.PI*2))/3;
+    static float rippleField(float u,float v,float phase){
+        double x=u*StrictMath.PI*2-phase,y=v*StrictMath.PI*2;
+        double px=x*4+.8*(StrictMath.sin(y+2*x)+.4*StrictMath.sin(3*y-x));
+        double py=y*4+.8*(StrictMath.cos(x-2*y)+.4*StrictMath.sin(2*x+3*y));
+        return (float)(StrictMath.sin(3*px+py)+StrictMath.sin(3*py-px)+.45*StrictMath.sin(5*px+2*py+phase));
     }
-
     static float coverage(float u,float v,float phase){
         double x=u*StrictMath.PI*2,y=v*StrictMath.PI*2;
         double wx=StrictMath.sin(y+phase)+.35*StrictMath.sin(2*y-x-phase);

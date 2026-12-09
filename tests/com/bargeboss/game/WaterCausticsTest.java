@@ -22,8 +22,15 @@ public final class WaterCausticsTest {
             float t=WaterCaustics.phase(tick),v=i/20f;
             check(Math.abs(WaterCaustics.coverage(0,v,t)-WaterCaustics.coverage(1,v,t))<.00001,"horizontal tile seam");
             check(Math.abs(WaterCaustics.coverage(v,0,t)-WaterCaustics.coverage(v,1,t))<.00001,"vertical tile seam");
+            float rp=WaterCaustics.ripplePhase(tick);
+            check(Math.abs(WaterCaustics.rippleField(0,v,rp)-WaterCaustics.rippleField(1,v,rp))<.0001,"cell horizontal seam");
+            check(Math.abs(WaterCaustics.rippleField(v,0,rp)-WaterCaustics.rippleField(v,1,rp))<.0001,"cell vertical seam");
             check(WaterCaustics.phase(tick)==WaterCaustics.phase(tick+1440),"clock wraps seamlessly");
         }
+        check(Math.abs(WaterCaustics.ripplePhase(60)*4-WaterCaustics.phase(60))<.000001,
+            "larger repeat domain preserves drift speed");
+        check(WaterCaustics.ripplePhase(137)==WaterCaustics.ripplePhase(137+5760),"long ripple cycle repeats");
+        check(WaterCaustics.ripplePhase(137)!=WaterCaustics.ripplePhase(137+1440),"no old short repeat");
         Game g=new Game();g.reset();Trace off=new Trace();WaterTexture.draw(g,off,0xff102030);
         check(off.patches==0,"experiment disabled by default");g.settings.waterCaustics=true;
         for(float zoom:new float[]{.02f,.25f,.65f,1,2,5}){

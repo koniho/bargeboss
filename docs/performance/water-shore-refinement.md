@@ -179,3 +179,32 @@ interval16.666/16.667ms, p95 interval16.707/17.128ms, median draw5.144/4.295ms,
 median simulator GPU0.133/0.125ms. Both averaged60 FPS. Single pair only, no
 reverse-order repeat; not physical iOS/Android performance evidence. Timings and
 metadata retained in `water-ripples-ios-2026-12-08/`.
+
+## Cellular surface restored — 2026-12-08
+
+User review preferred the initial cellular ripples and rejected the regular
+rows in the directional crest version. Refined kind11 now uses the original
+three-wave contour field, distorted over a 768-unit repeat area instead of192.
+Low-frequency two-channel displacement changes cell shape across the larger
+area. It drifts in world +X at the same8 units/second, with a96-second seamless
+cycle and slight internal evolution. Overlay alpha is .045 (original POC .075).
+Shoreline transitions and the subdued calm-water hair-like strokes are retained.
+
+The Java reference follows the same field using a bounded48×48 contour grid;
+it is visibly more angular than the native shader, especially close up. It uses
+two49-value scanline buffers per visible tile, no image cache or texture builds.
+The native shader continues using the existing affine water primitive and adds
+no textures. Tile candidate cap remains256, with far-overview scale coarsening.
+
+Release Metal build passed. Full check.sh passed for the enlarged-domain change;
+after the final cellular shader/reference change, focused water/shore tests and
+new spatial seam/long-cycle/drift-speed assertions passed, and actual Java2D
+previews were exported and inspected. Reviewed native wide harbor at zoom.65.
+Physical Android/iOS and Core Graphics pixels/performance remain unvalidated.
+
+Canal replay simulator smoke profile (240warmup/600samples): mean16.666ms,
+p95 interval17.096ms, median draw5.001ms, simulator GPU median0.155ms.
+Wide harbor stationary120-frame sample also averaged60 FPS. No fresh paired
+baseline or reverse-order comparison; these are simulator observations only.
+Evidence: `water-cells-ios-2026-12-08/`; review screenshots/video remain under
+ignored `out/ios-profile/cells-wide/`.

@@ -12,17 +12,17 @@ float foamNoise(float2 p) {
 }
 float foamCoverage(float2 uv, float phase, float kind) {
     if(kind >= 10.5) {
-        // Broad, curved ripple crests advect together in world +X. Integer
-        // frequencies keep both tile boundaries and the 24-second clock seamless.
+        // The original cellular contours, now in a larger warped domain.
+        // Coherent advection preserves flow without arranging crests into rows.
         float2 q=uv*6.283185307-float2(phase,0.0);
-        float bend=.7*sin(q.x+q.y)+.28*sin(2.0*q.x-q.y);
-        float wave=sin(2.0*q.x+3.0*q.y+bend);
-        float patches=smoothstep(-.65,.65,sin(q.x-2.0*q.y)+.35*cos(3.0*q.x+q.y));
-        float crest=smoothstep(.68,.97,wave);
-        float shoulder=smoothstep(-.15,.85,wave)*.18;
-        float crossWave=sin(3.0*q.x+2.0*q.y+.5*sin(q.y)-phase);
-        return (crest*.65+shoulder)*(.25+.75*patches)
-            +.12*smoothstep(.8,.99,crossWave)*patches;
+        float2 warp=float2(sin(q.y+2.0*q.x)+.4*sin(3.0*q.y-q.x),
+                          cos(q.x-2.0*q.y)+.4*sin(2.0*q.x+3.0*q.y));
+        float2 p=q*4.0+warp*.8;
+        float field=sin(3.0*p.x+p.y)+sin(3.0*p.y-p.x)
+            +.45*sin(5.0*p.x+2.0*p.y+phase);
+        float cells=1.0-smoothstep(.06,.4,abs(field));
+        float patches=.55+.45*smoothstep(-.7,.8,sin(q.x-2.0*q.y)+.4*cos(3.0*q.x+q.y));
+        return cells*patches;
     }
     if(kind >= 9.5) {
         // POC: periodic analytic stand-ins for the article's two sampled textures.

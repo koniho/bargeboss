@@ -8887,3 +8887,18 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   device validation. Raw evidence in docs/performance/water-ripples-ios-2026-12-08.
 - Fixed visual flow direction is not gameplay current. Java fallback is a coarse
   directional stroke reference. See water-shore-refinement.md for limitations.
+
+### 2026-12-08 — restored irregular cellular water, simulator
+
+- User preferred initial cells and rejected regular directional rows. Restored
+  cellular contours with low-frequency UV warp over768 world units,96-second
+  cycle at8units/second. Alpha.045 vs original.075; shoreline retained.
+- Native remains same primitive/no new textures. Java fallback uses bounded
+  48x48 contour grid and two49-value buffers per tile; visibly angular and not
+  performance-validated on Core Graphics. Candidate cap256 remains.
+- Release Metal build passed. Full checks passed for enlarged domain; final
+  water/shore tests include seam, drift and cycle checks. Java2D and wide native
+  harbor pixels reviewed. Canal simulator600samples ~60 FPS, median draw5.001ms,
+  p95 interval17.096ms. No fresh paired baseline; no physical-device claims.
+- Evidence: docs/performance/water-cells-ios-2026-12-08; details and limitations
+  in water-shore-refinement.md. Phone untouched per simulator-only instruction.
