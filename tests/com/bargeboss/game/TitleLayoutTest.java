@@ -12,7 +12,7 @@ public final class TitleLayoutTest {
             if(a==SpriteAtlas.FACTORY){factories++;}
             if(a==SpriteAtlas.TITLE_STEEL){middle++;middleOrder=order;}
             if(a==SpriteAtlas.TITLE_ROCKS)shoreOrder=order;
-            if(a>SpriteAtlas.BULK || alpha<.15f)return;
+            if((a>SpriteAtlas.BULK && a!=SpriteAtlas.SHORT_TUG) || alpha<.15f)return;
             if(vesselOrder<0)vesselOrder=order;vessels++;
             w*=SpriteAtlas.widthScale(a,f);h*=SpriteAtlas.heightScale(a,f);
             long[] rows=OcclusionMasks.rows(a)[f];
@@ -94,7 +94,7 @@ public final class TitleLayoutTest {
                 check(p.vessels>=4,"title retains the leading tug, three loaded barges and cargo layers");
                 check(p.left>=24 && p.right<=menuLeft-16,"complete convoy stays left of menu panel");
                 check(p.top>=238,"mast and cargo stay below the compact logo");
-                check(p.bottom<=g.layout.height-76,"convoy clears the rank bar throughout heave");
+                check(p.bottom<=g.controlBox(Layout.SHORT_TUG).y-4,"both tugs clear the bottom selectors throughout heave");
                 check(p.factories==0 && p.middle>=1 && p.middleOrder<p.shoreOrder,"side-elevation steel stays behind rockwall without isometric factories");
                 check(p.shoreOrder>0 && p.vesselOrder>p.shoreOrder,"shoreline covers wake while vessels remain in front");
             }

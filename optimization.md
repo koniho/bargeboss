@@ -8791,3 +8791,26 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
 - APK staged install succeeded and app cold-launched; original display timeout
   restored. Phone was keyguard-locked during availability check, so these changes
   have shared pixel/state evidence but no new live native motion/performance claim.
+
+### 2026-12-08 — restore title watercraft size
+
+- Isolated worktree `.worktrees/title-vessel-size`, based on `b6a9d381`.
+  That commit capped the convoy camera at 1.4 rather than the earlier 2.35.
+  Restored the 2.35 cap with the existing viewport-fit calculation, preserving
+  vessel proportions, selection thumbnails, physics and tug relief paths.
+- Adjusted vertical composition to keep the standby lane above the bottom
+  selectors as camera scale grows. Existing title framing checks now include
+  the short tug silhouette and enforce clearance above the actual selector box.
+- Shared title and both handoff directions reviewed at 960/1300/1333 widths.
+  Review exports stay in ignored `out/`. No new binary assets or caches.
+  Targeted framing suite passed 1219 checks; gameplay replay is unchanged at
+  `3830751e:2:1350`, intended drawing fingerprint is `a725bfd`.
+- Final full `build-android.sh` / `check.sh` passed, including 1,423,200
+  handoff hull-clearance substeps and 135,120 zero-overlap silhouette checks.
+  Existing debug key reused; streamed reinstall succeeded. Native foreground
+  title screenshots on the unlocked development phone confirm the larger convoy
+  and bottom-selector clearance. No native frame-timing or iOS parity claim from
+  this small composition change.
+- Native long-tug selection completed the handoff at restored scale; both settled
+  choices reviewed without selector overlap. Original short selection and saved
+  display timeout restored after device validation.
