@@ -36,7 +36,7 @@ public final class ChicagoView {
         },quads.toArray(new float[quads.size()][]),roadKinds,parks,parkKinds);
     }
     private ChicagoView(){}
-    static void prepare(){Models.WHEEL.fragmentCount();Models.LEAF.getClass();ChicagoFire.prepare();}
+    static void prepare(){MarinaCity.prepare();Models.WHEEL.fragmentCount();Models.LEAF.getClass();ChicagoFire.prepare();}
     private static ArticulatedModel.Builder rigidRoot(){ArticulatedModel.Builder b=new ArticulatedModel.Builder();b.node("root",-1,0,0,0,0,0);return b;}
     private static ArticulatedModel.Rigid wheel(){ArticulatedModel.Builder b=rigidRoot();int steel=0xffd9dde0,led=0xff8fd4ff;
         int sides=36;

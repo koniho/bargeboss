@@ -8,7 +8,10 @@ final class ChicagoCity {
     private static final float FLOOR=3.6f*ChicagoSurvey.UNITS_PER_METRE;
     private static final int[] PALETTE={0xff56606e,0xff4a5463,0xff5f6670,0xff6b6560,0xff747a80,0xff3f4c5c,0xff655b55,0xff7f7b74};
     /** Per building: world bounds, depth key, base color and visible wall list. */
+    private static final float[][] OUTLINES=ChicagoSurvey.OUTLINES.clone();
+    private static final boolean[] MARINA=new boolean[COUNT];
     private static final float[][] BOX=new float[COUNT][];
+    private static final FacadePreset[] FACADES=new FacadePreset[COUNT];
     private static final int[] COLOR=new int[COUNT];
     private static final int[][] WALLS=new int[COUNT][];
     private static final float[][] WALL_SHADE=new float[COUNT][];
@@ -16,7 +19,7 @@ final class ChicagoCity {
     private static final float[][] WALL_NORMAL=new float[COUNT][];
     private static final boolean[] CONVEX=new boolean[COUNT];
     static {
-        for(int i=0;i<COUNT;i++){float[] o=ChicagoSurvey.OUTLINES[i];BOX[i]=PolygonWater.bounds(o);
+        for(int i=0;i<COUNT;i++){MARINA[i]=MarinaCity.matches(name(i));if(MARINA[i])OUTLINES[i]=MarinaCity.footprint(OUTLINES[i]);float[] o=OUTLINES[i];BOX[i]=PolygonWater.bounds(o);
             boolean positive=PolygonWater.area(o)>0;int n=o.length/2,count=0;int[] walls=new int[n];float[] shade=new float[n],normal=new float[n*2];
             for(int e=0;e<n;e++){int a=e*2,b=(e+1)%n*2;float dx=o[b]-o[a],dy=o[b+1]-o[a+1],len=Physics.length(dx,dy);if(len<.01f)continue;
                 // Outward normal: right of the edge for counter-clockwise (positive) rings.
@@ -29,8 +32,15 @@ final class ChicagoCity {
             for(int k=1;k<count;k++){int w=ordered[k];float s=shades[k],nx=normals[k*2],ny=normals[k*2+1],d=mid(o,w);int j=k-1;
                 while(j>=0 && mid(o,ordered[j])>d){ordered[j+1]=ordered[j];shades[j+1]=shades[j];normals[j*2+2]=normals[j*2];normals[j*2+3]=normals[j*2+1];j--;}
                 ordered[j+1]=w;shades[j+1]=s;normals[j*2+2]=nx;normals[j*2+3]=ny;}
-            WALLS[i]=ordered;WALL_SHADE[i]=shades;WALL_NORMAL[i]=normals;CONVEX[i]=convex(o);COLOR[i]=color(i);
+            WALLS[i]=ordered;WALL_SHADE[i]=shades;WALL_NORMAL[i]=normals;CONVEX[i]=convex(o);COLOR[i]=color(i);FACADES[i]=facade(name(i));
         }
+    }
+    /** Explicit POC assignment; do not infer materials for every surveyed building. */
+    static FacadePreset facade(String name){
+        if(name.equals("333 WACKER DRIVE") || name.equals("TRUMP INTERNATIONAL HOTEL & TOWER CHICAGO"))return FacadePreset.GLASS;
+        if(name.equals("MERCHANDISE MART") || name.equals("TRIBUNE TOWER"))return FacadePreset.STONE;
+        if(name.equals("FAMILY PAVILLION") || name.equals("AON GRAND BALLROOM"))return FacadePreset.BRICK;
+        return null;
     }
     private ChicagoCity(){}
     private static float mid(float[] o,int e){int n=o.length/2,a=e*2,b=(e+1)%n*2;return (o[a+1]+o[b+1]-o[a]-o[b])*.5f;}
@@ -48,10 +58,11 @@ final class ChicagoCity {
         if(name.contains("WOLF POINT") || name.contains("SALESFORCE") || name.contains("RIVER POINT"))return 0xff5d7890;
         if(name.contains("MARINA CITY"))return 0xffb4ada1;
         if(name.contains("TRIBUNE"))return 0xffbdb4a2;
+        if(name.equals("FAMILY PAVILLION") || name.equals("AON GRAND BALLROOM"))return 0xff866458;
         return PALETTE[hash(i)%PALETTE.length];
     }
     static String name(int i){for(int n=0;n<ChicagoSurvey.NAMED.length;n++)if(ChicagoSurvey.NAMED[n]==i)return ChicagoSurvey.NAMES[n];return "";}
-    static float height(int i){return ChicagoSurvey.HEIGHTS[i];}
+    static float height(int i){return MARINA[i]?MarinaCity.HEIGHT:ChicagoSurvey.HEIGHTS[i];}
     /** Ground depth of the nearest footprint corner; buildings sort as solid blocks. */
     static float depth(Game g,int i){float[] b=BOX[i];return g.layout.camera.screenY(b[0],b[3]);}
     static float[] bounds(int i){return BOX[i];}
@@ -64,7 +75,7 @@ final class ChicagoCity {
     static boolean visible(Game g,int i){float[] s=BOX_SCRATCH.get();screenBox(g,i,s);return s[2]>=-8 && s[0]<=g.layout.width+8 && s[3]>=-8 && s[1]<=g.layout.height+8;}
     /** True when screen point (sx,sy) lies inside the building's projected solid: some base
      * footprint point directly below it on screen, within the extrusion height. */
-    static boolean covers(Game g,int i,float sx,float sy){RiverCamera c=g.layout.camera;float[] o=ChicagoSurvey.OUTLINES[i];int n=o.length/2;
+    static boolean covers(Game g,int i,float sx,float sy){RiverCamera c=g.layout.camera;float[] o=OUTLINES[i];int n=o.length/2;
         float rise=GroundArt.LAND_RISE*c.scale,lo=sy,hi=sy+height(i)*ArticulatedModel.Z_SCALE*c.scale;
         // Vertical screen segment x=sx, y in [lo,hi] against the projected base polygon.
         int crossings=0;float px=c.screenX(o[(n-1)*2],o[(n-1)*2+1]),py=c.screenY(o[(n-1)*2],o[(n-1)*2+1])-rise;
@@ -79,11 +90,13 @@ final class ChicagoCity {
     private static final float GROUND_Z=GroundArt.LAND_RISE/ArticulatedModel.Z_SCALE;
     static void draw(Game g,Painter p,int i,float alpha){
         if(alpha<=.01f || !visible(g,i))return;
-        RiverCamera c=g.layout.camera;float[] o=ChicagoSurvey.OUTLINES[i];int n=o.length/2;
+        if(MARINA[i]){MarinaCity.draw(g,p,i,alpha);return;}
+        RiverCamera c=g.layout.camera;float[] o=OUTLINES[i];int n=o.length/2;
         float rise=GroundArt.LAND_RISE*c.scale,h=height(i),top=h*ArticulatedModel.Z_SCALE*c.scale;
         float[][] scratch=PROJECTED.get();if(scratch[0].length<n){scratch[0]=new float[n];scratch[1]=new float[n];}
         float[] sx=scratch[0],sy=scratch[1];
         for(int k=0;k<n;k++){sx[k]=c.screenX(o[k*2],o[k*2+1]);sy[k]=c.screenY(o[k*2],o[k*2+1])-rise;}
+        FacadePreset facade=FACADES[i];int wallMaterial=facade==null?SurfaceMaterial.CONCRETE:facade.material;
         int base=COLOR[i];LightingProfile light=p.lighting();SceneryLighting scene=SceneryLighting.get(g);
         int[] walls=WALLS[i];float[] shades=WALL_SHADE[i],normals=WALL_NORMAL[i];
         boolean windows=c.scale>=.5f && alpha>.6f && light!=LightingProfile.DAYLIGHT;
@@ -94,8 +107,11 @@ final class ChicagoCity {
             float[] quad={sx[a],sy[a],sx[b],sy[b],sx[b],sy[b]-top,sx[a],sy[a]-top};
             float len=Physics.length(o[b*2]-o[a*2],o[b*2+1]-o[a*2+1]);
             int shaded=shade(base,shades[w]);
-            int lit=scene.shade(light.surface(shaded,SurfaceMaterial.CONCRETE),shaded,(o[a*2]+o[b*2])*.5f,(o[a*2+1]+o[b*2+1])*.5f,lightZ,normals[w*2],normals[w*2+1],0);
-            if(alpha>=.99f)p.surfacePolygon(quad,new float[]{0,0,len,0,len,h,0,h},SurfaceMaterial.CONCRETE|SurfaceMaterial.LIT,lit,0);
+            int lit=scene.shade(light.surface(shaded,wallMaterial),shaded,(o[a*2]+o[b*2])*.5f,(o[a*2+1]+o[b*2+1])*.5f,lightZ,normals[w*2],normals[w*2+1],0);
+            if(facade!=null){
+                float detail=facade.detail(Physics.length(sx[b]-sx[a],sy[b]-sy[a])*facade.bay/len,facade.floor*ArticulatedModel.Z_SCALE*c.scale);
+                p.surfacePolygon(quad,facade.uv(len,h,i),wallMaterial|SurfaceMaterial.LIT,SoftCue.alpha(lit,alpha),detail);
+            }else if(alpha>=.99f)p.surfacePolygon(quad,new float[]{0,0,len,0,len,h,0,h},wallMaterial|SurfaceMaterial.LIT,lit,0);
             else p.poly(quad,SoftCue.alpha(lit,alpha));
             if(windows)windows(g,p,i,w,sx[a],sy[a],sx[b],sy[b],len,alpha);
         }

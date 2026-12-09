@@ -1,6 +1,8 @@
 #import "com/bargeboss/game/ShorelineMaterial.h"
 #import "BBPainter.h"
 #import "com/bargeboss/game/NaturalSurface.h"
+#import "com/bargeboss/game/FacadePreset.h"
+#import "com/bargeboss/game/FacadeSurface.h"
 #import "com/bargeboss/game/TriangleShade.h"
 #import "com/bargeboss/game/LightingProfile.h"
 #import "com/bargeboss/game/SceneLighting.h"
@@ -334,7 +336,9 @@ static UIImage *BBDecodedSource(UIImage *source,NSString *key) {
     [BBShorelineMaterial fallbackWithBBPainter:self withFloatArray:xy withFloatArray:uv withFloat:phase withFloat:energy withInt:kind withInt:argb];
 }
 - (void)surfacePolygonWithFloatArray:(IOSFloatArray *)xy withFloatArray:(IOSFloatArray *)uv withInt:(jint)material withInt:(jint)argb withFloat:(jfloat)wetness {
-    [BBNaturalSurface drawWithBBPainter:self withFloatArray:xy withFloatArray:uv withInt:material withInt:[self.lightingProfile surfaceWithInt:argb withInt:material]];
+    int color=[self.lightingProfile surfaceWithInt:argb withInt:material];
+    if([BBFacadePreset forMaterialWithInt:material]!=nil) [BBFacadeSurface drawWithBBPainter:self withFloatArray:xy withFloatArray:uv withInt:material withInt:color withFloat:wetness];
+    else [BBNaturalSurface drawWithBBPainter:self withFloatArray:xy withFloatArray:uv withInt:material withInt:color];
 }
 - (void)materialWithFloat:(jfloat)x withFloat:(jfloat)y withFloat:(jfloat)ax withFloat:(jfloat)ay withFloat:(jfloat)bx withFloat:(jfloat)by withInt:(jint)kind withFloat:(jfloat)detail withFloat:(jfloat)amount withInt:(jint)argb {
     [BBEffectMaterial fallbackWithBBPainter:self withFloat:x withFloat:y withFloat:ax withFloat:ay withFloat:bx withFloat:by withInt:kind withFloat:detail withFloat:amount withInt:argb];

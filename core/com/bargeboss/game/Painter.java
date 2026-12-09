@@ -73,9 +73,11 @@ public interface Painter {
         EffectMaterial.fallback(this,x,y,ax,ay,bx,by,kind,detail,amount,color);
     }
     /** Convex planar face; xy and uv are paired arrays in matching vertex order.
-     * UVs are stable model units, never screen pixels. Wetness is shared state in [0,1]. */
+     * UVs are stable model units, never screen pixels. Wetness is shared state in [0,1].
+     * FacadePreset materials instead use bay/floor UVs and this parameter for shared distance detail. */
     default void surfacePolygon(float[] xy,float[] uv,int material,int color,float wetness) {
-        NaturalSurface.draw(this,xy,uv,material,lighting().surface(color,material));
+        if(FacadePreset.forMaterial(material)!=null)FacadeSurface.draw(this,xy,uv,material,lighting().surface(color,material),wetness);
+        else NaturalSurface.draw(this,xy,uv,material,lighting().surface(color,material));
     }
     /** Convex shoreline quad; UV is world-distance along shore and across water/up wall.
      * Kinds: 0 foam, 1 wet wall, 2 shallows, 3 contact shade, 4 shore crests, 5 water surface with normalized world UVs and ripple phase.

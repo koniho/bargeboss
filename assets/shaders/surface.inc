@@ -61,7 +61,45 @@ float3 earthShade(float2 uv,float material) {
     float dry=smoothstep(field.z,field.w,earthNoise(uv*field.y+offset.zw))*detail.x;
     return mix(mix(earthBase(material),earthLow(material),cool),earthHigh(material),dry);
 }
+// Facade UVs count bays/floors. Shared Java supplies distance filtering in detail.
+// Pure albedo modulation: scene lighting and emissive windows remain separate.
+float facadeBox(float2 q,float2 halfSize) {
+    float2 edge=smoothstep(halfSize-float2(0.045),halfSize+float2(0.045),abs(q-float2(0.5)));
+    return (1.0-edge.x)*(1.0-edge.y);
+}
+float3 facadeShade(float2 uv,float material,float detail) {
+    float2 cell=floor(uv),q=fract(uv);
+    float variation=surfaceHash(cell);
+    float broad=surfaceNoise(uv*float2(0.13,0.08));
+    float3 result;
+    if(material<12.5) {
+        float pane=facadeBox(q,float2(0.455,0.405));
+        float3 glass=float3(0.64,0.78,0.84)*(0.90+0.12*variation+0.08*broad);
+        result=mix(float3(0.39,0.47,0.50),glass,pane);
+        // Soft grouped panel tint, no moving reflections or light simulation.
+        return mix(float3(0.60,0.71,0.76)*(0.97+0.05*broad),result,detail);
+    }
+    float window=facadeBox(q,material<13.5?float2(0.26,0.34):float2(0.27,0.33));
+    float sill=(1.0-smoothstep(0.025,0.07,abs(q.y-0.13)))*facadeBox(float2(q.x,0.5),float2(0.33,0.5));
+    float3 wall;
+    if(material<13.5) {
+        float join=1.0-smoothstep(0.025,0.07,min(q.x,min(q.y,1.0-q.y)));
+        wall=float3(0.98,0.97,0.93)*(0.96+0.06*broad-join*0.09+sill*0.07);
+    } else {
+        float2 brick=uv*float2(5.0,13.0);brick.x+=0.5*(floor(brick.y)-2.0*floor(brick.y/2.0));
+        float2 edge=min(fract(brick),1.0-fract(brick));
+        float mortar=1.0-smoothstep(0.04,0.12,min(edge.x,edge.y));
+        float grain=surfaceHash(floor(brick));
+        wall=float3(1.0,0.91,0.85)*(0.92+0.10*grain);
+        // Mortar disappears well before the larger window bays.
+        wall=mix(wall,float3(0.72,0.75,0.72),mortar*smoothstep(0.75,1.0,detail)*0.32);
+        wall+=sill*float3(0.13,0.15,0.16);
+    }
+    result=mix(wall,float3(0.22,0.32,0.38)*(0.88+0.20*variation),window);
+    return mix(material<13.5?float3(0.76,0.79,0.79):float3(0.77,0.73,0.70),result,detail);
+}
 float3 surfaceShade(float2 uv,float material,float wetness) {
+    if(material>11.5 && material<14.5)return facadeShade(uv,material,clamp(wetness,0.0,1.0));
     if((material>5.5 && material<6.5) || (material>9.5 && material<11.5)) {
         float4 detail=earthDetail(material);
         float blade=surfaceNoise(uv*detail.yz);

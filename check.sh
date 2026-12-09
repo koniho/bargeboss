@@ -13,6 +13,7 @@ java -cp build/check com.bargeboss.game.CoreTest
 java -cp build/check com.bargeboss.game.MontroseParkTest
 java -cp build/check com.bargeboss.game.NaturalSurfaceTest
 java -cp build/check com.bargeboss.game.EarthSurfaceTest
+java -cp build/check com.bargeboss.game.FacadeTest
 javac -Xlint:-options --release 8 -cp build/check -d build/check tools/GenerateTerrainPresets.java
 java -cp build/check com.bargeboss.game.GenerateTerrainPresets --check
 java -cp build/check com.bargeboss.game.MooredBoatsTest
