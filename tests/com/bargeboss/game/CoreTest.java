@@ -20,7 +20,7 @@ public final class CoreTest {
         OverviewMapTest.run();
         GeographicShoreLightTest.run();
         PolygonClipFastTest.run();
-        SceneDetailTest.run();
+        SceneDetailTest.run();WaveDistanceTest.run();
         RenderExclusionsTest.run();
         PinchZoomTest.run();
         CameraCoverageTest.run();

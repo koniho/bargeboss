@@ -23,7 +23,12 @@ public final class WaveView {
         // Every location uses this pass, including training and low water detail.
         g.spotlight.water(g,canvas);
         if(g.settings.waterDetail<2)return;
-        RiverCamera c=g.layout.camera;boolean montrose=SeaWaves.openSea(g);
+        RiverCamera c=g.layout.camera;
+        float ambientDetail=SceneDetail.ambientWater(c.scale);
+        // Reject the entire fine-crest pass before masks, grid traversal and wave math.
+        // Match the per-cell visibility cutoff below; broad swell/wakes draw separately.
+        if(ambientDetail<.025f)return;
+        boolean montrose=SeaWaves.openSea(g);
         // Hosts that expand batches should not pay to collect and reorder them first.
         WaterBatchPainter batch=canvas.prefersPolygonBatches()?new WaterBatchPainter(canvas,g.layout.width,g.layout.height):null;
         WaterEffectsPainter p=new WaterEffectsPainter(g,new RiverPainter(batch==null?canvas:batch,c));
@@ -45,13 +50,17 @@ public final class WaveView {
         float[] displacement=montrose?new float[2]:null;
         SeaWaves.Surface surface=montrose?new SeaWaves.Surface(g,tick):null;
         float distantDetail=SceneDetail.fade(c.scale,1.25f,2.25f);
+        float middleDetail=SceneDetail.fade(c.scale,.65f,1.25f);
         // Cell identities stay in world space. Slow oscillation gives currents
         // motion without a periodic tile jump when the camera crosses a cell.
         int firstX=(int)StrictMath.floor((minX-50)/38),lastColumn=(int)StrictMath.ceil((maxX+50)/38);
         int firstY=(int)StrictMath.floor((minY-50)/30),lastRow=(int)StrictMath.ceil((maxY+50)/30);
         for(int row=firstY;row<=lastRow;row++) for(int col=firstX;col<=lastColumn;col++) {
             int seed=col*1973+row*9277+19037;
-            float detail=(seed&3)==0?1:distantDetail;
+            float detail=(seed&3)==0?ambientDetail:distantDetail;
+            // Nested fixed world-cell subsets: 1/16 survives longest, then 1/4,
+            // then the original close-view density. Zoom fades, never moves, crests.
+            if((seed&12)!=0)detail*=middleDetail;
             if(detail<.025f)continue;
             // Conservative cell bounds include drift, maximum orbital displacement,
             // heave and the longest crest. Reject invisible cells before wave math.

@@ -1,0 +1,12 @@
+false 0.12 polygons=0 hash=cbf29ce484222325 actualScale=0.14463654
+false 0.35 polygons=0 hash=cbf29ce484222325 actualScale=0.42185658
+false 0.5 polygons=117 hash=b044ca6bfef5d236 actualScale=0.60265225
+false 0.8 polygons=947 hash=ac704b2784f7851e actualScale=0.9642436
+false 1.25 polygons=708 hash=e731b911e5369bf6 actualScale=1.5066307
+false 2.4 polygons=611 hash=75a9f0197904524 actualScale=2.892731
+true 0.12 polygons=0 hash=cbf29ce484222325 actualScale=0.14463654
+true 0.35 polygons=0 hash=cbf29ce484222325 actualScale=0.42185658
+true 0.5 polygons=865 hash=f09c38a9549bad1d actualScale=0.60265225
+true 0.8 polygons=1434 hash=a55d772dd036d05c actualScale=0.9642436
+true 1.25 polygons=2646 hash=2037a281621aadca actualScale=1.5066307
+true 2.4 polygons=876 hash=648e4df76a9ce6a actualScale=2.892731

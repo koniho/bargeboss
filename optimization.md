@@ -9281,3 +9281,13 @@ JVM/J2ObjC gameplay and drawing parity passed: `state=e7575caf:2:1350 draw=43e79
   moving-game performance claim. Restored phone timeout. iOS not tested this round.
 
 - Final merge preserved concurrent main yellow-tug artwork; only the append-only performance log conflicted, and both histories were retained. No overlapping runtime edits. Existing checked native builds precede that art-only merge; runtime-frame export check repeated on the merged assets.
+
+## 2026-12-09 — distant ambient-water detail
+
+- Working in codex/water-distance-detail from main7eabee57. Target WaveView's tiny ambient crest cells at wide zoom; keep the close-view path, analytic physics, ripple mesh, broad swell, wakes, shoreline and spotlight passes separate. No new cache or native primitive.
+- Plan stable world-cell subsets with continuous opacity fade, skipped before wave sampling; compare Release simulator overview, close and storm scenes. Current instruction excludes phone testing. Native baseline app retained under ignored out/water-distance; clean timing captures will not overlap builds/tests.
+
+- Implemented continuous fixed world-cell thinning of ambient fine crests and an early whole-pass exit before masks/grid traversal/wave math. Existing close commands, cellular ripple mesh, broad swell, wakes, shoreline foam and spotlight remain. No new cache/native primitive/physics changes.
+- Full shared checks, Android shader/transport/isolation build and Release iOS Metal build passed. New3,842 fine-crest zoom/close-parity/work-budget assertions,14,857 broad-crest checks and96 full-scene shoreline-cache checks passed. Native close game pixels identical; differences only outside game viewport. Actual wide storm/overview and shared zoom frames reviewed. Android APK built but not installed; no phone use.
+- Clean Release simulator A/B/B/A with refined water on, full detail and dusk: candidate60FPS in both runs, median draw8.566/8.498ms versus baseline21.873/21.811ms. Candidate interval p95 17.237/16.733ms. Saves roughly13ms CPU per overview frame; simulator-only frozen scene, not a moving/device60FPS guarantee.
+- Evidence, thresholds and reproduction: docs/performance/water-distance-detail.md and water-distance-2026-12-09/. Saved apps/screenshots are ignored review outputs. Unrelated broader canal-milestone profiling-fixture timeout remains unchanged.

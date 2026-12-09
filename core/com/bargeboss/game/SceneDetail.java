@@ -4,6 +4,9 @@ package com.bargeboss.game;
 final class SceneDetail {
     private SceneDetail(){}
     static float fade(float pixels,float low,float high){float t=Physics.clamp((pixels-low)/(high-low),0,1);return t*t*(3-2*t);}
+    /** Subpixel ambient crest strokes disappear before wave sampling at overview scale.
+     * Broad swell, the ripple shader and interaction effects have independent detail rules. */
+    static float ambientWater(float scale){return fade(scale,.35f,1.25f);}
     static float boat(Game g,float length,float x,float y){
         float size=fade(length*g.layout.camera.scale,36,72);
         float near=1-fade(Physics.length(x-g.tug.x,y-g.tug.y),70,180);
