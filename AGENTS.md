@@ -41,13 +41,14 @@ the same `Painter`. Do not add a second game implementation for any platform.
   splashes, heave, buoyancy, wave push, drift and rope/water contact behave identically
   everywhere; never gate them on a stage, level, mission or challenge
   (`montroseStage()`, `arenaStage()`, `challengeId==…`). Stages supply data only:
-  water geometry, exposure/shelter, weather and wave parameters, entering through
-  `SeaWaves` and the stage's geometry. Every active watercraft goes through
+  water geometry, exposure/shelter, weather and wave parameters, entering only through
+  `SeaWaves` (waves) and `StageWater` (shore clearance, tow slack, surface clips and
+  mission rules such as which hulls may be towed or damaged). Every active watercraft goes through
   `WaterSurface.floatBoats`; register new spawners there, not in a level's own loop.
   To make one stage look or feel different, change its data, not the shared code. When
   a feature built for one stage proves useful, generalize it and every consumer in the
   same change, accepting and documenting replay-hash changes rather than gating to
-  avoid them. `WaterUnificationTest` ratchets the remaining gates: lower it, never raise it.
+  avoid them. `WaterUnificationTest` fails on any stage or mission gate in the shared water code.
 - Keep platform APIs out of `core/`. Native hosts own event transport, safe-area
   bounds, bitmap decoding/caching and drawing primitives only. All hosts use `Viewport`, the shared pointer router and `Game.advance`.
   Native haptic adapters consume shared semantic events; they never alter gameplay.

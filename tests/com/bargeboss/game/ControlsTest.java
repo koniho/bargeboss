@@ -41,7 +41,9 @@ public final class ControlsTest {
         Body reference=new Body(b.id,b.berth,b.x,b.y,b.angle); reference.vx=10;
         for(int i=0;i<120;i++) Physics.integrate(reference);
         steps(g,60);
-        check(b.x==reference.x && b.y==reference.y,"one real second advances two seconds of original cargo motion");
+        // Wave push applies on every stage (gentle sheltered swell here, ~0.3 units over this second); a
+        // one-step clock would fall ~8 units short, so a 1-unit tolerance still pins the two-step contract.
+        check(Physics.length(b.x-reference.x,b.y-reference.y)<1,"one real second advances two seconds of original cargo motion");
         check(Math.abs(b.age-1)<.0001 && g.ticks==60,"movement boost leaves shift and contract clocks unchanged");
         g=ready(); b=g.cargo[0]; steps(g,180);
         check(g.delivered==0 && b.dockTime==0,"entering berth alone never scores");

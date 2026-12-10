@@ -76,9 +76,10 @@ git: `git show 0b063835:optimization.md`.
 
 ## Water and watercraft
 
-- One system on every stage (see AGENTS.md and `WaterUnificationTest`). Stages pass
-  data through `SeaWaves`. Stage gates caused Islands foam to sit flat under swell,
-  arena rivals to lay no wakes, and two different heave models.
+- One system on every stage (see AGENTS.md and `WaterUnificationTest`, which now
+  allows zero gates). Stages pass data only through `SeaWaves` and `StageWater`.
+  Stage gates had caused Islands foam to sit flat under swell, arena rivals to lay
+  no wakes, two heave models, and wave push and wave/wake mixing only in Montrose.
 - Ambient crests: 3 segments per crest and a 55% stable cell hash, independent of
   time so nothing pops. Polygons -32%, Java draw -12 to 15%.
 - Wake sampling: reject packets by conservative crest bounds before evaluating

@@ -68,16 +68,16 @@ public final class WaterSurface {
     }
     /** Height in sprite-rise units; orbital flow in world units/second. */
     public float value(Game g,float wx,float wy,float tick,Body ignore,int component){
-        float sea=SeaWaves.value(g,wx,wy,tick,component),total=g.montroseStage()?0:sea;
-        if(!referenceSampling && outsideWakes(wx,wy))return g.montroseStage()?sea:Physics.clamp(total,component==0?-6:-12,component==0?6:12);
+        // Every stage: ambient sea (SeaWaves already scales it by the stage's exposure) plus bounded wakes.
+        float sea=SeaWaves.value(g,wx,wy,tick,component),total=0;
+        if(!referenceSampling && outsideWakes(wx,wy))return sea;
         for(int i=0;i<CAPACITY;i++){
             float h=wake(g,i,wx,wy,ignore)*1.2f;if(h==0)continue;
             if(component==0)total+=h;
             else {float dx=wx-x[i],dy=wy-y[i],d=Physics.length(dx,dy);
                 total+=h*(WAKE_SPEED/Physics.DT)*(float)StrictMath.PI/WAKE_WIDTH*(component==1?dx:dy)/d;}
         }
-        return g.montroseStage()?sea+Physics.clamp(total,component==0?-3:-8,component==0?3:8)
-                :Physics.clamp(total,component==0?-6:-12,component==0?6:12);
+        return sea+Physics.clamp(total,component==0?-3:-8,component==0?3:8);
     }
     public float height(Game g,float wx,float wy,float tick,Body ignore){return value(g,wx,wy,tick,ignore,0);}
     /** Total X/Y flow followed by ambient X/Y; caller owns reusable four-float storage. */
@@ -87,25 +87,23 @@ public final class WaterSurface {
             out[2]=SeaWaves.value(g,wx,wy,tick,1);out[3]=SeaWaves.value(g,wx,wy,tick,2);return;
         }
         SeaWaves.flow(g,wx,wy,tick,out);
-        float seaX=out[0],seaY=out[1];boolean marina=g.montroseStage();
-        float sx=marina?0:seaX,sy=marina?0:seaY;
+        float seaX=out[0],seaY=out[1],sx=0,sy=0;
         if(!outsideWakes(wx,wy))for(int i=0;i<CAPACITY;i++){
             float h=wake(g,i,wx,wy,ignore)*1.2f;if(h==0)continue;
             float dx=wx-x[i],dy=wy-y[i],d=Physics.length(dx,dy);
             sx+=h*(WAKE_SPEED/Physics.DT)*(float)StrictMath.PI/WAKE_WIDTH*dx/d;
             sy+=h*(WAKE_SPEED/Physics.DT)*(float)StrictMath.PI/WAKE_WIDTH*dy/d;
         }
-        out[0]=marina?seaX+Physics.clamp(sx,-8,8):Physics.clamp(sx,-12,12);
-        out[1]=marina?seaY+Physics.clamp(sy,-8,8):Physics.clamp(sy,-12,12);
+        out[0]=seaX+Physics.clamp(sx,-8,8);out[1]=seaY+Physics.clamp(sy,-8,8);
         out[2]=seaX;out[3]=seaY;
     }
     public void buoyForce(Game g,float wx,float wy,float[] out){
         flow(g,wx,wy,g.visualTicks,null,flowScratch);
         out[0]=flowScratch[0]*1.4f;out[1]=flowScratch[1]*1.4f;
     }
-    /** Four hull samples share the wave phase. No direct position/heading edits. */
+    /** Wave push on every stage: four hull samples share the wave phase. No direct position/heading edits. */
     public void affect(Game g,Body b){
-        if(!g.montroseStage() || b.lineAttached || b.awaitingPickup)return;
+        if(b.lineAttached || b.awaitingPickup)return;
         float c=(float)StrictMath.cos(b.angle),s=(float)StrictMath.sin(b.angle);
         float ax=0,ay=0,torque=0;
         for(int i=0;i<4;i++){
@@ -141,7 +139,7 @@ public final class WaterSurface {
         float[] view=g.harborTraffic.craft.length>0?SurveyGround.visible(g):null;
         for(HarborTraffic.Craft c:g.harborTraffic.craft)if(c.body.active && HarborTrafficView.near(view,c.body,200))floatBoat(g,c.body);
         if(g.job!=null)for(Body b:g.job.bodies())if(b!=null && b.active)floatBoat(g,b);
-        if(g.arenaStage() && g.arena!=null)for(Body b:g.arena.npcs)if(b!=null && b.active)floatBoat(g,b);
+        for(Body b:StageWater.extraWatercraft(g))if(b!=null && b.active)floatBoat(g,b);
     }
     private void floatBoat(Game g,Body b) {
         foam.emit(g,b);
@@ -203,8 +201,7 @@ public final class WaterSurface {
                 float wx=c.worldX(sx,sy),wy=c.worldY(sx,sy);
                 l=Math.min(l,wx);right=Math.max(right,wx);top=Math.min(top,wy);bottom=Math.max(bottom,wy);
             }
-            clip=g.montroseStage()?surfaceClip.get(g,c,l-8,top-8,right+8,bottom+8,canvas.supportsUnionClips())
-                    :ShoreOcclusion.view(g,c,8,canvas.supportsUnionClips());
+            clip=StageWater.surfaceClip(g,surfaceClip,c,l-8,top-8,right+8,bottom+8,canvas.supportsUnionClips());
         } else p=new WaterEffectsPainter(g,p);
         if(clip.length>0)canvas.pushClipOutside(clip);
         p.beginWaterFoamBatch();

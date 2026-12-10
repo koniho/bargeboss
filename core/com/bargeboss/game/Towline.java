@@ -16,7 +16,7 @@ public final class Towline {
     public float speedFactor(Body tug){return 1/(1+.075f*loadMass(tug));}
     public float pullLoad(Body tug){float sum=0;for(int i=0;i<CAPACITY;i++){Towline l=link(i);if(l!=null && l.cargo!=null && l.leader==tug)sum+=l.tension;}return sum;}
     public boolean canAttach(Game g,Body b,Body parent) {
-        if(g.arenaStage() && g.arena!=null && g.arena.islands!=null && !g.arena.islands.towable(b))return false;
+        if(!StageWater.towable(g,b))return false;
         if(g.haulout.inLift(b) || g.haulout.inLift(parent))return false;
         if(MontroseRescue.cruisers(g) && (g.rescue.rafted || b!=null && b.deliveryRecorded))return false;
         if(g.job!=null && b!=null && !g.job.towable(b))return false;
@@ -39,17 +39,7 @@ public final class Towline {
     public static boolean clear(Game g,float x,float y,float xx,float yy) {
         if(g.passages!=null && g.passages.blocksLine(x,y,xx,yy))return false;
         if(g.hasBridge() && !g.bridge.passable() && g.bridge.crosses(x,y,xx,yy))return false;
-        SurveyLevel level=g.level();if(level!=null)return level.clear(g,x,y,xx,yy);
-        if(g.arenaStage())return g.arena!=null;
-        if(g.montroseStage())return MontroseHarbor.clear(x,y,xx,yy);
-        if(g.lockStage() && g.lock.blocksLine(x,y,xx,yy))return false;
-        if(!g.montroseStage()) {
-            int steps=Math.max(1,(int)(Physics.length(xx-x,yy-y)/4));
-            for(int i=0;i<=steps;i++) if(!TrainingChannel.contains(x+(xx-x)*i/steps,y+(yy-y)*i/steps)) return false;
-            return true;
-        }
-        return !(g.lockStage() && g.lock.blocksLine(x,y,xx,yy))
-                && (!g.orderStage() || PhysicalBerths.clear(g.challengeId,x,y,xx,yy,3));
+        return StageWater.lineClear(g,x,y,xx,yy);
     }
     public void attach(Game g,Body b) {attach(g,b,g.tug);}
     public boolean attach(Game g,Body b,Body parent) {
@@ -88,8 +78,7 @@ public final class Towline {
         if(!b.active || b.lineAttached || b.awaitingPickup || t==null || !t.active || t.lineAttached && t!=g.tug || t.awaitingPickup){releaseOne(g);return;}
         float ax=cargoX(),ay=cargoY(),bx=tugX(t),by=tugY(t);
         float dx=bx-ax,dy=by-ay,distance=Physics.length(dx,dy);
-        // Arena lassos land from farther away: extra slack lets the line reel a long catch in instead of parting.
-        if(distance>length+(g.arenaStage()?240:100) || !clear(g,ax,ay,bx,by)) {
+        if(distance>length+StageWater.towSlack(g) || !clear(g,ax,ay,bx,by)) {
             releaseOne(g);g.tell("TOWLINE RELEASED / GET CLOSER AND RECONNECT");return;
         }
         tension=0;

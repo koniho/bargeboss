@@ -43,8 +43,7 @@ final class HullDamage {
     private static boolean traffic(Watercraft w){return w instanceof Body && ((Body)w).traffic;}
     private static boolean hit(Game g,Watercraft w,float closing){
         if(!(w instanceof Body) || w==g.tug)return false;
-        // Island race rivals are bumper boats: rams stun them (IslandArena) but never sink them.
-        if(g.arenaStage() && g.arena!=null && g.arena.islands!=null && g.arena.islands.routed())return false;
+        if(StageWater.hullsShielded(g))return false;
         Body b=(Body)w;
         if(!b.active || b.sinkTicks>0 || b.health<=0 || g.ticks-b.damagedTick<COOLDOWN)return false;
         // Parked traffic hulls (a police boat, impounded or ticketed boats awaiting a tow) cannot be wrecked.
@@ -104,8 +103,7 @@ final class HullDamage {
     /** Fixed-step sinking: the hull loses way and rolls, vents smoke, pops twice, plunges, then leaves
      * play; its oil slick lingers for SLICK ticks afterwards. */
     static void step(Game g){
-        // Island rivals ride in cargo slots for the shared lasso, but losing one never fails the event.
-        for(Body b:g.cargo)step(g,b,!(g.arenaStage() && g.arena!=null && g.arena.rival(b)));
+        for(Body b:g.cargo)step(g,b,StageWater.requiredCargo(g,b));
         for(HarborTraffic.Craft c:g.harborTraffic.craft)step(g,c.body,false);
     }
     /** One hull's sinking step; only required (cargo) hulls fail the mission when they go down. */
@@ -153,7 +151,7 @@ final class HullDamage {
             if(b.sinkTicks<=0 || !b.active && !b.sunk)continue;
             wreck(g,p,c,b.x,b.y,b.half,b.radius,b.id,true,b.sinkTicks);
         }
-        if(g.montroseStage())for(MooredFleet.FloatBoat m:g.mooredFleet.boats)if(m.sinkTicks>0 && m.sinkTicks<SINK+SLICK)
+        for(MooredFleet.FloatBoat m:g.mooredFleet.boats)if(m.sinkTicks>0 && m.sinkTicks<SINK+SLICK)
             wreck(g,p,c,m.x,m.y,m.berth.length*.5f,m.berth.width*.5f,MOORED_SEED+m.berth.frame+(int)m.berth.x,true,m.sinkTicks);
     }
     /** Seed offset so marina wrecks never share debris patterns with mission vessels. */
@@ -163,7 +161,7 @@ final class HullDamage {
         RiverCamera c=g.layout.camera;
         for(Body b:g.cargo)if(b!=null && b.sinkTicks>0 && (b.active || b.sunk))wreckWater(g,p,c,b.x,b.y,b.half,b.radius,b.id,b.sinkTicks);
         for(HarborTraffic.Craft craft:g.harborTraffic.craft){Body b=craft.body;if(b.sinkTicks>0 && (b.active || b.sunk))wreckWater(g,p,c,b.x,b.y,b.half,b.radius,b.id,b.sinkTicks);}
-        if(g.montroseStage())for(MooredFleet.FloatBoat m:g.mooredFleet.boats)if(m.sinkTicks>0 && m.sinkTicks<SINK+SLICK)
+        for(MooredFleet.FloatBoat m:g.mooredFleet.boats)if(m.sinkTicks>0 && m.sinkTicks<SINK+SLICK)
             wreckWater(g,p,c,m.x,m.y,m.berth.length*.5f,m.berth.width*.5f,MOORED_SEED+m.berth.frame+(int)m.berth.x,m.sinkTicks);
         TugDeath.water(g,p);
     }
