@@ -14,7 +14,7 @@ public final class CollisionSplashes {
     /** Draw-only camera punch and rattle fed by new impacts. */
     final ImpactShake shake=new ImpactShake();
     /** Ticks of the bright contact flash and the water shock ring. */
-    static final int FLASH=7,RING=22;
+    static final int FLASH=7,RING=22,SHOCK=30,BURST=18,SPARKS=24;
     public CollisionSplashes(){for(int i=0;i<CAPACITY;i++)age[i]=LIFE;}
     /** Contact velocities include angular motion and are captured BEFORE the collision impulse.
      * Use the faster incoming participant as striker so solver argument order cannot reverse spray. */
@@ -94,6 +94,12 @@ public final class CollisionSplashes {
                 p.spriteAffine(SpriteAtlas.SPLASH,i%4,xx,yy,dx*length,dy*length,-dy*width,dx*width,alpha*.55f);
                 // Broken foam fronts share the same painted texture as vessel displacement.
                 // Their asymmetric footprint follows the impact direction instead of a perfect halo.
+                // Arcade shockwave on the water plane: IMPACT style, flattened by the projection.
+                if(age[i]<SHOCK && power[i]>=.2f){
+                    float radius=14+power[i]*30;
+                    WavePatch.material(g,p,originX[i],originY[i],radius*2,0,0,radius*2,ArcadeFx.SHOCKWAVE,0,ArcadeFx.progress(age[i],SHOCK),
+                        SoftCue.alpha(EffectStyle.primary(EffectStyle.IMPACT),.55f+.45f*power[i]));
+                }
                 if(age[i]<RING && power[i]>=.2f){
                     float u=age[i]/(float)RING,ease=1-(1-u)*(1-u),radius=(8+power[i]*30)*(.25f+ease*1.4f);
                     WavePatch.sprite(g,p,SpriteAtlas.RIPPLES,i%4,originX[i],originY[i],
@@ -119,10 +125,22 @@ public final class CollisionSplashes {
         }
         int[] result=new int[n];System.arraycopy(order,0,result,0,n);return result;
     }
+    /** Hot spark streaking along the stamp's projected ballistic motion; metal-on-metal throws more. */
+    private void spark(Game g,Painter canvas,int i,int j){
+        if(!metalContact[i] && j%2!=0)return;
+        RiverCamera c=g.layout.camera;float sx=c.screenX(x[j],y[j]),sy=c.screenY(x[j],y[j])-z[j]*c.scale;
+        float mx=c.screenX(x[j]+vx[j],y[j]+vy[j])-sx,my=c.screenY(x[j]+vx[j],y[j]+vy[j])-c.screenY(x[j],y[j])-vz[j]*c.scale;
+        float len=Physics.length(mx,my);if(len<.001f)return;mx/=len;my/=len;
+        float fade=1-age[i]/(float)SPARKS,size=(8+power[i]*14)*c.scale*(.6f+.4f*fade),width=(2.2f+power[i]*1.6f)*c.scale;
+        int color=EffectStyle.primary(EffectStyle.IMPACT);
+        canvas.material(sx-mx*size*.35f,sy-my*size*.35f,mx*size,my*size,-my*width,mx*width,ArcadeFx.SPARK,0,1,
+            SoftCue.alpha(j%3==1?EffectStyle.accent(EffectStyle.IMPACT):color,fade));
+    }
     /** A textured spray cluster oriented along projected travel, lifted ballistically above water. */
     public void draw(Game g,Painter canvas,int j){
-        if(j%2!=0)return; // Three distinct textured clusters, rather than a cloud of individual particles.
         int i=j/STAMPS;float t=age[i]/(float)LIFE;
+        if(power[i]>=.3f && age[i]<SPARKS && z[j]>=0)spark(g,canvas,i,j);
+        if(j%2!=0)return; // Three distinct textured clusters, rather than a cloud of individual particles.
         float alpha=(.55f+.45f*power[i])*Math.min(1,(age[i]+1)/3f)*(1-t);
         float lifeFade=Physics.clamp(z[j]/1.5f,0,1);if(vz[j]<0)alpha*=lifeFade;
         if(z[j]<0 || alpha<.01f)return;
@@ -136,22 +154,15 @@ public final class CollisionSplashes {
         try{
             // Stable frame/orientation for the packet's lifetime: no atlas flicker or apex flip.
             canvas.spriteAffine(SpriteAtlas.SPLASH,(i+j/2)%4,sx,sy,dx*length,dy*length,-dy*width,dx*width,alpha*.85f);
-            // Contact flash: a hot white bloom at hull height for the first frames of a real hit.
-            if(j%STAMPS==0 && age[i]<FLASH && power[i]>=.25f){
-                float f=1-age[i]/(float)FLASH,ox=c.screenX(originX[i],originY[i]),oy=c.screenY(originX[i],originY[i])-6*c.scale;
-                float size=(18+34*power[i])*(1.25f-.25f*f)*c.scale;
-                canvas.material(ox,oy,size,0,0,size*.8f,EffectMaterial.GLOW,0,1,SoftCue.alpha(0xfffff4dc,f*f*(.35f+.4f*power[i])));
-                if(power[i]>=.55f)canvas.material(ox,oy,size*.38f,0,0,size*.3f,EffectMaterial.GLOW,0,1,SoftCue.alpha(0xffffffff,f*f));
-            }
-            // Detached hot streaks only for substantial incoming impacts (>=45.5 units/s).
-            if(power[i]>=.65f && age[i]<24) {
-                float fade=1-age[i]/24f,tail=(5+power[i]*11)*c.scale;
-                float lift=(4+age[i]*.5f)*c.scale;
-                int a=Math.round(255*fade);
-                canvas.line(sx-dx*tail,sy-lift-dy*tail,sx,sy-lift,3*c.scale,(a<<24)|0xff742b);
-                canvas.line(sx-dx*tail*.65f,sy-lift-dy*tail*.65f,sx,sy-lift,1.2f*c.scale,(a<<24)|0xffef9b);
-            }
         }
         finally{canvas.popClip();}
+        // Arcade impact burst at hull height, over the spray and unclipped by the shore it hit:
+        // IMPACT style, rays spun by the impact direction.
+        if(j%STAMPS==STAMPS-2 && age[i]<BURST && power[i]>=.2f){
+            float ox=c.screenX(originX[i],originY[i]),oy=c.screenY(originX[i],originY[i])-6*c.scale;
+            float size=(26+46*power[i])*c.scale,ca=(float)StrictMath.cos(direction[i])*size,sa=(float)StrictMath.sin(direction[i])*size;
+            canvas.material(ox,oy,ca,sa*.8f,-sa,ca*.8f,ArcadeFx.BURST,power[i]>=.6f?10:8,ArcadeFx.progress(age[i],BURST),
+                EffectStyle.primary(EffectStyle.IMPACT));
+        }
     }
 }

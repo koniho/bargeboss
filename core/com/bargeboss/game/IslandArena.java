@@ -132,6 +132,7 @@ final class IslandArena {
         steer(b,tx,ty,speed);
     }
     static void steer(Body b,float tx,float ty,float speed){
+        b.cruise=speed;
         float desired=(float)StrictMath.atan2(ty-b.y,tx-b.x),error=Physics.angle(desired-b.angle);
         b.spin+=Physics.clamp(error*5-b.spin*2.4f,-8,8)*Physics.DT;
         float c=(float)StrictMath.cos(b.angle),s=(float)StrictMath.sin(b.angle),go=speed*Math.max(.3f,1-Math.abs(error)*.45f);

@@ -102,7 +102,8 @@ public final class CollisionSplashTest {
         public void waterFoam(float x,float y,float ax,float ay,float bx,float by,float phase,int kind,float alpha){stamps++;}
         public void pushClipOutside(float[] p){clips++;}public void popClip(){clips--;}
         public void rect(float x,float y,float w,float h,int c){other++;}public void circle(float x,float y,float r,int c){other++;circles++;}
-        public void line(float x,float y,float xx,float yy,float w,int c){other++;if((c&0xffffff)==0xff742b)sparks++;}public void poly(float[] p,int c){other++;}
+        public void line(float x,float y,float xx,float yy,float w,int c){other++;}public void poly(float[] p,int c){other++;}
+        public void material(float x,float y,float ax,float ay,float bx,float by,int kind,float detail,float amount,int c){other++;if(kind==ArcadeFx.SPARK)sparks++;}
         public void sprite(int a,int f,float x,float y,float w,float h,float r,float alpha){other++;}
         public void spriteBlend(int a,int f,int ff,float x,float y,float w,float h,float r,float mix,float alpha){other++;}
         public void spriteAffine(int a,int f,float x,float y,float ax,float ay,float bx,float by,float alpha){check((a==SpriteAtlas.SPLASH || a==SpriteAtlas.RIPPLES) && f>=0 && f<4,"splash uses a registered impact stamp");stamps++;}

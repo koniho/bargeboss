@@ -2,11 +2,13 @@ package com.bargeboss.game;
 
 /** Debug-only fixtures reached through real tutorial input; no alternate gameplay implementation. */
 public final class ProfileScenario {
-    public static final String[] NAMES={"chicago-lut-glass-study","chicago-lut-fade-approach","islands-sweep","islands-race-radio","islands-tie-review","islands-race","islands-showdown","islands-slalom","islands-courier","islands-cove","islands-rescue","islands-rematch","montrose-burst-scenery","montrose-burst-shore","water-response-calm","water-response-swell","water-response-wind","montrose-yacht-dawn","montrose-rescue-dock","training-construction-dump","training-construction-loader","training-construction-tanker","tutorial-first-tow","montrose-powerup-review","montrose-markers-review","montrose-boost-review","damage-sink-review","damage-impact-review","montrose-pavilion-study","montrose-concession-study","islands-cottage-study","islands-channel-study","islands-lift-study","training-spotlight","montrose-tow-one","montrose-tow-two","sink-demo","montrose-chas","montrose-storm-return","montrose-racer","montrose-police","montrose-police-radio","montrose-arrival","land-bridge-lit","land-workers-lit","montrose-moorings-lit","montrose-swimmers-lit","montrose-moorings-day","montrose-moorings-dusk","montrose-bimini-day","montrose-bimini-dusk","montrose-bimini-night","montrose-dock-i","montrose-dispatch","montrose-haulout","montrose-lift-lowering","montrose-lift-carry","montrose-lift-water","tutorial-fireworks","tutorial-firefight","seawall-audio","barge-abilities","instructor-teach","instructor-call","instructor-choice","tutorial-yard","calumet-offload","calumet-bridge","calumet-skyway","indiana-bridges","calumet-inlet","calumet-basin","shared-slip-wide","montrose-raft","montrose-swimmers","tutorial-entrance","canal-radio","canal-operator","canal-opening","canal-follow","canal-milestone","seawall-corner","buoy-complete","tow-tight-circle","indiana-harbor","indiana-hick","chicago-fade-approach","chicago-marina-study","chicago-marina-overview","chicago-glass-study","chicago-stone-study","chicago-brick-study","chicago-overview","chicago-start","chicago-downtown","chicago-wolf","splash-impact","basin-entry","canal-entry","canal-middle","barge-arrival","barge-push","harbor-close","barge-tow","barge-bridge","montrose-inlet","montrose-lights","montrose-docks","montrose-overview","montrose-green-shore","montrose-beach","montrose-beacon","montrose-marina","towing-challenge","towing-challenge-wide","tutorial-six-fires","montrose-adrift-brief","montrose-adrift-dock","montrose-adrift-tied","montrose-adrift-search","montrose-wake-pen-full","montrose-radio-typography","montrose-wake-beach","montrose-wake-pen","montrose-wake-callouts","montrose-fireworks-pickup","montrose-fireworks-show","montrose-lut-turnaround-dusk","montrose-lut-steps-dusk","montrose-lut-dawn","montrose-lut-day","montrose-lut-dusk","montrose-lut-night","montrose-lut-blend","montrose-lut-baseline","montrose-lut-baseline-night"};
+    public static final String[] NAMES={"effects-showcase","chicago-lut-glass-study","chicago-lut-fade-approach","islands-sweep","islands-race-radio","islands-tie-review","islands-race","islands-showdown","islands-slalom","islands-courier","islands-cove","islands-rescue","islands-rematch","montrose-burst-scenery","montrose-burst-shore","water-response-calm","water-response-swell","water-response-wind","montrose-yacht-dawn","montrose-rescue-dock","training-construction-dump","training-construction-loader","training-construction-tanker","tutorial-first-tow","montrose-powerup-review","montrose-markers-review","montrose-boost-review","damage-sink-review","damage-impact-review","montrose-pavilion-study","montrose-concession-study","islands-cottage-study","islands-channel-study","islands-lift-study","training-spotlight","montrose-tow-one","montrose-tow-two","sink-demo","montrose-chas","montrose-storm-return","montrose-racer","montrose-police","montrose-police-radio","montrose-arrival","land-bridge-lit","land-workers-lit","montrose-moorings-lit","montrose-swimmers-lit","montrose-moorings-day","montrose-moorings-dusk","montrose-bimini-day","montrose-bimini-dusk","montrose-bimini-night","montrose-dock-i","montrose-dispatch","montrose-haulout","montrose-lift-lowering","montrose-lift-carry","montrose-lift-water","tutorial-fireworks","tutorial-firefight","seawall-audio","barge-abilities","instructor-teach","instructor-call","instructor-choice","tutorial-yard","calumet-offload","calumet-bridge","calumet-skyway","indiana-bridges","calumet-inlet","calumet-basin","shared-slip-wide","montrose-raft","montrose-swimmers","tutorial-entrance","canal-radio","canal-operator","canal-opening","canal-follow","canal-milestone","seawall-corner","buoy-complete","tow-tight-circle","indiana-harbor","indiana-hick","chicago-fade-approach","chicago-marina-study","chicago-marina-overview","chicago-glass-study","chicago-stone-study","chicago-brick-study","chicago-overview","chicago-start","chicago-downtown","chicago-wolf","splash-impact","basin-entry","canal-entry","canal-middle","barge-arrival","barge-push","harbor-close","barge-tow","barge-bridge","montrose-inlet","montrose-lights","montrose-docks","montrose-overview","montrose-green-shore","montrose-beach","montrose-beacon","montrose-marina","towing-challenge","towing-challenge-wide","tutorial-six-fires","montrose-adrift-brief","montrose-adrift-dock","montrose-adrift-tied","montrose-adrift-search","montrose-wake-pen-full","montrose-radio-typography","montrose-wake-beach","montrose-wake-pen","montrose-wake-callouts","montrose-fireworks-pickup","montrose-fireworks-show","montrose-lut-turnaround-dusk","montrose-lut-steps-dusk","montrose-lut-dawn","montrose-lut-day","montrose-lut-dusk","montrose-lut-night","montrose-lut-blend","montrose-lut-baseline","montrose-lut-baseline-night"};
     private static final java.util.WeakHashMap<Game,float[]> CONSTRUCTION=new java.util.WeakHashMap<Game,float[]>();
     private static final java.util.WeakHashMap<Game,Boolean> RECEIVERS=new java.util.WeakHashMap<Game,Boolean>();
     private static final java.util.WeakHashMap<Game,Boolean> CIRCLES=new java.util.WeakHashMap<Game,Boolean>();
     private static final java.util.WeakHashMap<Game,Boolean> MARINA_TOWS=new java.util.WeakHashMap<Game,Boolean>();
+    /** effects-showcase: an island race driven through its boost arrows, plus a hard hit and a goal every few seconds. */
+    private static final java.util.WeakHashMap<Game,Boolean> SHOWCASE=new java.util.WeakHashMap<Game,Boolean>();
     static float circleX(){return IndianaHarbor.START_X;}
     static float circleY(){return IndianaHarbor.START_Y;}
     private ProfileScenario(){}
@@ -25,6 +27,7 @@ public final class ProfileScenario {
         g.changeCamera(Layout.focused(width,height,c.worldX(x,y),c.worldY(x,y),zoom,x,y));
     }
     public static void prepare(Game root,String name,float width,float height) {
+        if(name.equals("effects-showcase")){prepare(root,"islands-race",width,height);SHOWCASE.put(root,Boolean.TRUE);return;}
         if(name.startsWith("chicago-lut-")){
             root.settings.worldGrade=true;prepare(root,name.replace("chicago-lut-","chicago-"),width,height);return;
         }
@@ -443,10 +446,20 @@ public final class ProfileScenario {
         }
         throw new IllegalStateException("Profile fixture not reached: "+name);
     }
+    private static void showcase(Game root){
+        Game g=root.activeGame();IslandMissions m=g.arena.islands;g.hull=100;
+        if(g.arena.finished){prepare(root,"islands-race",root.layout.width,root.layout.height);return;}
+        int k=m.gate(m.progress);float tx=m.gx(k)+m.legX(m.progress)*60,ty=m.gy(k)+m.legY(m.progress)*60;
+        ReplayInput.throttle(root,(tx-g.tug.x)*4,(ty-g.tug.y)*4);root.step();
+        Body t=g.tug;float c=(float)StrictMath.cos(t.angle),s=(float)StrictMath.sin(t.angle);
+        if(g.ticks%300==100)g.splashes.contact(t,null,t.x+c*(t.half+t.radius),t.y+s*(t.half+t.radius),c*70,s*70,0,0,70);
+        if(g.ticks%300==250)g.bursts.goal(t.x-s*60,t.y+c*60);
+    }
     public static void replayTick(Game root) {
         Game g=root.activeGame();
         if(CONSTRUCTION.containsKey(root)){Layout camera=g.layout;root.step();g.layout=camera;return;}
         if(RECEIVERS.containsKey(root)){root.step();return;}
+        if(SHOWCASE.containsKey(root)){showcase(root);return;}
         if(MARINA_TOWS.containsKey(root)){ReplayInput.throttle(root,-70,0);root.step();return;}
         if(CIRCLES.containsKey(root)){
             // Look ahead on a 110-world-unit circle; the real steering and tow solver

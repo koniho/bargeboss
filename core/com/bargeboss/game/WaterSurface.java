@@ -249,10 +249,12 @@ public final class WaterSurface {
                 // Same packet profile and fan as wake(); shore visibility from the per-segment cache.
                 float crest=r<blockedAt(g,i,j,mid)?crestShape(i,mid):0;
                 if(crest<.17f && age[i]>45) continue;
-                float dx=bx-xx,dy=by-yy,len=Physics.length(dx,dy),width=10+strength[i]*8;
+                float dx=bx-xx,dy=by-yy,len=Physics.length(dx,dy),width=(10+strength[i]*8)*1.7f;
                 if(len<.01f)continue;
-                WavePatch.foam(g,p,(xx+bx)*.5f,(yy+by)*.5f,dx,dy,-dy/len*width,dx/len*width,
-                        WaterFoam.phase(g.visualTicks,i)+j*.7f,5,alpha*crest/255f);
+                // One continuous arcade ribbon per crest: segment index keeps its foam registered across joins;
+                // the across axis points inward, so the bright crest leads and its wash trails behind.
+                WavePatch.material(g,p,(xx+bx)*.5f,(yy+by)*.5f,dx,dy,-dy/len*width,dx/len*width,ArcadeFx.RIBBON,j+i*16,
+                        ArcadeFx.seconds(g.visualTicks),SoftCue.alpha(EffectStyle.primary(EffectStyle.WATER),Math.min(1,alpha*crest/255f*1.15f)));
             }
         }
     }

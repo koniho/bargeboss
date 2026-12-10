@@ -12,6 +12,10 @@ public final class FoamBatchTest {
             if(kind!=5 || !inside || !Float.isFinite(phase) || alpha<=0)throw new AssertionError("invalid crest batch");
             patches++;if(fail)throw new IllegalStateException("injected draw failure");
         }
+        public void material(float x,float y,float ax,float ay,float bx,float by,int kind,float detail,float amount,int color){
+            if(kind!=ArcadeFx.RIBBON || !inside || !Float.isFinite(amount) || amount<=0 || (color>>>24)==0)throw new AssertionError("invalid crest ribbon");
+            patches++;if(fail)throw new IllegalStateException("injected draw failure");
+        }
         public void sprite(int a,int f,float x,float y,float w,float h,float r,float alpha){}
         public void spriteBlend(int a,int f,int ff,float x,float y,float w,float h,float r,float mix,float alpha){}
         public void rect(float x,float y,float w,float h,int c){}

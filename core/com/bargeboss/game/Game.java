@@ -36,8 +36,18 @@ public final class Game {
     public WaterSurface water=new WaterSurface();
     /** The title convoy's own water, in its moving frame (TitleHandoff steps it). */
     public WaterSurface titleWater=new WaterSurface();
+    /** Arcade pickup and goal bursts (visual only). */
+    public EffectBursts bursts=new EffectBursts();
     /** The surface the current scene's hulls and water decals ride. */
     WaterSurface surface(){return mode==TITLE?titleWater:water;}
+    /** Remaining boost ticks for any watercraft (0 when not boosted): the tug's transit or island burst, or a rival's. */
+    int boostTicks(Body b){
+        if(montroseStage())return b==tug && transit.open?transit.boostTicks:0;
+        if(!arenaStage() || arena==null || arena.islands==null || arena.islands.boosts==null)return 0;
+        IslandBoosts boosts=arena.islands.boosts;if(b==tug)return boosts.ticks[0];
+        for(int r=0;r<arena.npcs.length && r+1<IslandBoosts.BOATS;r++)if(arena.npcs[r]==b)return boosts.ticks[r+1];
+        return 0;
+    }
     public Buoys buoys=new Buoys();
     public MooredFleet mooredFleet=new MooredFleet();
     HarborTraffic harborTraffic=new HarborTraffic();
@@ -576,7 +586,7 @@ public final class Game {
         if(layout.camera.zoom!=1 || layout.camera.worldTop!=148 || layout.camera.worldRight!=460) layout=new Layout(layout.width,layout.height);
         voyage=new CalumetVoyage();passages=new BridgePassage(this);
         bridge=new Bridge();if(tutorial==null)bridge.phase=Bridge.OPEN;lock=new Lock();lock.passive=!lockStage();mission=new MontroseHarbor();haulout=new MontroseHaulout();rescue=new MontroseRescue();buildingFades=new BuildingFades();
-        water=new WaterSurface();titleWater=new WaterSurface(); crew.reset(); smoke=new VesselSmoke();titleSmoke=new VesselSmoke(); trafficBoat=new Body(-1,-1,110,TRAFFIC_Y,0);
+        water=new WaterSurface();titleWater=new WaterSurface();bursts=new EffectBursts(); crew.reset(); smoke=new VesselSmoke();titleSmoke=new VesselSmoke(); trafficBoat=new Body(-1,-1,110,TRAFFIC_Y,0);
         visualTicks=0; visualAccumulator=0; ropePhase=ropeTicks=0; ropeBody=null;ropeTowTarget=null; ropeTargeted=false;
         celebrationTicks=impactTicks=damageFlashTicks=0;hullDamagedTick=-1000;portrait.reset(this);
         damageCooldown=0; accumulator=0; selected=-1;
@@ -1097,7 +1107,7 @@ public final class Game {
                 visualAccumulator+=Math.min(.25,seconds);
                 while(visualAccumulator+1e-10>=1.0/60.0) {
                     visualAccumulator-=1.0/60.0; visualTicks++;
-                    if(mode==TITLE){sounds.step();radio.step();titleHandoff.step(this);titleSmoke.titleStep(this);}else if(mode!=CAPTAINS){smoke.drift();splashes.step(this);buildingFades.step(this);}
+                    if(mode==TITLE){sounds.step();radio.step();titleHandoff.step(this);titleSmoke.titleStep(this);}else if(mode!=CAPTAINS){smoke.drift();splashes.step(this);bursts.step();buildingFades.step(this);}
                 }
             } else visualAccumulator=0;
             return;
@@ -1170,7 +1180,7 @@ public final class Game {
             else { b.dockTime=0; b.lineAttached=false; }
             if(b.unloadingTicks>=UNLOAD_TICKS && !b.deliveryRecorded && berthEnabled(b.berth) && berthBlocker(b.berth,b)==null) {
                 b.deliveryRecorded=true;b.active=true; delivered++;eventDialogue.emit(this,EventDialogue.CARGO_DELIVERED); combo++; int points=600+Math.min(4,combo)*50;
-                celebrationTicks=90; celebrationPoints=points; celebrationX=b.x; celebrationY=b.y;
+                celebrationTicks=90; celebrationPoints=points; celebrationX=b.x; celebrationY=b.y; bursts.goal(b.x,b.y);
                 score+=points; tell("DELIVERED +"+points+" / "+delivered+" OF "+quota());
                 haptic(HAPTIC_SUCCESS);
                 if(selected==i) selected=-1;
@@ -1404,6 +1414,7 @@ public final class Game {
         tug.spin+=Physics.clamp(error*6-tug.spin*3,-7,7)*Physics.DT;
         float load=tow.loadMass(tug);
         float boost=(arenaStage() && arena!=null?arena.speedFactor():1)*(montroseStage()?transit.speedFactor(this):1);
+        tug.cruise=88*boost*tow.speedFactor(tug); // Full ahead (88), whatever the throttle.
         float speed=Math.min(topSpeed*boost*tow.speedFactor(tug),(float)StrictMath.sqrt(distance*100)*boost);
         speed*=Math.max(.1f,1-Math.abs(error)*.45f);
         // Manual gestures steer toward the pointer but drive along the actual keel.

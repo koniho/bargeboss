@@ -1,10 +1,11 @@
 package com.bargeboss.game;
 
-/** Bounded local materials. No scene reads, time source, gameplay or native decisions. */
+/** Bounded local materials; kinds ArcadeFx.FIRST..LAST are the arcade effect set. No scene reads, time source, gameplay or native decisions. */
 public final class EffectMaterial {
     public static final int GLOW=0,DOT=1,RING=2;
     private EffectMaterial(){}
     public static void fallback(Painter p,float x,float y,float ax,float ay,float bx,float by,int kind,float detail,float amount,int color) {
+        if(ArcadeFx.arcade(kind)){ArcadeFx.fallback(p,x,y,ax,ay,bx,by,kind,detail,amount,color);return;}
         if((color>>>24)==0 || amount<=0)return;
         if(kind==RING) {
             int n=64;float ringRadius=.49f-detail*.5f;

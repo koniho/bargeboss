@@ -62,6 +62,8 @@ final class IslandBoosts {
             if(spent[boat][i]>0 || Physics.length(b.x-x[i],b.y-y[i])>REACH || !following(i,b))continue;
             spent[boat][i]=REARM;flash[i]=FLASH;
             int chain=grant(boat);
+            // Rivals flash too: every boosted watercraft shows the same POWER pickup.
+            g.bursts.pickup(b.x,b.y,chain);
             if(boat!=0)continue;
             g.score+=25*chain;g.haptic(Game.HAPTIC_TICK);g.sounds.boost();
             if(chain>=3)g.tell(chain==COMBO_CAP?"MAX BOOST!":"BOOST x"+chain+"!");

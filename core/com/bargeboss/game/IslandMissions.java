@@ -192,7 +192,7 @@ final class IslandMissions {
             Body b=a.npcs[i];g.tow.detachBody(g,b);a.moored[i]=a.caught[i]=true;
             b.awaitingPickup=b.deliveryRecorded=true;b.tiedX=b.x;b.tiedY=b.y;b.tiedAngle=b.angle;b.vx=b.vy=b.spin=0;b.tieBurstTicks=45;
             for(int slot=0;slot<g.cargo.length;slot++)if(g.cargo[slot]==b)g.cargo[slot]=null;
-            g.delivered++;g.score+=800;g.haptic(Game.HAPTIC_SUCCESS);g.tell("TIED TO THE ISLAND / "+g.delivered+" OF 3");
+            g.delivered++;g.score+=800;g.haptic(Game.HAPTIC_SUCCESS);g.bursts.goal(b.x,b.y);g.tell("TIED TO THE ISLAND / "+g.delivered+" OF 3");
             if(job==Challenges.ISLAND_RESCUE)a.limit+=30*60;
         }
         if(g.delivered==3)win(g,job==Challenges.ISLAND_RESCUE?"ALL CREWS SAFE!":"THAT QUIETED THEM DOWN!");

@@ -335,6 +335,77 @@ public final class DesktopPainter implements Painter {
         Path2D path=new Path2D.Float();path.moveTo(ax,ay);path.lineTo(bx,by);path.lineTo(cx,cy);path.closePath();
         g.setPaint(new TrianglePaint(ax,ay,ac,bx,by,bc,cx,cy,cc));g.fill(path);
     }
+    /** Rope rasterizes the shader's exact Java reference (RopeMaterial.shade). */
+    public void ropeSegment(float x,float y,float xx,float yy,float width,float from,float to,int color){
+        float dx=xx-x,dy=yy-y,len=(float)Math.hypot(dx,dy);if(len<.001f || width<=0 || (color>>>24)==0)return;
+        double scale=Math.sqrt(Math.abs(g.getTransform().getDeterminant()));
+        int w=(int)Math.min(800,Math.max(2,Math.ceil(len*scale*2))),h=(int)Math.min(64,Math.max(3,Math.ceil(width*scale*2)));
+        float a=(color>>>24)/255f,r=((color>>16)&255)/255f,gg=((color>>8)&255)/255f,b=(color&255)/255f;float[] out=new float[2];int[] row=new int[w];
+        BufferedImage image=new BufferedImage(w,h,BufferedImage.TYPE_INT_ARGB_PRE);
+        for(int j=0;j<h;j++){
+            for(int i=0;i<w;i++){
+                RopeMaterial.shade(from+(to-from)*(i+.5f)/w,(j+.5f)/h,out);
+                float c=out[1]*a,l=out[0];
+                row[i]=Math.round(c*255)<<24|Math.round(Math.min(c,r*l*c)*255)<<16|Math.round(Math.min(c,gg*l*c)*255)<<8|Math.round(Math.min(c,b*l*c)*255);
+            }
+            image.getRaster().setDataElements(0,j,w,1,row);
+        }
+        float nx=-dy/len*width,ny=dx/len*width;
+        AffineTransform transform=new AffineTransform(dx/w,dy/w,nx/h,ny/h,x-nx*.5f,y-ny*.5f);
+        Graphics2D target=(Graphics2D)g.create();
+        try{target.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BILINEAR);target.drawImage(image,transform,null);}
+        finally{target.dispose();}
+    }
+    private static final boolean FX_PIXELS=Boolean.getBoolean("bargeboss.fxPixels");
+    /** Arcade materials rasterize the shader's exact Java reference (ArcadeFx.shade) per pixel. */
+    public void material(float x,float y,float ax,float ay,float bx,float by,int kind,float detail,float amount,int color) {
+        // Wake ribbons come in thousands per frame: exact per-pixel shading only when previewing (-Dbargeboss.fxPixels=true).
+        if(!ArcadeFx.arcade(kind) || kind==ArcadeFx.RIBBON && !FX_PIXELS){Painter.super.material(x,y,ax,ay,bx,by,kind,detail,amount,color);return;}
+        float alpha=(color>>>24)/255f;if(alpha<=0)return;
+        double scale=Math.sqrt(Math.abs(g.getTransform().getDeterminant()));
+        int w=(int)Math.min(640,Math.max(2,Math.ceil(Math.hypot(ax,ay)*scale))),h=(int)Math.min(640,Math.max(2,Math.ceil(Math.hypot(bx,by)*scale)));
+        float r=((color>>16)&255)/255f,gg=((color>>8)&255)/255f,b=(color&255)/255f;
+        // Premultiplied blending carries an additive halo (rgb above alpha) as GPU hosts do:
+        // the in-alpha part composites SrcOver, the excess adds through ADDITIVE.
+        BufferedImage over=new BufferedImage(w,h,BufferedImage.TYPE_INT_ARGB_PRE),add=new BufferedImage(w,h,BufferedImage.TYPE_INT_ARGB_PRE);
+        int[] row=new int[w],extra=new int[w];float[] out=new float[4];boolean additive=false;
+        for(int j=0;j<h;j++){
+            for(int i=0;i<w;i++){
+                ArcadeFx.shade((i+.5f)/w,(j+.5f)/h,kind,amount,detail,r,gg,b,out);
+                float a=Math.min(1,out[3]*alpha);int[] c=new int[3];int[] e=new int[3];
+                for(int k=0;k<3;k++){float v=Math.min(1,out[k]*alpha),in=Math.min(v,a);c[k]=Math.round(in*255);e[k]=Math.round((v-in)*255);}
+                row[i]=Math.round(a*255)<<24|c[0]<<16|c[1]<<8|c[2];
+                extra[i]=0xff000000|e[0]<<16|e[1]<<8|e[2];if((extra[i]&0xffffff)!=0)additive=true;
+            }
+            // Premultiplied raster samples go in directly; setRGB would premultiply again.
+            over.getRaster().setDataElements(0,j,w,1,row);add.getRaster().setDataElements(0,j,w,1,extra);
+        }
+        AffineTransform transform=new AffineTransform(ax/w,ay/w,bx/h,by/h,x-(ax+bx)*.5f,y-(ay+by)*.5f);
+        Graphics2D target=(Graphics2D)g.create();
+        try{
+            target.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BILINEAR);target.drawImage(over,transform,null);
+            if(additive){target.setComposite(ADDITIVE);target.drawImage(add,transform,null);}
+        }
+        finally{target.dispose();}
+    }
+    /** Adds source rgb (weighted by its alpha, which is opaque for halo images) onto the destination. */
+    private static final Composite ADDITIVE=new Composite(){
+        public CompositeContext createContext(java.awt.image.ColorModel src,java.awt.image.ColorModel dst,RenderingHints hints){
+            return new CompositeContext(){
+                public void dispose(){}
+                public void compose(java.awt.image.Raster s,java.awt.image.Raster d,java.awt.image.WritableRaster out){
+                    int w=Math.min(s.getWidth(),d.getWidth()),h=Math.min(s.getHeight(),d.getHeight());
+                    int[] sp=new int[4],dp=new int[4];
+                    for(int y=0;y<h;y++)for(int x=0;x<w;x++){
+                        s.getPixel(x,y,sp);d.getPixel(x,y,dp);
+                        float sa=src.getNumComponents()>3?sp[3]/255f:1;
+                        for(int k=0;k<3;k++)dp[k]=Math.min(255,dp[k]+Math.round(sp[k]*sa));
+                        out.setPixel(x,y,dp);
+                    }
+                }
+            };
+        }
+    };
     public void poly(float[] xy,int c) {
         color(c); Path2D.Float path=new Path2D.Float(); path.moveTo(xy[0],xy[1]);
         for(int i=2;i<xy.length;i+=2) path.lineTo(xy[i],xy[i+1]); path.closePath(); g.fill(path);

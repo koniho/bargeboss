@@ -97,7 +97,7 @@ final class RescueBarge {
                 float lx=-12+(seatX(i)+12)*walk,ly=(boat.radius+5)*(1-ladder)+11*ladder+(seatY(i)-11)*walk;
                 r.x[i]=localX(boat,lx,ly);r.y[i]=localY(boat,lx,ly);
                 if(ring[i]>=0){x[ring[i]]=r.x[i];y[ring[i]]=r.y[i];}
-                if(timer[i]>=CLIMB){r.state[i]=4;if(ring[i]>=0)phase[ring[i]]=0;g.delivered++;g.score+=100;g.haptic(Game.HAPTIC_SUCCESS);g.tell("SURVIVOR ABOARD / "+g.delivered+" OF "+g.quota());seat(r,i);}
+                if(timer[i]>=CLIMB){r.state[i]=4;if(ring[i]>=0)phase[ring[i]]=0;g.delivered++;g.score+=100;g.haptic(Game.HAPTIC_SUCCESS);g.bursts.goal(r.x[i],r.y[i]);g.tell("SURVIVOR ABOARD / "+g.delivered+" OF "+g.quota());seat(r,i);}
             }
         }
     }

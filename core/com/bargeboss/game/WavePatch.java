@@ -16,6 +16,11 @@ final class WavePatch {
         }
         p.spriteAffine(atlas,frame,x,y,ax,ay,bx,by,alpha);
     }
+    /** Water-plane arcade material riding the wave height, like foam. */
+    static void material(Game g,Painter p,float x,float y,float ax,float ay,float bx,float by,int kind,float detail,float amount,int color){
+        if(p instanceof RiverPainter){float h=g.surface().height(g,x,y,g.visualTicks,null);x+=RiverCamera.riseX(h);y+=RiverCamera.riseY(h);}
+        p.material(x,y,ax,ay,bx,by,kind,detail,amount,color);
+    }
     static void foam(Game g,Painter p,float x,float y,float ax,float ay,float bx,float by,float phase,int kind,float alpha){
         if(p instanceof RiverPainter){
             WaterSurface water=g.surface();

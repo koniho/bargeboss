@@ -78,7 +78,7 @@ abstract class MontroseJob {
 
     /** One unit of job progress: score, cheer, pop and the shared delivery count. */
     void score(Game g,float x,float y,int points,String cheer){
-        g.delivered++;g.score+=points;g.haptic(Game.HAPTIC_SUCCESS);g.sounds.complete();
+        g.delivered++;g.score+=points;g.haptic(Game.HAPTIC_SUCCESS);g.sounds.complete();g.bursts.goal(x,y);
         pop(x,y,"+"+points);
         g.tell(cheer+" / "+g.delivered+" OF "+g.quota());
     }

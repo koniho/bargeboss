@@ -7,12 +7,15 @@ final class IslandArenaView {
         RiverCamera c=g.layout.camera;IslandArena a=g.arena;
         canvas.rect(0,0,g.layout.width,g.layout.height,g.lighting().water);
         if((g.renderExclusions&RenderExclusions.AMBIENT_WATER)==0){WaterTexture.draw(g,canvas,g.lighting().water);WaveView.surface(g,canvas);}
-        g.water.draw(g,new RiverPainter(canvas,c));HullDamage.water(g,canvas);
+        ArcadeView.surface(g,new RiverPainter(canvas,c));
         float[] view=SurveyGround.visible(g);
         if(a.islands!=null && a.islands.boosts!=null)IslandBoostView.water(g,canvas,a.islands.boosts);
         IslandArt.draw(g,canvas,c,a.course,view);
         IslandMissionView.water(g,canvas);
-        if(a.islands!=null && a.islands.boosts!=null)TransitEffects.bow(g,canvas,a.islands.boosts.ticks[0]);
+        if(a.islands!=null && a.islands.boosts!=null){
+            IslandBoosts b=a.islands.boosts;TransitEffects.bow(g,canvas,b.ticks[0]);
+            for(int r=0;r<a.npcs.length && r+1<IslandBoosts.BOATS;r++)if(a.npcs[r].active && b.ticks[r+1]>0)TransitEffects.bow(g,canvas,a.npcs[r],b.ticks[r+1]);
+        }
         WeatherView.scenery(g,canvas);
         // Boats, nearest last.
         FlotsamSweep sweep=a.islands==null?null:a.islands.sweep;

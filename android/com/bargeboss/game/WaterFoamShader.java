@@ -43,6 +43,10 @@ final class WaterFoamShader {
                 bytes.reset();while((n=effects.read(buffer))!=-1)bytes.write(buffer,0,n);
                 source+="\n"+new String(bytes.toByteArray(),java.nio.charset.StandardCharsets.UTF_8);
             }
+            try(InputStream arcade=assets.open("shaders/arcade.inc")) {
+                bytes.reset();while((n=arcade.read(buffer))!=-1)bytes.write(buffer,0,n);
+                source+="\n"+new String(bytes.toByteArray(),java.nio.charset.StandardCharsets.UTF_8);
+            }
             try(InputStream surfaces=assets.open("shaders/surface.inc")) {
                 bytes.reset();while((n=surfaces.read(buffer))!=-1)bytes.write(buffer,0,n);
                 source+="\n"+new String(bytes.toByteArray(),java.nio.charset.StandardCharsets.UTF_8);
@@ -52,7 +56,7 @@ final class WaterFoamShader {
                 source+="\n"+new String(bytes.toByteArray(),java.nio.charset.StandardCharsets.UTF_8);
             }
             shader=new RuntimeShader(source+"\nuniform float phase; uniform float kind; uniform float opacity; uniform float detail; uniform float ropeFrom; uniform float ropeTo; layout(color) uniform float4 tint;\n"
-                +"half4 main(float2 uv) { if(kind>43.5 && kind<52.5) { float3 rgb=min(tint.rgb*surfaceShade(uv,kind-38.0,phase),float3(1.0)); return half4(rgb*opacity,opacity); } if(kind>29.5) { float a=foamCoverage(uv,phase,kind-22.0)*opacity; return half4(tint.rgb*a,a); } if(kind>17.5) { float a=shorelineCoverage(uv,phase,detail,kind-18.0)*opacity; return half4(tint.rgb*a,a); } if(kind>11.5) { float3 rgb=min(tint.rgb*surfaceShade(uv,kind-12.0,phase),float3(1.0)); return half4(rgb*opacity,opacity); } if(kind>8.5) { float a=effectCoverage(uv,kind-9.0,detail,phase)*opacity; return half4(tint.rgb*a,a); } if(kind>7.5) { float4 r=ropeShade(float2(mix(ropeFrom,ropeTo,uv.x),uv.y)); return half4(tint.rgb*r.rgb*opacity,r.a*opacity); } float a=foamCoverage(uv,phase,kind)*opacity; return half4(tint.rgb*a,a); }");
+                +"half4 main(float2 uv) { if(kind>199.5) { return half4(arcadeShade(uv,kind-158.0,phase,detail,float4(tint.rgb*opacity,opacity))); } if(kind>43.5 && kind<52.5) { float3 rgb=min(tint.rgb*surfaceShade(uv,kind-38.0,phase),float3(1.0)); return half4(rgb*opacity,opacity); } if(kind>29.5) { float a=foamCoverage(uv,phase,kind-22.0)*opacity; return half4(tint.rgb*a,a); } if(kind>17.5) { float a=shorelineCoverage(uv,phase,detail,kind-18.0)*opacity; return half4(tint.rgb*a,a); } if(kind>11.5) { float3 rgb=min(tint.rgb*surfaceShade(uv,kind-12.0,phase),float3(1.0)); return half4(rgb*opacity,opacity); } if(kind>8.5) { float a=effectCoverage(uv,kind-9.0,detail,phase)*opacity; return half4(tint.rgb*a,a); } if(kind>7.5) { float4 r=ropeShade(float2(mix(ropeFrom,ropeTo,uv.x),uv.y)); return half4(tint.rgb*r.rgb*opacity,r.a*opacity); } float a=foamCoverage(uv,phase,kind)*opacity; return half4(tint.rgb*a,a); }");
             paint.setShader(shader);
         } catch(IOException e) {throw new IllegalStateException("Missing shared water shader",e);}
     }
@@ -100,7 +104,8 @@ final class WaterFoamShader {
     }
     void material(Canvas canvas,float x,float y,float ax,float ay,float bx,float by,int kind,float detail,float amount,int color) {
         detail(detail);
-        draw(canvas,x,y,ax,ay,bx,by,amount,kind+9,(color>>>24)/255f,color);
+        // Arcade kinds (ArcadeFx 42..48) sit above every other range: 200..206.
+        draw(canvas,x,y,ax,ay,bx,by,amount,ArcadeFx.arcade(kind)?kind+158:kind+9,(color>>>24)/255f,color);
     }
     void rope(Canvas canvas,float x,float y,float xx,float yy,float width,float from,float to,int color) {
         float dx=xx-x,dy=yy-y,len=(float)Math.hypot(dx,dy);if(len<.001f || width<=0)return;

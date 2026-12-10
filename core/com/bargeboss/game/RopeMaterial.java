@@ -1,9 +1,19 @@
 package com.bargeboss.game;
 
-/** Weathered hemp: shared geometry and continuous strand coordinates, native shading only. */
+/** Arcade hemp: shared geometry and continuous strand coordinates. shade() is the exact reference of
+ * assets/shaders/rope.inc (desktop rasterizes it); reference painters use fallback(). */
 public final class RopeMaterial {
     public static final int COLOR=0xffaa9069;
     private RopeMaterial(){}
+    /** Light multiplier (applied to the tint) and coverage at strand coordinate u, across v in 0..1. */
+    static void shade(float u,float v,float[] out){
+        float across=v*2-1,twist=u*6.2831853f+across*3.3f,strand=.5f+.5f*(float)Math.cos(twist);
+        float groove=ArcadeFx.smoothstep(0,.35f,strand),roundness=(float)Math.sqrt(Math.max(0,1-across*across));
+        float s=(across+.38f)*4.5f,spec=(float)Math.exp(-s*s)*(.55f+.45f*strand);
+        float light=.3f+.62f*roundness*groove+.1f*strand+.75f*spec;
+        float outline=ArcadeFx.smoothstep(.66f,.84f,Math.abs(across)),edge=1-ArcadeFx.smoothstep(.9f,1,Math.abs(across));
+        out[0]=light*(1-.8f*outline);out[1]=edge;
+    }
     public static void fallback(Painter p,float x,float y,float xx,float yy,float width,float from,float to,int color) {
         float dx=xx-x,dy=yy-y,len=Physics.length(dx,dy);if(len<.001f || width<=0)return;
         float nx=-dy/len,ny=dx/len;int alpha=color&0xff000000;

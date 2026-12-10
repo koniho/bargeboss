@@ -127,7 +127,7 @@ public final class MontroseRescue {
                 }
                 if(!rafted && towed[i] && fits(b) && b.speed()<5 && Math.abs(b.spin)<.12f && g.tow.incoming(b)==null)settled[i]++;else settled[i]=0;
                 if(settled[i]==60){b.deliveryRecorded=true;b.awaitingPickup=true;b.tiedX=b.x;b.tiedY=b.y;b.tiedAngle=b.angle;
-                    radio.delivered(i);g.delivered++;g.score+=1200;g.haptic(Game.HAPTIC_SUCCESS);g.tell("CRUISER SAFE / DOCK "+slip(i));}
+                    radio.delivered(i);g.delivered++;g.score+=1200;g.haptic(Game.HAPTIC_SUCCESS);g.bursts.goal(b.x,b.y);g.tell("CRUISER SAFE / DOCK "+slip(i));}
             }return;
         }
         for(int i=0;i<PEOPLE;i++)if(!found[i] && (g.spotlight.illuminates(g,x[i],y[i]) || Physics.length(g.tug.x-x[i],g.tug.y-y[i])<65)){

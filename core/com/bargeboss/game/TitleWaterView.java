@@ -28,6 +28,9 @@ public final class TitleWaterView {
         public void spriteAffine(int a,int f,float x,float yy,float ax,float ay,float bx,float by,float alpha){
             p.spriteAffine(a,f,x,y(yy),ax,y(yy+ay*.5f)-y(yy-ay*.5f),bx,y(yy+by*.5f)-y(yy-by*.5f),alpha);
         }
+        public void material(float x,float yy,float ax,float ay,float bx,float by,int kind,float detail,float amount,int color){
+            p.material(x,y(yy),ax,y(yy+ay*.5f)-y(yy-ay*.5f),bx,y(yy+by*.5f)-y(yy-by*.5f),kind,detail,amount,color);
+        }
         public void line(float x,float yy,float xx,float y2,float w,int color){p.line(x,y(yy),xx,y(y2),w*thin((yy+y2)*.5f),color);}
         public void poly(float[] xy,int color){float[] q=xy.clone();for(int i=1;i<q.length;i+=2)q[i]=y(q[i]);p.poly(q,color);}
         public void rect(float x,float yy,float w,float h,int color){p.rect(x,y(yy),w,y(yy+h)-y(yy),color);}
@@ -47,6 +50,12 @@ public final class TitleWaterView {
             if(clipped)p.pushClipOutside(new float[]{x-w-1,y-h-1,x+w+1,y-h-1,x-w-1,top,
                     x+w+1,y-h-1,x+w+1,top,x-w-1,top});
             try {p.waterFoam(x,y,ax,ay,bx,by,phase,kind,alpha);} finally {if(clipped)p.popClip();}
+        }
+        public void material(float x,float y,float ax,float ay,float bx,float by,int kind,float detail,float amount,int color){
+            float w=(Math.abs(ax)+Math.abs(bx))*.5f,h=(Math.abs(ay)+Math.abs(by))*.5f;
+            if(y+h<=top)return;boolean clip=y-h<top;
+            if(clip)p.pushClipOutside(new float[]{x-w-1,y-h-1,x+w+1,y-h-1,x-w-1,top,x+w+1,y-h-1,x+w+1,top,x-w-1,top});
+            try{p.material(x,y,ax,ay,bx,by,kind,detail,amount,color);}finally{if(clip)p.popClip();}
         }
         public void spriteAffine(int a,int f,float x,float y,float ax,float ay,float bx,float by,float alpha){
             float w=(Math.abs(ax)+Math.abs(bx))*.5f,h=(Math.abs(ay)+Math.abs(by))*.5f;

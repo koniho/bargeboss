@@ -69,7 +69,7 @@ final class MontroseTransit {
         if(g.tug.speed()>=MIN_SPEED*loadFactor*loadFactor)for(int i=0;i<spent.length;i++){
             if(spent[i]>0 || !aligned(i,g.tug.vx,g.tug.vy) || Physics.length(g.tug.x-BUOYS[i*2],g.tug.y-BUOYS[i*2+1])>REACH)continue;
             spent[i]=REARM_TICKS;boostTicks=BOOST_TICKS;combo=comboTicks>0?combo+1:1;comboTicks=COMBO_TICKS;
-            int points=25*combo;g.score+=points;flash=40;flashBuoy=i;
+            int points=25*combo;g.score+=points;flash=40;flashBuoy=i;g.bursts.pickup(g.tug.x,g.tug.y,combo);
             flashDirection=g.tug.vx*axisX(i)+g.tug.vy*axisY(i)>=0?1:-1;
             flashStartOffset=BoostPickupArt.idleOffset(g.visualTicks);
             g.haptic(Game.HAPTIC_TICK);g.sounds.boost();

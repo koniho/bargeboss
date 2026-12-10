@@ -3,6 +3,7 @@ using namespace metal;
 #include "../../assets/shaders/water-foam.inc"
 #include "../../assets/shaders/rope.inc"
 #include "../../assets/shaders/effects.inc"
+#include "../../assets/shaders/arcade.inc"
 #include "../../assets/shaders/surface.inc"
 #include "../../assets/shaders/shoreline.inc"
 #include "../../assets/shaders/boat-surface-light.inc"
@@ -24,6 +25,7 @@ fragment float4 bbFragment(Raster v [[stage_in]], texture2d<float> image [[textu
     // Keep one material call site; separate calls triggered M5 GPU compiler failures.
     if((v.kind>=14 && v.kind<=19) || (v.kind>=44 && v.kind<=52))
         return float4(min(v.color.rgb*surfaceShade(v.uv,float(v.kind>=44?v.kind-38:v.kind-14),v.phase),float3(v.color.a)),v.color.a);
+    if(v.kind>=53 && v.kind<=59) return arcadeShade(v.uv,float(v.kind-11),v.phase,v.detail,v.color);
     if(v.kind>=32) return v.color*foamCoverage(v.uv,v.phase,float(v.kind-24));
     if(v.kind==30) { float4 t=image.sample(sampling,v.uv); return v.color*t.a*boatSurfaceLight(t.rgb/max(t.a,.001f),v.uv,v.light.xyz,v.light.w); }
     if(v.kind>=20) return v.color*shorelineCoverage(v.uv,v.phase,v.detail,float(v.kind-20));
