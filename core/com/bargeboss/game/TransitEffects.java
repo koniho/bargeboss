@@ -9,7 +9,6 @@ final class TransitEffects {
     /** Any watercraft: the same boost look for the tug and every boosted rival. */
     static void bow(Game g,Painter p,Body t,int boostTicks){
         boolean boosted=boostTicks>0;
-        if(boosted)aura(g,p,t,boostTicks);
         float speed=t.speed();if(speed<=55)return;
         RiverCamera c=g.layout.camera;float s=c.scale,k=Math.min(1,(speed-55)/50f),strength=k*(boosted?1.25f:1);
         float ca=(float)StrictMath.cos(t.angle),sa=(float)StrictMath.sin(t.angle);
@@ -62,11 +61,5 @@ final class TransitEffects {
             float x=t.x-c*back,y=t.y-s*back,l=size*(1-.18f*u),w=size*1.05f*(1-.18f*u);
             WavePatch.material(g,river,x,y,c*l,s*l,-s*w,c*w,ArcadeFx.CHEVRON,0,1,SoftCue.alpha(EffectStyle.primary(EffectStyle.DIRECTION),Math.min(1,alpha)));
         }
-    }
-    /** POWER aura on the water around a boosted hull: electric rim, brightest as the burst starts. */
-    static void aura(Game g,Painter p,Body t,int boostTicks){
-        // A round segmented ring on the water plane (the projection flattens it), turning slowly.
-        float fade=Math.min(1,boostTicks/18f),d=(t.half+t.radius)*2.5f;
-        WavePatch.material(g,new RiverPainter(p,g.layout.camera),t.x,t.y,d,0,0,d,ArcadeFx.AURA,fade,ArcadeFx.seconds(g.visualTicks),EffectStyle.primary(EffectStyle.POWER));
     }
 }

@@ -24,9 +24,19 @@ final class RescueBarge {
         }
         RescueDeck.prepare();boat=new Body(g.nextId++,2,DOCK_X,DOCK_Y,DOCK_ANGLE);boat.ability=BargeAbilities.RESCUE;boat.awaitingPickup=true;boat.tiedX=boat.x;boat.tiedY=boat.y;boat.tiedAngle=boat.angle;g.cargo[0]=boat;}
     boolean returning(Game g){return g.quota()>0 && g.delivered>=g.quota();}
-    boolean fits(){
+    /** Secured: the hull lies in its alongside pose at the Dock N loading bay with full water clearance. */
+    boolean fits(){return inBay(29,52);}
+    /** Tie window: anywhere near the alongside pose in clear water. The alongside box alone (fits) left
+     * under ten units of slack either way, so the line was almost never offered; the winch now draws the
+     * hull from here into the alongside pose (moor). */
+    boolean near(){return inBay(TIE_HALF_WIDTH,TIE_HALF_LENGTH);}
+    static final float TIE_HALF_WIDTH=58,TIE_HALF_LENGTH=95;
+    private boolean inBay(float halfWidth,float halfLength){
         float nx=-(float)StrictMath.sin(DOCK_ANGLE),ny=(float)StrictMath.cos(DOCK_ANGLE);
-        if(boat==null || !Mooring.orientedFits(boat,DOCK_X,DOCK_Y,nx,ny,29,52))return false;
+        if(boat==null || !Mooring.orientedFits(boat,DOCK_X,DOCK_Y,nx,ny,halfWidth,halfLength))return false;
+        return clearWater();
+    }
+    private boolean clearWater(){
         for(int k=0;k<3;k++)for(int n=0;n<12;n++){double a=n*StrictMath.PI/6;
             if(!MontroseHarbor.contains(boat.discX(k)+(boat.radius+1)*(float)StrictMath.cos(a),boat.discY(k)+(boat.radius+1)*(float)StrictMath.sin(a)))return false;}
         return true;
@@ -36,14 +46,20 @@ final class RescueBarge {
             if(Physics.length(boat.discX(i)-other.discX(j),boat.discY(i)-other.discY(j))<boat.radius+other.radius+2)return other;
         return null;
     }
-    boolean tieable(Game g){return boat!=null && boat.active && !boat.lineAttached && !boat.awaitingPickup && towed && returning(g) && boat.speed()<8 && fits() && blocker(g)==null;}
+    boolean tieable(Game g){return boat!=null && boat.active && !boat.lineAttached && !boat.awaitingPickup && towed && returning(g) && boat.speed()<8 && near() && blocker(g)==null;}
     void moor(Game g){
-        // Secure the actual alongside pose; never winch through the neighboring yacht or quay.
-        if(!returning(g) || !fits())return;
+        // Winch toward the alongside pose (bow either way), one clear step per tick so the hull arrives as the
+        // align count completes; never winch through the neighbouring yacht or quay.
+        if(!returning(g) || !near())return;
         boat.vx=boat.vy=boat.spin=0;boat.dockTime=1.2f;
+        float target=DOCK_ANGLE;if(Math.abs(Physics.angle(boat.angle-target))>Math.PI/2)target+=(float)Math.PI;
+        float k=1f/Math.max(1,Mooring.ALIGN_TICKS-boat.mooringTicks);
+        float x=boat.x,y=boat.y,angle=boat.angle;
+        boat.x+=(DOCK_X-boat.x)*k;boat.y+=(DOCK_Y-boat.y)*k;boat.angle+=Physics.angle(target-boat.angle)*k;
+        if(!clearWater() || blocker(g)!=null){boat.x=x;boat.y=y;boat.angle=angle;}
         boat.tiedX=boat.x;boat.tiedY=boat.y;boat.tiedAngle=boat.angle;
         if(boat.mooringTicks<Mooring.ALIGN_TICKS)boat.mooringTicks++;
-        if(boat.mooringTicks>=Mooring.ALIGN_TICKS && !returned){returned=true;g.haptic(Game.HAPTIC_SUCCESS);g.tell("RESCUE BARGE SECURE / SURVIVORS HOME");}
+        if(boat.mooringTicks>=Mooring.ALIGN_TICKS && fits() && !returned){returned=true;g.haptic(Game.HAPTIC_SUCCESS);g.tell("RESCUE BARGE SECURE / SURVIVORS HOME");}
     }
     boolean complete(Game g){return returned && boat.lineAttached && fits() && returning(g) && !celebrating(g.rescue);}
     static float localX(Body b,float x,float y){return b.x+x*(float)StrictMath.cos(b.angle)-y*(float)StrictMath.sin(b.angle);}

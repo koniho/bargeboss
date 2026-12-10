@@ -29,7 +29,7 @@ public final class Renderer {
         else TrainingChannelView.draw(g,p);
         g.smoke.draw(p,g.layout.camera,g.layout.width,g.layout.height);
         WeatherView.draw(g,p);
-        if(grade){terminal.endWorldGrade(g.gradeTime());grade=false;}
+        if(grade){terminal.endWorldGrade(g.gradeTime());grade=false;g.spotlight.afterGrade(g,p);}
         ControlView.draw(g,new RiverPainter(p,g.layout.camera));
         ArcadeView.effects(g,new RiverPainter(p,g.layout.camera));
         HullDamage.effects(g,p);TugDeath.effects(g,p);HealthBars.draw(g,p);g.harborTraffic.callouts(g,p);if(g.montroseStage())g.arcade.overlay(g,p);if(g.job!=null && g.montroseStage())g.job.overlay(g,p);

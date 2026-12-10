@@ -20,6 +20,15 @@ public final class WaterSurface {
     /** Water-frame position of this surface's origin. Zero for stages; a moving-frame scene (the title
      * convoy) advances it with carry(), so the sea and everything left on the water drift past its hulls. */
     private float originX,originY;
+    /** Draw-only foreshortening of crest rings about their own source, along screen-vertical (world (-1,1)):
+     * 1 for stages; the title's flatter camera passes TitleWaterView.SQUASH so rings read as far ellipses
+     * while each stays attached to the hull that made it. Physics and wake heights are unaffected. */
+    final float crestSquash;
+    /** Screen-vertical part of a world offset scaled by crestSquash; writes the offset into out[0..1]. */
+    private void squash(float ox,float oy,float[] out){
+        float h=(ox+oy)*.5f,v=(oy-ox)*.5f*crestSquash;out[0]=h-v;out[1]=h+v;
+    }
+    private final float[] squashed=new float[2];
     /** Ambient sea at a surface point; every sea sample of this surface goes through here. */
     public float sea(Game g,float x,float y,float tick,int component){return SeaWaves.value(g,x+originX,y+originY,tick,component);}
     /** Moving frame: the frame advanced by (-dx,-dy) through the water, so wakes and foam shift by (dx,dy). */
@@ -46,7 +55,8 @@ public final class WaterSurface {
     private final WaterClip surfaceClip=new WaterClip();
     final WaterClip ambientClip=new WaterClip();
     public int emitted,pulses;
-    public WaterSurface() { for(int i=0;i<CAPACITY;i++){ age[i]=LIFE; java.util.Arrays.fill(crestBlocked[i],Float.NaN); } }
+    public WaterSurface(){this(1);}
+    WaterSurface(float crestSquash) { this.crestSquash=crestSquash; for(int i=0;i<CAPACITY;i++){ age[i]=LIFE; java.util.Arrays.fill(crestBlocked[i],Float.NaN); } }
     static final float WAKE_SPEED=.55f, WAKE_WIDTH=26;
     /** All consumers use the same signed packet, fan, decay and shore visibility. */
     static float wakeRadius(int age){return 9+age*WAKE_SPEED;}
@@ -251,9 +261,12 @@ public final class WaterSurface {
                 if(crest<.17f && age[i]>45) continue;
                 float dx=bx-xx,dy=by-yy,len=Physics.length(dx,dy),width=(10+strength[i]*8)*1.7f;
                 if(len<.01f)continue;
+                // Foreshortened rings move each segment centre toward the source; the painter flattens the patch axes.
+                float cx=(xx+bx)*.5f,cy=(yy+by)*.5f;
+                if(crestSquash!=1){squash(cx-x[i],cy-y[i],squashed);cx=x[i]+squashed[0];cy=y[i]+squashed[1];}
                 // One continuous arcade ribbon per crest: segment index keeps its foam registered across joins;
                 // the across axis points inward, so the bright crest leads and its wash trails behind.
-                WavePatch.material(g,p,(xx+bx)*.5f,(yy+by)*.5f,dx,dy,-dy/len*width,dx/len*width,ArcadeFx.RIBBON,j+i*16,
+                WavePatch.material(g,p,cx,cy,dx,dy,-dy/len*width,dx/len*width,ArcadeFx.RIBBON,j+i*16,
                         ArcadeFx.seconds(g.visualTicks),SoftCue.alpha(EffectStyle.primary(EffectStyle.WATER),Math.min(1,alpha*crest/255f*1.15f)));
             }
         }

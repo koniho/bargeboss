@@ -6,7 +6,7 @@ package com.bargeboss.game;
  * Visual-tick timing only: nothing here feeds the simulation. */
 public final class EffectBursts {
     static final int CAPACITY=16,PICKUP=0,GOAL=1;
-    static final int LIFE=54,BURST=20,SHOCK=34,SECOND=8,CHEVRON=36;
+    static final int LIFE=54,BURST=20,SHOCK=34,SECOND=8;
     final float[] x=new float[CAPACITY],y=new float[CAPACITY],scale=new float[CAPACITY];
     final int[] age=new int[CAPACITY],kind=new int[CAPACITY];
     private int cursor;
@@ -40,12 +40,6 @@ public final class EffectBursts {
             if(age[i]>=LIFE)continue;
             int src=source(kind[i]);float s=c.scale*scale[i],ox=c.screenX(x[i],y[i]),oy=c.screenY(x[i],y[i])-10*c.scale;
             if(age[i]<BURST){float size=46*s;canvas.material(ox,oy,size,0,0,size*.85f,ArcadeFx.BURST,kind[i]==GOAL?12:7,ArcadeFx.progress(age[i],BURST),EffectStyle.primary(src));}
-            if(kind[i]==PICKUP && age[i]<CHEVRON){
-                // A gold double chevron pops up out of the hull: the boost's direction-of-travel mark.
-                float u=age[i]/(float)CHEVRON,rise=(18+40*(1-(1-u)*(1-u)))*s,size=(22+8*u)*s;
-                float alpha=Math.min(1,u*5)*(1-u*u);
-                canvas.material(ox,oy-rise,0,-size,size*1.1f,0,ArcadeFx.CHEVRON,0,1,SoftCue.alpha(EffectStyle.primary(EffectStyle.DIRECTION),alpha));
-            }
             float t=age[i]/(float)LIFE,ease=1-(1-t)*(1-t),fade=1-smoothFade(t);
             int pieces=kind[i]==GOAL?10:8;
             for(int k=0;k<pieces;k++){

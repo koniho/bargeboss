@@ -2,7 +2,7 @@ package com.bargeboss.game;
 
 public final class CoreTest {
     /** Strict gameplay replay hash, and the advisory draw-command hash (see Parity). */
-    static final String STATE_BASELINE="state=529ae157:2:1350",DRAW_BASELINE="d5b13f3d";
+    static final String STATE_BASELINE="state=529ae157:2:1350",DRAW_BASELINE="85afba8a";
     private static int assertions;
     private static void check(boolean condition,String message) {
         assertions++; if(!condition) throw new AssertionError(message);
@@ -14,6 +14,7 @@ public final class CoreTest {
         TypographyTest.run();
         ArcadeRoutingTest.run();
         LutLightingTest.run();
+        TrafficLightsTest.run();
         ChangingNumberTextTest.run();
         LocationCatalogTest.run();
         LocationVoyageTest.run();
@@ -299,6 +300,10 @@ public final class CoreTest {
         // 2f6a4647: bursts age during play; arcade glow fades to zero inside each quad. State unchanged, 2026-12-09.
         // d5b13f3d: flat holographic effect style (segmented rings, chevrons, dashed sectors, wake streaks);
         // boost chevron trail replaces the rooster tail. State unchanged, 2026-12-09.
+        // 14584979: wake foam is curling lace with a ragged soft edge; title crest rings and water patches
+        // foreshorten about their own source. State unchanged, 2026-12-09.
+        // 85afba8a: 3D mission bollards with GOAL rings; boost keeps only stern chevrons; NPC running lights at dusk
+        // and night; ungraded spotlight pass over night grades. State unchanged, 2026-12-09.
         // Main already drew 7d3b08dd before the island route rework (CI parity, 2026-12-09);
         // the island weave/boost changes leave both replay hashes unchanged.
         check(state.equals(STATE_BASELINE),"gameplay replay changed; bisect and document before updating STATE_BASELINE: "+state);

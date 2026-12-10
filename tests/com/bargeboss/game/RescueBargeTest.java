@@ -18,13 +18,16 @@ public final class RescueBargeTest {
  static void ticks(Game g,int count){for(int i=0;i<count;i++){g.visualTicks++;g.rescue.step(g);}}
  static void dock(Game g){
   Body b=g.rescue.barge.boat;g.dialogue.close(g);g.dialogue.clearQueue();g.cancel();g.tow.detachBody(g,b);
-  b.x=RescueBarge.DOCK_X;b.y=RescueBarge.DOCK_Y;b.angle=RescueBarge.DOCK_ANGLE;b.vx=b.vy=b.spin=0;b.awaitingPickup=false;g.rescue.barge.towed=true;
+  // Left as a player would: off the alongside pose sideways, along the slip and turned; the winch draws it in.
+  float c=(float)StrictMath.cos(RescueBarge.DOCK_ANGLE),sn=(float)StrictMath.sin(RescueBarge.DOCK_ANGLE);
+  b.x=RescueBarge.DOCK_X-sn*24-c*30;b.y=RescueBarge.DOCK_Y+c*24-sn*30;b.angle=RescueBarge.DOCK_ANGLE+.2f;b.vx=b.vy=b.spin=0;b.awaitingPickup=false;g.rescue.barge.towed=true;
+  check(!g.rescue.barge.fits() && g.rescue.barge.near(),"Offset return lies outside the alongside box but inside the tie window");
   g.tug.x=b.x;g.tug.y=b.y+110;g.tug.vx=g.tug.vy=0;
   g.configureCanvas(1333,750);g.layout=Layout.focused(1333,750,b.x,b.y,2.8f,600,400);
   check(g.canTie(b),"Loaded barge can tie alongside Dock N");ReplayInput.lasso(g,b);
   check(g.ropePhase==1,"Public gesture throws a line to the loading-area bollard");
   boolean attached=false;for(int i=0;i<240 && g.challengeId==Challenges.SWIMMER_RESCUE;i++){g.step();attached|=b.lineAttached;}
-  check(attached && g.rescue.barge.returned,"Actual lasso catches and secures the barge");
+  check(attached && g.rescue.barge.returned && g.rescue.barge.fits(),"Actual lasso catches, winches alongside and secures the barge");
  }
  static void loadingBay(){
   Game g=ReplayInput.montroseJob(Challenges.SWIMMER_RESCUE);

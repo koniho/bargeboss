@@ -1,11 +1,11 @@
 package com.bargeboss.game;
 /** Shared bounded, soft-edged water footprint and descending searchlight volume. */
 final class SpotlightBeam {
-    private static int color(float range,int edge,boolean airborne,int rgb){
+    private static int color(float range,int edge,boolean airborne,int rgb,float gain){
         float across=edge==0 || edge==4?0:edge==2?1:.5f;
         float pool=Physics.clamp((range-.4f)/.6f,0,1);
         float along=airborne?(1-range)*.14f:(float)StrictMath.sin(pool*StrictMath.PI)*.28f;
-        return ((int)(255*across*along)<<24)|(rgb&0xffffff);
+        return ((int)(255*Math.min(1,across*along*gain))<<24)|(rgb&0xffffff);
     }
     /** March each boundary separately so a near bank cannot erase the entire cone. */
     private static float reach(Game g,float originX,float originY,float dx,float dy,float range){
@@ -18,6 +18,10 @@ final class SpotlightBeam {
         }return range;
     }
     static void draw(Game g,Painter canvas,float originX,float originY,float angle,float range,float halfAngle,float ox,float oy,int rgb){
+        draw(g,canvas,originX,originY,angle,range,halfAngle,ox,oy,rgb,1);
+    }
+    /** gain scales the beam's opacity: 1 in the scene, lower for the ungraded light pass over a night grade. */
+    static void draw(Game g,Painter canvas,float originX,float originY,float angle,float range,float halfAngle,float ox,float oy,int rgb,float gain){
         RiverCamera c=g.layout.camera;
         float[] dx=new float[5],dy=new float[5],reach=new float[5];
         for(int i=0;i<5;i++){double a=angle+(i-2)*halfAngle/2;
@@ -32,8 +36,8 @@ final class SpotlightBeam {
             float ex=c.screenX(originX+dx[edge]*rr*da,originY+dy[edge]*rr*da),ey=c.screenY(originX+dx[edge]*rr*da,originY+dy[edge]*rr*da);
             float fx=c.screenX(originX+dx[edge+1]*rr*db,originY+dy[edge+1]*rr*db),fy=c.screenY(originX+dx[edge+1]*rr*db,originY+dy[edge+1]*rr*db);
             if(air){x+=ox*(1-r);xx+=ox*(1-r);y+=oy*(1-r);yy+=oy*(1-r);ex+=ox*(1-rr);fx+=ox*(1-rr);ey+=oy*(1-rr);fy+=oy*(1-rr);}
-            canvas.shadedTriangle(x,y,color(r,edge,air,rgb),ex,ey,color(rr,edge,air,rgb),fx,fy,color(rr,edge+1,air,rgb));
-            canvas.shadedTriangle(x,y,color(r,edge,air,rgb),fx,fy,color(rr,edge+1,air,rgb),xx,yy,color(r,edge+1,air,rgb));
+            canvas.shadedTriangle(x,y,color(r,edge,air,rgb,gain),ex,ey,color(rr,edge,air,rgb,gain),fx,fy,color(rr,edge+1,air,rgb,gain));
+            canvas.shadedTriangle(x,y,color(r,edge,air,rgb,gain),fx,fy,color(rr,edge+1,air,rgb,gain),xx,yy,color(r,edge+1,air,rgb,gain));
         }
     }
     private SpotlightBeam(){}

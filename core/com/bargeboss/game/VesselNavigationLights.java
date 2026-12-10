@@ -15,11 +15,22 @@ public final class VesselNavigationLights {
     private static int count(Body b,boolean powered){return b.cruiser?6:!powered && !b.yacht?5:count(powered);}
     /** Waiting rescue cruisers show an all-round anchor lamp; an active tow enables running lamps. */
     public static boolean emitting(Game g,Body b,int fixture){
+        if(b.traffic)return trafficEmitting(g,b,fixture);
         if(!b.cruiser)return true;
         if(!b.active || b.deliveryRecorded)return false;
         boolean underway=g.tow.connected(b,g.tug);
         return underway?fixture>=PORT && fixture<=STERN:fixture==ANCHOR;
     }
+    /** NPC watercraft light up only at dusk and night: sidelights and stern light while underway, the all-round
+     * anchor lamp when stopped, nothing by day. */
+    static boolean trafficEmitting(Game g,Body b,int fixture){
+        if(!b.active || darkness(g)<TRAFFIC_DARK)return false;
+        boolean underway=b.speed()>UNDERWAY_SPEED;
+        return underway?fixture>=PORT && fixture<=STERN:fixture==ANCHOR;
+    }
+    static final float TRAFFIC_DARK=.45f,UNDERWAY_SPEED=3;
+    /** Darkness of the scene: the stage's time of day (dusk .6, night 1) or an evening weather ramp. */
+    static float darkness(Game g){return Math.max(TugSpotlight.darkness(g.gradeTime()),g.weather.night());}
     static int sourceCount(Body b){return b.cruiser?6:count(b.berth<0);}
     static float height(Body b,int fixture){if(b.hullKind==PoliceBoatModel.KIND)return PoliceBoatModel.LIGHTS[fixture==ANCHOR?3:fixture==STERN?2:fixture==STARBOARD?1:0][2];return b.racing?(fixture==ANCHOR?9.6f:fixture==STERN?5.4f:5.8f):b.cruiser?(fixture==ANCHOR?12:fixture==STERN?4.5f:9.8f):b.yacht?(fixture==STERN?12.1f:15.4f):height(fixture);}
     /** One eased pulse per second (60/min), with a dark interval; fixed-step clock only. */
@@ -52,7 +63,7 @@ public final class VesselNavigationLights {
     }
     public static float energy(Game g,Body b,boolean powered,int fixture){
         if(!emitting(g,b,fixture))return 0;
-        if(b.cruiser && fixture==ANCHOR)return 1;
+        if((b.cruiser || b.traffic) && fixture==ANCHOR)return 1;
         int pushed=powered?0:pushedEnd(g,b);
         return energy(b,powered,fixture,pushed,powered?1:forwardEnd(g,b,pushed),g.visualTicks);
     }

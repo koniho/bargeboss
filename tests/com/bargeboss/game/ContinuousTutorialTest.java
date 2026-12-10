@@ -142,7 +142,9 @@ public final class ContinuousTutorialTest {
             BollardCapture p=new BollardCapture();MooringView.draw(g,new RiverPainter(p,camera));
             check(p.first!=null && Math.abs(p.first[0]-sx)<.002f
                     && Math.abs(p.first[1]-sy)<.002f,
-                    "rendered bollard foundation uses the same elevated anchor as the gesture target");
+                    "mission ring around the bollard uses the same elevated anchor as the gesture target");
+            check(p.right>p.left && Math.abs((p.left+p.right)*.5f-sx)<1 && p.bottom>sy-2*camera.scale && p.top<sy,
+                    "3D bollard stands on that anchor");
             check(!MooringView.reachableBollard(g,load.berth),"bollard stays quiet before lasso hold");
             ReplayInput.down(root,load.x,load.y);
             check(MooringView.reachableBollard(g,load.berth),"reachable bollard glows before aiming at it");
@@ -161,12 +163,16 @@ public final class ContinuousTutorialTest {
         }
     }
     private static final class BollardCapture implements Painter {
-        float[] first;
-        public void poly(float[] xy,int color) {}
+        float[] first;float left=Float.MAX_VALUE,right=-Float.MAX_VALUE,top=Float.MAX_VALUE,bottom=-Float.MAX_VALUE;
+        public void material(float x,float y,float ax,float ay,float bx,float by,int kind,float detail,float amount,int color){if(kind==ArcadeFx.AURA && first==null)first=new float[]{x,y};}
+        public void poly(float[] xy,int color) {
+            if(first==null)return;  // the model follows its mission ring
+            for(int i=0;i<xy.length;i+=2){left=Math.min(left,xy[i]);right=Math.max(right,xy[i]);top=Math.min(top,xy[i+1]);bottom=Math.max(bottom,xy[i+1]);}
+        }
         public void rect(float x,float y,float w,float h,int color) {}
         public void circle(float x,float y,float r,int color) {}
         public void line(float x,float y,float xx,float yy,float w,int color) {}
-        public void sprite(int a,int f,float x,float y,float w,float h,float r,float alpha) {if(a==SpriteAtlas.SHORE_BOLLARDS && first==null)first=new float[]{x,y};}
+        public void sprite(int a,int f,float x,float y,float w,float h,float r,float alpha) {}
         public void spriteBlend(int a,int f,int ff,float x,float y,float w,float h,float r,float mix,float alpha) {}
     }
     private static void holdFromMouth() {

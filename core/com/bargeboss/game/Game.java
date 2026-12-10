@@ -35,7 +35,7 @@ public final class Game {
     public Body tug;
     public WaterSurface water=new WaterSurface();
     /** The title convoy's own water, in its moving frame (TitleHandoff steps it). */
-    public WaterSurface titleWater=new WaterSurface();
+    public WaterSurface titleWater=new WaterSurface(TitleWaterView.SQUASH);
     /** Arcade pickup and goal bursts (visual only). */
     public EffectBursts bursts=new EffectBursts();
     /** The surface the current scene's hulls and water decals ride. */
@@ -587,7 +587,7 @@ public final class Game {
         if(layout.camera.zoom!=1 || layout.camera.worldTop!=148 || layout.camera.worldRight!=460) layout=new Layout(layout.width,layout.height);
         voyage=new CalumetVoyage();passages=new BridgePassage(this);
         bridge=new Bridge();if(tutorial==null)bridge.phase=Bridge.OPEN;lock=new Lock();lock.passive=!lockStage();mission=new MontroseHarbor();haulout=new MontroseHaulout();rescue=new MontroseRescue();buildingFades=new BuildingFades();
-        water=new WaterSurface();titleWater=new WaterSurface();bursts=new EffectBursts(); crew.reset(); smoke=new VesselSmoke();titleSmoke=new VesselSmoke(); trafficBoat=new Body(-1,-1,110,TRAFFIC_Y,0);
+        water=new WaterSurface();titleWater=new WaterSurface(TitleWaterView.SQUASH);bursts=new EffectBursts(); crew.reset(); smoke=new VesselSmoke();titleSmoke=new VesselSmoke(); trafficBoat=new Body(-1,-1,110,TRAFFIC_Y,0);
         visualTicks=0; visualAccumulator=0; ropePhase=ropeTicks=0; ropeBody=null;ropeTowTarget=null; ropeTargeted=false;
         celebrationTicks=impactTicks=damageFlashTicks=0;hullDamagedTick=-1000;portrait.reset(this);
         damageCooldown=0; accumulator=0; selected=-1;
@@ -770,7 +770,7 @@ public final class Game {
     public boolean holdingTug() { return pointer && held==-2; }
     public boolean canTie(Body b) { return ropePhase==0 && tieEligible(b); }
     boolean inTieArea(Body b) {
-        if(rescueHull(b))return rescue.barge.fits();
+        if(rescueHull(b))return rescue.barge.near();
         if(calumetStage())return voyage.inTieArea(b);
         return orderStage()?PhysicalBerths.fits(challengeId,b):Math.abs(b.x-dockX(b))<=55 && Math.abs(b.y-dockY(b))<=53;
     }
@@ -1384,7 +1384,7 @@ public final class Game {
         }
     }
     public boolean inDock(Body b) {
-        if(rescueHull(b))return rescue.barge.fits();
+        if(rescueHull(b))return rescue.barge.near();
         if(calumetStage())return voyage.fits(b);
         if(indianaStage())return Mooring.orientedFits(b,IndianaHarbor.DOCK_X,IndianaHarbor.DOCK_Y,IndianaHarbor.DOCK_NX,IndianaHarbor.DOCK_NY,55,57);
         if(b.voyageJob==Challenges.HAULOUT)return haulout.lowered() && MontroseHaulout.fits(b);

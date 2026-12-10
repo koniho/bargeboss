@@ -15,7 +15,7 @@ Segmented rings, double chevrons and dashed sectors are the vocabulary.
 | `IMPACT` | hot amber, red accent | collisions |
 | `GOAL` | green, gold accent | deliveries, rescues, tie-ups |
 | `DIRECTION` | `SoftCue.YELLOW` | guidance cues |
-| `WATER` | aqua-white | wake streaks and crests |
+| `WATER` | aqua-white | wake foam and crests |
 
 Cyan, yellow and red match the HUD cues in `SoftCue`. Add a new effect by choosing its source, not a new colour.
 
@@ -31,8 +31,8 @@ Cyan, yellow and red match the HUD cues in `SoftCue`. Add a new effect by choosi
 | 45 | `SECTOR` | dashed sector fanning from its apex (u=0, v=.5); phase = progress, detail = half angle |
 | 46 | `CHEVRON` | gold-graded double chevron pointing along +u |
 | 47 | `RIBBON` | wake crest, a continuous line across segments; detail = segment index |
-| 48 | `AURA` | slowly turning segmented ring around a boosted hull; detail = strength |
-| 49 | `WAKE` | streaked stern wash and prop wash (`VesselFoam`); detail = foam texture plus age |
+| 48 | `AURA` | slowly turning segmented ring (mission bollards); detail = strength |
+| 49 | `WAKE` | curling foam lace for stern wash and prop wash (`VesselFoam`); detail = foam texture plus age |
 
 Rules:
 - **Amounts must be positive.** Hosts skip amounts of 0 or less. Use `ArcadeFx.progress(age, life)` and `ArcadeFx.seconds(ticks)`.
@@ -53,12 +53,12 @@ Rules:
   - shards along the ballistic spray. Metal-on-metal contacts throw twice as many.
 - **Pickups and goals** (`EffectBursts`, `Game.bursts`, aged every game tick): `pickup(x,y,combo)` for every boosted craft, rivals included, and `goal(x,y)` at each success site.
   - Each gets segmented rings on the water and a starburst over the hull.
-  - Pickups also pop a gold chevron up out of the hull. Goals throw tumbling green and gold shards.
+  - Goals also throw tumbling green and gold shards.
 - **Boost** (`TransitEffects.bow`), for any boosted hull:
-  - a turning `POWER` segmented ring on the water;
   - the bow spray;
   - gold `DIRECTION` double chevrons that appear at the stern, slide back along the track and fade. They brighten as speed nears `Body.cruise`, the hull's boosted full-ahead speed, which is visual only.
-- **Wakes**: `VesselFoam` draws its stern wash and prop wash as `WAKE` streaks, and `WaterSurface.drawCrests` draws each outer crest as `RIBBON` segments.
+- **Mission bollards** (`MooringView`): tie points that are part of the current job stand in a turning `GOAL` ring under a solid 3D bollard (`BollardModel`).
+- **Wakes**: `VesselFoam` draws its stern wash and prop wash as `WAKE` foam lace, and `WaterSurface.drawCrests` draws each outer crest as `RIBBON` segments.
 
 ## Review
 

@@ -26,7 +26,7 @@ public final class ArcadeFx {
     public static final int RIBBON=47;
     /** Segmented ring around a hull, slowly turning; phase=seconds; detail=strength 0..1. */
     public static final int AURA=48;
-    /** Streaked wake foam (VesselFoam): u along the stamp's motion axis; phase=seconds;
+    /** Curling foam lace with a ragged soft edge (VesselFoam): u along the stamp's motion axis; phase=seconds;
      * detail=foam texture (0,1 shoulder wash; 2,3 prop wash) plus age fraction 0..0.99. */
     public static final int WAKE=49;
     public static final int FIRST=BURST,LAST=WAKE;
@@ -132,12 +132,17 @@ public final class ArcadeFx {
             float t=phase,k=clamp(detail,0,1),pulse=.75f+.25f*(float)Math.sin(t*5);
             hud(r,g,b,segments(qx,qy,.82f,.075f,8,.3f,t*.08f),.55f,.05f,.6f*window,out);fade=k*pulse;
         }else if(kind==WAKE){
-            // Streaked foam stretched along the motion axis: bright fibres that thin with age.
+            // Foam lace: ridged, domain-warped noise makes a curling web, densest near the centre, inside a
+            // ragged soft edge that reaches zero before the quad border. It thins as the foam ages.
             float texture=(float)Math.floor(detail),age=detail-texture,t=phase;
-            float env=smoothstep(1,.3f,(float)Math.sqrt(qx*qx*.55f+qy*qy*1.5f));
-            float n=noise(qx*1.2f-t*.7f+texture*5.1f,qy*14+texture*3.7f)*.55f+noise(qx*2.6f-t*1.3f,qy*34-texture*2.3f)*.45f;
-            float cut=.5f+age*.14f,fibre=smoothstep(cut,cut+.06f,n)*env,hot=smoothstep(cut+.12f,cut+.26f,n)*env;
-            float a=fibre*.9f,lr=mix(r,1,.65f*hot),lg=mix(g,1,.65f*hot),lb=mix(b,1,.65f*hot);
+            float edge=noise(qx*2.3f+texture*7.1f,qy*2.3f-t*.3f);
+            float env=smoothstep(.8f,.3f,rad+(edge-.5f)*.3f);
+            float wx=qx*2.2f+noise(qx*1.7f+t*.2f+texture*3.3f,qy*1.7f)*1.6f,wy=qy*2.2f+noise(qx*1.7f-5.2f,qy*1.7f+t*.25f+texture*1.9f)*1.6f;
+            float ridge=1-Math.abs(2*noise(wx*1.6f-t*.15f,wy*1.6f)-1),fine=1-Math.abs(2*noise(wx*4.1f+t*.3f,wy*4.1f)-1);
+            float lace=smoothstep(.7f+age*.14f,.9f+age*.06f,ridge),speck=smoothstep(.86f,.97f,fine)*.55f;
+            float core=smoothstep(.55f,.1f,rad)*(1-age)*.4f;
+            float a=Math.min(1,Math.max(lace,speck)+core*ridge)*env*.92f,hot=lace*env;
+            float lr=mix(r,1,.7f*hot),lg=mix(g,1,.7f*hot),lb=mix(b,1,.7f*hot);
             out[0]=lr*a;out[1]=lg*a;out[2]=lb*a;out[3]=a;
         }else{out[0]=out[1]=out[2]=out[3]=0;}
         out[0]*=fade;out[1]*=fade;out[2]*=fade;out[3]*=fade;

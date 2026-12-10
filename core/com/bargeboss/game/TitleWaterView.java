@@ -3,6 +3,10 @@ package com.bargeboss.game;
 /** Title water-plane perspective: shared wakes and foam flatten toward the horizon; upright artwork is untouched. */
 public final class TitleWaterView {
     private TitleWaterView() {}
+    /** The title looks across the water at a lower angle than stage cameras: water-plane patches (foam, wake
+     * ribbons, effects) flatten vertically about their own centre by this much, and crest rings flatten about
+     * their source (WaterSurface.crestSquash), so nothing slides off the hull that made it. */
+    static final float SQUASH=.55f;
     private static float sin(double a) { return (float)StrictMath.sin(a); }
     /** Clip title wake geometry to its water plane before shore sprites cover it. */
     public static Painter below(Painter target,float top) {return new WaterPlane(target,top);}
@@ -20,16 +24,19 @@ public final class TitleWaterView {
         Perspective(Painter p,float top,float foreground){this.p=p;this.top=top;this.foreground=foreground;}
         float y(float y){return projectedY(y,top,foreground);}
         float thin(float y){return Physics.clamp((y-top)/Math.max(1,foreground-top),.06f,1);}
+        /** Patch axis after the plane projection: vertical part flattened by SQUASH, both parts narrowed with distance. */
+        float ax(float yy,float x){return x*thin(yy);}
+        float ay(float yy,float y){return (y(yy+y*.5f)-y(yy-y*.5f))*SQUASH;}
         public void beginWaterFoamBatch(){p.beginWaterFoamBatch();}
         public void endWaterFoamBatch(){p.endWaterFoamBatch();}
         public void waterFoam(float x,float yy,float ax,float ay,float bx,float by,float phase,int kind,float alpha){
-            p.waterFoam(x,y(yy),ax,y(yy+ay*.5f)-y(yy-ay*.5f),bx,y(yy+by*.5f)-y(yy-by*.5f),phase,kind,alpha);
+            p.waterFoam(x,y(yy),ax(yy,ax),ay(yy,ay),ax(yy,bx),ay(yy,by),phase,kind,alpha);
         }
         public void spriteAffine(int a,int f,float x,float yy,float ax,float ay,float bx,float by,float alpha){
-            p.spriteAffine(a,f,x,y(yy),ax,y(yy+ay*.5f)-y(yy-ay*.5f),bx,y(yy+by*.5f)-y(yy-by*.5f),alpha);
+            p.spriteAffine(a,f,x,y(yy),ax(yy,ax),ay(yy,ay),ax(yy,bx),ay(yy,by),alpha);
         }
         public void material(float x,float yy,float ax,float ay,float bx,float by,int kind,float detail,float amount,int color){
-            p.material(x,y(yy),ax,y(yy+ay*.5f)-y(yy-ay*.5f),bx,y(yy+by*.5f)-y(yy-by*.5f),kind,detail,amount,color);
+            p.material(x,y(yy),ax(yy,ax),ay(yy,ay),ax(yy,bx),ay(yy,by),kind,detail,amount,color);
         }
         public void line(float x,float yy,float xx,float y2,float w,int color){p.line(x,y(yy),xx,y(y2),w*thin((yy+y2)*.5f),color);}
         public void poly(float[] xy,int color){float[] q=xy.clone();for(int i=1;i<q.length;i+=2)q[i]=y(q[i]);p.poly(q,color);}

@@ -43,6 +43,17 @@ public final class TugSpotlight {
         SpotlightBeam.draw(g,canvas,g.tug.x,g.tug.y,angle(g),RANGE,HALF_ANGLE,
                 lampOffset(g,false)*scale,lampOffset(g,true)*scale,0xffffedb1);
     }
+    /** The night LUT darkens everything drawn in the graded pass, the beam included. A lamp is a light source,
+     * so after the grade the beam is laid again, ungraded, in proportion to how dark the grade is. */
+    void afterGrade(Game g,Painter canvas){
+        float dark=darkness(g.gradeTime());if(!on || dark<=.01f)return;float scale=g.layout.camera.scale;
+        SpotlightBeam.draw(g,canvas,g.tug.x,g.tug.y,angle(g),RANGE,HALF_ANGLE,lampOffset(g,false)*scale,lampOffset(g,true)*scale,0xffffedb1,.85f*dark);
+    }
+    /** Darkness of a WorldGrade time (DAWN 0, DAYLIGHT 1, DUSK 2, NIGHT 3, wrapping back to dawn). */
+    static float darkness(float time){
+        float[] w={.3f,0,.6f,1};float t=time-(float)StrictMath.floor(time/4)*4;int i=(int)t;float f=t-i;
+        return w[i%4]+(w[(i+1)%4]-w[i%4])*f;
+    }
     void lamp(Game g,Painter world){
         if(!on || !(world instanceof RiverPainter))return;RiverPainter r=(RiverPainter)world;RiverCamera c=r.camera;
         float size=2*(g.tug.half+g.tug.radius)/TugArt.HULL_FRACTION;

@@ -22,10 +22,10 @@ public final class MooringView {
             }
         }
         if(MontroseRescue.swimmers(g) && g.rescue.barge.returning(g)){
-            Body b=g.rescue.barge.boat;float x=g.bollardX(b),y=g.bollardY(b);bollard(g,p,x,y);
+            Body b=g.rescue.barge.boat;float x=g.bollardX(b),y=g.bollardY(b);bollard(g,p,x,y,!b.lineAttached);
             if(g.canTie(b) || b.lineAttached){bollardGlow(g,p,x,y);SoftCue.ring(p,x,y,17,b.lineAttached?Math.min(1,b.mooringTicks/(float)Mooring.ALIGN_TICKS):1,VisualStyle.GOLD,1.5f);}
         }
-        if(g.calumetStage())for(int d=0;d<CalumetRiver.JOB_SITES.length;d++)bollard(g,p,g.voyage.bollardX(d),g.voyage.bollardY(d));
+        if(g.calumetStage())for(int d=0;d<CalumetRiver.JOB_SITES.length;d++)bollard(g,p,g.voyage.bollardX(d),g.voyage.bollardY(d),calumetMission(g,d));
         for(int berth=0;berth<3;berth++) {
             if(g.montroseStage() || !g.berthEnabled(berth)) continue;
             float x=g.bollardX(berth),y=g.bollardY(berth);
@@ -34,7 +34,7 @@ public final class MooringView {
                 ready|=g.canTie(b); tied|=b.lineAttached;
             }
             if(reachableBollard(g,berth)) bollardGlow(g,p,x,y);
-            if(!g.calumetStage())bollard(g,p,x,y);
+            if(!g.calumetStage())bollard(g,p,x,y,!tied && missionBerth(g,berth));
             if(ready) {
                 float pulse=2*(float)StrictMath.sin(tick*.11);
                 ControlView.ring(g,p,x,y,Game.TIE_RADIUS,1,GREEN,1.5f);
@@ -148,6 +148,15 @@ public final class MooringView {
         return g.pointer && (g.ropeDragging || g.towAiming) && g.ropePhase==0
                 && held!=null && held.berth==berth && !g.challengeHull(held) && g.ropeWithinReach(held);
     }
+    /** A berth bollard is part of the mission while a hull bound for it is still waiting to be delivered. */
+    private static boolean missionBerth(Game g,int berth){
+        for(Body b:g.cargo)if(b!=null && b.active && b.berth==berth && !b.deliveryRecorded && !g.challengeHull(b))return true;
+        return false;
+    }
+    private static boolean calumetMission(Game g,int destination){
+        for(Body b:g.cargo)if(b!=null && b.active && !b.deliveryRecorded && !b.lineAttached && b.voyageJob==g.voyage.job && b.destination==destination)return true;
+        return false;
+    }
     private static void bollardGlow(Game g,Painter p,float x,float y) {
         float scale=1;
         if(p instanceof RiverPainter){RiverPainter river=(RiverPainter)p;RiverCamera c=river.camera;
@@ -155,14 +164,19 @@ public final class MooringView {
             scale=c.scale;p=river.canvas();}
         SoftCue.dot(p,x,y-5*scale,10*scale,SoftCue.animated(g,0x996be3bf));
     }
-    private static void bollard(Game g,Painter p,float x,float y) {
-        // Use the same weathered iron artwork as the shore scenery. Coordinates
-        // already include quay rise: preserve the gameplay/lasso attachment point.
-        if(p instanceof RiverPainter) {
-            RiverPainter river=(RiverPainter)p; RiverCamera c=river.camera;
-            river.canvas().sprite(SpriteAtlas.SHORE_BOLLARDS,1,c.screenX(x,y),c.screenY(x,y),
-                    28*c.scale,28*c.scale,0,1);
-        } else p.sprite(SpriteAtlas.SHORE_BOLLARDS,1,x,y,28,28,0,1);
+    private static void bollard(Game g,Painter p,float x,float y){bollard(g,p,x,y,false);}
+    /** A solid 3D bollard. Coordinates already include quay rise: preserve the gameplay/lasso attachment point.
+     * Mission tie points stand in a turning GOAL-green segmented ring with a soft glow under the head. */
+    private static void bollard(Game g,Painter p,float x,float y,boolean mission) {
+        if(!(p instanceof RiverPainter)){p.sprite(SpriteAtlas.SHORE_BOLLARDS,1,x,y,28,28,0,1);return;}
+        RiverPainter river=(RiverPainter)p;
+        if(mission){
+            int goal=EffectStyle.primary(EffectStyle.GOAL);float pulse=.8f+.2f*(float)StrictMath.sin(g.visualTicks*.09);
+            river.material(x,y,34,0,0,34,ArcadeFx.AURA,pulse,ArcadeFx.seconds(g.visualTicks),goal);
+            RiverCamera c=river.camera;
+            SoftCue.dot(river.canvas(),c.screenX(x,y),c.screenY(x,y)-9*c.scale,13*c.scale,SoftCue.alpha(goal,.35f*pulse));
+        }
+        BollardModel.draw(g,river.canvas(),x,y);
     }
 
     private static void aim(Game g,Painter p,Body b) {
