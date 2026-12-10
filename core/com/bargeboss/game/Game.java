@@ -148,8 +148,9 @@ public final class Game {
     /** Montrose time of day moves through the world LUT (or the LUT is forced on). Pure simulation: the
      * time ease runs on every host; only Renderer decides whether this host can display it graded. */
     public boolean lutActive(){return settings.worldGrade || montroseStage() && tutorial==null && mode!=TITLE && mode!=CHALLENGES && mode!=CAPTAINS;}
-    /** Render-scope only (like Renderer's shaken layout): set while a frame is drawn through the LUT, so
-     * scenery uses the neutral baseline. Hosts without fast GPU grading keep the preset look instead. */
+    /** Set by Renderer before each frame's lighting and kept between frames: true while this host draws
+     * through the LUT, so scenery and prepared layers use the neutral baseline. Hosts without fast GPU
+     * grading keep the preset look instead. Visual only. */
     boolean gradedFrame;
     public int selectedLighting(){return nextLighting;}
     /** The stage's time-of-day preset (what the LUT eases toward), independent of LUT rendering. */

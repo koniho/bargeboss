@@ -13,6 +13,7 @@ public final class CoreTest {
     public static void main(String[] args) {
         TypographyTest.run();
         ArcadeRoutingTest.run();
+        LutLightingTest.run();
         ChangingNumberTextTest.run();
         LocationCatalogTest.run();
         LocationVoyageTest.run();
