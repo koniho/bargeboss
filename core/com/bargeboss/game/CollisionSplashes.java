@@ -14,7 +14,7 @@ public final class CollisionSplashes {
     /** Draw-only camera punch and rattle fed by new impacts. */
     final ImpactShake shake=new ImpactShake();
     /** Ticks of the bright contact flash and the water shock ring. */
-    static final int FLASH=7,RING=22,SHOCK=30,BURST=18,SPARKS=24;
+    static final int FLASH=7,RING=22,SHOCK=30,BURST=18,SPARKS=24,SECTOR=26;
     public CollisionSplashes(){for(int i=0;i<CAPACITY;i++)age[i]=LIFE;}
     /** Contact velocities include angular motion and are captured BEFORE the collision impulse.
      * Use the faster incoming participant as striker so solver argument order cannot reverse spray. */
@@ -99,6 +99,12 @@ public final class CollisionSplashes {
                     float radius=14+power[i]*30;
                     WavePatch.material(g,p,originX[i],originY[i],radius*2,0,0,radius*2,ArcadeFx.SHOCKWAVE,0,ArcadeFx.progress(age[i],SHOCK),
                         SoftCue.alpha(EffectStyle.primary(EffectStyle.IMPACT),.55f+.45f*power[i]));
+                }
+                if(age[i]<SECTOR && power[i]>=.35f){
+                    // Dashed IMPACT sector fanning out along the impact direction (apex at the contact).
+                    float reach=26+power[i]*46;
+                    WavePatch.material(g,p,originX[i]+dx*reach*.5f,originY[i]+dy*reach*.5f,dx*reach,dy*reach,-dy*reach,dx*reach,ArcadeFx.SECTOR,.55f,
+                        ArcadeFx.progress(age[i],SECTOR),SoftCue.alpha(EffectStyle.primary(EffectStyle.IMPACT),.6f+.4f*power[i]));
                 }
                 if(age[i]<RING && power[i]>=.2f){
                     float u=age[i]/(float)RING,ease=1-(1-u)*(1-u),radius=(8+power[i]*30)*(.25f+ease*1.4f);

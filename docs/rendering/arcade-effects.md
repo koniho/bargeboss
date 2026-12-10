@@ -1,12 +1,11 @@
 # Arcade effects
 
-Every gameplay flash shares one look so a player reads the cause at a glance. The parts of that look are:
-- a white-hot core,
-- a saturated body in the effect source's colour,
-- a dark contrast rim, and
-- an additive halo.
+Every gameplay highlight shares one flat, holographic look, so a player reads the cause at a glance. Each effect is a crisp shape on the water plane or over the hull:
+- a translucent fill in the effect source's colour,
+- a bright, lightened edge,
+- a soft glow that fades to zero inside its quad.
 
-All of it is premultiplied, so glow and outline blend in one pass.
+Segmented rings, double chevrons and dashed sectors are the vocabulary.
 
 ## Sources (`EffectStyle`)
 
@@ -16,7 +15,7 @@ All of it is premultiplied, so glow and outline blend in one pass.
 | `IMPACT` | hot amber, red accent | collisions |
 | `GOAL` | green, gold accent | deliveries, rescues, tie-ups |
 | `DIRECTION` | `SoftCue.YELLOW` | guidance cues |
-| `WATER` | aqua-white | wake crests, rooster tails |
+| `WATER` | aqua-white | wake streaks and crests |
 
 Cyan, yellow and red match the HUD cues in `SoftCue`. Add a new effect by choosing its source, not a new colour.
 
@@ -26,39 +25,40 @@ Cyan, yellow and red match the HUD cues in `SoftCue`. Add a new effect by choosi
 
 | Kind | Effect | Parameters |
 | --- | --- | --- |
-| 42 | `BURST` | ray burst with a flash; phase = progress, detail = ray count |
-| 43 | `SHOCKWAVE` | expanding ring on the water plane; phase = progress |
-| 44 | `SPARK` | streak from tail to head |
-| 45 | `STAR` | four-point twinkle; phase = spin |
-| 46 | `ROOSTER` | one spray puff of a rooster-tail chain; detail = position along the plume |
+| 42 | `BURST` | flat starburst with a round core; phase = progress, detail = ray count |
+| 43 | `SHOCKWAVE` | expanding segmented ring on the water; phase = progress, detail = segment count |
+| 44 | `SPARK` | flat shard from tail to head |
+| 45 | `SECTOR` | dashed sector fanning from its apex (u=0, v=.5); phase = progress, detail = half angle |
+| 46 | `CHEVRON` | gold-graded double chevron pointing along +u |
 | 47 | `RIBBON` | wake crest, a continuous line across segments; detail = segment index |
-| 48 | `AURA` | electric rim around a boosted hull |
-| 49 | `WAKE` | churned stern wash and prop whirls (`VesselFoam`); detail = foam texture plus age |
+| 48 | `AURA` | slowly turning segmented ring around a boosted hull; detail = strength |
+| 49 | `WAKE` | streaked stern wash and prop wash (`VesselFoam`); detail = foam texture plus age |
 
 Rules:
 - **Amounts must be positive.** Hosts skip amounts of 0 or less. Use `ArcadeFx.progress(age, life)` and `ArcadeFx.seconds(ticks)`.
 - **One shader, every renderer.**
-  - `assets/shaders/arcade.inc` is shared by Vulkan (`scene.frag`, effects pipeline) and Metal (`BBShaders.metal`), both as patch kinds 61 to 68, and Android Canvas AGSL (`WaterFoamShader`, kinds 200 to 206).
+  - `assets/shaders/arcade.inc` is shared by Vulkan (`scene.frag`, effects pipeline) and Metal (`BBShaders.metal`), both as patch kinds 61 to 68, and by Android Canvas AGSL (`WaterFoamShader`, kinds 200 to 207).
   - `ArcadeFx.shade` is its exact Java reference. Keep the two in step.
-  - The desktop rasterizes the reference per pixel, with a real additive composite for halos. Wake ribbons are drawn per pixel only with `-Dbargeboss.fxPixels=true`, because they come in thousands.
+  - The desktop rasterizes the reference per pixel. Wake ribbons and wake foam are drawn per pixel only with `-Dbargeboss.fxPixels=true`, because they come in thousands.
   - Reference painters (the iOS Core Graphics painter, software Canvas) use `ArcadeFx.fallback`. For `WAKE` that is the old textured foam stamp.
-  - **Never route an effect to patch kind 60.** On Vulkan and Metal, 60 is the world-grade composite, which samples the whole graded frame. `WAKE` first landed there and drew white sheets behind boats. `ArcadeRoutingTest` guards the range.
+  - **Never route an effect to patch kind 60.** On Vulkan and Metal, 60 is the world-grade composite, which samples the whole graded frame. `ArcadeRoutingTest` guards the range.
 - **Lift by open sea only.** `WavePatch.material` lifts by `water.sea`, like foam. The full height sums every wake and its shore test, and calling it per crest segment dropped the phone below 1 FPS.
-- **Rope.** `rope.inc` uses the same style, and `RopeMaterial.shade` is its reference.
+- **Rope.** `rope.inc` has its own arcade restyle, and `RopeMaterial.shade` is its reference.
 
 ## Where effects fire
 
 - **Collisions** (`CollisionSplashes`):
-  - an `IMPACT` burst at hull height, drawn over the spray and outside the shore clip;
-  - a water-plane shockwave;
-  - sparks along the ballistic spray. Metal-on-metal contacts throw twice as many.
-- **Pickups and goals** (`EffectBursts`, `Game.bursts`): `pickup(x,y,combo)` for every boosted craft, rivals included, and `goal(x,y)` at each success site. Shockwaves draw in `ArcadeView.surface`; bursts, sparks and stars draw in `ArcadeView.effects`.
+  - an `IMPACT` starburst at hull height, drawn over the spray and outside the shore clip;
+  - a segmented shock ring and a dashed sector fanning out along the impact direction, on the water;
+  - shards along the ballistic spray. Metal-on-metal contacts throw twice as many.
+- **Pickups and goals** (`EffectBursts`, `Game.bursts`, aged every game tick): `pickup(x,y,combo)` for every boosted craft, rivals included, and `goal(x,y)` at each success site.
+  - Each gets segmented rings on the water and a starburst over the hull.
+  - Pickups also pop a gold chevron up out of the hull. Goals throw tumbling green and gold shards.
 - **Boost** (`TransitEffects.bow`), for any boosted hull:
-  - a `POWER` aura on the water;
+  - a turning `POWER` segmented ring on the water;
   - the bow spray;
-  - a rooster tail. The tail ramps in as speed nears `Body.cruise`, the hull's boosted full-ahead speed, which is visual only.
-  - The tail is a chain of puffs along a 3D arc. Each puff is a screen-aligned curtain hanging toward the water, full at the stern and detached at the tail, so it stays solid from any heading. Puffs behind the hull draw in the water pass, and puffs nearer the camera draw over the vessels from `ArcadeView.spray`, inside the world grade.
-- **Wakes**: `VesselFoam` draws its stern wash and prop whirls as `WAKE` lace, and `WaterSurface.drawCrests` draws each outer crest as `RIBBON` segments.
+  - gold `DIRECTION` double chevrons that appear at the stern, slide back along the track and fade. They brighten as speed nears `Body.cruise`, the hull's boosted full-ahead speed, which is visual only.
+- **Wakes**: `VesselFoam` draws its stern wash and prop wash as `WAKE` streaks, and `WaterSurface.drawCrests` draws each outer crest as `RIBBON` segments.
 
 ## Review
 

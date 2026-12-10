@@ -4,7 +4,7 @@ package com.bargeboss.game;
  * Every ArcadeFx material derives its white-hot core and dark rim from these, so each source keeps
  * the same arcade look: POWER is electric cyan with magenta sparks (boosts, pickups), IMPACT is hot
  * amber with red sparks (collisions), GOAL is green with gold stars (deliveries, rescues, finishes),
- * DIRECTION is the yellow of every guidance cue, and WATER is aqua-white spray (wakes, rooster tails).
+ * DIRECTION is the yellow of every guidance cue, and WATER is aqua-white spray (wake streaks and crests).
  * Cyan, yellow and red match SoftCue so effects and HUD cues agree. */
 public final class EffectStyle {
     private EffectStyle(){}

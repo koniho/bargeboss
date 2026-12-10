@@ -40,57 +40,33 @@ final class TransitEffects {
                 p.spriteAffine(SpriteAtlas.SPLASH,j%4,c.screenX(x,y),c.screenY(x,y)-height*s,dx*size*1.7f,dy*size*1.7f,-dy*size,dx*size,alpha);
             }
         }finally{p.popClip();}
-        if(boosted)rooster(g,p,t,boostTicks,false);
+        if(boosted)chevrons(g,p,t,boostTicks);
     }
-    /** Rooster-tail strength: grows as a boosted hull nears its boosted full-ahead speed (Body.cruise). */
-    static float roosterAmount(Body t,int boostTicks){
+    /** Boost streak strength: grows as a boosted hull nears its boosted full-ahead speed (Body.cruise). */
+    static float speedAmount(Body t,int boostTicks){
         if(boostTicks<=0 || t.cruise<=1)return 0;
-        float r=Physics.clamp((t.speed()/t.cruise-.74f)/.22f,0,1);
+        float r=Physics.clamp((t.speed()/t.cruise-.6f)/.32f,0,1);
         return r*r*(3-2*r)*Math.min(1,boostTicks/18f);
     }
-    static final int PUFFS=12;
-    /** Puff position along the plume, packed toward the stern so the column rises from the water. */
-    static float puff(int i){float u=i/(float)(PUFFS-1);return (float)StrictMath.pow(u,1.5);}
-    /** A WATER-style plume thrown up from the stern: a chain of spray puffs along a ballistic arc back over
-     * the track, widening into a fan and breaking into droplets. Puffs span the hull's lateral axis, so the
-     * plume keeps its volume from any heading; drawn far-to-near so nearer spray covers the rest. */
-    /** front=false draws the puffs behind the hull (water pass); front=true the puffs nearer the camera (overlay). */
-    static void rooster(Game g,Painter p,Body t,int boostTicks,boolean front){
-        float k=roosterAmount(t,boostTicks);if(k<=.01f)return;
-        RiverCamera c=g.layout.camera;float s=c.scale,size=(t.half+t.radius)/45;
-        float speed=Math.max(1,t.speed()),bx=-t.vx/speed,by=-t.vy/speed,lx=-by,ly=bx;
-        float stern=t.half+t.radius*.6f,sx=t.x-(float)StrictMath.cos(t.angle)*stern,sy=t.y-(float)StrictMath.sin(t.angle)*stern;
-        float length=(30+34*k)*size,height=(18+20*k)*size;
-        float[] curtain=new float[PUFFS],px=new float[PUFFS],py=new float[PUFFS],ux=new float[PUFFS],uy=new float[PUFFS],r=new float[PUFFS];int[] order=new int[PUFFS];
-        for(int i=0;i<PUFFS;i++){
-            float u=puff(i),wx=sx+bx*u*length,wy=sy+by*u*length;
-            float rise=(float)StrictMath.sin(Math.PI*StrictMath.pow(u,.62))*(1-.3f*u)*height;
-            float width=(7+16*u)*size*(.6f+.4f*k);
-            // Each puff hangs as a curtain from its arc point most of the way to the water: a solid fan, not a hollow arch.
-            curtain[i]=rise*s*.8f*(1-u)*(1-u);px[i]=c.screenX(wx,wy);py[i]=c.screenY(wx,wy)-rise*s+curtain[i]*.5f;
-            ux[i]=c.screenX(wx+lx*width,wy+ly*width)-c.screenX(wx,wy);uy[i]=c.screenY(wx+lx*width,wy+ly*width)-c.screenY(wx,wy);
-            r[i]=(11+7*u)*size*s*(.7f+.3f*k);
-            int at=i;while(at>0 && c.screenY(sx+bx*puff(order[at-1])*length,sy+by*puff(order[at-1])*length)>c.screenY(wx,wy)){order[at]=order[at-1];at--;}order[at]=i;
+    static final int CHEVRONS=3,CHEVRON_CYCLE=27;
+    /** DIRECTION-gold double chevrons on the water behind a boosted hull, pointing along its heading: each
+     * appears at the stern, slides back along the track and fades, brighter as the hull nears top speed. */
+    static void chevrons(Game g,Painter p,Body t,int boostTicks){
+        float fade=Math.min(1,boostTicks/18f),k=.6f+.4f*speedAmount(t,boostTicks);if(fade<=0)return;
+        float c=(float)StrictMath.cos(t.angle),s=(float)StrictMath.sin(t.angle),size=(t.half+t.radius)*1.15f;
+        float stern=t.half+t.radius*1.2f;RiverPainter river=new RiverPainter(p,g.layout.camera);
+        for(int i=0;i<CHEVRONS;i++){
+            float u=((g.visualTicks+i*CHEVRON_CYCLE/(float)CHEVRONS)%CHEVRON_CYCLE)/CHEVRON_CYCLE;
+            float back=stern*.7f+u*size*2.2f,alpha=fade*k*(float)StrictMath.sin(StrictMath.PI*Math.min(1,u*1.25f))*(1-u*.35f);
+            if(alpha<=.02f)continue;
+            float x=t.x-c*back,y=t.y-s*back,l=size*(1-.18f*u),w=size*1.05f*(1-.18f*u);
+            WavePatch.material(g,river,x,y,c*l,s*l,-s*w,c*w,ArcadeFx.CHEVRON,0,1,SoftCue.alpha(EffectStyle.primary(EffectStyle.DIRECTION),Math.min(1,alpha)));
         }
-        p.pushClipOutside(ShoreOcclusion.region(g,c,sx-length-40,sy-length-40,sx+length+40,sy+length+40,Float.NEGATIVE_INFINITY,p.supportsUnionClips()));
-        float hull=c.screenY(t.x,t.y);
-        try{
-            float time=ArcadeFx.seconds(g.visualTicks);
-            for(int n=0;n<PUFFS;n++){
-                int i=order[n];float u=puff(i);
-                float ground=c.screenY(sx+bx*u*length,sy+by*u*length);if(ground>hull!=front)continue;
-                // Screen-aligned footprint covering the lateral fan: a puff stays round from every heading
-                // (a lateral axis projected near-vertical would otherwise collapse the quad onto its rise axis).
-                float w=Math.max(r[i]*2,Math.abs(ux[i])*2+r[i]),h=r[i]*2+Math.abs(uy[i])*2+curtain[i];
-                int color=SoftCue.alpha(EffectStyle.primary(EffectStyle.WATER),k*(1-.6f*u*u));
-                p.material(px[i],py[i],w,0,0,h,ArcadeFx.ROOSTER,u,time+i*.13f,color);
-            }
-        }finally{p.popClip();}
     }
     /** POWER aura on the water around a boosted hull: electric rim, brightest as the burst starts. */
     static void aura(Game g,Painter p,Body t,int boostTicks){
-        float fade=Math.min(1,boostTicks/18f),c=(float)StrictMath.cos(t.angle),s=(float)StrictMath.sin(t.angle);
-        float l=(t.half+t.radius)*2.25f,w=t.radius*3.6f;
-        WavePatch.material(g,new RiverPainter(p,g.layout.camera),t.x,t.y,c*l,s*l,-s*w,c*w,ArcadeFx.AURA,fade,ArcadeFx.seconds(g.visualTicks),EffectStyle.primary(EffectStyle.POWER));
+        // A round segmented ring on the water plane (the projection flattens it), turning slowly.
+        float fade=Math.min(1,boostTicks/18f),d=(t.half+t.radius)*2.5f;
+        WavePatch.material(g,new RiverPainter(p,g.layout.camera),t.x,t.y,d,0,0,d,ArcadeFx.AURA,fade,ArcadeFx.seconds(g.visualTicks),EffectStyle.primary(EffectStyle.POWER));
     }
 }

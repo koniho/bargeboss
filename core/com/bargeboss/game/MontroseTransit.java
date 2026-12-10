@@ -75,7 +75,7 @@ final class MontroseTransit {
             g.haptic(Game.HAPTIC_TICK);g.sounds.boost();
             g.tell(combo>1?"BOOST! x"+combo+" +"+points:"BOOST! +"+points);
             if(combo>=4 && !lineCheered){lineCheered=true;say(g,new String[]{"NICE LINE ON THOSE MARKERS!","YOU'RE THREADING THEM LIKE A REGATTA PRO.","MONTROSE HARBOR / DOCKMASTER"});}
-            else if(combo>=8 && !flyingCheered){flyingCheered=true;say(g,new String[]{"YOU'RE FLYING, CAPTAIN!","I CAN SEE YOUR ROOSTER TAIL FROM THE OFFICE.","MONTROSE HARBOR / DOCKMASTER"});}
+            else if(combo>=8 && !flyingCheered){flyingCheered=true;say(g,new String[]{"YOU'RE FLYING, CAPTAIN!","I CAN SEE YOUR WAKE FROM THE OFFICE.","MONTROSE HARBOR / DOCKMASTER"});}
         }
         // Landmarks.
         if(!rounded && g.tug.y<-3450 && g.tug.x>2300){rounded=true;say(g,new String[]{"ROUNDING THE BREAKWATER HEAD","THAT'S MONTROSE BEACH OFF YOUR BOW. MIND THE SWIMMERS INSIDE.","MONTROSE HARBOR / DOCKMASTER"});}

@@ -1,9 +1,10 @@
 package com.bargeboss.game;
 
-/** Arcade effect materials: one look for every effect source. A white-hot core, a saturated body in the
- * source colour (EffectStyle), a dark contrast rim and an additive halo, all premultiplied.
+/** Arcade effect materials, drawn as flat holographic highlights: each shape is a signed distance with a
+ * translucent fill in its source colour (EffectStyle), a bright lightened edge and a soft glow that reaches
+ * zero inside the quad. Segmented rings, chevrons and dashed sectors share one look across sources.
  *
- * shade() is the exact reference of assets/shaders/arcade.inc (same constants, same order of operations);
+ * shade() is the exact reference of assets/shaders/arcade.inc (same constants, same order of operations).
  * GPU hosts run the shader (Vulkan/Metal patch kinds 61..68, never 60: that is the grade composite; AGSL 200..207),
  * the desktop rasterizes shade() per pixel, and reference painters use fallback().
  * Shared code owns geometry and timing: phase is supplied from simulation ticks, never from a host clock.
@@ -11,22 +12,22 @@ package com.bargeboss.game;
  * Painter.material kinds; uv spans the affine patch with u along (ax,ay) and v along (bx,by). */
 public final class ArcadeFx {
     private ArcadeFx(){}
-    /** phase=progress 0..1; detail=ray count. */
+    /** Flat starburst with a round core; phase=progress 0..1; detail=ray count. */
     public static final int BURST=42;
-    /** phase=progress 0..1. */
+    /** Expanding segmented ring on the water; phase=progress 0..1; detail=segment count (0: 10). */
     public static final int SHOCKWAVE=43;
-    /** u from tail to head; phase unused (alpha fades); detail unused. */
+    /** Flat shard from tail (u=0) to head (u=1); phase unused (alpha fades). */
     public static final int SPARK=44;
-    /** Four-point twinkle; phase=spin 0..1. */
-    public static final int STAR=45;
-    /** One spray puff of a rooster-tail chain (TransitEffects.rooster); phase=seconds; detail=position along the plume 0..1. */
-    public static final int ROOSTER=46;
-    /** Wake crest ribbon: u along the segment, v across (crest near .45); phase=seconds; detail=segment index. */
+    /** Dashed sector fanning from its apex at u=0, v=.5 along +u; phase=progress 0..1; detail=half angle (radians). */
+    public static final int SECTOR=45;
+    /** Double chevron pointing along +u, lit top (v=0) to deep bottom; phase unused. */
+    public static final int CHEVRON=46;
+    /** Wake crest ribbon: u along the segment, v across (crest near .4); phase=seconds; detail=segment index. */
     public static final int RIBBON=47;
-    /** Electric aura ellipse around a hull; phase=seconds; detail=strength 0..1. */
+    /** Segmented ring around a hull, slowly turning; phase=seconds; detail=strength 0..1. */
     public static final int AURA=48;
-    /** Churned wake foam (VesselFoam): u along the stamp's motion axis; phase=seconds;
-     * detail=foam texture (0,1 shoulder wash; 2,3 prop whirl) plus age fraction 0..0.99. */
+    /** Streaked wake foam (VesselFoam): u along the stamp's motion axis; phase=seconds;
+     * detail=foam texture (0,1 shoulder wash; 2,3 prop wash) plus age fraction 0..0.99. */
     public static final int WAKE=49;
     public static final int FIRST=BURST,LAST=WAKE;
     /** Hosts skip materials with amount<=0, so every arcade amount stays positive. */
@@ -55,7 +56,7 @@ public final class ArcadeFx {
         float a=(float)Math.acos(clamp(qx/r,-1,1));
         return qy<0?6.283185307f-a:a;
     }
-    /** Writes premultiplied r,g,b,a into out; rgb may exceed a (additive halo). */
+    /** Writes premultiplied r,g,b,a into out; rgb may exceed a (additive halo). Wake crest ribbons only. */
     static void compose(float r,float g,float b,float body,float heat,float rim,float glow,float[] out){
         float w=smoothstep(.55f,1,heat),bo=clamp(body,0,1),ri=clamp(rim,0,1)*(1-bo),gl=Math.max(glow,0)*(1-bo);
         float hr=mix(r*1.25f,1,w),hg=mix(g*1.25f,1,w),hb=mix(b*1.25f,1,w);
@@ -64,140 +65,135 @@ public final class ArcadeFx {
         out[2]=Math.min(1,hb*bo+b*b*.3f*ri*.8f+b*gl);
         out[3]=bo+ri*.8f;
     }
+    /** The flat highlight look: translucent fill (opacity fill), bright lightened inner edge of width edge,
+     * soft outer glow that the caller windows to the quad. d is a signed distance in quad units (<0 inside). */
+    static void hud(float r,float g,float b,float d,float fill,float edge,float glow,float[] out){
+        float inside=smoothstep(.012f,-.012f,d),rim=inside*smoothstep(-edge,-edge*.35f,d)*(1-fill);
+        float halo=(float)Math.exp(-Math.max(d,0)*14)*glow*(1-inside),base=inside*fill;
+        float lr=mix(r,1,.6f),lg=mix(g,1,.6f),lb=mix(b,1,.6f);
+        out[0]=Math.min(1,r*base+lr*rim+r*halo);out[1]=Math.min(1,g*base+lg*rim+g*halo);out[2]=Math.min(1,b*base+lb*rim+b*halo);
+        out[3]=base+rim;
+    }
+    /** Distance to a ring of n segments (radius R, half thickness th, gap fraction, turned by rot turns). */
+    static float segments(float qx,float qy,float R,float th,float n,float gap,float rot){
+        float rad=(float)Math.sqrt(qx*qx+qy*qy),dr=Math.abs(rad-R)-th;
+        float seg=fract(angle(qx,qy)*n/6.283185307f+rot),e=((1-gap)*.5f-Math.abs(seg-.5f))*6.283185307f*R/n;
+        return Math.max(dr,-e);
+    }
+    static float chevron(float x,float y,float off,float w,float h){
+        return Math.max((Math.abs(x-off+Math.abs(y))-w)*.7071f,Math.abs(y)-h);
+    }
     /** Reference shading for one uv sample; r,g,b is the straight (unpremultiplied) source colour. */
     public static void shade(float u,float v,int kind,float phase,float detail,float r,float g,float b,float[] out){
         float qx=(u-.5f)*2,qy=(v-.5f)*2,rad=(float)Math.sqrt(qx*qx+qy*qy);
-        float body=0,heat=0,rim=0,glow=0,fade=1;
+        float fade=1,window=1-smoothstep(.72f,.98f,rad);
         if(kind==BURST){
             float t=clamp(phase,0,1),e=1-(1-t)*(1-t),n=Math.max(detail,3);
-            float flashR=.18f+.3f*e,flash=(1-smoothstep(flashR*.35f,flashR,rad))*(1-t)*(1-t);
             float sector=angle(qx,qy)*n/6.283185307f,wave=Math.abs(fract(sector)-.5f)*2;
-            float lengthScale=fract(Math.abs((float)Math.floor(sector))*.5f)>.25f?1:.62f;
-            float len=(.3f+.68f*e)*lengthScale,w=.22f*(1-t)*(1-t*.5f)+.012f*(1-t);
-            float hw=w*Math.max(0,1-rad/len),d=wave*(3.14159265f/n)*rad;
-            float ray=rad<len?smoothstep(hw+.015f,hw-.005f,d):0;
-            float rayRim=rad<len+.05f?smoothstep(hw+.07f,hw+.02f,d):0;
-            body=Math.max(ray,flash*1.4f);heat=Math.max(flash*1.6f,(1-rad/len)*.9f+t*.5f);
-            rim=Math.max(rayRim,smoothstep(flashR+.08f,flashR,rad)*(1-t))*.9f*(1-t);
-            glow=(float)Math.exp(-rad*3)*(1-t)*.55f;fade=1-smoothstep(.65f,1,t);
+            float len=(.34f+.62f*e)*(fract(Math.abs((float)Math.floor(sector))*.5f)>.25f?1:.64f);
+            float hw=(.2f*(1-t)+.03f)*Math.max(0,1-rad/len);
+            float ray=Math.max(wave*(3.14159265f/n)*rad-hw,rad-len),core=rad-(.16f+.16f*e)*(1-t);
+            hud(r,g,b,Math.min(ray,core),.82f,.05f,.5f*(1-t)*window,out);fade=1-smoothstep(.6f,1,t);
         }else if(kind==SHOCKWAVE){
             float t=clamp(phase,0,1),e=1-(1-t)*(1-t)*(1-t);
-            float ring=.08f+.84f*e,th=.2f*(1-t)+.025f,d=rad-ring;
-            float jag=.8f+.2f*noise(angle(qx,qy)*5,t*7);
-            body=(1-smoothstep(th*.5f*jag,th*.5f*jag+.025f,Math.abs(d)));
-            heat=smoothstep(-th*.5f,th*.4f,d)*1.1f;
-            rim=smoothstep(-th*.5f-.1f,-th*.5f,d)*(1-smoothstep(-th*.5f,-th*.5f+.02f,d));
-            glow=(float)Math.exp(-Math.abs(d)*11)*.8f;fade=(1-t)*(1-t*.4f);
+            float d=segments(qx,qy,.12f+.78f*e,.1f*(1-t)+.035f,detail>.5f?detail:10,.28f,t*.15f);
+            hud(r,g,b,d,.55f,.05f,.6f*window,out);fade=(1-t)*(1-t*.3f);
         }else if(kind==SPARK){
-            float x=clamp(u,0,1),d=Math.abs(v-.5f)*2,hw=.18f+.7f*x;
-            float ends=smoothstep(0,.25f,x)*smoothstep(1,.86f,x);
-            body=smoothstep(hw,hw-.18f,d)*ends;heat=x*x*1.2f+(1-d/Math.max(hw,.01f))*.35f;
-            rim=smoothstep(hw+.3f,hw+.02f,d)*ends;glow=(float)Math.exp(-d*2.5f)*x*.45f*smoothstep(1,.55f,d)*ends;
-        }else if(kind==STAR){
-            float s=phase*1.5707963f,c=(float)Math.cos(s),sn=(float)Math.sin(s);
-            float x=qx*c-qy*sn,y=qx*sn+qy*c;
-            float shape=(float)Math.sqrt(Math.abs(x))+(float)Math.sqrt(Math.abs(y));
-            body=smoothstep(1,.86f,shape);heat=(1-shape)*1.6f+.2f;
-            rim=smoothstep(1.3f,1.02f,shape);glow=(float)Math.exp(-rad*3.5f)*.6f;
-        }else if(kind==ROOSTER){
-            // One spray puff of a rooster-tail chain; detail = position along the plume (0 stern .. 1 tail).
-            float x=clamp(detail,0,1),t=phase;
-            float n=noise(qx*2.6f+t*4+x*9,qy*2.6f-t*6)*.65f+noise(qx*6.5f-t*9,qy*6.5f+x*13)*.35f;
-            float edge=.76f-.24f*x,shape=rad+(n-.5f)*(.55f+.7f*x);
-            float cx=qx*4+t*3+x*17,cy=qy*4-t*5,fx=fract(cx)-.5f,fy=fract(cy)-.5f,cell=hash((float)Math.floor(cx),(float)Math.floor(cy));
-            float drops=smoothstep(.6f-.3f*x,.68f-.3f*x,cell)*smoothstep(.3f,.16f,(float)Math.sqrt(fx*fx+fy*fy))*smoothstep(1.05f,.5f,rad)*smoothstep(.05f,.4f,x);
-            body=Math.max(smoothstep(edge,edge-.22f,shape),drops);
-            heat=.1f+.85f*smoothstep(.2f,-.8f,qy)+n*.3f-x*.3f;
-            rim=smoothstep(edge+.12f,edge,shape)*smoothstep(.1f,.7f,qy)*.3f;
-            glow=0;
+            float x=clamp(u,0,1),hw=.95f*smoothstep(0,.7f,x)*smoothstep(1,.7f,x);
+            hud(r,g,b,(Math.abs(v-.5f)*2-hw)*.25f,.88f,.04f,.4f*smoothstep(1,.6f,Math.abs(v-.5f)*2)*smoothstep(0,.2f,x)*smoothstep(1,.8f,x),out);
+        }else if(kind==SECTOR){
+            float t=clamp(phase,0,1),e=1-(1-t)*(1-t),A=detail>.05f?detail:.6f;
+            float x=u*2,y=(v-.5f)*2,pr=(float)Math.sqrt(x*x+y*y),a=(float)Math.acos(clamp(x/Math.max(pr,.00001f),-1,1));
+            float R=.25f+1.7f*e,d=Math.max((a-A)*pr,pr-R);
+            float inside=smoothstep(.012f,-.012f,d),edge=smoothstep(.03f,.012f,Math.abs(d));
+            float arcs=0;
+            for(int k=0;k<3;k++){
+                float rr=R*(k==0?.5f:k==1?.75f:1),reach=k==2?A+.45f:A+.3f;
+                float dash=smoothstep(.38f,.3f,Math.abs(fract(a*rr*4.5f)-.5f))*smoothstep(reach,reach-.08f,a)*(k==2?smoothstep(A-.02f,A+.02f,a):1);
+                arcs=Math.max(arcs,smoothstep(.028f,.012f,Math.abs(pr-rr))*dash);
+            }
+            float lit=Math.max(edge,arcs)*.95f,base=inside*.32f*(1-lit),halo=(float)Math.exp(-Math.max(d,0)*30)*.25f*(1-inside)*(1-smoothstep(1.6f,1.98f,pr));
+            float lr=mix(r,1,.45f),lg=mix(g,1,.45f),lb=mix(b,1,.45f);
+            out[0]=Math.min(1,r*base+lr*lit+r*halo);out[1]=Math.min(1,g*base+lg*lit+g*halo);out[2]=Math.min(1,b*base+lb*lit+b*halo);out[3]=base+lit;
+            fade=1-smoothstep(.55f,1,t);
+        }else if(kind==CHEVRON){
+            float d=Math.min(chevron(qx,qy,-.36f,.17f,.56f),chevron(qx*1.08f,qy*1.08f,.32f,.19f,.66f)/1.08f);
+            float k=smoothstep(-.7f,.7f,qy);
+            hud(Math.min(1,r*1.06f),g*mix(1.06f,.7f,k),b*mix(1.2f,.3f,k),d,.9f,.06f,.5f*window,out);
         }else if(kind==RIBBON){
             float s2=detail+u,t=phase,d=v-.4f;
             float br=smoothstep(.3f,.55f,noise(s2*2.2f,t*.7f)*.6f+noise(s2*6.5f,t*1.6f)*.4f);
             float lace=smoothstep(.45f,.75f,noise(s2*9,v*7-t*1.2f));
             float crest=smoothstep(.09f,.025f,Math.abs(d));
             float wash=smoothstep(.6f,.06f,d)*smoothstep(-.01f,.06f,d)*lace;
-            body=Math.max(crest*br,wash*.35f*br);heat=crest*(.85f+.3f*br)+wash*.3f;
-            rim=smoothstep(-.24f,-.1f,d)*smoothstep(-.02f,-.1f,d)*.45f*br;glow=crest*br*.35f;
+            compose(r,g,b,Math.max(crest*br,wash*.35f*br),crest*(.85f+.3f*br)+wash*.3f,
+                    smoothstep(-.24f,-.1f,d)*smoothstep(-.02f,-.1f,d)*.45f*br,crest*br*.35f,out);
         }else if(kind==AURA){
-            float t=phase,k=clamp(detail,0,1),a=angle(qx,qy);
-            float n=noise(a*4+t*5,t*7),flick=noise(a*11-t*13,t*3);
-            float ring=.82f+.07f*n,d=Math.abs(rad-ring),th=.025f+.045f*flick;
-            body=smoothstep(th,th*.3f,d)*(.35f+.65f*smoothstep(.2f,.8f,flick))*k;heat=.75f+.4f*flick;
-            glow=((float)Math.exp(-d*9)*.5f+smoothstep(1,.2f,rad)*.18f)*k;
+            float t=phase,k=clamp(detail,0,1),pulse=.75f+.25f*(float)Math.sin(t*5);
+            hud(r,g,b,segments(qx,qy,.82f,.075f,8,.3f,t*.08f),.55f,.05f,.6f*window,out);fade=k*pulse;
         }else if(kind==WAKE){
-            float texture=(float)Math.floor(detail),age=detail-texture,t=phase,x=qx,y=qy;
-            if(texture>1.5f){
-                // Prop whirl: twist the domain about the centre, alternate whirls spin opposite ways.
-                float spin=(fract(texture*.5f)>.25f?1:-1)*((1-clamp(rad,0,1))*1.3f+t*.5f);
-                float cs=(float)Math.cos(spin),sn=(float)Math.sin(spin);x=qx*cs-qy*sn;y=qx*sn+qy*cs;
-            }
-            float env=smoothstep(1,.35f,rad);
-            float n=noise(x*2.6f+texture*7.3f-t*.35f,y*2.6f+texture*3.1f)*.6f+noise(x*6.2f+t*.6f,y*6.2f-texture*5.7f)*.4f;
-            float cut=.47f+age*.16f+(1-env)*.22f;
-            float lace=smoothstep(cut,cut+.05f,n);
-            body=lace*(.55f+.45f*env);heat=smoothstep(cut+.08f,cut+.22f,n)*1.1f+.25f;
-            rim=smoothstep(cut-.12f,cut-.02f,n)*(1-lace)*env*.6f;glow=lace*env*.2f;
-        }
-        // The additive halo must reach zero inside the quad, or its edge shows as a lit box on dark water.
-        if(kind!=SPARK && kind!=RIBBON)glow*=1-smoothstep(.72f,.98f,rad);
-        compose(r,g,b,body,heat,rim,glow,out);
+            // Streaked foam stretched along the motion axis: bright fibres that thin with age.
+            float texture=(float)Math.floor(detail),age=detail-texture,t=phase;
+            float env=smoothstep(1,.3f,(float)Math.sqrt(qx*qx*.55f+qy*qy*1.5f));
+            float n=noise(qx*1.2f-t*.7f+texture*5.1f,qy*14+texture*3.7f)*.55f+noise(qx*2.6f-t*1.3f,qy*34-texture*2.3f)*.45f;
+            float cut=.5f+age*.14f,fibre=smoothstep(cut,cut+.06f,n)*env,hot=smoothstep(cut+.12f,cut+.26f,n)*env;
+            float a=fibre*.9f,lr=mix(r,1,.65f*hot),lg=mix(g,1,.65f*hot),lb=mix(b,1,.65f*hot);
+            out[0]=lr*a;out[1]=lg*a;out[2]=lb*a;out[3]=a;
+        }else{out[0]=out[1]=out[2]=out[3]=0;}
         out[0]*=fade;out[1]*=fade;out[2]*=fade;out[3]*=fade;
     }
 
     /** Reference-host approximation from polygons and lines (no per-pixel shading). */
     static void fallback(Painter p,float x,float y,float ax,float ay,float bx,float by,int kind,float detail,float amount,int color){
         if((color>>>24)==0)return;
-        int white=0xffffffff|(color&0xff000000),dark=SoftCue.alpha(0xff000000|darken(color),(color>>>24)/255f*.8f);
+        int white=0xffffffff|(color&0xff000000);
         if(kind==WAKE){
             // Reference hosts keep the textured foam stamp this material replaces.
             float texture=(float)Math.floor(detail);p.waterFoam(x,y,ax,ay,bx,by,amount,(int)texture,(color>>>24)/255f);return;
         }
-        if(kind==BURST || kind==STAR){
-            float t=kind==BURST?clamp(amount,0,1):0,e=1-(1-t)*(1-t);int n=kind==BURST?Math.max(3,(int)detail):4;
-            float fade=kind==BURST?1-smoothstep(.65f,1,t):1,len=kind==BURST?(.3f+.68f*e)*.5f:.5f,w=kind==BURST?(.2f*(1-t)+.035f)*.5f:.12f;
-            for(int layer=0;layer<2;layer++){
-                float[] q=new float[n*4];
-                for(int i=0;i<n*2;i++){
-                    double a=i*StrictMath.PI/n+(kind==STAR?amount*StrictMath.PI/2:0);
-                    float rr=i%2==0?len*(kind==BURST && (i/2)%2==1?.62f:1)+(layer==0?.03f:0):w+(layer==0?.03f:0);
-                    float u=(float)StrictMath.cos(a)*rr,v=(float)StrictMath.sin(a)*rr;
-                    q[i*2]=x+ax*u+bx*v;q[i*2+1]=y+ay*u+by*v;
-                }
-                p.poly(q,layer==0?SoftCue.alpha(dark,fade):SoftCue.alpha(color,fade));
+        if(kind==BURST){
+            float t=clamp(amount,0,1),e=1-(1-t)*(1-t);int n=Math.max(3,(int)detail);
+            float fade=1-smoothstep(.6f,1,t),len=(.34f+.62f*e)*.5f,w=(.2f*(1-t)+.03f)*.5f;
+            float[] q=new float[n*4];
+            for(int i=0;i<n*2;i++){
+                double a=i*StrictMath.PI/n;float rr=i%2==0?len*((i/2)%2==1?.64f:1):w;
+                float u=(float)StrictMath.cos(a)*rr,v=(float)StrictMath.sin(a)*rr;
+                q[i*2]=x+ax*u+bx*v;q[i*2+1]=y+ay*u+by*v;
             }
-            EffectMaterial.fallback(p,x,y,ax*.4f,ay*.4f,bx*.4f,by*.4f,EffectMaterial.DOT,0,fade,white);
-        }else if(kind==SHOCKWAVE){
-            float t=clamp(amount,0,1),e=1-(1-t)*(1-t)*(1-t),ring=.08f+.84f*e,th=.2f*(1-t)+.025f,fade=(1-t)*(1-t*.4f);
-            ring(p,x,y,ax,ay,bx,by,ring*.5f-th*.3f,th*.25f,SoftCue.alpha(dark,fade));
-            ring(p,x,y,ax,ay,bx,by,ring*.5f,th*.25f,SoftCue.alpha(color,fade));
-            ring(p,x,y,ax,ay,bx,by,ring*.5f+th*.12f,th*.1f,SoftCue.alpha(white,fade));
+            p.poly(q,SoftCue.alpha(color,fade*.85f));
+            EffectMaterial.fallback(p,x,y,ax*.3f,ay*.3f,bx*.3f,by*.3f,EffectMaterial.DOT,0,fade,white);
+        }else if(kind==SHOCKWAVE || kind==AURA){
+            float t=kind==SHOCKWAVE?clamp(amount,0,1):0,e=1-(1-t)*(1-t)*(1-t);
+            float radius=kind==SHOCKWAVE?(.12f+.8f*e)*.5f:.42f,fade=kind==SHOCKWAVE?(1-t)*(1-t*.3f):clamp(detail,0,1);
+            int n=kind==SHOCKWAVE?(detail>.5f?(int)detail:10):8;float turn=kind==SHOCKWAVE?t*.15f:amount*.08f;
+            float wn=(kind==SHOCKWAVE?.07f*(1-t)+.02f:.05f)*(Physics.length(ax,ay)+Physics.length(bx,by))*.5f;
+            for(int i=0;i<n;i++){
+                for(int k=0;k<4;k++){
+                    double a=(i+turn+.15+k*.175)*StrictMath.PI*2/n,b=(i+turn+.15+(k+1)*.175)*StrictMath.PI*2/n;
+                    float u=(float)StrictMath.cos(a)*radius,v=(float)StrictMath.sin(a)*radius,uu=(float)StrictMath.cos(b)*radius,vv=(float)StrictMath.sin(b)*radius;
+                    p.line(x+ax*u+bx*v,y+ay*u+by*v,x+ax*uu+bx*vv,y+ay*uu+by*vv,wn,SoftCue.alpha(color,fade));
+                }
+            }
         }else if(kind==SPARK){
-            float hx=x+ax*.4f,hy=y+ay*.4f,tx=x-ax*.4f,ty=y-ay*.4f,wn=Physics.length(bx,by)*.35f;
-            p.line(tx,ty,hx,hy,wn*1.6f,dark);p.line(tx,ty,hx,hy,wn,color);p.line(x,y,hx,hy,wn*.5f,white);
-        }else if(kind==ROOSTER){
-            float u=clamp(detail,0,1);
-            EffectMaterial.fallback(p,x,y,ax*.9f,ay*.9f,bx*.9f,by*.9f,EffectMaterial.GLOW,0,1,SoftCue.alpha(color,1-.5f*u));
-            EffectMaterial.fallback(p,x,y-Physics.length(bx,by)*.12f,ax*.45f,ay*.45f,bx*.45f,by*.45f,EffectMaterial.GLOW,0,1-u*.6f,white);
+            float hx=x+ax*.4f,hy=y+ay*.4f,tx=x-ax*.4f,ty=y-ay*.4f,wn=Physics.length(bx,by)*.45f;
+            p.line(tx,ty,hx,hy,wn,color);p.line(x,y,hx,hy,wn*.4f,white);
+        }else if(kind==SECTOR){
+            float t=clamp(amount,0,1),e=1-(1-t)*(1-t),A=detail>.05f?detail:.6f,R=(.25f+1.7f*e)*.5f,fade=1-smoothstep(.55f,1,t);
+            float ox=x-ax*.5f,oy=y-ay*.5f;int n=10;float[] q=new float[(n+2)*2];q[0]=ox;q[1]=oy;
+            for(int i=0;i<=n;i++){double a=-A+2*A*i/n;float u=(float)StrictMath.cos(a)*R,v=(float)StrictMath.sin(a)*R;q[2+i*2]=ox+ax*u+bx*v;q[3+i*2]=oy+ay*u+by*v;}
+            p.poly(q,SoftCue.alpha(color,fade*.32f));
+            for(int i=0;i<n;i++)p.line(q[2+i*2],q[3+i*2],q[4+i*2],q[5+i*2],Physics.length(bx,by)*.02f,SoftCue.alpha(color,fade));
+        }else if(kind==CHEVRON){
+            for(int c=0;c<2;c++){
+                float off=c==0?-.18f:.16f,h=c==0?.28f:.33f,w=.12f;
+                float[] q={-w,-h,w,-h,w+h,0,w,h,-w,h,-w+h,0};
+                for(int i=0;i<12;i+=2){float u=q[i]+off,v=q[i+1];q[i]=x+ax*u+bx*v;q[i+1]=y+ay*u+by*v;}
+                p.poly(q,color);
+            }
         }else if(kind==RIBBON){
             float hx=x+ax*.5f,hy=y+ay*.5f,tx=x-ax*.5f,ty=y-ay*.5f,wn=Physics.length(bx,by);
-            p.line(tx-bx*.1f,ty-by*.1f,hx-bx*.1f,hy-by*.1f,wn*.12f,dark);
             p.line(tx+bx*.15f,ty+by*.15f,hx+bx*.15f,hy+by*.15f,wn*.35f,SoftCue.alpha(color,.45f));
             p.line(tx-bx*.05f,ty-by*.05f,hx-bx*.05f,hy-by*.05f,wn*.12f,white);
-        }else if(kind==AURA){
-            EffectMaterial.fallback(p,x,y,ax,ay,bx,by,EffectMaterial.GLOW,0,clamp(detail,0,1)*.6f,color);
-            EffectMaterial.fallback(p,x,y,ax*.82f,ay*.82f,bx*.82f,by*.82f,EffectMaterial.RING,.06f,1,SoftCue.alpha(white,clamp(detail,0,1)*.5f));
         }
-    }
-    private static void ring(Painter p,float x,float y,float ax,float ay,float bx,float by,float radius,float width,int color){
-        int n=40;float wn=width*(Physics.length(ax,ay)+Physics.length(bx,by));
-        for(int i=0;i<n;i++){
-            double a=i*StrictMath.PI*2/n,b=(i+1)*StrictMath.PI*2/n;
-            float u=(float)StrictMath.cos(a)*radius,v=(float)StrictMath.sin(a)*radius,uu=(float)StrictMath.cos(b)*radius,vv=(float)StrictMath.sin(b)*radius;
-            p.line(x+ax*u+bx*v,y+ay*u+by*v,x+ax*uu+bx*vv,y+ay*uu+by*vv,wn,color);
-        }
-    }
-    static int darken(int color){
-        int r=(color>>16)&255,g=(color>>8)&255,b=color&255;
-        return (r*r*77/65025)<<16|(g*g*77/65025)<<8|(b*b*77/65025);
     }
 }

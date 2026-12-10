@@ -16,7 +16,7 @@ public final class Body implements Watercraft {
     public float engineLoad;
     float smokeCredit;
     public float heave,heaveVelocity;
-    /** Full-ahead speed this hull is commanded to right now, boosts included. Visual effects only (rooster tail). */
+    /** Full-ahead speed this hull is commanded to right now, boosts included. Visual effects only (boost chevrons). */
     public float cruise;
     FloatingPose floatingPose;
     float wakeHeave;
