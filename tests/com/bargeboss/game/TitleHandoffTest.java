@@ -10,11 +10,14 @@ final class TitleHandoffTest {
     }
     private static void towGap(Game g){
         Body tug=g.titleHandoff.boats[g.titleHandoff.leader],barge=new Body(1,0,0,0,0);
-        TitleView.bargePose(barge,0,0);
+        TitleView.bargePose(barge,0);
         float gap=TitleHandoff.along(tug)-tug.half-tug.radius-(TitleHandoff.along(barge)+barge.half+barge.radius);
         check(Math.abs(gap-TitleView.GAP)<.1f,"both selected hulls retain original stern-to-barge gap");
     }
     static void run(){
+        Game voyage=new Game();voyage.configureCanvas(1440,900);for(int i=0;i<300;i++)voyage.advance(1/60.0);
+        check(voyage.titleWater.emitted>0 && voyage.titleWater.foam.emitted>0,"title hulls lay shared wakes and foam");
+        check(voyage.titleHandoff.boats[voyage.titleHandoff.leader].heave!=0 && voyage.titleHandoff.barges[0].heave!=0,"title hulls heave on the shared water");
         for(int choice=0;choice<2;choice++){
             Game spacing=new Game();spacing.settings.setTugChoice(choice);spacing.titleHandoff.reset(choice);towGap(spacing);
             spacing.settings.setTugChoice(1-choice);spacing.titleHandoff.select(1-choice);

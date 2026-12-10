@@ -29,8 +29,11 @@ final class StageWater {
     private static final Body[] NONE=new Body[0];
     /** Watercraft a stage owns outside the cargo/job/traffic lists; they float like every other hull. */
     static Body[] extraWatercraft(Game g){return g.arenaStage() && g.arena!=null?g.arena.npcs:NONE;}
+    /** Open water at a point for wakes; the title scene is shoreless open water. */
+    static boolean open(Game g,float x,float y){return g.mode==Game.TITLE || WaterEffectsPainter.contains(g,x,y);}
     /** Dry ground excluded from the water surface pass: Montrose keeps a cached exact harbor clip. */
     static float[] surfaceClip(Game g,WaterClip cache,RiverCamera c,float l,float t,float r,float b,boolean union){
+        if(g.mode==Game.TITLE)return ShoreOcclusion.EMPTY;
         return g.montroseStage()?cache.get(g,c,l,t,r,b,union):ShoreOcclusion.view(g,c,8,union);
     }
 }

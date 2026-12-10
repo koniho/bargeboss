@@ -9,8 +9,9 @@ public final class SeaWaves {
     private static final float[] AMPLITUDE={2.4f,.8f};
     static float smooth(float a,float b,float x){float t=(x-a)/(b-a);if(t<=0)return 0;if(t>=1)return 1;return t*t*(3-2*t);}
     /** Authored exposure, not a bathymetric/refraction simulation. Narrow entrance admits chop. */
-    /** Open-sea wave model (directional swell and drawn crests): Montrose, and the Thousand Islands arena. */
-    static boolean openSea(Game g){return g.montroseStage() || g.arenaStage() && g.arena!=null && g.arena.course instanceof ArenaCourse.Islands;}
+    /** Open-sea wave model (directional swell and drawn crests): Montrose, and the Thousand Islands arena.
+     * The title convoy sails the sheltered river swell whatever stage is selected. */
+    static boolean openSea(Game g){return g.mode!=Game.TITLE && (g.montroseStage() || g.arenaStage() && g.arena!=null && g.arena.course instanceof ArenaCourse.Islands);}
     /** Swell exposure at a point: Montrose's geography, or the fully exposed open river of the islands. */
     static float exposure(Game g,float x,float y){return g.montroseStage()?exposure(x,y):1;}
     public static float exposure(float x,float y){

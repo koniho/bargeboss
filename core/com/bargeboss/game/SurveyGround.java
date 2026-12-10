@@ -42,7 +42,8 @@ final class SurveyGround {
         for(int i=0;i<TIERS;i++)tiers[i]=new HashMap<Long,Cell>();
     }
     /** Visible world rectangle with a 32 px screen margin. */
-    static float[] visible(Game g){RiverCamera c=g.layout.camera;float[] b={Float.MAX_VALUE,Float.MAX_VALUE,-Float.MAX_VALUE,-Float.MAX_VALUE};
+    static float[] visible(Game g){return visible(g,g.layout.camera);}
+    static float[] visible(Game g,RiverCamera c){float[] b={Float.MAX_VALUE,Float.MAX_VALUE,-Float.MAX_VALUE,-Float.MAX_VALUE};
         for(int i=0;i<4;i++){float sx=(i&1)==0?-32:g.layout.width+32,sy=(i&2)==0?-32:g.layout.height+32,x=c.worldX(sx,sy),y=c.worldY(sx,sy);
             b[0]=Math.min(b[0],x);b[1]=Math.min(b[1],y);b[2]=Math.max(b[2],x);b[3]=Math.max(b[3],y);}return b;}
     /** Smallest tier whose cells keep a view at or below MAX_VIEW_CELLS. */

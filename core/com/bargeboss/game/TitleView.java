@@ -47,11 +47,10 @@ public final class TitleView {
     static final int BARGES=3;
     static final float SPEED=18; // Quiet displacement-speed title voyage, below bow shedding.
     static final float GAP=18,SPACING=77.5f+GAP;
-    static void bargePose(Body barge,int index,int tick){
+    static void bargePose(Body barge,int index){
         float behind=27.5f+38.75f+GAP+index*SPACING;
         barge.x=300-RiverCamera.Q*behind;barge.y=300-RiverCamera.Q*behind;
         barge.angle=HEADING;
-        barge.heave=sine(tick*.048-index*.55f)*1.1f;
         barge.floatingInitialized=true;barge.vx=barge.vy=SPEED*RiverCamera.Q;
     }
     static RiverCamera camera(Game g){
@@ -65,16 +64,13 @@ public final class TitleView {
         return new RiverCamera(tugX-origin.screenX(300,300),waterY-origin.screenY(300,300),scale);
     }
     public static void voyage(Game g,Painter canvas) {
-        int tick=g.visualTicks;RiverCamera c=camera(g);Painter p=new RiverPainter(canvas,c);
+        RiverCamera c=camera(g);Painter p=new RiverPainter(canvas,c);
         Body tug=g.titleHandoff.boats[g.titleHandoff.leader];
         Body other=g.titleHandoff.boats[1-g.titleHandoff.leader];
-        Body[] barges=new Body[BARGES];
-        for(int i=0;i<BARGES;i++){barges[i]=new Body(i+1,i,0,0,HEADING);bargePose(barges[i],i,tick);}
+        Body[] barges=g.titleHandoff.barges;
         float waterY=c.screenY(300,300);
-        Painter water=new RiverPainter(TitleWaterView.perspective(canvas,horizon(g),waterY),c);
-        TitleWaterView.water(water,tug,tick,true);
-        TitleWaterView.water(water,other,tick,true);
-        for(Body barge:barges)TitleWaterView.water(water,barge,tick,false);
+        // Shared wakes and foam, flattened toward the horizon by the title's water-plane perspective.
+        g.titleWater.draw(g,new RiverPainter(TitleWaterView.perspective(canvas,horizon(g),waterY),c));
         shore(g,canvas);
         // Tow lines meet the stern of each leader and bow of its follower, rather
         // than leaving the old push knees and pressure arrows between the boats.
@@ -90,22 +86,21 @@ public final class TitleView {
             p.ropeSegment(ax,ay,bx,by,1.35f,0,Physics.length(bx-ax,by-ay),RopeMaterial.COLOR);
             leader=barge;
         }
-        if(TitleHandoff.lateral(other)<0){VesselView.draw(g,p,other,true,false);TitleWaterView.foreground(water,other,tick);}
+        if(TitleHandoff.lateral(other)<0)VesselView.draw(g,p,other,true,false);
         for(int i=BARGES-1;i>=0;i--){
-            VesselView.draw(g,p,barges[i],false,false);TitleWaterView.foreground(water,barges[i],tick);RopeAttachment.fitting(g,p,barges[i],1);
+            VesselView.draw(g,p,barges[i],false,false);RopeAttachment.fitting(g,p,barges[i],1);
             if(i<BARGES-1)RopeAttachment.fitting(g,p,barges[i],-1);
         }
-        VesselView.draw(g,p,tug,true,false);TitleWaterView.foreground(water,tug,tick);RopeAttachment.fitting(g,p,tug,-1);
-        if(TitleHandoff.lateral(other)>=0){VesselView.draw(g,p,other,true,false);TitleWaterView.foreground(water,other,tick);}
+        VesselView.draw(g,p,tug,true,false);RopeAttachment.fitting(g,p,tug,-1);
+        if(TitleHandoff.lateral(other)>=0)VesselView.draw(g,p,other,true,false);
         RopeAttachment.fitting(g,p,other,-1);
+        for(int i=0;i<VesselFoam.CAPACITY;i++)if(g.titleWater.foam.airborne(i))g.titleWater.foam.drawAir(g,canvas,c,i);
         g.titleSmoke.draw(canvas,c,g.layout.width,g.layout.height);
     }
-    /** Shared pose for the title renderer and fixed-step exhaust emitter. */
+    /** Title voyage pose; heave comes from the shared water, not from this pose. */
     static void tugPose(Body tug,int tick) {
         float pressure=.5f+.5f*sine(tick*.065);
         tug.x=300;tug.y=300;tug.angle=HEADING;
-        tug.heave=sine(tick*.048)*1.6f+sine(tick*.031)*.4f;
         tug.floatingInitialized=true;tug.vx=tug.vy=SPEED*RiverCamera.Q;tug.engineLoad=.25f+pressure*.08f;
-        tug.wakeKickTicks=(int)(18*Math.max(0,sine(tick*.048+Math.PI/2)));
     }
 }

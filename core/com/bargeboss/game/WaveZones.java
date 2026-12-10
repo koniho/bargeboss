@@ -33,6 +33,8 @@ final class WaveZones {
     }
     /** The active stage's exposure at a world point. */
     static float at(Game g,float x,float y){
+        // The title convoy's open river, independent of the selected stage.
+        if(g.mode==Game.TITLE)return 1;
         if(g.montroseStage())return SeaWaves.exposure(x,y);
         // The open St. Lawrence takes the full swell.
         if(g.arenaStage())return 1;

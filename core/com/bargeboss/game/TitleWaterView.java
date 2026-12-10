@@ -1,6 +1,6 @@
 package com.bargeboss.game;
 
-/** Body-aligned tow wakes and title-only horizon perspective, without advancing gameplay. */
+/** Title water-plane perspective: shared wakes and foam flatten toward the horizon; upright artwork is untouched. */
 public final class TitleWaterView {
     private TitleWaterView() {}
     private static float sin(double a) { return (float)StrictMath.sin(a); }
@@ -81,53 +81,5 @@ public final class TitleWaterView {
         }
         public void sprite(int a,int f,float x,float y,float w,float h,float r,float alpha){throw new IllegalStateException("Title water uses geometry only");}
         public void spriteBlend(int a,int f,int ff,float x,float y,float w,float h,float r,float mix,float alpha){throw new IllegalStateException("Title water uses geometry only");}
-    }
-    /** Local side/forward coordinates rotate with the hull before shared projection. */
-    private static void patch(Painter p,Body b,float side,float forward,float sx,float sy,float wx,float wy,float phase,int kind,float alpha){
-        float c=(float)StrictMath.cos(b.angle),s=(float)StrictMath.sin(b.angle);
-        p.waterFoam(b.x+side*s+forward*c,b.y-side*c+forward*s,sx*s+sy*c,-sx*c+sy*s,wx*s+wy*c,-wx*c+wy*s,phase,kind,alpha);
-    }
-    public static void water(Painter p,Body b,int tick,boolean tug) {
-        float stern=-b.half-b.radius;
-        // Only the powered tug and trailing barge need a long wake history. Other
-        // barges keep their displacement foam, avoiding four overlapping full trails.
-        if(tug)for(int i=0;i<20;i++){
-            float age=((tick+i*13)%180)/180f;
-            patch(p,b,sin(age*19+i)*(2+age*8),stern-3-age*72,0,14+age*18,9+age*14,0,
-                WaterFoam.phase(tick,i),2,.22f*(1-age)*(1-age));
-        }
-        if(tug || b.id==TitleView.BARGES)for(int packet=7;packet>=0;packet--){
-            int age=tick%20+packet*20;float t=age/160f;
-            float spread=b.radius*.6f+age*.15f,back=stern-age*.38f;
-            float alpha=(tug?.22f:.16f)*(1-t)*(1-t);
-            // Curved rear-facing arcs spread outwards while their origin trails left.
-            for(int part=0;part<12;part++){
-                float a=(float)Math.PI+part*(float)Math.PI/12,z=a+(float)Math.PI/12;
-                float x=(float)StrictMath.cos(a)*spread,y=back+sin(a)*spread*.55f;
-                float dx=(float)StrictMath.cos(z)*spread-x,dy=back+sin(z)*spread*.55f-y,len=Physics.length(dx,dy);
-                patch(p,b,x+dx*.5f,y+dy*.5f,dx,dy,-dy/len*4,dx/len*4,WaterFoam.phase(tick,packet*12+part),5,alpha);
-            }
-        }
-        // No marching side-contact stamps: the shared clipped hull supplies
-        // one continuous waterline, without a dotted conveyor along its sides.
-        bow(p,b,tick,1);
-    }
-    /** The title heading places negative local side on the near side of the hull. */
-    public static void foreground(Painter p,Body b,int tick){bow(p,b,tick,-1);}
-    private static void bow(Painter p,Body b,int tick,int side){
-        float speed=b.vx*(float)StrictMath.cos(b.angle)+b.vy*(float)StrictMath.sin(b.angle);
-        if(speed>=WaterFoam.SHED_SPEED) {
-            // Fixed-step ages describe a steady voyage: released patches stay behind
-            // the moving convoy rather than remaining attached to its bow.
-            for(int packet=5;packet>=0;packet--) {
-                int age=Math.floorMod(tick+b.id*7,8)+packet*8;float t=age/48f;
-                float alpha=.72f*Math.min(1,age/4f)*(1-t)*(1-t);
-                float lateral=side*(b.radius*.85f+age*.12f),forward=BowShed.forward(b)-speed*Physics.DT*age;
-                float c=(float)StrictMath.cos(b.angle),s=(float)StrictMath.sin(b.angle);
-                int seed=Math.floorDiv(tick+b.id*7,8)-packet+b.id*13+(side<0?0:3);
-                BowShed.stamp(p,seed,b.x+lateral*s+forward*c,b.y-lateral*c+forward*s,b.angle,
-                    18+age*.2f,10+age*.22f,age,alpha);
-            }
-        }
     }
 }

@@ -77,14 +77,15 @@ public final class TitleLayoutTest {
         menuFlow(960,600);menuFlow(1333,600);menuFlow(960,720);
         TitleRockWavesTest.run();
         for(boolean tug:new boolean[]{false,true}){
-            Game g=new Game();Body b=new Body(tug?0:1,tug?-1:0,300,300,TitleView.HEADING);
-            b.vx=b.vy=20*RiverCamera.Q;BowOrder order=new BowOrder();
-            VesselView.draw(g,new RiverPainter(order,TitleView.camera(g)),b,tug,false);
-            check(order.before==0 && order.after==0,"title displacement voyage has no attached bow pressure crest");
-            check(order.clips==0,"title bow depth masks restore all clips");
-            b.vx=b.vy=48*RiverCamera.Q;BowOrder fast=new BowOrder();
-            VesselView.draw(g,new RiverPainter(fast,TitleView.camera(g)),b,tug,false);
-            check(fast.before==0 && fast.after==0,"underway hull replaces attached pressure crest with shed foam");
+            // Title hulls draw the same bow pressure crest as a stage hull at the same speed.
+            for(float speed:new float[]{20,48}){
+                Game g=new Game();Body b=new Body(tug?0:1,tug?-1:0,300,300,TitleView.HEADING);
+                b.vx=b.vy=speed*RiverCamera.Q;BowOrder title=new BowOrder(),stage=new BowOrder();
+                VesselView.draw(g,new RiverPainter(title,TitleView.camera(g)),b,tug,false);
+                g.mode=Game.PLAY;VesselView.draw(g,new RiverPainter(stage,TitleView.camera(g)),b,tug,false);
+                check((speed>=WaterFoam.SHED_SPEED || title.before>0) && title.before==stage.before && title.after==stage.after,"title bow crest is the shared stage crest");
+                check(title.clips==0,"title bow masks restore all clips");
+            }
         }
         for(int[] size:new int[][]{{960,600},{1243,600},{1333,600},{960,720}}) {
             Game g=new Game();g.configureCanvas(size[0],size[1]);
@@ -116,7 +117,7 @@ public final class TitleLayoutTest {
             float prior=camera.screenX(tug.x,tug.y),waterY=camera.screenY(tug.x,tug.y);
             check(Math.abs(tug.vx-tug.vy)<.0001f && tug.vx>0,"title travels horizontally right in camera space");
             for(int i=0;i<TitleView.BARGES;i++){
-                Body barge=new Body(i+1,i,0,0,0);TitleView.bargePose(barge,i,tick);
+                Body barge=new Body(i+1,i,0,0,0);TitleView.bargePose(barge,i);
                 float x=camera.screenX(barge.x,barge.y);
                 check(x<prior-90,"barge train trails the tug with clear towing gaps");
                 check(Math.abs(camera.screenY(barge.x,barge.y)-waterY)<.001f,"all hulls share horizontal shoreline direction");prior=x;

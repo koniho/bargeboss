@@ -8,6 +8,8 @@ public final class VesselFoam {
     final int[] age=new int[CAPACITY],life=new int[CAPACITY],kind=new int[CAPACITY];
     private int cursor;
     int emitted,propEmitted;
+    /** Moving frame: foam left on the water shifts with it (see WaterSurface.carry). */
+    void carry(float dx,float dy){for(int i=0;i<CAPACITY;i++)if(age[i]<life[i]){x[i]+=dx;y[i]+=dy;}}
     public void step() {
         for(int i=0;i<CAPACITY;i++)if(age[i]<life[i]) {
             age[i]++;x[i]+=vx[i];y[i]+=vy[i];vx[i]*=.982f;vy[i]*=.982f;
@@ -92,8 +94,9 @@ public final class VesselFoam {
 
     boolean airborne(int i){return kind[i]>=4 && age[i]<life[i] && age[i]<BowShed.FLIGHT;}
     float depth(Game g,int i){return g.layout.camera.screenY(x[i],y[i]);}
-    void drawAir(Game g,Painter canvas,int i){
-        RiverCamera c=g.layout.camera;float t=age[i]/(float)life[i],alpha=strength[i]*Math.min(1,age[i]/4f)*(1-t)*(1-t*.4f);
+    void drawAir(Game g,Painter canvas,int i){drawAir(g,canvas,g.layout.camera,i);}
+    void drawAir(Game g,Painter canvas,RiverCamera c,int i){
+        float t=age[i]/(float)life[i],alpha=strength[i]*Math.min(1,age[i]/4f)*(1-t)*(1-t*.4f);
         float extent=length[i]+width[i]+12,sx=c.screenX(x[i],y[i]),sy=c.screenY(x[i],y[i]);
         if(alpha<.008f || sx+extent*c.scale<0 || sx-extent*c.scale>g.layout.width || sy+extent*c.scale<0 || sy-extent*c.scale>g.layout.height)return;
         float[] clip=ShoreOcclusion.region(g,c,x[i]-extent,y[i]-extent,x[i]+extent,y[i]+extent,depth(g,i));

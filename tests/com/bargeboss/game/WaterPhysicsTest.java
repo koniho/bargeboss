@@ -49,7 +49,7 @@ public final class WaterPhysicsTest {
         System.out.println(checks+" directional drag, glide, heave and trough-timed wake assertions passed");
     }
     private static void orbitalCompatibility(){
-        Game g=new Game();g.challengeId=Challenges.MONTROSE;float[] pair=new float[2];
+        Game g=new Game();g.challengeId=Challenges.MONTROSE;g.mode=Game.PLAY;float[] pair=new float[2];
         for(int power:new int[]{0,4,12})for(int bearing=0;bearing<24;bearing++){
             g.settings.resetWaves();g.settings.adjustWaves(power-4);g.settings.turnWaves(bearing);
             for(int sample=0;sample<20;sample++){

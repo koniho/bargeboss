@@ -16,7 +16,7 @@ final class WaterRippleMesh {
         void uv(float x,float y,float[] out,int index){
             float dx,dy;
             if(swell!=null){swell.displacement(x,y,displacement);dx=displacement[0];dy=displacement[1];}
-            else {dx=SeaWaves.value(g,x,y,tick,3);dy=SeaWaves.value(g,x,y,tick,4);}
+            else {WaterSurface water=g.surface();dx=water.sea(g,x,y,tick,3);dy=water.sea(g,x,y,tick,4);}
             float exposure=SeaWaves.openSea(g)?SeaWaves.exposure(g,x,y):WaveZones.at(g,x,y);
             // Bounded oscillatory wind chop, not elapsed time multiplied by a changing speed.
             float chop=gust*exposure*3*(float)StrictMath.sin((x*wx+y*wy)*.075-tick*.045);

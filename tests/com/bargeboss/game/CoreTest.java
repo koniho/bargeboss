@@ -2,7 +2,7 @@ package com.bargeboss.game;
 
 public final class CoreTest {
     /** Strict gameplay replay hash, and the advisory draw-command hash (see Parity). */
-    static final String STATE_BASELINE="state=529ae157:2:1350",DRAW_BASELINE="5097df3";
+    static final String STATE_BASELINE="state=529ae157:2:1350",DRAW_BASELINE="82acb4a9";
     private static int assertions;
     private static void check(boolean condition,String message) {
         assertions++; if(!condition) throw new AssertionError(message);
@@ -288,6 +288,8 @@ public final class CoreTest {
         // heave timing drives wake pulses). Deliveries and score unchanged, 2026-12-09.
         // 47fd874e: foam and water decals ride wave height on every stage, not only Montrose.
         // c4ade43d: the parity swimmer replay now hands off to the dawn yacht (MontroseDay), 2026-12-09.
+        // 82acb4a9: the title convoy floats, wakes and sheds foam on the shared WaterSurface (moving frame,
+        // perspective-flattened); parity's opening title frames change. State unchanged, 2026-12-09.
         // Main already drew 7d3b08dd before the island route rework (CI parity, 2026-12-09);
         // the island weave/boost changes leave both replay hashes unchanged.
         check(state.equals(STATE_BASELINE),"gameplay replay changed; bisect and document before updating STATE_BASELINE: "+state);

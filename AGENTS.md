@@ -45,10 +45,12 @@ the same `Painter`. Do not add a second game implementation for any platform.
   `SeaWaves` (waves) and `StageWater` (shore clearance, tow slack, surface clips and
   mission rules such as which hulls may be towed or damaged). Every active watercraft goes through
   `WaterSurface.floatBoats`; register new spawners there, not in a level's own loop.
+  The title screen is a scene, not an exception: its convoy floats on `Game.titleWater`
+  through `floatCraft`, in a moving frame (`carry`), drawn through its perspective painter.
   To make one stage look or feel different, change its data, not the shared code. When
   a feature built for one stage proves useful, generalize it and every consumer in the
   same change, accepting and documenting replay-hash changes rather than gating to
-  avoid them. `WaterUnificationTest` fails on any stage or mission gate in the shared water code.
+  avoid them. `WaterUnificationTest` fails on any stage, mission or title-mode gate in the shared water code.
 - Keep platform APIs out of `core/`. Native hosts own event transport, safe-area
   bounds, bitmap decoding/caching and drawing primitives only. All hosts use `Viewport`, the shared pointer router and `Game.advance`.
   Native haptic adapters consume shared semantic events; they never alter gameplay.

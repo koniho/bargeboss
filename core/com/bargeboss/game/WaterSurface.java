@@ -17,6 +17,18 @@ public final class WaterSurface {
     public boolean referenceSampling;
     private final float[] flowScratch=new float[4];
     private boolean wakeBoundsReady;
+    /** Water-frame position of this surface's origin. Zero for stages; a moving-frame scene (the title
+     * convoy) advances it with carry(), so the sea and everything left on the water drift past its hulls. */
+    private float originX,originY;
+    /** Ambient sea at a surface point; every sea sample of this surface goes through here. */
+    public float sea(Game g,float x,float y,float tick,int component){return SeaWaves.value(g,x+originX,y+originY,tick,component);}
+    /** Moving frame: the frame advanced by (-dx,-dy) through the water, so wakes and foam shift by (dx,dy). */
+    public void carry(float dx,float dy){
+        originX-=dx;originY-=dy;
+        for(int i=0;i<CAPACITY;i++)if(age[i]<LIFE){x[i]+=dx;y[i]+=dy;}
+        wakeLeft+=dx;wakeRight+=dx;wakeTop+=dy;wakeBottom+=dy;
+        foam.carry(dx,dy);
+    }
     private float wakeLeft,wakeTop,wakeRight,wakeBottom;
     /** Conservative aggregate bound, updated in the existing age loop and on emission.
      * It only rejects impossible samples; near samples retain the exact packet order. */
@@ -54,7 +66,7 @@ public final class WaterSurface {
         if(fan==0)return 0;
         // The exact same visibility rule applies to height and orbital flow.
         int samples=Math.max(1,(int)StrictMath.ceil(d/8));
-        for(int k=0;k<=samples;k++)if(!WaterEffectsPainter.contains(g,x[i]+dx*k/samples,y[i]+dy*k/samples))return 0;
+        for(int k=0;k<=samples;k++)if(!StageWater.open(g,x[i]+dx*k/samples,y[i]+dy*k/samples))return 0;
         return strength[i]*(1-age[i]/(float)LIFE)*profile*fan;
     }
     /** wake()'s profile x fan at the crest radius along bearing `angle`, normalised by strength and age. */
@@ -69,7 +81,7 @@ public final class WaterSurface {
     /** Height in sprite-rise units; orbital flow in world units/second. */
     public float value(Game g,float wx,float wy,float tick,Body ignore,int component){
         // Every stage: ambient sea (SeaWaves already scales it by the stage's exposure) plus bounded wakes.
-        float sea=SeaWaves.value(g,wx,wy,tick,component),total=0;
+        float sea=sea(g,wx,wy,tick,component),total=0;
         if(!referenceSampling && outsideWakes(wx,wy))return sea;
         for(int i=0;i<CAPACITY;i++){
             float h=wake(g,i,wx,wy,ignore)*1.2f;if(h==0)continue;
@@ -84,9 +96,9 @@ public final class WaterSurface {
     void flow(Game g,float wx,float wy,float tick,Body ignore,float[] out){
         if(referenceSampling){
             out[0]=value(g,wx,wy,tick,ignore,1);out[1]=value(g,wx,wy,tick,ignore,2);
-            out[2]=SeaWaves.value(g,wx,wy,tick,1);out[3]=SeaWaves.value(g,wx,wy,tick,2);return;
+            out[2]=sea(g,wx,wy,tick,1);out[3]=sea(g,wx,wy,tick,2);return;
         }
-        SeaWaves.flow(g,wx,wy,tick,out);
+        SeaWaves.flow(g,wx+originX,wy+originY,tick,out);
         float seaX=out[0],seaY=out[1],sx=0,sy=0;
         if(!outsideWakes(wx,wy))for(int i=0;i<CAPACITY;i++){
             float h=wake(g,i,wx,wy,ignore)*1.2f;if(h==0)continue;
@@ -127,6 +139,8 @@ public final class WaterSurface {
         for(int i=0;i<CAPACITY;i++) if(age[i]<LIFE){age[i]++;if(age[i]<LIFE)includeWake(i);}
         wakeBoundsReady=true;
     }
+    /** A scene's own watercraft (the title convoy) through the same model as every stage hull. */
+    public void floatCraft(Game g,Body[] craft){for(Body b:craft)if(b!=null && b.active)floatBoat(g,b);}
     public void floatBoats(Game g){
         floatBoat(g,g.tug);
         if(g.teacherBoat()!=null)floatBoat(g,g.teacherBoat());
@@ -157,7 +171,7 @@ public final class WaterSurface {
             for(int i=0;i<4;i++){
                 float along=i<2?(i==0?b.half:-b.half):0,across=i<2?0:(i==2?b.radius:-b.radius);
                 float x=b.x+c*along-s*across,y=b.y+s*along+c*across;
-                float sea=SeaWaves.value(g,x,y,g.visualTicks,0);
+                float sea=sea(g,x,y,g.visualTicks,0);
                 ambient+=sea*.25f;wakes+=(height(g,x,y,g.visualTicks,b)-sea)*.25f;
             }
             b.wakeHeave+=(wakes*response-b.wakeHeave)*(b.cruiser?.18f:b.berth>=0?.075f:.12f);
@@ -186,14 +200,15 @@ public final class WaterSurface {
     public static float lift(Game g,Body b) {
         if(b.floatingPose!=null)return b.floatingPose.heave;
         if(b.floatingInitialized) return b.heave;
-        // Title/preview hulls have no simulation clock, but still ride ambient water.
-        return g.water.height(g,b.x,b.y,g.visualTicks,b)*(b.lineAttached && b!=g.tug?.25f:b.berth>=0?.5f:.75f);
+        // Preview hulls have no simulation clock, but still ride ambient water.
+        return g.surface().height(g,b.x,b.y,g.visualTicks,b)*(b.lineAttached && b!=g.tug?.25f:b.berth>=0?.5f:.75f);
     }
     public void draw(Game g,Painter p) {
         if(g.settings.waterDetail<1)return;
         foam.draw(g,p);
         RiverPainter river=p instanceof RiverPainter?(RiverPainter)p:null;
         Painter canvas=river==null?p:river.canvas();float[] clip=ShoreOcclusion.EMPTY;
+        RiverCamera view=river==null?g.layout.camera:river.camera;
         if(river!=null) {
             RiverCamera c=river.camera;float l=Float.MAX_VALUE,top=l,right=-l,bottom=-l;
             for(int corner=0;corner<4;corner++) {
@@ -205,17 +220,17 @@ public final class WaterSurface {
         } else p=new WaterEffectsPainter(g,p);
         if(clip.length>0)canvas.pushClipOutside(clip);
         p.beginWaterFoamBatch();
-        try {SeaWaves.draw(g,p);drawCrests(g,p);} finally {p.endWaterFoamBatch();if(clip.length>0)canvas.popClip();}
+        try {SeaWaves.draw(g,p);drawCrests(g,p,view);} finally {p.endWaterFoamBatch();if(clip.length>0)canvas.popClip();}
     }
     /** First radius along bearing `angle` from packet i's origin where the shore blocks it (max reach if never). */
     private float blockedAt(Game g,int i,int segment,float angle){
         float cached=crestBlocked[i][segment];if(cached==cached)return cached;
         float reach=wakeRadius(LIFE)+WAKE_WIDTH,cx=(float)StrictMath.cos(angle),sy=(float)StrictMath.sin(angle),hit=reach;
-        for(float d=0;d<=reach;d+=8)if(!WaterEffectsPainter.contains(g,x[i]+cx*d,y[i]+sy*d)){hit=d;break;}
+        for(float d=0;d<=reach;d+=8)if(!StageWater.open(g,x[i]+cx*d,y[i]+sy*d)){hit=d;break;}
         crestBlocked[i][segment]=hit;return hit;
     }
-    private void drawCrests(Game g,Painter p) {
-        float[] view=SurveyGround.visible(g);
+    private void drawCrests(Game g,Painter p,RiverCamera camera) {
+        float[] view=SurveyGround.visible(g,camera);
         for(int i=0;i<CAPACITY;i++) if(age[i]<LIFE) {
             float t=age[i]/(float)LIFE,r=wakeRadius(age[i]);
             int alpha=(int)Math.min(255,330*strength[i]*(1-t)*(1-t*.35f));

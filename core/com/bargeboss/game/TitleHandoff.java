@@ -8,11 +8,18 @@ final class TitleHandoff {
     static final int MOTION_STEPS=9,RETRACT_TICKS=90,THROW_TICKS=180;
     int phase,phaseTicks,lineOwner=1;
     final Body[] boats={VehicleCatalog.titleTug(0),VehicleCatalog.titleTug(1)};
+    /** The towed train; poses are fixed in the convoy frame, heave comes from the shared water. */
+    final Body[] barges=new Body[TitleView.BARGES];
+    private final Body[] craft=new Body[2+TitleView.BARGES];
     int selected=1,leader=1,transfers,incomingChoice=1;
     private int outgoing=-1,replyTicks,transmissionTicks;
     private boolean requestPending;
     private Body speaker;
-    TitleHandoff(){reset(1);}
+    TitleHandoff(){
+        for(int i=0;i<barges.length;i++){barges[i]=new Body(i+1,i,0,0,TitleView.HEADING);barges[i].lineAttached=true;TitleView.bargePose(barges[i],i);}
+        craft[0]=boats[0];craft[1]=boats[1];System.arraycopy(barges,0,craft,2,barges.length);
+        reset(1);
+    }
     void reset(int choice){
         selected=leader=lineOwner=incomingChoice=choice;phase=IDLE;phaseTicks=0;outgoing=-1;replyTicks=transmissionTicks=0;speaker=null;requestPending=false;
         for(int i=0;i<2;i++){Body b=boats[i];float along=i==choice?towAlong(b):-BACK,side=i==choice?0:side(i);
@@ -44,6 +51,14 @@ final class TitleHandoff {
         if(replyTicks>0 && --replyTicks==0 && outgoing>=0){call(g,outgoing,"title.tug.released");outgoing=-1;}
         if(requestPending){requestPending=false;call(g,incomingChoice,"title.tug.request");}
         for(int i=0;i<MOTION_STEPS;i++)stepSequence(g);
+        water(g);
+    }
+    /** The convoy frame advances through the title water at the voyage speed; every hull floats,
+     * wakes and sheds foam through the same WaterSurface model as stage watercraft. */
+    private void water(Game g){
+        float d=TitleView.SPEED*RiverCamera.Q*Physics.DT;
+        g.titleWater.advanceWakes();g.titleWater.carry(-d,-d);
+        g.titleWater.floatCraft(g,craft);
     }
     void stepSequence(Game g){
         phaseTicks++;
@@ -70,8 +85,6 @@ final class TitleHandoff {
             Physics.integrate(b);
             b.x-=TitleView.SPEED*RiverCamera.Q*Physics.DT;b.y-=TitleView.SPEED*RiverCamera.Q*Physics.DT;
             b.engineLoad+=(Physics.clamp(.15f+.4f*forward/95+.45f*Math.min(1,force/limit),0,1)-b.engineLoad)*.08f;
-            b.heave=(float)StrictMath.sin(g.visualTicks*.048+i*.3)*1.6f;
-            b.wakeKickTicks=(int)(18*Math.max(0,StrictMath.sin(g.visualTicks*.048+Math.PI/2)));
         }
         Body incoming=boats[incomingChoice];
         if(phase==ENTER && Math.abs(along(incoming)-towAlong(incoming))<6 && Math.abs(lateral(incoming))<6
