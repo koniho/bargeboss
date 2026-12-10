@@ -27,7 +27,7 @@ public final class ArcadeFx {
     /** Segmented ring around a hull, slowly turning; phase=seconds; detail=strength 0..1. */
     public static final int AURA=48;
     /** Curling foam lace with a ragged soft edge (VesselFoam): u along the stamp's motion axis; phase=seconds;
-     * detail=foam texture (0,1 shoulder wash; 2,3 prop wash) plus age fraction 0..0.99. */
+     * detail=foam texture (0,1 shoulder wash lace; 2,3 spinning prop whirls) plus age fraction 0..0.99. */
     public static final int WAKE=49;
     public static final int FIRST=BURST,LAST=WAKE;
     /** Hosts skip materials with amount<=0, so every arcade amount stays positive. */
@@ -135,13 +135,16 @@ public final class ArcadeFx {
             // Foam lace: ridged, domain-warped noise makes a curling web, densest near the centre, inside a
             // ragged soft edge that reaches zero before the quad border. It thins as the foam ages.
             float texture=(float)Math.floor(detail),age=detail-texture,t=phase;
-            if(texture>=2){
-                // Prop wash keeps its streaked whirl: bright fibres stretched along the motion axis, thinning with age.
-                float env=smoothstep(1,.3f,(float)Math.sqrt(qx*qx*.55f+qy*qy*1.5f));
-                float n=noise(qx*1.2f-t*.7f+texture*5.1f,qy*14+texture*3.7f)*.55f+noise(qx*2.6f-t*1.3f,qy*34-texture*2.3f)*.45f;
-                float cut=.5f+age*.14f,fibre=smoothstep(cut,cut+.06f,n)*env,hot=smoothstep(cut+.12f,cut+.26f,n)*env;
-                float a=fibre*.9f,lr=mix(r,1,.65f*hot),lg=mix(g,1,.65f*hot),lb=mix(b,1,.65f*hot);
-                out[0]=lr*a*fade;out[1]=lg*a*fade;out[2]=lb*a*fade;out[3]=a*fade;return;
+            if(texture>1.5f){
+                // Prop whirl (as of ace77b43): twist the domain about the centre, alternate whirls spin opposite ways.
+                float spin=(fract(texture*.5f)>.25f?1:-1)*((1-clamp(rad,0,1))*1.3f+t*.5f);
+                float cs=(float)Math.cos(spin),sn=(float)Math.sin(spin),x=qx*cs-qy*sn,y=qx*sn+qy*cs;
+                float env=smoothstep(1,.35f,rad);
+                float n=noise(x*2.6f+texture*7.3f-t*.35f,y*2.6f+texture*3.1f)*.6f+noise(x*6.2f+t*.6f,y*6.2f-texture*5.7f)*.4f;
+                float cut=.47f+age*.16f+(1-env)*.22f,lace=smoothstep(cut,cut+.05f,n);
+                compose(r,g,b,lace*(.55f+.45f*env),smoothstep(cut+.08f,cut+.22f,n)*1.1f+.25f,
+                        smoothstep(cut-.12f,cut-.02f,n)*(1-lace)*env*.6f,lace*env*.2f*window,out);
+                return;
             }
             float edge=noise(qx*2.3f+texture*7.1f,qy*2.3f-t*.3f);
             float env=smoothstep(.8f,.3f,rad+(edge-.5f)*.3f);

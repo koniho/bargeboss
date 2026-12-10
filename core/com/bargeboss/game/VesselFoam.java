@@ -83,7 +83,7 @@ public final class VesselFoam {
                     if(age[i]>=BowShed.FLIGHT)BowShed.stamp(p,i,x[i],y[i],angle[i],l,w,age[i],alpha*.75f);
                     continue;
                 }
-                // Prop wash alternates whirl direction by slot; the lace thins as the foam ages.
+                // Shader foam: shoulder wash is lace; prop wash spins, alternating whirl direction by slot.
                 int variant=texture==2?2+(i&1):texture;
                 wake(p,variant,x[i],y[i],angle[i],l,w,alpha,ArcadeFx.seconds(g.visualTicks)+(i%17)*.37f,t);
             }
