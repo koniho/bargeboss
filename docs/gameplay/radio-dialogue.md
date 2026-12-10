@@ -43,12 +43,10 @@ available. Both teacher and player transmissions draw soft expanding arcs at
 the registered mast anchor, within the normal vessel/shore depth scope.
 
 `RadioAudio` emits receive/reply events through the shared `SoundEffects` bus.
-Collision events select bump/thud/crunch at closing speeds 8 / 30 / 65 world
-units per second; an 18-tick cooldown suppresses chatter and radio takes priority.
-Collision sounds do not animate the radio mast. Android SoundPool,
-iOS AVAudioPlayer and desktop Java Sound play the same short PCM clips. These
-original squelch/static cues are reproducible with `tools/generate-radio-audio.py`.
-No speech recording or external samples are used. Hosts suppress stale events,
+Collision events play the sampled collision thunks; a cooldown suppresses chatter
+and radio takes priority. Collision sounds do not animate the radio mast. Android
+SoundPool, iOS AVAudioPlayer and desktop Java Sound play the same short PCM clips.
+Radio cues are edited recordings ([licensed cues](../audio/licensed-cues-v1.md)); no speech recording is used. Hosts suppress stale events,
 stop on pause/background/audio interruptions, and never advance dialogue.
 
 Validation: `TutorialEntranceTest` covers approach clearance, reply branches,
