@@ -3,8 +3,10 @@ package com.bargeboss.game;
 /** Chicago River stage composition: dusk city ground, extruded towers, the Navy Pier
  * Centennial Wheel, harbor-lock sector gates and the wheel fire. Shared Java only. */
 public final class ChicagoView {
-    static final int WHEEL=ChicagoCity.COUNT,LEAVES=WHEEL+1,FIRES=LEAVES+4,COUNT=FIRES+ChicagoFire.PILES;
+    static final int WHEEL=ChicagoCity.COUNT,LEAVES=WHEEL+1,FIRES=LEAVES+4,HARBOR=FIRES+ChicagoFire.PILES,COUNT=HARBOR+ChicagoHarbor.COUNT;
     private static final int CONCRETE=0xff4b4e53,PARK=0xff3f5a45,ROAD=0xff2c2f34,AVENUE=0xff33363c,PLAZA=0xff5b5a57;
+    /** Lake piers and lock walls: pale weathered concrete, kept lawns, grey seawalls, helipad paint. */
+    private static final int PIER=0xff85827a,LAWN=0xff4f6f47,PIER_WALL=0xff67686a,PAINT=0xffd6d2c6,YELLOW=0xffc9a23a;
     /** Survey world units per metre; stage art that follows the map is sized in metres. */
     private static final float U=ChicagoSurvey.UNITS_PER_METRE;
     /** Hub height and rim radius in model units (59.7 m wheel). */
@@ -16,27 +18,35 @@ public final class ChicagoView {
     /** Concrete city land, triangulated parks (concave, triangulated once) and streets for the
      * shared survey ground cache. Street kinds: 0 avenue, 1-2 street, 3 plaza/pedestrian. */
     static SurveyGround ground(){
-        final int LAND=0,GREEN=1,AVE=2,STREET=3,SQUARE=4;
+        final int LAND=0,GREEN=1,AVE=2,STREET=3,SQUARE=4,DECK=5,KEPT=6,WHITE=7,GOLD=8;
         java.util.ArrayList<float[]> quads=new java.util.ArrayList<float[]>();java.util.ArrayList<Integer> kinds=new java.util.ArrayList<Integer>();
         for(int n=0;n<ChicagoSurvey.ROADS.length;n++){float[] road=ChicagoSurvey.ROADS[n];int kind=ChicagoSurvey.ROAD_KIND[n];
             float width=(kind==0?17:kind==1?12:kind==2?8:4.5f)*U;int style=kind==0?AVE:kind==3?SQUARE:STREET;
             for(int i=2;i<road.length;i+=2){float x=road[i-2],y=road[i-1],xx=road[i],yy=road[i+1];
-                if(ChicagoRiver.contains((x+xx)*.5f,(y+yy)*.5f))continue;
+                // Lake piers are paved edge to edge; their surveyed walkways would only hide the lawns.
+                if(ChicagoRiver.contains((x+xx)*.5f,(y+yy)*.5f) || ChicagoRiver.riseAt((x+xx)*.5f,(y+yy)*.5f)<ChicagoRiver.STREET_RISE)continue;
                 float dx=xx-x,dy=yy-y,len=Physics.length(dx,dy);if(len<.1f)continue;float nx=-dy/len*width*.5f,ny=dx/len*width*.5f;
                 quads.add(new float[]{x+nx,y+ny,xx+nx,yy+ny,xx-nx,yy-ny,x-nx,y-ny});kinds.add(style);}}
         int[] roadKinds=new int[kinds.size()];for(int i=0;i<roadKinds.length;i++)roadKinds[i]=kinds.get(i);
-        float[][][] parks=new float[ChicagoSurvey.PARKS.length][][];int[] parkKinds=new int[parks.length];
-        for(int i=0;i<parks.length;i++){parks[i]=PolygonWater.triangles(ChicagoSurvey.PARKS[i]);parkKinds[i]=GREEN;}
-        final int[] colors={CONCRETE,PARK,AVENUE,ROAD,PLAZA};
+        int survey=ChicagoSurvey.PARKS.length;
+        float[][][] parks=new float[survey+3][][];int[] parkKinds=new int[parks.length];
+        for(int i=0;i<survey;i++){parks[i]=PolygonWater.triangles(ChicagoSurvey.PARKS[i]);parkKinds[i]=GREEN;}
+        parks[survey]=ChicagoHarbor.LAWNS;parkKinds[survey]=KEPT;
+        parks[survey+1]=ChicagoHarbor.PAD_WHITE;parkKinds[survey+1]=WHITE;
+        parks[survey+2]=ChicagoHarbor.PAD_YELLOW;parkKinds[survey+2]=GOLD;
+        final int[] colors={CONCRETE,PARK,AVENUE,ROAD,PLAZA,PIER,LAWN,PAINT,YELLOW};
         return new SurveyGround(ChicagoRiver.geometry(),HarborPolygonGeometry.CELL,new SurveyGround.Style(){
             public int cover(float x,float y){return LAND;}
             public int color(int kind){return colors[kind];}
-            public int material(int kind){return kind==GREEN?TerrainPreset.GRASS.material:SurfaceMaterial.CONCRETE;}
-            public float wetness(int kind){return kind==GREEN?0:.12f;}
+            public int material(int kind){return kind==GREEN || kind==KEPT?TerrainPreset.GRASS.material:SurfaceMaterial.CONCRETE;}
+            public float wetness(int kind){return kind==GREEN || kind==KEPT?0:kind==DECK?.06f:.12f;}
+            public int pavedKind(int kind,float rise){return kind==LAND && rise<ChicagoRiver.STREET_RISE?DECK:kind;}
+            public int wallColor(float high){return high<ChicagoRiver.STREET_RISE?PIER_WALL:0xff73685e;}
+            public int wallMaterial(float high){return high<ChicagoRiver.STREET_RISE?SurfaceMaterial.CONCRETE:SurfaceMaterial.CORRUGATED;}
         },quads.toArray(new float[quads.size()][]),roadKinds,parks,parkKinds);
     }
     private ChicagoView(){}
-    static void prepare(){MarinaCity.prepare();Models.WHEEL.fragmentCount();Models.LEAF.getClass();ChicagoFire.prepare();}
+    static void prepare(){MarinaCity.prepare();ChicagoHarbor.prepare();Models.WHEEL.fragmentCount();Models.LEAF.getClass();ChicagoFire.prepare();}
     private static ArticulatedModel.Builder rigidRoot(){ArticulatedModel.Builder b=new ArticulatedModel.Builder();b.node("root",-1,0,0,0,0,0);return b;}
     private static ArticulatedModel.Rigid wheel(){ArticulatedModel.Builder b=rigidRoot();int steel=0xffd9dde0,led=0xff8fd4ff;
         int sides=36;
@@ -70,9 +80,16 @@ public final class ChicagoView {
     private static ArticulatedModel.Rigid[] leaves(){HarborLock lock=new HarborLock();ArticulatedModel.Rigid[] out=new ArticulatedModel.Rigid[4];
         float top=ChicagoRiver.LAKE_RISE/ArticulatedModel.Z_SCALE+2;
         for(int leaf=0;leaf<4;leaf++){ArticulatedModel.Builder b=rigidRoot();float l=lock.leafLength[leaf];
-            b.box(0,l*.5f,0,top*.5f,l,3.2f,top,0xff6e6158,SurfaceMaterial.RUST);
-            for(int i=0;i<=4;i++)b.box(0,l*i/4f,0,top*.5f,1.6f,3.8f,top+1,0xff4f555a,SurfaceMaterial.STEEL);
-            b.beam(0,0,-1.8f,top+3,l,-1.8f,top+3,.6f,0xffd8c27a,SurfaceMaterial.SAFETY);
+            // Steel sector leaf: a dark skin plate, a lattice walkway truss on top and raking
+            // struts down the lake face, as on the Chicago Harbor Lock gates.
+            int steel=0xff56616a,member=0xff8796a0;
+            b.box(0,l*.5f,0,top*.5f,l,1.8f,top,0xff464f57,SurfaceMaterial.STEEL);
+            for(int side=-1;side<=1;side+=2)b.beam(0,0,side*2.6f,top+1.4f,l,side*2.6f,top+1.4f,.9f,member,SurfaceMaterial.STEEL);
+            int bays=6;for(int i=0;i<bays;i++){float a=l*i/bays,c=l*(i+1)/bays,s=i%2==0?1:-1;
+                b.beam(0,a,-2.6f*s,top+1.4f,c,2.6f*s,top+1.4f,.55f,steel,SurfaceMaterial.STEEL);
+                b.beam(0,a,2.6f,top+1.4f,a,5.2f,top*.3f,.6f,steel,SurfaceMaterial.STEEL);}
+            for(int i=0;i<=1;i++)b.box(0,i*l,0,top*.5f+.7f,2.4f,6.2f,top+1.4f,0xff5a646c,SurfaceMaterial.STEEL);
+            b.beam(0,0,-2.6f,top+3.2f,l,-2.6f,top+3.2f,.45f,0xffd8c27a,SurfaceMaterial.SAFETY);
             out[leaf]=b.build().rigid();}
         return out;
     }
@@ -80,6 +97,7 @@ public final class ChicagoView {
      * rim, lock leaves from hinge/tip, fires from plume height. */
     static boolean box(Game g,int i,float[] out){RiverCamera c=g.layout.camera;
         if(i<WHEEL){ChicagoCity.screenBox(g,i,out);return true;}
+        if(i>=HARBOR){ChicagoHarbor.box(g,i-HARBOR,out);return true;}
         float x,y,reach,up;
         if(i==WHEEL){x=ChicagoRiver.WHEEL_X;y=ChicagoRiver.WHEEL_Y;reach=(RADIUS+20)*c.scale;up=(ChicagoRiver.LAKE_RISE+(HUB+RADIUS+12)*ArticulatedModel.Z_SCALE)*c.scale;}
         else if(i<FIRES){HarborLock lock=g.chicago.lock;int leaf=i-LEAVES;float ax=c.screenX(lock.leafX(leaf),lock.leafY(leaf)),ay=c.screenY(lock.leafX(leaf),lock.leafY(leaf)),bx=c.screenX(lock.tipX(leaf),lock.tipY(leaf)),by=c.screenY(lock.tipX(leaf),lock.tipY(leaf)),pad=24*c.scale;
@@ -98,12 +116,14 @@ public final class ChicagoView {
         if(i<WHEEL)return ChicagoCity.depth(g,i);
         if(i==WHEEL)return c.screenY(ChicagoRiver.WHEEL_X,ChicagoRiver.WHEEL_Y);
         if(i<FIRES){HarborLock lock=g.chicago.lock;int leaf=i-LEAVES;return c.screenY((lock.leafX(leaf)+lock.tipX(leaf))*.5f,(lock.leafY(leaf)+lock.tipY(leaf))*.5f);}
+        if(i>=HARBOR)return ChicagoHarbor.depth(g,i-HARBOR);
         int pile=i-FIRES;return g.chicago.fire.depth(g,pile)+60*c.scale;
     }
     static void landmark(Game g,Painter p,int i){
         if(i<WHEEL){ChicagoCity.draw(g,p,i,g.chicago.fades.alpha(i));return;}
         if(i==WHEEL){wheel(g,p);return;}
         if(i<FIRES){leaf(g,p,i-LEAVES);return;}
+        if(i>=HARBOR){ChicagoHarbor.draw(g,p,i-HARBOR);return;}
         g.chicago.fire.draw(g,p,i-FIRES);
     }
     /** One revolution per 90 s of shared animation time; gondolas stay level. */

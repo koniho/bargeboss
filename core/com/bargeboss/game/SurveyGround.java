@@ -14,6 +14,11 @@ final class SurveyGround {
         int color(int kind);
         int material(int kind);
         float wetness(int kind);
+        /** Ground kind for a dry piece at a given land height (levels may pave piers differently). */
+        default int pavedKind(int kind,float rise){return kind;}
+        /** Seawall and step face colour and material for a wall topping out at a height. */
+        default int wallColor(float high){return 0xff73685e;}
+        default int wallMaterial(float high){return SurfaceMaterial.CORRUGATED;}
     }
     /** Maximum cells per view before stepping to the next tier. */
     static final float MAX_VIEW_CELLS=650;
@@ -67,7 +72,7 @@ final class SurveyGround {
         float[] q=roads[i],box=roadBounds[i];java.util.ArrayList<float[]> out=new java.util.ArrayList<float[]>();
         for(float[] dry:geometry.dry(box[0],box[1],box[2],box[3])){float[] piece=PolygonWater.clip(q,dry);if(piece.length>=6)out.add(piece);}
         return roadPieces[i]=out.isEmpty()?NONE:out.toArray(new float[out.size()][]);}
-    private void surface(Game g,Painter p,float[] world,int kind){float[] q=new float[world.length];RiverCamera c=g.layout.camera;float rise=geometry.riseOf(world)*c.scale;
+    private void surface(Game g,Painter p,float[] world,int kind){float[] q=new float[world.length];RiverCamera c=g.layout.camera;float height=geometry.riseOf(world),rise=height*c.scale;kind=style.pavedKind(kind,height);
         for(int i=0;i<world.length;i+=2){q[i]=c.screenX(world[i],world[i+1]);q[i+1]=c.screenY(world[i],world[i+1])-rise;}
         int material=style.material(kind),color=style.color(kind);
         if(material<0)p.poly(q,p.lighting().scenery(color));else p.surfacePolygon(q,world,material,color,style.wetness(kind));
@@ -91,10 +96,10 @@ final class SurveyGround {
 
     /** Visible seawall faces of a survey coast ring; open play bounds are skipped. */
     static void walls(Game g,Painter p,SurveyLevel level){float[] box=visible(g);HarborPolygonGeometry geometry=level.geometry();
-        RiverCamera c=g.layout.camera;
+        RiverCamera c=g.layout.camera;Style style=level.ground().style;
         for(float[] w:geometry.shoreWalls(box[0],box[1],box[2],box[3])){float x=w[0],y=w[1],xx=w[2],yy=w[3],low=w[4],high=w[5];
             float len=Physics.length(xx-x,yy-y),ax=c.screenX(x,y),ay=c.screenY(x,y),bx=c.screenX(xx,yy),by=c.screenY(xx,yy),lo=low*c.scale,hi=high*c.scale;
-            p.surfacePolygon(new float[]{ax,ay-lo,bx,by-lo,bx,by-hi,ax,ay-hi},new float[]{0,low,len,low,len,high,0,high},SurfaceMaterial.CORRUGATED,0xff73685e,.65f);
+            p.surfacePolygon(new float[]{ax,ay-lo,bx,by-lo,bx,by-hi,ax,ay-hi},new float[]{0,low,len,low,len,high,0,high},style.wallMaterial(high),style.wallColor(high),.65f);
         }
     }
 }

@@ -16,6 +16,12 @@ Barge Boss is a **stylized, painted, industrial harbor at late dusk**, seen from
   - **Flat holographic highlights**: gameplay effects and cues (section 7).
 - No photoreal textures, no photographic skies, no realistic particle smoke. Never put a high-fidelity asset
   next to a stylized one. The fastest fix for a mismatched asset is to remove it.
+- **Real places are recreated for their character, not their measurements.** When a level or scene follows
+  a real place, keep its general layout and the features a player would recognise or use: the shape of the
+  channels, the landmarks, lock gates, lawn rows on a pier, a helipad. Exact sizes, colours and textures give
+  way to playability and to this guide. Widen a channel, lighten a deck so it reads against the water, drop
+  clutter, simplify a building, or shift a colour into the palette whenever that makes the game clearer or
+  easier to play. Reference photos tell you what to include, not how it must look.
 - **Geometric blockouts and pose guides are never final art.** Accepted painted art is not downgraded to add
   headings (`AGENTS.md`).
 
@@ -28,6 +34,9 @@ Barge Boss is a **stylized, painted, industrial harbor at late dusk**, seen from
   - Chicago's streets stand at its bascule bridge decks (`ChicagoRiver.STREET_RISE`, about 57 units), so
     roads run straight onto the bridges. Navy Pier, the harbor lock walls and the breakwaters sit lower,
     near the lake (`ChicagoRiver.LAKE_ZONES`), with a step wall where they meet the streets.
+    Lake-level land is pale concrete with grey seawalls, and the lock walls and South Pier carry
+    lawn panels, trees and gate cabins (`ChicagoHarbor`). Each level chooses deck and wall colours
+    by height through `SurveyGround.Style`.
   - Calumet, Indiana and the practice harbor use the standard 18-unit quay (`GroundArt.LAND_RISE`).
   - Montrose varies along its shore (`MontroseShoreArt.riseAt`), and its docks sit 4 units up (`DOCK_RISE`).
 

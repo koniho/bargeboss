@@ -23,8 +23,8 @@ public final class ChicagoRiver {
     /** Navy Pier, the harbor lock walls and the lake breakwaters stand near lake level, below the streets. */
     static final float LAKE_RISE=GroundArt.LAND_RISE;
     /** Convex world zones (north = X, east = Y) at LAKE_RISE: everything east of the lakefront wall south of
-     * the north slip, and the river mouth's south jetty. A step wall separates them from the streets. */
-    static final float[][] LAKE_ZONES={{-2400,2800,1600,2800,1600,7000,-2400,7000},{-260,2560,100,2560,100,2800,-260,2800}};
+     * the north slip, and the river mouth's south jetty with the Engine 2 fire station pier. A step wall separates them from the streets. */
+    static final float[][] LAKE_ZONES={{-2400,2800,1600,2800,1600,7000,-2400,7000},{-255,1560,100,1560,100,2800,-255,2800}};
     /** Land height at a Chicago point (streets, or near the lake out on the piers). */
     static float riseAt(float x,float y){return geometry().riseAt(x,y);}
     static HarborPolygonGeometry geometry(){return Geometry.DATA;}
