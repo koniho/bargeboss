@@ -41,7 +41,7 @@ if [ ! -f out/phone-screen-timeout-before.txt ]; then
 else
     ./tools/phone-awake.sh on
 fi
-remote=/storage/emulated/0/Android/data/com.bargeboss.game/files/profiles
+remote=/storage/emulated/0/Android/data/com.bargeboss.game.dev/files/profiles
 output=out/profiles/$(date +%Y%m%d-%H%M%S)-$scene-$mode
 mkdir -p "$output"
 printf 'compound_paths=%s\nframe_textures=%s\n' "$compound_paths" "$frame_textures" > "$output/strategies.txt"
@@ -52,8 +52,8 @@ printf 'reference_water=%s\n' "$bargeboss_reference_water" >> "$output/strategie
 printf 'method_trace=%s\nsystem_trace=%s\n' "$trace" "$system_trace" >> "$output/strategies.txt"
 rish -c "rm -f '$remote/$scene-$mode.csv'"
 rish -c 'input keyevent KEYCODE_WAKEUP'
-rish -c 'dumpsys gfxinfo com.bargeboss.game reset' > "$output/reset.txt" 2>&1
-rish -c "am start -S -W -n com.bargeboss.game/com.bargeboss.game.MainActivity --es bb_scene '$scene' --es bb_mode '$mode' --ef bb_camera_zoom $review_zoom --ei bb_warmup $bargeboss_warmup --ei bb_frames $bargeboss_frames --ez bb_reference_water $bargeboss_reference_water --ei bb_exclude $bargeboss_exclude --ez bb_trace $trace --ez bb_system_trace $system_trace --ez bb_compound_paths $compound_paths --ez bb_frame_textures $frame_textures --ez bb_async_layers $async_layers --ez bb_water_grouping $water_grouping --ez bb_rotation_prefetch $rotation_prefetch --ei bb_frame_cache_mib $frame_cache_mib" > "$output/launch.txt" 2>&1
+rish -c 'dumpsys gfxinfo com.bargeboss.game.dev reset' > "$output/reset.txt" 2>&1
+rish -c "am start -S -W -n com.bargeboss.game.dev/com.bargeboss.game.MainActivity --es bb_scene '$scene' --es bb_mode '$mode' --ef bb_camera_zoom $review_zoom --ei bb_warmup $bargeboss_warmup --ei bb_frames $bargeboss_frames --ez bb_reference_water $bargeboss_reference_water --ei bb_exclude $bargeboss_exclude --ez bb_trace $trace --ez bb_system_trace $system_trace --ez bb_compound_paths $compound_paths --ez bb_frame_textures $frame_textures --ez bb_async_layers $async_layers --ez bb_water_grouping $water_grouping --ez bb_rotation_prefetch $rotation_prefetch --ei bb_frame_cache_mib $frame_cache_mib" > "$output/launch.txt" 2>&1
 started=$(date +%s)
 ready=
 while [ "$(($(date +%s)-started))" -lt 180 ]; do
@@ -67,9 +67,9 @@ if [ "$ready" != ready ]; then echo "Timed out waiting for profile export; keep 
 staging=/storage/emulated/0/Download/BargeBoss-profiles
 rish -c "mkdir -p '$staging'
 cp '$remote/$scene-$mode.csv' '$staging/frames.csv'
-dumpsys gfxinfo com.bargeboss.game framestats > '$staging/gfxinfo.txt'
-dumpsys meminfo com.bargeboss.game > '$staging/meminfo.txt'
-logcat -d --pid=\$(pidof com.bargeboss.game) -s BargeBossProfile:I AndroidRuntime:E > '$staging/logcat.txt'
+dumpsys gfxinfo com.bargeboss.game.dev framestats > '$staging/gfxinfo.txt'
+dumpsys meminfo com.bargeboss.game.dev > '$staging/meminfo.txt'
+logcat -d --pid=\$(pidof com.bargeboss.game.dev) -s BargeBossProfile:I AndroidRuntime:E > '$staging/logcat.txt'
 screencap -p '$staging/scene.png'"
 # On the phone (Termux) staging is local; from a USB/ADB host pull it instead.
 fetch() { if [ -e "$1" ]; then cp "$1" "$2"; else adb pull "$1" "$2" >/dev/null; fi; }

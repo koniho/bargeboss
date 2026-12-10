@@ -386,10 +386,13 @@ adb install -r build/bargeboss-debug.apk
 Alternatively set `ANDROID_JAR=/path/to/android.jar`; this can point to the
 existing local DDDumpling SDK. Each checkout creates its own ignored debug key.
 Preserve `build/debug.keystore` for updates; CI builds have ephemeral keys.
-The app ID is `com.bargeboss.game` and does not replace DDDumpling.
+Local (debug-key) builds install as a separate app, **Barge Boss Dev**
+(`com.bargeboss.game.dev`), beside the store app `com.bargeboss.game`; neither
+replaces DDDumpling. Every local build shows the dev panel and FPS display.
+Release-signed builds (`BARGEBOSS_KEYSTORE`) and the store bundle keep `com.bargeboss.game`.
 
-For daily device development, use `BARGEBOSS_PROFILE=1 ./build-android.sh` to keep
-the dev panel, FPS display and profiling tools without Android debugger overhead.
+For profiling scenes and replays on a device, use `BARGEBOSS_PROFILE=1 ./build-android.sh`;
+it adds the profiling sessions without Android debugger overhead.
 Add `BARGEBOSS_DEBUGGABLE=1` only when attaching a debugger or using diagnostics
 that require it. See [build modes and when to use debugging](docs/performance/developer-profiling.md#choose-a-build-mode).
 

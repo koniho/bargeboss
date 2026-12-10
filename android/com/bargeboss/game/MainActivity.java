@@ -98,7 +98,7 @@ public final class MainActivity extends Activity {
         private LightingProfile preparedLighting;
         GameView() {
             super(MainActivity.this);
-            game.settings.developerTools=DeveloperHooks.available();
+            game.settings.developerTools=DeveloperHooks.available() || DeveloperHooks.localBuild(MainActivity.this);
             setContentDescription("Barge Boss river game. Drag the tug to drive, hold cargo to push, and lasso a bollard to tie up.");
             if(developer==null)try {
                 progress=getSharedPreferences("captain-progress",MODE_PRIVATE);

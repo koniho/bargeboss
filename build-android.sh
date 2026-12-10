@@ -29,7 +29,15 @@ if [ "${BARGEBOSS_VULKAN:-1}" = 1 ]; then
     ./tools/build-vulkan.sh
     bargeboss_gpu_assets='-A build/android/vulkan/assets'
 fi
-aapt2 link $bargeboss_gpu_assets -o build/android/base.apk -I "$SDK_JAR" --manifest "$bargeboss_manifest" -A assets --java build/android/gen --min-sdk-version 24 --target-sdk-version 36 build/android/resources.zip
+# Local (debug-key) builds install as a separate app, Barge Boss Dev, so they never replace or conflict with
+# the store app; release-signed and unsigned (bundle) builds keep the store package and label.
+bargeboss_rename=
+if [ "$unsigned" = 0 ] && [ -z "${BARGEBOSS_KEYSTORE:-}" ]; then
+    sed -e 's/android:label="Barge Boss"/android:label="Barge Boss Dev"/' "$bargeboss_manifest" > build/android/dev-manifest.xml
+    bargeboss_manifest=build/android/dev-manifest.xml
+    bargeboss_rename='--rename-manifest-package com.bargeboss.game.dev'
+fi
+aapt2 link $bargeboss_rename $bargeboss_gpu_assets -o build/android/base.apk -I "$SDK_JAR" --manifest "$bargeboss_manifest" -A assets --java build/android/gen --min-sdk-version 24 --target-sdk-version 36 build/android/resources.zip
 find core android build/android/gen -name '*.java' | sort > build/android/sources.txt
 if [ "${BARGEBOSS_PROFILE:-0}" = 1 ]; then
     find developer/shared developer/android -name '*.java' | sort >> build/android/sources.txt

@@ -4,7 +4,7 @@ set -eu
 cd "$(dirname "$0")/.."
 bargeboss_adb=${ADB:-adb}
 bargeboss_output=out/profiles/$(date +%Y%m%d-%H%M%S)-tow-tight-circle
-bargeboss_remote=/sdcard/Android/data/com.bargeboss.game/files/profiles/tow-tight-circle-replay.csv
+bargeboss_remote=/sdcard/Android/data/com.bargeboss.game.dev/files/profiles/tow-tight-circle-replay.csv
 mkdir -p "$bargeboss_output"
 if [ ! -f out/phone-screen-timeout-before.txt ]; then
     ./tools/phone-awake.sh on
@@ -12,11 +12,11 @@ if [ ! -f out/phone-screen-timeout-before.txt ]; then
     trap 'exit 130' 2
     trap 'exit 143' 15
 fi
-"$bargeboss_adb" shell am force-stop com.bargeboss.game
+"$bargeboss_adb" shell am force-stop com.bargeboss.game.dev
 # Let package-replacement/activity teardown finish before delivering the intent.
 sleep 1
 "$bargeboss_adb" shell rm -f "$bargeboss_remote"
-"$bargeboss_adb" shell am start -W -n com.bargeboss.game/com.bargeboss.game.MainActivity \
+"$bargeboss_adb" shell am start -W -n com.bargeboss.game.dev/com.bargeboss.game.MainActivity \
     --es bb_scene tow-tight-circle --es bb_mode replay --ei bb_warmup 360 --ei bb_frames 2400
 bargeboss_start=$(date +%s)
 while ! "$bargeboss_adb" shell test -s "$bargeboss_remote"; do
