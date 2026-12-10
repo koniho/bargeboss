@@ -2,7 +2,7 @@ package com.bargeboss.game;
 
 public final class CoreTest {
     /** Strict gameplay replay hash, and the advisory draw-command hash (see Parity). */
-    static final String STATE_BASELINE="state=529ae157:2:1350",DRAW_BASELINE="644450e8";
+    static final String STATE_BASELINE="state=529ae157:2:1350",DRAW_BASELINE="f66e0aa0";
     private static int assertions;
     private static void check(boolean condition,String message) {
         assertions++; if(!condition) throw new AssertionError(message);
@@ -305,6 +305,7 @@ public final class CoreTest {
         // 85afba8a: 3D mission bollards with GOAL rings; boost keeps only stern chevrons; NPC running lights at dusk
         // and night; ungraded spotlight pass over night grades. State unchanged, 2026-12-09.
         // 644450e8: radio panel body wraps at one size, no reply prompt line, near-opaque panel. State unchanged, 2026-12-10.
+        // f66e0aa0: title convoy barges no longer draw a stray quay fitting at the selected location's berth. State unchanged, 2026-12-10.
         // Main already drew 7d3b08dd before the island route rework (CI parity, 2026-12-09);
         // the island weave/boost changes leave both replay hashes unchanged.
         check(state.equals(STATE_BASELINE),"gameplay replay changed; bisect and document before updating STATE_BASELINE: "+state);

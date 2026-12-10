@@ -9,6 +9,9 @@ public final class ChicagoRiverTest {
     }
     private static int stepUntil(Game g,int limit,java.util.function.BooleanSupplier done){int n=0;while(n<limit && !done.getAsBoolean()){g.step();n++;}return n;}
     public static void run(){
+        // Regression: the title convoy never reads the selected location, even before any Chicago round.
+        Game title=new Game();title.configureCanvas(1205,540);title.challengeId=Challenges.CHICAGO;title.chicago=null;
+        for(int i=0;i<30;i++)title.step();Renderer.draw(title,new Parity());
         Game g=stage();
         check(g.chicagoStage() && g.surveyStage() && !g.indianaStage() && !g.montroseStage(),"Chicago is its own surveyed stage");
         check(Challenges.locationTitle(Challenges.CHICAGO).equals("CHICAGO RIVER") && Challenges.pageFor(Challenges.CHICAGO)==1,"Chicago is a selectable harbor on the second page");

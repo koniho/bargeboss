@@ -37,6 +37,7 @@ public final class RopeAttachment {
         p.line(x-2.1f*scale,y-.7f*scale,x+2.1f*scale,y-.7f*scale,.7f*scale,0xff9faaa2);
         p.ropeSegment(x-1.1f*scale,y,x+1.1f*scale,y,1.8f*scale,0,.5f,RopeMaterial.COLOR);
     }
+    private static boolean titleConvoy(Game g,Body b){for(Body c:g.titleHandoff.barges)if(c==b)return true;return false;}
     public static void fittings(Game g,Painter p,Body b){
         boolean bow=false,stern=false;
         for(int i=0;i<Towline.CAPACITY;i++){Towline l=g.tow.link(i);if(l==null || l.cargo==null)continue;
@@ -44,6 +45,8 @@ public final class RopeAttachment {
             if(end>0)bow=true;else if(end<0)stern=true;
         }
         if(bow)fitting(g,p,b,1);if(stern)fitting(g,p,b,-1);
-        if(b.lineAttached && !b.yacht && (b.berth>=0 || b==g.tug)){float[] at=new float[2];mooring(b,g.bollardX(b),g.bollardY(b),at);paintFitting(g,p,b,at[0],at[1]);}
+        // The title convoy's barges are on the tug's line, not tied to a quay: they never ask the
+        // selected location for a berth bollard.
+        if(b.lineAttached && !b.yacht && (b.berth>=0 && !titleConvoy(g,b) || b==g.tug)){float[] at=new float[2];mooring(b,g.bollardX(b),g.bollardY(b),at);paintFitting(g,p,b,at[0],at[1]);}
     }
 }

@@ -60,7 +60,8 @@ public final class Game {
     public Bridge bridge=new Bridge();
     public Lock lock=new Lock();
     /** Created only when the Chicago River stage resets; other stages never load its survey. */
-    public ChicagoMission chicago;
+    /** Never null: the title convoy and menus read it whenever Chicago is the selected location. */
+    public ChicagoMission chicago=new ChicagoMission();
     public MontroseHarbor mission=new MontroseHarbor();
     /** The current post-storm Montrose arcade job, or null. */
     MontroseJob job;
