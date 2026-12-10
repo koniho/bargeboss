@@ -91,14 +91,14 @@ float4 arcadeShade(float2 uv,float kind,float phase,float detail,float4 tint){
     }else{
         float texture=floor(detail),age=detail-texture,t=phase;
         if(texture>1.5){
-            // Prop whirl (as of ace77b43): twisted domain, alternate whirls spin opposite ways.
+            // Prop whirl (shape as of ace77b43), soft and translucent: twisted domain, alternate whirls spin opposite ways.
             float spin=(fract(texture*0.5)>0.25?1.0:-1.0)*((1.0-clamp(rad,0.0,1.0))*1.3+t*0.5);
             float cs=cos(spin),sn=sin(spin),x=qx*cs-qy*sn,y=qx*sn+qy*cs;
             float env=axStep(1.0,0.35,rad);
             float n=axNoise(x*2.6+texture*7.3-t*0.35,y*2.6+texture*3.1)*0.6+axNoise(x*6.2+t*0.6,y*6.2-texture*5.7)*0.4;
-            float cut=0.47+age*0.16+(1.0-env)*0.22,lace=axStep(cut,cut+0.05,n);
-            return axCompose(c,lace*(0.55+0.45*env),axStep(cut+0.08,cut+0.22,n)*1.1+0.25,
-                    axStep(cut-0.12,cut-0.02,n)*(1.0-lace)*env*0.6,lace*env*0.2*window)*tint.a;
+            float cut=0.47+age*0.16+(1.0-env)*0.22,lace=axStep(cut-0.05,cut+0.13,n);
+            return axCompose(c,lace*(0.55+0.45*env)*0.6,axStep(cut+0.1,cut+0.3,n)*0.55+0.15,
+                    axStep(cut-0.16,cut-0.02,n)*(1.0-lace)*env*0.4,lace*env*0.16*window)*tint.a;
         }
         float edge=axNoise(qx*2.3+texture*7.1,qy*2.3-t*0.3);
         float env=axStep(0.8,0.3,rad+(edge-0.5)*0.3);

@@ -136,14 +136,15 @@ public final class ArcadeFx {
             // ragged soft edge that reaches zero before the quad border. It thins as the foam ages.
             float texture=(float)Math.floor(detail),age=detail-texture,t=phase;
             if(texture>1.5f){
-                // Prop whirl (as of ace77b43): twist the domain about the centre, alternate whirls spin opposite ways.
+                // Prop whirl (shape as of ace77b43): twist the domain about the centre, alternate whirls spin opposite ways.
                 float spin=(fract(texture*.5f)>.25f?1:-1)*((1-clamp(rad,0,1))*1.3f+t*.5f);
                 float cs=(float)Math.cos(spin),sn=(float)Math.sin(spin),x=qx*cs-qy*sn,y=qx*sn+qy*cs;
                 float env=smoothstep(1,.35f,rad);
                 float n=noise(x*2.6f+texture*7.3f-t*.35f,y*2.6f+texture*3.1f)*.6f+noise(x*6.2f+t*.6f,y*6.2f-texture*5.7f)*.4f;
-                float cut=.47f+age*.16f+(1-env)*.22f,lace=smoothstep(cut,cut+.05f,n);
-                compose(r,g,b,lace*(.55f+.45f*env),smoothstep(cut+.08f,cut+.22f,n)*1.1f+.25f,
-                        smoothstep(cut-.12f,cut-.02f,n)*(1-lace)*env*.6f,lace*env*.2f*window,out);
+                // Soft-edged and translucent: a wide lace edge, ~60% body and only a faint white-hot core.
+                float cut=.47f+age*.16f+(1-env)*.22f,lace=smoothstep(cut-.05f,cut+.13f,n);
+                compose(r,g,b,lace*(.55f+.45f*env)*.6f,smoothstep(cut+.1f,cut+.3f,n)*.55f+.15f,
+                        smoothstep(cut-.16f,cut-.02f,n)*(1-lace)*env*.4f,lace*env*.16f*window,out);
                 return;
             }
             float edge=noise(qx*2.3f+texture*7.1f,qy*2.3f-t*.3f);
