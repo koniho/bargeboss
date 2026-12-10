@@ -92,7 +92,7 @@ public final class ArcadeFx {
             float x=clamp(u,0,1),d=Math.abs(v-.5f)*2,hw=.18f+.7f*x;
             float ends=smoothstep(0,.25f,x)*smoothstep(1,.86f,x);
             body=smoothstep(hw,hw-.18f,d)*ends;heat=x*x*1.2f+(1-d/Math.max(hw,.01f))*.35f;
-            rim=smoothstep(hw+.3f,hw+.02f,d)*ends;glow=(float)Math.exp(-d*2.5f)*x*.45f;
+            rim=smoothstep(hw+.3f,hw+.02f,d)*ends;glow=(float)Math.exp(-d*2.5f)*x*.45f*smoothstep(1,.55f,d)*ends;
         }else if(kind==STAR){
             float s=phase*1.5707963f,c=(float)Math.cos(s),sn=(float)Math.sin(s);
             float x=qx*c-qy*sn,y=qx*sn+qy*c;
@@ -138,6 +138,8 @@ public final class ArcadeFx {
             body=lace*(.55f+.45f*env);heat=smoothstep(cut+.08f,cut+.22f,n)*1.1f+.25f;
             rim=smoothstep(cut-.12f,cut-.02f,n)*(1-lace)*env*.6f;glow=lace*env*.2f;
         }
+        // The additive halo must reach zero inside the quad, or its edge shows as a lit box on dark water.
+        if(kind!=SPARK && kind!=RIBBON)glow*=1-smoothstep(.72f,.98f,rad);
         compose(r,g,b,body,heat,rim,glow,out);
         out[0]*=fade;out[1]*=fade;out[2]*=fade;out[3]*=fade;
     }

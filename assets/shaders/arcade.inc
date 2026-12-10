@@ -52,7 +52,7 @@ float4 arcadeShade(float2 uv,float kind,float phase,float detail,float4 tint){
         float x=clamp(u,0.0,1.0),d=abs(v-0.5)*2.0,hw=0.18+0.7*x;
         float ends=axStep(0.0,0.25,x)*axStep(1.0,0.86,x);
         body=axStep(hw,hw-0.18,d)*ends;heat=x*x*1.2+(1.0-d/max(hw,0.01))*0.35;
-        rim=axStep(hw+0.3,hw+0.02,d)*ends;glow=exp(-d*2.5)*x*0.45;
+        rim=axStep(hw+0.3,hw+0.02,d)*ends;glow=exp(-d*2.5)*x*0.45*axStep(1.0,0.55,d)*ends;
     }else if(kind<45.5){
         float s=phase*1.5707963,cs=cos(s),sn=sin(s);
         float x=qx*cs-qy*sn,y=qx*sn+qy*cs;
@@ -95,5 +95,6 @@ float4 arcadeShade(float2 uv,float kind,float phase,float detail,float4 tint){
         body=lace*(0.55+0.45*env);heat=axStep(cut+0.08,cut+0.22,n)*1.1+0.25;
         rim=axStep(cut-0.12,cut-0.02,n)*(1.0-lace)*env*0.6;glow=lace*env*0.2;
     }
+    if(kind<43.5 || kind>44.5 && kind<46.5 || kind>47.5)glow*=1.0-axStep(0.72,0.98,rad);
     return axCompose(c,body,heat,rim,glow)*(fade*tint.a);
 }

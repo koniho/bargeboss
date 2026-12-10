@@ -1126,10 +1126,10 @@ public final class Game {
         if(montroseStage())haulout.effects.step();
         if(MontroseHaulout.active(this))haulout.radio.step(this);
         if(montroseStage() && montroseArrival.active()){
-            montroseArrival.step(this);water.step(this);mooredFleet.step(this);harborTraffic.step(this,splashes);smoke.step(this);buildingFades.step(this);return;
+            montroseArrival.step(this);water.step(this);bursts.step();mooredFleet.step(this);harborTraffic.step(this,splashes);smoke.step(this);buildingFades.step(this);return;
         }
         if(montroseStage())rescue.radioStep(this);
-        if(dialogue.dockmasterConversation() && !eventDialogue.ownsPrompt(this) && dialogue.result()>=0){dialogue.close(this);dialogue.showQueued(this);}joystick.step(this);splashes.step(this);HullDamage.step(this);
+        if(dialogue.dockmasterConversation() && !eventDialogue.ownsPrompt(this) && dialogue.result()>=0){dialogue.close(this);dialogue.showQueued(this);}joystick.step(this);splashes.step(this);bursts.step();HullDamage.step(this);
         if(arenaStage() && arena!=null && arena.islands!=null && arena.islands.briefing(this)){water.step(this);return;}
         if(tutorial!=null){tutorial.fireworks.step(this);tutorial.feedback.step(this);tutorial.instructionPanel.step(TutorialView.instructionContent(this));}
         if(tutorial!=null && tutorial.entering){

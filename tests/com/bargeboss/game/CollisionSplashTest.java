@@ -85,6 +85,8 @@ public final class CollisionSplashTest {
         x=s.x[0];int age=s.age[0],emitted=s.emitted;Renderer.draw(g,new Parity());Renderer.draw(g,new Parity());
         check(s.x[0]==x && s.age[0]==age && s.emitted==emitted,"rendering cannot advance effects or emit new contacts");
         g.background();g.advance(.2);check(s.age[0]==age,"pause freezes splash lifecycle");
+        Game play=new Game();play.resetPracticeYard();play.bursts.goal(play.tug.x,play.tug.y);for(int i=0;i<EffectBursts.LIFE;i++)play.step();
+        check(play.bursts.age[0]>=EffectBursts.LIFE,"pickup and goal bursts age during play, not only on menus");
         g.resetPracticeYard();check(g.splashes.emitted==0 && g.splashes.ordered(g).length==0,"reset clears all old contacts and stamps");
         g.resetPracticeYard();g.feeders[0].phase=Feeder.RETURNING;g.feeders[0].load=null;g.feeders[0].boat.y=700;g.feeders[0].boat.vy=62;
         g.tug.x=g.feeders[0].boat.x;g.tug.y=740;g.tug.angle=-(float)Math.PI/2;g.tug.vy=-30;g.step();
