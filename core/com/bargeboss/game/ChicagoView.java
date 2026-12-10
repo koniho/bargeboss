@@ -143,15 +143,11 @@ public final class ChicagoView {
     }
     private static void leaf(Game g,Painter p,int leaf){HarborLock lock=g.chicago.lock;
         Models.LEAF[leaf].drawSolid(g,p,lock.leafX(leaf),lock.leafY(leaf),0,lock.leafAngle(leaf),0,0);
-        if(leaf%2==0){RiverCamera c=g.layout.camera;int gate=leaf/2;float hx=lock.leafX(leaf),hy=lock.leafY(leaf);
-            float sx=c.screenX(hx,hy),sy=c.screenY(hx,hy)-(ChicagoRiver.LAKE_RISE+14)*c.scale;
-            int color=lock.green(gate)?0xff59f08a:0xffff3b2e;
-            p.material(sx,sy,14*c.scale,0,0,14*c.scale,EffectMaterial.GLOW,0,1,color);
-            p.material(sx,sy,4*c.scale,0,0,4*c.scale,EffectMaterial.DOT,0,1,0xffffffff);}
     }
     static void lights(Game g,SceneryLighting out){
         HarborLock lock=g.chicago.lock;
-        for(int k=0;k<2;k++)out.add(lock.leafX(k*2),lock.leafY(k*2),ChicagoRiver.LAKE_RISE/ArticulatedModel.Z_SCALE+18,120,.6f,lock.green(k)?0xff59f08a:0xffff3b2e);
+        // Signal masts light the wall around them in the lit lamp's colour.
+        for(int k=0;k<2;k++){int lit=ChicagoHarbor.lamp(g,k);out.add(ChicagoHarbor.mastX(k),ChicagoHarbor.mastY(k),ChicagoHarbor.lampHeight(lit),120,.6f,ChicagoHarbor.lampColor(lit));}
         out.add(ChicagoRiver.WHEEL_X,ChicagoRiver.WHEEL_Y,ChicagoRiver.LAKE_RISE/ArticulatedModel.Z_SCALE+HUB,200,.5f,0xff8fd4ff);
         g.chicago.fire.lights(g,out);
     }

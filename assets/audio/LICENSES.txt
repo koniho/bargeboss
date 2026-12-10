@@ -74,3 +74,11 @@ recordings. Reproducible: tools/generate_yell_audio.py.
 Tug selection chime v1 (2026-12-05)
 tug-select-chime-v1.wav: original deterministic two-note synthesis for this
 project; no sampled recordings. Reproducible: tools/generate-tug-selection-chime.py.
+
+Chicago Harbor Lock horn v1 (2026-12-10)
+lock-horn-v1.wav: boat horn recording by Dragon Studio
+(dragon-studio-boat-horn-386178.mp3, Pixabay, Pixabay Content License),
+supplied by the project owner. Processed with tools/prepare_lock_horn_audio.py:
+mono 44.1 kHz, a short fade in and out, and harbor reverb (comb and all-pass
+network with a lock-wall slap-back) added after the dry horn. The original is
+not checked in.

@@ -47,10 +47,21 @@ public final class ChicagoRiverTest {
         g=stage();lock=g.chicago.lock;final Game a=g;final HarborLock la=lock;
         float west=(float)StrictMath.atan2(-lock.axisY,-lock.axisX);
         place(g.tug,lock,lock.length+110,0,west);
-        stepUntil(g,2400,()->la.phase==HarborLock.OPEN && la.gate==HarborLock.LAKE);
+        check(lock.signal(HarborLock.LAKE)==HarborLock.RED,"closed lake gate shows red");
+        final int[] horns={0};final int[] seen={SoundEffects.sequence(g)};
+        stepUntil(g,2400,()->{if(SoundEffects.sequence(a)!=seen[0]){seen[0]=SoundEffects.sequence(a);if(SoundEffects.cue(a)==SoundEffects.LOCK_HORN)horns[0]++;}
+            return la.phase==HarborLock.OPEN && la.gate==HarborLock.LAKE;});
+        check(horns[0]==1,"lock horn sounds once as the gates start to open for the approach");
         check(lock.phase==HarborLock.OPEN && lock.gate==HarborLock.LAKE && lock.level==1,"lake approach levels the chamber and opens the lake gates");
-        place(g.tug,lock,lock.length*.5f,0,west);
-        stepUntil(g,2400,()->la.phase==HarborLock.OPEN && la.gate==HarborLock.RIVER);
+        check(lock.signal(HarborLock.LAKE)==HarborLock.AMBER && lock.signal(HarborLock.RIVER)==HarborLock.RED,"open lake gate shows amber for the commercial tug");
+        stepUntil(g,900,()->a.chicago.cart.at>ChicagoHarbor.PATH_LENGTH*.95f);
+        check(g.chicago.cart.at>ChicagoHarbor.PATH_LENGTH*.95f,"lockmaster drives to the lake gate");
+        check(!SoundEffects.interrupts(0,SoundEffects.LOCK_HORN) && SoundEffects.interrupts(SoundEffects.LOCK_HORN,SoundEffects.LOCK_HORN),"radio overlaps the horn; a new horn restarts it");
+        place(g.tug,lock,lock.length*.5f,0,west);horns[0]=0;seen[0]=SoundEffects.sequence(g);
+        stepUntil(g,2400,()->{if(SoundEffects.sequence(a)!=seen[0]){seen[0]=SoundEffects.sequence(a);if(SoundEffects.cue(a)==SoundEffects.LOCK_HORN)horns[0]++;}
+            if(la.phase==HarborLock.OPENING && la.gate==HarborLock.RIVER && la.opening[HarborLock.RIVER]<.2f)check(horns[0]==1 || la.opening[HarborLock.RIVER]<.01f,"horn warns the party inside before the river gates open");
+            return la.phase==HarborLock.OPEN && la.gate==HarborLock.RIVER;});
+        check(horns[0]==1,"lock horn sounds once before the river gates open on the party inside");
         check(lock.phase==HarborLock.OPEN && lock.gate==HarborLock.RIVER && lock.level==0,"enclosed tug is lowered and the river gates open");
         place(g.tug,lock,-160,0,west);
         stepUntil(g,120,()->a.chicago.phase!=ChicagoMission.TO_LOCK);

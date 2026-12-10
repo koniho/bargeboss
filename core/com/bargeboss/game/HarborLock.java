@@ -83,17 +83,20 @@ final class HarborLock {
             case IDLE:{
                 if(partyInside(g) && entry>=0){target=1-entry;change(g,LEVELLING,target==RIVER?"LOCK LOWERING TO RIVER / HOLD POSITION":"LOCK RAISING TO LAKE / HOLD POSITION");break;}
                 int want=request(g);if(want<0)break;
-                if(level==levelOf(want)){gate=want;change(g,OPENING,(want==LAKE?"LAKE":"RIVER")+" GATES OPENING / WAIT FOR GREEN");}
+                // The horn sounds as the gates start to open for an approaching tug.
+                if(level==levelOf(want)){gate=want;g.sounds.horn(SoundEffects.LOCK_HORN);change(g,OPENING,(want==LAKE?"LAKE":"RIVER")+" GATES OPENING / WAIT FOR AMBER");}
                 else if(!anyInChamber(g)){target=want;change(g,LEVELLING,"LOCK LEVELLING FOR YOUR APPROACH");}
                 break;}
             case LEVELLING:{
                 float goal=levelOf(target),step=1f/LEVEL_TICKS;
                 level=goal>level?Math.min(goal,level+step):Math.max(goal,level-step);
-                if(level==goal){gate=target;change(g,OPENING,(target==LAKE?"LAKE":"RIVER")+" GATES OPENING");}
+                // Levelled: the horn warns before the gates open, for the waiting approach or the party inside.
+                if(level==goal){gate=target;g.sounds.horn(SoundEffects.LOCK_HORN);change(g,OPENING,(target==LAKE?"LAKE":"RIVER")+" GATES OPENING");}
                 break;}
             case OPENING:
                 opening[gate]=Math.min(1,opening[gate]+1f/GATE_TICKS);
-                if(opening[gate]>=1)change(g,OPEN,exiting()?"GREEN / CLEAR THE LOCK":gate==LAKE?"GREEN / ENTER FROM THE LAKE":"GREEN / ENTER FROM THE RIVER");
+                if(opening[gate]>=1){
+                    change(g,OPEN,exiting()?"AMBER / CLEAR THE LOCK":gate==LAKE?"AMBER / COMMERCIAL ENTER FROM THE LAKE":"AMBER / COMMERCIAL ENTER FROM THE RIVER");}
                 break;
             case OPEN:
                 // Leaving the chamber completes an exit even while the gate is still open.
@@ -156,8 +159,12 @@ final class HarborLock {
             if(inward<0){impact=Math.max(impact,-inward);b.vx-=inward*nx*1.08f;b.vy-=inward*ny*1.08f;}b.spin*=.8f;
         }return impact;
     }
-    /** Signal lamps: green only for a fully open gate whose chamber matches that side. */
+    /** Proceed signal for a fully open gate whose chamber matches that side. The Chicago Harbor
+     * Lock shows red, amber or green: amber clears commercial and government craft (the tug),
+     * green is for recreational boats, red means do not enter. */
     boolean green(int k){return gate==k && phase==OPEN;}
+    static final int RED=0,AMBER=1,GREEN=2;
+    int signal(int k){return green(k)?AMBER:RED;}
     String signal(){
         if(phase==LEVELLING)return (target==LAKE?"RAISING":"LOWERING")+" "+(int)(LIFT_METRES*100)+" CM / "+(int)StrictMath.ceil(Math.abs(levelOf(target)-level)*LEVEL_TICKS/60f)+"S";
         if(phase==OPENING)return "GATES OPENING";

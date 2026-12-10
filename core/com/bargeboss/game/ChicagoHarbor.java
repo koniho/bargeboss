@@ -20,7 +20,7 @@ final class ChicagoHarbor {
     private static final float[][] TREE_AT;
     /** Survey towers replaced by the authored lock house (their extruded boxes read wrong). */
     private static final boolean[] REPLACED=new boolean[ChicagoCity.COUNT];
-    /** Trees, then four gate cabins, then the lock house. */
+    /** Trees, then four gate cabins, the lock house, two signal masts and the lockmaster's cart. */
     static final int TREES,COUNT;
     static {
         ArrayList<float[]> lawns=new ArrayList<float[]>(),trees=new ArrayList<float[]>();
@@ -37,7 +37,7 @@ final class ChicagoHarbor {
             }
         }
         LAWNS=lawns.toArray(new float[lawns.size()][]);TREE_AT=trees.toArray(new float[trees.size()][]);
-        TREES=TREE_AT.length;COUNT=TREES+5;
+        TREES=TREE_AT.length;COUNT=TREES+8;
         for(int i=0;i<ChicagoCity.COUNT;i++){float[] b=ChicagoCity.bounds(i);float cx=(b[0]+b[2])*.5f,cy=(b[1]+b[3])*.5f;
             REPLACED[i]=Math.abs(cx-ChicagoSurvey.LOCK_HOUSE[0])<30 && Math.abs(cy-ChicagoSurvey.LOCK_HOUSE[1])<130;}
         float px=-150,py=2672,h=7.5f*U,t=.45f*U;
@@ -65,7 +65,7 @@ final class ChicagoHarbor {
 
     private static final class Models {
         static final MontroseTree[] TREE=trees();
-        static final ArticulatedModel.Rigid CABIN=cabin(),HOUSE=house();
+        static final ArticulatedModel.Rigid CABIN=cabin(),HOUSE=house(),MAST=mast(),CART=cart();
     }
     private static MontroseTree[] trees(){MontroseTree[] out=new MontroseTree[TREES];
         for(int i=0;i<TREES;i++){float[] t=TREE_AT[i];int seed=(int)t[2];out[i]=new MontroseTree(seed,t[0],t[1],ChicagoRiver.LAKE_RISE,(30+seed%9)*U*.32f);}
@@ -116,22 +116,118 @@ final class ChicagoHarbor {
         return lock.leafX(i)+lock.axisX*out*5*U-lock.axisY*side*4*U;}
     static float cabinY(HarborLock lock,int i){int gate=i/2;float out=gate==0?-1:1,side=lock.across(lock.leafX(i),lock.leafY(i))>0?1:-1;
         return lock.leafY(i)+lock.axisY*out*5*U+lock.axisX*side*4*U;}
-    static float x(Game g,int i){return i<TREES?TREE_AT[i][0]:i-TREES<4?cabinX(g.chicago.lock,i-TREES):ChicagoSurvey.LOCK_HOUSE[0];}
-    static float y(Game g,int i){return i<TREES?TREE_AT[i][1]:i-TREES<4?cabinY(g.chicago.lock,i-TREES):ChicagoSurvey.LOCK_HOUSE[1];}
+    /** Landmark slots after the trees. */
+    static final int CABINS=0,HOUSE=4,MASTS=5,CART=7,EXTRA=8;
+    private static final HarborLock GEOMETRY=new HarborLock();
+    /** Signal mast at each end of the lock, on the south wall beside the gate cabin, facing
+     * approaching boats: red, amber and green lamps stacked on a pole. */
+    static float mastX(int gate){int leaf=southLeaf(gate);return cabinX(GEOMETRY,leaf)+GEOMETRY.axisX*(gate==0?-1:1)*4*U;}
+    static float mastY(int gate){int leaf=southLeaf(gate);return cabinY(GEOMETRY,leaf)+GEOMETRY.axisY*(gate==0?-1:1)*4*U;}
+    private static int southLeaf(int gate){int leaf=gate*2;return GEOMETRY.across(GEOMETRY.leafX(leaf),GEOMETRY.leafY(leaf))>0?leaf:leaf+1;}
+    static final float MAST_HEIGHT=10*U;
+    /** Unlit lens: the lamp colour at a quarter strength. */
+    private static int dim(int c){return 0xff000000|((c>>16&255)/4)<<16|((c>>8&255)/4)<<8|(c&255)/4;}
+    private static final int[] LAMP={0xffff3b2e,0xffffb02e,0xff59f08a};
+    /** Lamp height above the land, model units: red on top, then amber, then green. */
+    private static float lampZ(int lamp){return MAST_HEIGHT-1.2f*U-lamp*1.2f*U;}
+    private static ArticulatedModel.Rigid mast(){ArticulatedModel.Builder b=new ArticulatedModel.Builder();b.node("root",-1,0,0,0,0,0);
+        float base=ChicagoRiver.LAKE_RISE/ArticulatedModel.Z_SCALE;
+        b.box(0,0,0,base+.6f,2.2f,2.2f,1.2f,0xff7d8084,SurfaceMaterial.CONCRETE);
+        b.beam(0,0,0,base,0,0,base+MAST_HEIGHT,1.6f,0xff8f969c,SurfaceMaterial.STEEL);
+        b.box(0,1.4f,0,base+MAST_HEIGHT-2.4f*U,2.6f,4.6f,4.0f*U,0xff22262a,SurfaceMaterial.PAINTED_METAL);
+        b.box(0,1.4f,0,base+MAST_HEIGHT-.25f*U,3.2f,5.4f,.5f*U,0xffd8c27a,SurfaceMaterial.SAFETY);
+        for(int lamp=0;lamp<3;lamp++)b.box(0,2.85f,0,base+lampZ(lamp),.6f,3.4f,3.4f,dim(LAMP[lamp]),SurfaceMaterial.PAINTED_METAL);
+        return b.build().rigid();}
+    /** The lit lamp of a mast: RED, AMBER or GREEN. */
+    static int lamp(Game g,int gate){return g.chicago.lock.signal(gate);}
+    static int lampColor(int lamp){return LAMP[lamp];}
+    /** World position and height of a mast's lit lamp, for scenery lights. */
+    static float lampHeight(int lamp){return ChicagoRiver.LAKE_RISE/ArticulatedModel.Z_SCALE+lampZ(lamp);}
+
+    /** Lockmaster's cart route: along the straight lake-side edge of the south wall between the gates,
+     * clear of the gate niches and the lawn row. */
+    static final float[] PATH;static final float PATH_LENGTH;
+    static {
+        HarborLock l=GEOMETRY;ArrayList<float[]> pts=new ArrayList<float[]>();
+        for(float s=8*U;s<=l.length-8*U;s+=6){float ox=l.originX+l.axisX*s,oy=l.originY+l.axisY*s,nx=-l.axisY,ny=l.axisX;
+            float far=l.halfWidth+70,a=far;while(a>l.halfWidth && ChicagoRiver.contains(ox+nx*a,oy+ny*a))a-=1;
+            if(a<=l.halfWidth || a>=far)continue;pts.add(new float[]{s,a-2.6f*U});}
+        // Smooth the edge offsets so the cart runs straight past the bulges at the gates.
+        float[] across=new float[pts.size()];
+        for(int i=0;i<across.length;i++){float best=Float.MAX_VALUE;for(int k=Math.max(0,i-4);k<=Math.min(across.length-1,i+4);k++)best=Math.min(best,pts.get(k)[1]);across[i]=best;}
+        PATH=new float[pts.size()*2];float length=0;
+        for(int i=0;i<pts.size();i++){float s=pts.get(i)[0];PATH[i*2]=l.originX+l.axisX*s-l.axisY*across[i];PATH[i*2+1]=l.originY+l.axisY*s+l.axisX*across[i];
+            if(i>0)length+=Physics.length(PATH[i*2]-PATH[i*2-2],PATH[i*2+1]-PATH[i*2-1]);}
+        PATH_LENGTH=length;
+    }
+    /** Point and heading at a distance along the route. */
+    static void along(float d,float[] out){d=Physics.clamp(d,0,PATH_LENGTH);int n=PATH.length/2;
+        for(int i=1;i<n;i++){float ax=PATH[i*2-2],ay=PATH[i*2-1],bx=PATH[i*2],by=PATH[i*2+1],len=Physics.length(bx-ax,by-ay);
+            if(d<=len || i==n-1){float t=len<.001f?0:Math.min(1,d/len);out[0]=ax+(bx-ax)*t;out[1]=ay+(by-ay)*t;out[2]=(float)StrictMath.atan2(by-ay,bx-ax);return;}
+            d-=len;}}
+    /** The lockmaster's cart: drives to the gate being worked, watches the chamber while it levels,
+     * and patrols the wall between cycles, pausing at each end. Advanced at 60 Hz. */
+    static final class Cart {
+        float at,speed;int heading=1,wait;
+        void reset(){at=PATH_LENGTH*.35f;speed=0;heading=1;wait=0;}
+        void step(HarborLock lock){
+            float goal;
+            if(lock.phase==HarborLock.LEVELLING)goal=PATH_LENGTH*.5f;
+            else if(lock.phase!=HarborLock.IDLE && lock.gate>=0)goal=lock.gate==HarborLock.RIVER?0:PATH_LENGTH;
+            else{if(wait>0){wait--;speed*=.9f;return;}goal=heading>0?PATH_LENGTH:0;}
+            float gap=goal-at,top=Math.min(.42f,Math.max(.05f,Math.abs(gap)*.03f)),want=Math.abs(gap)<.5f?0:Math.signum(gap)*top;
+            speed+=Physics.clamp(want-speed,-.008f,.008f);at=Physics.clamp(at+speed,0,PATH_LENGTH);
+            if(Math.abs(speed)>.01f)heading=speed>0?1:-1;
+            if(lock.phase==HarborLock.IDLE && Math.abs(gap)<1 && Math.abs(speed)<.02f){wait=300;heading=-heading;}
+        }
+    }
+    private static ArticulatedModel.Rigid cart(){ArticulatedModel.Builder b=new ArticulatedModel.Builder();b.node("root",-1,0,0,0,0,0);
+        // Drawn half again as large as a real cart so it reads at play zoom (style guide: playability first).
+        float z=0,l=2.7f*U,w=1.35f*U;
+        for(int i=0;i<4;i++)b.box(0,(i<2?.32f:-.32f)*l,(i%2==0?.5f:-.5f)*w,z+.9f,1.6f,.8f,1.8f,0xff202326,SurfaceMaterial.STEEL);
+        b.box(0,0,0,z+1.9f,l,w,1.4f,0xffe6e4de,SurfaceMaterial.PAINTED_METAL);
+        b.box(0,.36f*l,0,z+3.4f,.28f*l,w,1.8f,0xffe6e4de,SurfaceMaterial.PAINTED_METAL);
+        b.box(0,0,0,z+2.4f,l*1.01f,w*1.02f,.45f,0xffb8322c,SurfaceMaterial.PAINTED_METAL);
+        b.box(0,-.32f*l,0,z+3.1f,.34f*l,w*.9f,.5f,0xff6d7176,SurfaceMaterial.STEEL);
+        b.box(0,.02f*l,0,z+3.3f,.2f*l,w*.8f,1.4f,0xff2b2e33,SurfaceMaterial.PAINTED_METAL);
+        b.box(0,.06f*l,0,z+5.2f,.6f,1.6f,2.6f,0xffe87a2a,SurfaceMaterial.SAFETY);
+        b.box(0,.06f*l,0,z+7,1.3f,1.3f,1.2f,0xffe9dcc8,SurfaceMaterial.PAINTED_METAL);
+        b.box(0,.06f*l,0,z+7.8f,1.6f,1.6f,.6f,0xfff1f1ee,SurfaceMaterial.PAINTED_METAL);
+        for(int i=0;i<4;i++)b.beam(0,(i<2?.42f:-.1f)*l,(i%2==0?.45f:-.45f)*w,z+2.6f,(i<2?.42f:-.1f)*l,(i%2==0?.45f:-.45f)*w,z+8.6f,.35f,0xff3a3d42,SurfaceMaterial.STEEL);
+        b.box(0,.16f*l,0,z+8.8f,.62f*l,w*1.05f,.4f,0xfff1f1ee,SurfaceMaterial.PAINTED_METAL);
+        b.box(0,.16f*l,0,z+9.4f,.7f,.7f,.8f,0xffffb02e,SurfaceMaterial.EMISSIVE);
+        return b.buildScaled(CART_SCALE,0,0,0).rigid();}
+    private static final float CART_SCALE=1.6f;
+    private static final ThreadLocal<float[]> POSE=new ThreadLocal<float[]>(){protected float[] initialValue(){return new float[3];}};
+    static float x(Game g,int i){int k=i-TREES;
+        if(i<TREES)return TREE_AT[i][0];if(k<HOUSE)return cabinX(g.chicago.lock,k);if(k==HOUSE)return ChicagoSurvey.LOCK_HOUSE[0];
+        if(k<CART)return mastX(k-MASTS);float[] p=POSE.get();along(g.chicago.cart.at,p);return p[0];}
+    static float y(Game g,int i){int k=i-TREES;
+        if(i<TREES)return TREE_AT[i][1];if(k<HOUSE)return cabinY(g.chicago.lock,k);if(k==HOUSE)return ChicagoSurvey.LOCK_HOUSE[1];
+        if(k<CART)return mastY(k-MASTS);float[] p=POSE.get();along(g.chicago.cart.at,p);return p[1];}
     /** The hall sorts by its far (west) end so boats in the chamber below it draw over it. */
     static float depth(Game g,int i){HarborLock lock=g.chicago.lock;float x=x(g,i),y=y(g,i);
-        if(i==COUNT-1){float d=HOUSE_LENGTH*.5f;RiverCamera c=g.layout.camera;return Math.min(c.screenY(x-lock.axisX*d,y-lock.axisY*d),c.screenY(x+lock.axisX*d,y+lock.axisY*d));}
+        if(i==TREES+HOUSE){float d=HOUSE_LENGTH*.5f;RiverCamera c=g.layout.camera;return Math.min(c.screenY(x-lock.axisX*d,y-lock.axisY*d),c.screenY(x+lock.axisX*d,y+lock.axisY*d));}
         return g.layout.camera.screenY(x,y);}
-    /** Conservative screen box: trees to their crowns, cabins to the roof. */
+    /** Conservative screen box: trees to their crowns, cabins, masts and the cart to their tops. */
     static void box(Game g,int i,float[] out){RiverCamera c=g.layout.camera;float x=x(g,i),y=y(g,i),sx=c.screenX(x,y),sy=c.screenY(x,y);
-        if(i==COUNT-1){float reach=HOUSE_LENGTH*.6f*c.scale;out[0]=sx-reach;out[2]=sx+reach;out[1]=sy-reach-(ChicagoRiver.LAKE_RISE+15*U)*c.scale;out[3]=sy+reach;return;}
-        float reach=(i<TREES?Models.TREE[i].size*.5f:6*U)*c.scale,up=(ChicagoRiver.LAKE_RISE+(i<TREES?Models.TREE[i].size:6*U))*c.scale;
+        if(i==TREES+HOUSE){float reach=HOUSE_LENGTH*.6f*c.scale;out[0]=sx-reach;out[2]=sx+reach;out[1]=sy-reach-(ChicagoRiver.LAKE_RISE+15*U)*c.scale;out[3]=sy+reach;return;}
+        float size=i<TREES?Models.TREE[i].size:i-TREES>=MASTS && i-TREES<CART?MAST_HEIGHT:6*U;
+        float reach=(i<TREES?size*.5f:6*U)*c.scale,up=(ChicagoRiver.LAKE_RISE+size)*c.scale;
         out[0]=sx-reach;out[2]=sx+reach;out[1]=sy-up-reach;out[3]=sy+reach;}
     static void draw(Game g,Painter p,int i){
         if(i<TREES){MontroseTree t=Models.TREE[i];t.shadow(g,p);t.draw(g,p);return;}
         HarborLock lock=g.chicago.lock;int k=i-TREES;float yaw=(float)StrictMath.atan2(lock.axisY,lock.axisX);
-        if(i==COUNT-1){Models.HOUSE.drawSolid(g,p,ChicagoSurvey.LOCK_HOUSE[0],ChicagoSurvey.LOCK_HOUSE[1],0,yaw,0,0);return;}
-        Models.CABIN.drawSolid(g,p,cabinX(lock,k),cabinY(lock,k),0,(float)StrictMath.atan2(lock.axisY,lock.axisX),0,0);
+        if(k<HOUSE){Models.CABIN.drawSolid(g,p,cabinX(lock,k),cabinY(lock,k),0,yaw,0,0);return;}
+        if(k==HOUSE){Models.HOUSE.drawSolid(g,p,ChicagoSurvey.LOCK_HOUSE[0],ChicagoSurvey.LOCK_HOUSE[1],0,yaw,0,0);return;}
+        if(k<CART){int gate=k-MASTS;float x=mastX(gate),y=mastY(gate);
+            // Lamps face the approach: west for the river gate, east for the lake gate.
+            Models.MAST.drawSolid(g,p,x,y,0,gate==0?yaw+(float)Math.PI:yaw,0,0);
+            int lit=lamp(g,gate);RiverCamera c=g.layout.camera;float sx=c.screenX(x,y),sy=c.screenY(x,y)-lampHeight(lit)*ArticulatedModel.Z_SCALE*c.scale;
+            p.material(sx,sy,18*c.scale,0,0,18*c.scale,EffectMaterial.GLOW,0,1,LAMP[lit]);
+            p.material(sx,sy,4f*c.scale,0,0,4f*c.scale,EffectMaterial.DOT,0,1,0xffffffff);return;}
+        float[] pose=POSE.get();along(g.chicago.cart.at,pose);
+        Models.CART.drawSolid(g,p,pose[0],pose[1],ChicagoRiver.LAKE_RISE,pose[2]+(g.chicago.cart.heading<0?(float)Math.PI:0),0,0);
     }
     private ChicagoHarbor(){}
 }

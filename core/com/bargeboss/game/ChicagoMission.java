@@ -7,11 +7,12 @@ public final class ChicagoMission {
     final HarborLock lock=new HarborLock();
     final ChicagoFire fire=new ChicagoFire();
     final ChicagoView.Fades fades=new ChicagoView.Fades();
+    final ChicagoHarbor.Cart cart=new ChicagoHarbor.Cart();
     public int phase;
     Body barge;
     /** Open water south of the pier, inside monitor range of every burning pavilion. */
     static final float[] SPRAY=sprayPoint();
-    void setup(Game g){phase=TO_LOCK;lock.reset();fire.reset();fire.ignite();
+    void setup(Game g){phase=TO_LOCK;lock.reset();cart.reset();fire.reset();fire.ignite();
         g.addCargo(2,ChicagoRiver.FIRE_DOCK_X,ChicagoRiver.FIRE_DOCK_Y);
         barge=g.cargo[0];barge.ability=BargeAbilities.FIRE;barge.angle=ChicagoRiver.FIRE_DOCK_ANGLE;
         barge.vx=barge.vy=barge.spin=0;barge.awaitingPickup=true;barge.tiedX=barge.x;barge.tiedY=barge.y;barge.tiedAngle=barge.angle;
@@ -22,7 +23,7 @@ public final class ChicagoMission {
     private boolean river(Body b){return lock.along(b.x,b.y)<-b.half-b.radius;}
     private boolean lake(Body b){return lock.along(b.x,b.y)>lock.length+b.half+b.radius;}
     void step(Game g){
-        lock.step(g);fire.step(g);fades.step(g);
+        lock.step(g);cart.step(lock);fire.step(g);fades.step(g);
         if(phase==TO_LOCK && river(g.tug)){phase=FETCH;g.tell("RIVER SIDE / FIRE BARGE AT ENGINE 2");g.haptic(Game.HAPTIC_SUCCESS);}
         if(phase==FETCH && towing(g)){phase=TOW_OUT;g.tell("FIRE BARGE IN TOW / BACK THROUGH THE LOCK");g.haptic(Game.HAPTIC_SUCCESS);}
         if(phase==TOW_OUT && lake(barge) && towing(g)){phase=FIGHT;g.tell("CLEAR OF THE LOCK / TAP THE BARGE / SPRAY THE PIER FIRES");g.haptic(Game.HAPTIC_SUCCESS);}
