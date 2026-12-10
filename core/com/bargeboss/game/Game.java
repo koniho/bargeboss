@@ -148,8 +148,11 @@ public final class Game {
     /** Every stage and the practice harbor move their time of day through the world LUT; only the painted
      * title and its menus keep the preset dusk look. Pure simulation: the time ease runs on every host;
      * only Renderer decides whether this host can display it graded. */
-    /** Land height above the water on this stage: survey levels own it through their geometry. */
-    public float landRise(){SurveyLevel level=level();return level!=null?level.geometry().rise:GroundArt.LAND_RISE;}
+    /** Land height above the water at a point: survey levels own it through their geometry, and a shore
+     * can have any heights (Chicago's streets at bridge decks, Navy Pier near the lake). */
+    public float landRise(float x,float y){SurveyLevel level=level();return level!=null?level.geometry().riseAt(x,y):GroundArt.LAND_RISE;}
+    /** Tallest land on this stage (screen margins). */
+    public float maxLandRise(){SurveyLevel level=level();return level!=null?level.geometry().maxRise:GroundArt.LAND_RISE;}
     public boolean lutActive(){return settings.worldGrade || mode!=TITLE && mode!=CHALLENGES && mode!=CAPTAINS;}
     /** Set by Renderer before each frame's lighting and kept between frames: true while this host draws
      * through the LUT, so scenery and prepared layers use the neutral baseline. Hosts without fast GPU

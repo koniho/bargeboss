@@ -36,7 +36,9 @@ final class SurveyGround {
         roadBounds=new float[roads.length][];for(int i=0;i<roads.length;i++)roadBounds[i]=PolygonWater.bounds(roads[i]);
         roadPieces=new float[roads.length][][];
         areaBounds=new float[areas.length][];
-        for(int i=0;i<areas.length;i++){float[] b={Float.MAX_VALUE,Float.MAX_VALUE,-Float.MAX_VALUE,-Float.MAX_VALUE};
+        for(int i=0;i<areas.length;i++){java.util.ArrayList<float[]> split=new java.util.ArrayList<float[]>();
+            for(float[] t:areas[i])for(float[] part:geometry.splitByHeight(t))split.add(part);
+            areas[i]=split.toArray(new float[split.size()][]);float[] b={Float.MAX_VALUE,Float.MAX_VALUE,-Float.MAX_VALUE,-Float.MAX_VALUE};
             for(float[] t:areas[i])for(int k=0;k<t.length;k+=2){b[0]=Math.min(b[0],t[k]);b[1]=Math.min(b[1],t[k+1]);b[2]=Math.max(b[2],t[k]);b[3]=Math.max(b[3],t[k+1]);}
             areaBounds[i]=b;}
         for(int i=0;i<TIERS;i++)tiers[i]=new HashMap<Long,Cell>();
@@ -65,7 +67,7 @@ final class SurveyGround {
         float[] q=roads[i],box=roadBounds[i];java.util.ArrayList<float[]> out=new java.util.ArrayList<float[]>();
         for(float[] dry:geometry.dry(box[0],box[1],box[2],box[3])){float[] piece=PolygonWater.clip(q,dry);if(piece.length>=6)out.add(piece);}
         return roadPieces[i]=out.isEmpty()?NONE:out.toArray(new float[out.size()][]);}
-    private void surface(Game g,Painter p,float[] world,int kind){float[] q=new float[world.length];RiverCamera c=g.layout.camera;float rise=geometry.rise*c.scale;
+    private void surface(Game g,Painter p,float[] world,int kind){float[] q=new float[world.length];RiverCamera c=g.layout.camera;float rise=geometry.riseOf(world)*c.scale;
         for(int i=0;i<world.length;i+=2){q[i]=c.screenX(world[i],world[i+1]);q[i+1]=c.screenY(world[i],world[i+1])-rise;}
         int material=style.material(kind),color=style.color(kind);
         if(material<0)p.poly(q,p.lighting().scenery(color));else p.surfacePolygon(q,world,material,color,style.wetness(kind));
@@ -88,13 +90,11 @@ final class SurveyGround {
             for(int row=(int)StrictMath.floor(b[1]/cell);row<=(int)StrictMath.floor(b[3]/cell);row++)cell(0,col,row);}
 
     /** Visible seawall faces of a survey coast ring; open play bounds are skipped. */
-    static void walls(Game g,Painter p,SurveyLevel level){float[] box=visible(g),coast=level.coast();HarborPolygonGeometry geometry=level.geometry();
-        RiverCamera c=g.layout.camera;float sign=PolygonWater.area(coast)>0?1:-1;
-        for(int i=0;i<coast.length;i+=2){int next=(i+2)%coast.length;float x=coast[i],y=coast[i+1],xx=coast[next],yy=coast[next+1];
-            if(Math.max(x,xx)<box[0] || Math.min(x,xx)>box[2] || Math.max(y,yy)<box[1] || Math.min(y,yy)>box[3] || !geometry.shoreEdge(x,y,xx,yy))continue;
-            float dx=xx-x,dy=yy-y,len=Physics.length(dx,dy),nx=-dy/len*sign,ny=dx/len*sign;if(-nx+ny<=0)continue;
-            float ax=c.screenX(x,y),ay=c.screenY(x,y),bx=c.screenX(xx,yy),by=c.screenY(xx,yy),rise=geometry.rise,h=rise*c.scale;
-            p.surfacePolygon(new float[]{ax,ay,bx,by,bx,by-h,ax,ay-h},new float[]{0,0,len,0,len,rise,0,rise},SurfaceMaterial.CORRUGATED,0xff73685e,.65f);
+    static void walls(Game g,Painter p,SurveyLevel level){float[] box=visible(g);HarborPolygonGeometry geometry=level.geometry();
+        RiverCamera c=g.layout.camera;
+        for(float[] w:geometry.shoreWalls(box[0],box[1],box[2],box[3])){float x=w[0],y=w[1],xx=w[2],yy=w[3],low=w[4],high=w[5];
+            float len=Physics.length(xx-x,yy-y),ax=c.screenX(x,y),ay=c.screenY(x,y),bx=c.screenX(xx,yy),by=c.screenY(xx,yy),lo=low*c.scale,hi=high*c.scale;
+            p.surfacePolygon(new float[]{ax,ay-lo,bx,by-lo,bx,by-hi,ax,ay-hi},new float[]{0,low,len,low,len,high,0,high},SurfaceMaterial.CORRUGATED,0xff73685e,.65f);
         }
     }
 }

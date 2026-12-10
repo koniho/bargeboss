@@ -26,12 +26,15 @@ Barge Boss is a **stylized, painted, industrial harbor at late dusk**, seen from
   never in a default 3D viewport.
 - **Land height is set by each level, not by one constant.** Land meets the structures that join it:
   - Chicago's streets stand at its bascule bridge decks (`ChicagoRiver.STREET_RISE`, about 57 units), so
-    roads run straight onto the bridges.
+    roads run straight onto the bridges. Navy Pier, the harbor lock walls and the breakwaters sit lower,
+    near the lake (`ChicagoRiver.LAKE_ZONES`), with a step wall where they meet the streets.
   - Calumet, Indiana and the practice harbor use the standard 18-unit quay (`GroundArt.LAND_RISE`).
   - Montrose varies along its shore (`MontroseShoreArt.riseAt`), and its docks sit 4 units up (`DOCK_RISE`).
 
-  Survey levels carry their height in their shore geometry, and shared code reads it from
-  `Game.landRise()`. Scenery, tie points, lamps and effect anchors stand on that height, so the visual point
+  Any shore can have any heights. Survey levels give their shore geometry a default height plus convex
+  height zones (`HarborPolygonGeometry`). Land is split along zone edges, each seawall takes the height of
+  the land behind it, and a step wall stands wherever two heights meet. Shared code asks
+  `Game.landRise(x, y)`. Scenery, tie points, lamps and effect anchors stand on that height, so the visual point
   and the touch target are the same point. Gameplay that crosses a quay, such as the fire hose arc, scales
   with the height. Never hard-code 18 for a new level.
 - **Headings:**

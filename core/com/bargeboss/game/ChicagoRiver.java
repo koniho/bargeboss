@@ -15,11 +15,18 @@ public final class ChicagoRiver {
     public static final float WHEEL_X=ChicagoSurvey.WHEEL[0],WHEEL_Y=ChicagoSurvey.WHEEL[1],WHEEL_HEIGHT=ChicagoSurvey.WHEEL[2];
     /** Lake-side lock entrance pair, red to starboard when returning upstream (westbound). */
     public static final float[][] MARKERS=markers();
-    private static final class Geometry {static final HarborPolygonGeometry DATA=new HarborPolygonGeometry(COAST,WATER,MAX_X,MAX_Y,MIN_X,MIN_Y,STREET_RISE);}
+    private static final class Geometry {static final HarborPolygonGeometry DATA=new HarborPolygonGeometry(COAST,WATER,MAX_X,MAX_Y,MIN_X,MIN_Y,STREET_RISE,LAKE_ZONES,new float[]{LAKE_RISE,LAKE_RISE});}
     private ChicagoRiver(){}
     /** Chicago's streets run at the closed bascule decks (hinge at the standard rise plus the leaf's raised
      * deck, 18 + CHICAGO_RISE model units), so roads, riverwalk tops and bridges meet at one level. */
     static final float STREET_RISE=GroundArt.LAND_RISE+(18+LandmarkBridge.CHICAGO_RISE)*ArticulatedModel.Z_SCALE;
+    /** Navy Pier, the harbor lock walls and the lake breakwaters stand near lake level, below the streets. */
+    static final float LAKE_RISE=GroundArt.LAND_RISE;
+    /** Convex world zones (north = X, east = Y) at LAKE_RISE: everything east of the lakefront wall south of
+     * the north slip, and the river mouth's south jetty. A step wall separates them from the streets. */
+    static final float[][] LAKE_ZONES={{-2400,2800,1600,2800,1600,7000,-2400,7000},{-260,2560,100,2560,100,2800,-260,2800}};
+    /** Land height at a Chicago point (streets, or near the lake out on the piers). */
+    static float riseAt(float x,float y){return geometry().riseAt(x,y);}
     static HarborPolygonGeometry geometry(){return Geometry.DATA;}
     public static boolean contains(float x,float y){return geometry().contains(x,y);}
     public static void paintWater(Painter p,float[] polygon,int color){geometry().paintWater(p,polygon,color);}

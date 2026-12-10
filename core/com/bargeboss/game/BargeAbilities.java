@@ -114,7 +114,7 @@ public final class BargeAbilities {
             float targetX=selected.x+dx/len*range,targetY=selected.y+dy/len*range;
             // Higher land (Chicago streets) lifts the arc so its falling stretch over the target keeps the same
             // height above the ground as on standard quays.
-            float lift=30+(g.landRise()-GroundArt.LAND_RISE)/ArticulatedModel.Z_SCALE/(flight*.85f);
+            float lift=30+(g.landRise(targetX,targetY)-GroundArt.LAND_RISE)/ArticulatedModel.Z_SCALE/(flight*.85f);
             for(int side=-1;side<=1;side+=2){
                 float sx=BargeEquipment.anchorX(selected,side),sy=BargeEquipment.anchorY(selected,side);
                 emit(sx,sy,22,(targetX-sx)/flight,(targetY-sy)/flight,lift,70,0xffb9e9f4);
@@ -127,7 +127,7 @@ public final class BargeAbilities {
             x[i]+=vx[i]/60;y[i]+=vy[i]/60;z[i]+=vz[i]/60;vz[i]-=80f/60;
             if(!impact[i] && color[i]==0xffb9e9f4 && z[i]>=GroundArt.LAND_RISE-2 && z[i]<=GroundArt.LAND_RISE+23 && g.crew.hit(g,x[i],y[i],vx[i],vy[i]))life[i]=0;
             if(life[i]>0 && !impact[i] && color[i]==0xffb9e9f4){
-                float floor=(g.montroseStage() && MontroseHarbor.openWater(x[i],y[i])?MontroseHarbor.DOCK_RISE:g.landRise())/ArticulatedModel.Z_SCALE;
+                float floor=(g.montroseStage() && MontroseHarbor.openWater(x[i],y[i])?MontroseHarbor.DOCK_RISE:g.landRise(x[i],y[i]))/ArticulatedModel.Z_SCALE;
                 boolean wood=false;
                 if(g.tutorial!=null && z[i]>=floor && z[i]<=floor+40)for(int pile=0;pile<FireworksLesson.PILES;pile++){
                     if(FireworksLesson.onPile(pile,x[i],y[i])){wood=true;break;}

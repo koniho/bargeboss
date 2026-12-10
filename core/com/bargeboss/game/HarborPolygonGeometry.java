@@ -10,11 +10,14 @@ import java.util.Map;
 final class HarborPolygonGeometry {
     static final int CELL=256,DRY_CACHE_LIMIT=128;
     private final float[] coast;
-    private final float[][] water,waterBounds,edges,edgeBounds;
-    private final Index waterIndex,edgeIndex;
+    private final float[][] water,waterBounds,walls,wallBounds;
+    private final Index waterIndex,wallIndex;
     private final float maxX,maxY,openMinX,openMinY;
-    /** Land height above the water for this level (seawall height, raised land tops and masks). */
+    /** Default land height above the water; convex zones override it, so a shore can have any heights. */
     final float rise;
+    /** Tallest land anywhere (screen margins and mask search bounds). */
+    final float maxRise;
+    private final float[][] zones;private final float[] zoneRise;
     private final LinkedHashMap<Long,float[][]> DRY=new LinkedHashMap<Long,float[][]>(64,.75f,true){
         protected boolean removeEldestEntry(Map.Entry<Long,float[][]> e){return size()>DRY_CACHE_LIMIT;}
     };
@@ -34,13 +37,38 @@ final class HarborPolygonGeometry {
     HarborPolygonGeometry(float[] coast,float[][] water,float maxX,float maxY){this(coast,water,maxX,maxY,Float.NaN);}
     HarborPolygonGeometry(float[] coast,float[][] water,float maxX,float maxY,float openMinX){this(coast,water,maxX,maxY,openMinX,Float.NaN);}
     HarborPolygonGeometry(float[] coast,float[][] water,float maxX,float maxY,float openMinX,float openMinY){this(coast,water,maxX,maxY,openMinX,openMinY,GroundArt.LAND_RISE);}
-    /** rise: how far this level's land stands above the water, in world screen units. Levels set it from
-     * their own structures (Chicago's streets meet its bridge decks); there is no single land height. */
-    HarborPolygonGeometry(float[] coast,float[][] water,float maxX,float maxY,float openMinX,float openMinY,float rise){
+    HarborPolygonGeometry(float[] coast,float[][] water,float maxX,float maxY,float openMinX,float openMinY,float rise){this(coast,water,maxX,maxY,openMinX,openMinY,rise,new float[0][],new float[0]);}
+    /** rise: default land height above the water, in world screen units. zones: convex world polygons
+     * (first match wins) whose land stands at zoneRise instead. Levels set heights from their own
+     * structures (Chicago's streets meet its bridge decks, Navy Pier sits near the lake); there is no
+     * single land height. Dry pieces are split along zone edges, seawalls take the height of the land
+     * behind them, and a step wall stands wherever two heights meet. */
+    HarborPolygonGeometry(float[] coast,float[][] water,float maxX,float maxY,float openMinX,float openMinY,float rise,float[][] zones,float[] zoneRise){
         this.rise=rise;this.coast=coast;this.water=water;this.maxX=maxX;this.maxY=maxY;this.openMinX=openMinX;this.openMinY=openMinY;
+        this.zones=zones;this.zoneRise=zoneRise;float top=rise;for(float z:zoneRise)top=Math.max(top,z);maxRise=top;
+        for(float[] zone:zones)if(!convex(zone))throw new IllegalArgumentException("Height zones must be convex");
         waterBounds=bounds(water);waterIndex=new Index(waterBounds);
-        edges=edges();edgeBounds=bounds(edges);edgeIndex=new Index(edgeBounds);
+        walls=walls();wallBounds=new float[walls.length][];
+        for(int i=0;i<walls.length;i++){float[] w=walls[i];wallBounds[i]=new float[]{Math.min(w[0],w[2]),Math.min(w[1],w[3]),Math.max(w[0],w[2]),Math.max(w[1],w[3])};}
+        wallIndex=new Index(wallBounds);
     }
+    private static boolean convex(float[] p){float sign=0;for(int i=0;i<p.length;i+=2){int j=(i+2)%p.length,k=(i+4)%p.length;
+        float c=PolygonWater.cross(p[i],p[i+1],p[j],p[j+1],p[k],p[k+1]);if(Math.abs(c)<.0001f)continue;if(sign==0)sign=Math.signum(c);else if(Math.signum(c)!=sign)return false;}
+        return true;}
+    /** Land height at a world point (meaningful on land; water points report the land rule there). */
+    float riseAt(float x,float y){for(int i=0;i<zones.length;i++)if(PolygonWater.contains(zones[i],x,y))return zoneRise[i];return rise;}
+    /** Height of the land behind a coast edge (its midpoint, stepped toward the dry side). */
+    float edgeRise(float ax,float ay,float bx,float by){float dx=bx-ax,dy=by-ay,len=Math.max(.001f,Physics.length(dx,dy)),nx=-dy/len,ny=dx/len,mx=(ax+bx)*.5f,my=(ay+by)*.5f;
+        return contains(mx+nx,my+ny)?riseAt(mx-nx,my-ny):riseAt(mx+nx,my+ny);}
+    /** Height of a dry piece returned by dry(): pieces never straddle a zone edge. */
+    float riseOf(float[] piece){float x=0,y=0;int n=piece.length/2;for(int i=0;i<piece.length;i+=2){x+=piece[i];y+=piece[i+1];}return riseAt(x/n,y/n);}
+    /** Splits a convex world polygon along zone edges so each part has one height. */
+    float[][] splitByHeight(float[] piece){if(zones.length==0)return new float[][]{piece};
+        ArrayList<float[]> done=new ArrayList<float[]>(),rest=new ArrayList<float[]>();rest.add(piece);
+        for(float[] zone:zones){ArrayList<float[]> next=new ArrayList<float[]>();
+            for(float[] q:rest){float[] in=PolygonWater.clip(q,zone);if(solid(in))done.add(in);PolygonWater.subtract(q,zone,next);}
+            rest=new ArrayList<float[]>();for(float[] q:next)if(solid(q))rest.add(q);}
+        done.addAll(rest);return done.toArray(new float[done.size()][]);}
     private static float[][] bounds(float[][] shapes){float[][] result=new float[shapes.length][];for(int i=0;i<shapes.length;i++)result[i]=PolygonWater.bounds(shapes[i]);return result;}
     /** Unique cell key; the odd multiplier is a bijection that spreads Long.hashCode (plain
      * (x<<32)^y hashes to x^y, collapsing diagonals into tree bins, which J2ObjC resolves via
@@ -94,6 +122,7 @@ final class HarborPolygonGeometry {
             for(float[] piece:pieces){if(PolygonWater.overlaps(PolygonWater.bounds(piece),waterBounds[i]))PolygonWater.subtract(piece,water[i],next);else next.add(piece);}
             for(int j=next.size()-1;j>=0;j--)if(!solid(next.get(j)))next.remove(j);pieces=next;if(pieces.isEmpty())break;
         }
+        if(zones.length>0){ArrayList<float[]> split=new ArrayList<float[]>();for(float[] q:pieces)for(float[] part:splitByHeight(q))split.add(part);pieces=split;}
         cached=pieces.toArray(new float[pieces.size()][]);DRY.put(key,cached);return cached;
     }
     /** Convex dry pieces, bounded to the query and disjoint; callers may safely transform the result. */
@@ -104,12 +133,47 @@ final class HarborPolygonGeometry {
         }return result.toArray(new float[result.size()][]);
     }
     int dryCacheSize(){synchronized(this){return DRY.size();}}
-    private float[][] edges(){ArrayList<float[]> out=new ArrayList<float[]>();
+    /** Visible wall faces {x,y,xx,yy,low,high}: seawalls (water to the land behind, split at zone edges)
+     * and steps where land of two heights meets. Faces turned away from the fixed camera are dropped. */
+    private float[][] walls(){ArrayList<float[]> out=new ArrayList<float[]>();
         for(int i=0;i<coast.length;i+=2){int j=(i+2)%coast.length;float ax=coast[i],ay=coast[i+1],bx=coast[j],by=coast[j+1];
             if(Math.abs(ax-bx)+Math.abs(ay-by)<.01f || !shoreEdge(ax,ay,bx,by))continue;
-            out.add(new float[]{ax,ay,bx,by});
-        }return out.toArray(new float[out.size()][]);
+            float dx=bx-ax,dy=by-ay,len=Physics.length(dx,dy),nx=-dy/len,ny=dx/len;if(!contains(ax+dx*.5f+nx,ay+dy*.5f+ny)){nx=-nx;ny=-ny;}
+            if(ny-nx<=0)continue;
+            float[] cuts=cuts(ax,ay,bx,by);
+            for(int k=1;k<cuts.length;k++){float t0=cuts[k-1],t1=cuts[k];if(t1-t0<1e-4f)continue;float tm=(t0+t1)*.5f;
+                float high=riseAt(ax+dx*tm-nx,ay+dy*tm-ny);
+                out.add(new float[]{ax+dx*t0,ay+dy*t0,ax+dx*t1,ay+dy*t1,0,high});}
+        }
+        for(int z=0;z<zones.length;z++){float[] zone=zones[z];
+            for(int i=0;i<zone.length;i+=2){int j=(i+2)%zone.length;float ax=zone[i],ay=zone[i+1],dx=zone[j]-ax,dy=zone[j+1]-ay,len=Physics.length(dx,dy);
+                if(len<.01f)continue;float sx=dx/len,sy=dy/len;int steps=(int)Math.ceil(len/STEP_SAMPLE);float start=-1;float low=0,high=0;
+                for(int k=0;k<=steps;k++){boolean wall=false;float lo=0,hi=0,nx=0,ny=0;
+                    if(k<steps){float t=(k+.5f)/steps,mx=ax+dx*t,my=ay+dy*t;nx=-sy;ny=sx;
+                        float ix=mx-nx,iy=my-ny;if(!PolygonWater.contains(zone,ix,iy)){nx=-nx;ny=-ny;ix=mx-nx;iy=my-ny;}
+                        float ox=mx+nx,oy=my+ny;
+                        if(!contains(ix,iy) && !contains(ox,oy)){float in=riseAt(ix,iy),outside=riseAt(ox,oy);
+                            // n points out of the zone; the face looks toward the lower side.
+                            float fx=in>outside?nx:-nx,fy=in>outside?ny:-ny;
+                            if(Math.abs(in-outside)>.01f && fy-fx>0 && z==firstZone(ix,iy)){wall=true;lo=Math.min(in,outside);hi=Math.max(in,outside);}}}
+                    if(wall && start<0){start=k;low=lo;high=hi;}
+                    else if(start>=0 && (!wall || lo!=low || hi!=high)){float t0=start/steps,t1=(float)k/steps;
+                        out.add(new float[]{ax+dx*t0,ay+dy*t0,ax+dx*t1,ay+dy*t1,low,high});start=wall?k:-1;low=lo;high=hi;}
+                }
+            }
+        }
+        return out.toArray(new float[out.size()][]);
     }
+    /** Sample length for locating steps along zone edges (world units). */
+    private static final float STEP_SAMPLE=4;
+    private int firstZone(float x,float y){for(int i=0;i<zones.length;i++)if(PolygonWater.contains(zones[i],x,y))return i;return -1;}
+    /** Sorted parameters 0..1 where a segment crosses zone edges. */
+    private float[] cuts(float ax,float ay,float bx,float by){ArrayList<Float> t=new ArrayList<Float>();t.add(0f);t.add(1f);
+        for(float[] zone:zones)for(int i=0;i<zone.length;i+=2){int j=(i+2)%zone.length;
+            float ex=zone[j]-zone[i],ey=zone[j+1]-zone[i+1],dx=bx-ax,dy=by-ay,den=dx*ey-dy*ex;if(Math.abs(den)<1e-6f)continue;
+            float u=((zone[i]-ax)*ey-(zone[i+1]-ay)*ex)/den,v=((zone[i]-ax)*dy-(zone[i+1]-ay)*dx)/den;
+            if(u>0 && u<1 && v>=0 && v<=1)t.add(u);}
+        java.util.Collections.sort(t);float[] out=new float[t.size()];for(int i=0;i<out.length;i++)out[i]=t.get(i);return out;}
     /** The clipped outer lake edge is a play bound, not a seawall. */
     boolean shoreEdge(float ax,float ay,float bx,float by){
         return !(Math.abs(ax-maxX)<.1f && Math.abs(bx-maxX)<.1f
@@ -118,8 +182,7 @@ final class HarborPolygonGeometry {
                 || Math.abs(ay-openMinY)<.1f && Math.abs(by-openMinY)<.1f);
     }
     float[] tops(RiverCamera c,float l,float t,float r,float b,float depth){ArrayList<float[]> pieces=new ArrayList<float[]>();
-        float rise=this.rise*c.scale;
-        for(float[] q:dry(l,t,r,b)){for(int i=0;i<q.length;i+=2){float sx=c.screenX(q[i],q[i+1]);q[i+1]=c.screenY(q[i],q[i+1])-rise;q[i]=sx;}
+        for(float[] q:dry(l,t,r,b)){float rise=riseOf(q)*c.scale;for(int i=0;i<q.length;i+=2){float sx=c.screenX(q[i],q[i+1]);q[i+1]=c.screenY(q[i],q[i+1])-rise;q[i]=sx;}
             if(depth!=Float.NEGATIVE_INFINITY)q=PolygonWater.edge(q,0,depth-rise,1,depth-rise,true);
             if(solid(q))pieces.add(q);
         }return fan(pieces);
@@ -170,56 +233,47 @@ final class HarborPolygonGeometry {
     private final ThreadLocal<TileCache> unionTiles=new ThreadLocal<TileCache>(){protected TileCache initialValue(){return new TileCache();}};
     private final ThreadLocal<TileCache> disjointTiles=new ThreadLocal<TileCache>(){protected TileCache initialValue(){return new TileCache();}};
     private static float unitX(float x,float y){return RiverCamera.Q*(x+y);}
-    private float unitY(float x,float y,float raised){return RiverCamera.Q*RiverCamera.DEPTH*(y-x)-raised*rise;}
+    private static float unitY(float x,float y,float height){return RiverCamera.Q*RiverCamera.DEPTH*(y-x)-height;}
     /** Positively wound triangles of everything projecting into one unit tile. */
     private float[] unitTile(int i,int j,boolean union){float u0=i*UNIT_TILE,u1=u0+UNIT_TILE,v0=j*UNIT_TILE,v1=v0+UNIT_TILE;
         // World rectangle covering every ground (raised=0) or raised (1) point that lands in the tile.
         float l=Float.MAX_VALUE,t=Float.MAX_VALUE,r=-Float.MAX_VALUE,b=-Float.MAX_VALUE;
-        for(int k=0;k<8;k++){float u=(k&1)==0?u0:u1,v=((k&2)==0?v0:v1)+((k&4)==0?0:rise);
+        for(int k=0;k<8;k++){float u=(k&1)==0?u0:u1,v=((k&2)==0?v0:v1)+((k&4)==0?0:maxRise);
             float sum=u/RiverCamera.Q,diff=v/(RiverCamera.Q*RiverCamera.DEPTH),x=(sum-diff)*.5f,y=(sum+diff)*.5f;
             l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);}
         ArrayList<float[]> pieces=new ArrayList<float[]>();
-        for(float[] q:dry(l,t,r,b)){float[] p=new float[q.length];for(int n=0;n<q.length;n+=2){p[n]=unitX(q[n],q[n+1]);p[n+1]=unitY(q[n],q[n+1],1);}
+        for(float[] q:dry(l,t,r,b)){float h=riseOf(q);float[] p=new float[q.length];for(int n=0;n<q.length;n+=2){p[n]=unitX(q[n],q[n+1]);p[n+1]=unitY(q[n],q[n+1],h);}
             p=PolygonWater.rectangle(p,u0,v0,u1,v1);if(solid(p))pieces.add(p);}
-        for(float[] e:shoreWalls(l,t,r,b)){float x=e[0],y=e[1],xx=e[2],yy=e[3];
-            float[] p=PolygonWater.rectangle(new float[]{unitX(x,y),unitY(x,y,0),unitX(xx,yy),unitY(xx,yy,0),unitX(xx,yy),unitY(xx,yy,1),unitX(x,y),unitY(x,y,1)},u0,v0,u1,v1);
+        for(float[] e:shoreWalls(l,t,r,b)){float x=e[0],y=e[1],xx=e[2],yy=e[3],lo=e[4],hi=e[5];
+            float[] p=PolygonWater.rectangle(new float[]{unitX(x,y),unitY(x,y,lo),unitX(xx,yy),unitY(xx,yy,lo),unitX(xx,yy),unitY(xx,yy,hi),unitX(x,y),unitY(x,y,hi)},u0,v0,u1,v1);
             if(solid(p))pieces.add(p);}
         if(!union)pieces=disjoint(pieces);
         return fan(pieces);
     }
-    /** Visible seawall faces inside a rect, as clipped world segments {x,y,xx,yy}. */
-    private ArrayList<float[]> shoreWalls(float l,float t,float r,float b){ArrayList<float[]> walls=new ArrayList<float[]>();
-        for(int i:edgeIndex.area(l,t,r,b)){float[] e=edges[i];float ax=e[0],ay=e[1],dx=e[2]-ax,dy=e[3]-ay,len=Physics.length(dx,dy);
-            float nx=-dy/len,ny=dx/len;if(!contains(ax+dx*.5f+nx,ay+dy*.5f+ny)){nx=-nx;ny=-ny;}
-            if(ny-nx<=0)continue;
+    /** Visible wall faces inside a rect, as clipped world segments {x,y,xx,yy,low,high}. */
+    ArrayList<float[]> shoreWalls(float l,float t,float r,float b){ArrayList<float[]> out=new ArrayList<float[]>();
+        for(int i:wallIndex.area(l,t,r,b)){float[] e=walls[i];float ax=e[0],ay=e[1],dx=e[2]-ax,dy=e[3]-ay;
             float start=0,end=1;
             for(int axis=0;axis<2;axis++){float d=axis==0?dx:dy,o=axis==0?ax:ay,min=axis==0?l:t,max=axis==0?r:b;
                 if(Math.abs(d)<.001f){if(o<min || o>max){end=-1;break;}}
                 else{float low=(min-o)/d,high=(max-o)/d;start=Math.max(start,Math.min(low,high));end=Math.min(end,Math.max(low,high));}}
             if(end<=start)continue;
-            float x=ax+dx*start,y=ay+dy*start,xx=ax+dx*end,yy=ay+dy*end;
-            walls.add(new float[]{x,y,xx,yy});
+            out.add(new float[]{ax+dx*start,ay+dy*start,ax+dx*end,ay+dy*end,e[4],e[5]});
         }
-        return walls;
+        return out;
     }
     private float[] buildShore(RiverCamera c,float l,float t,float r,float b,float depth,boolean union){
         float[] top=tops(c,l,t,r,b,depth);ArrayList<float[]> pieces=new ArrayList<float[]>();
         for(int i=0;i<top.length;i+=6)pieces.add(Arrays.copyOfRange(top,i,i+6));
-        for(int i:edgeIndex.area(l,t,r,b)){float[] e=edges[i];float ax=e[0],ay=e[1],dx=e[2]-ax,dy=e[3]-ay,len=Physics.length(dx,dy);
-            float nx=-dy/len,ny=dx/len;if(!contains(ax+dx*.5f+nx,ay+dy*.5f+ny)){nx=-nx;ny=-ny;}
-            if(ny-nx<=0)continue;
+        for(float[] e:shoreWalls(l,t,r,b)){float ax=e[0],ay=e[1],dx=e[2]-ax,dy=e[3]-ay,lo=e[4]*c.scale,hi=e[5]*c.scale;
             float start=0,end=1;
-            for(int axis=0;axis<2;axis++){float d=axis==0?dx:dy,o=axis==0?ax:ay,min=axis==0?l:t,max=axis==0?r:b;
-                if(Math.abs(d)<.001f){if(o<min || o>max){end=-1;break;}}
-                else{float low=(min-o)/d,high=(max-o)/d;start=Math.max(start,Math.min(low,high));end=Math.min(end,Math.max(low,high));}}
-            if(end<=start)continue;
-            float ground=c.screenY(ax,ay),slope=c.screenY(ax+dx,ay+dy)-ground;
+            float ground=c.screenY(ax,ay)-lo,slope=c.screenY(ax+dx,ay+dy)-c.screenY(ax,ay);
             if(depth!=Float.NEGATIVE_INFINITY){if(Math.abs(slope)<.00001f){if(ground<depth)continue;}
                 else if(slope>0)start=Math.max(start,(depth-ground)/slope);else end=Math.min(end,(depth-ground)/slope);}
             if(end<=start)continue;
             float x=c.screenX(ax+dx*start,ay+dy*start),y=c.screenY(ax+dx*start,ay+dy*start);
-            float xx=c.screenX(ax+dx*end,ay+dy*end),yy=c.screenY(ax+dx*end,ay+dy*end),h=rise*c.scale;
-            pieces.add(new float[]{x,y,xx,yy,xx,yy-h,x,y-h});
+            float xx=c.screenX(ax+dx*end,ay+dy*end),yy=c.screenY(ax+dx*end,ay+dy*end);
+            pieces.add(new float[]{x,y-lo,xx,yy-lo,xx,yy-hi,x,y-hi});
         }
         if(!union)pieces=disjoint(pieces);
         float[] mask=fan(pieces);

@@ -79,7 +79,9 @@ public final class ChicagoRiverTest {
 
         // The real hose arc reaches the pavilions on the raised Navy Pier street.
         ChicagoFire f=g.chicago.fire;
-        check(g.landRise()==ChicagoRiver.STREET_RISE && g.landRise()>GroundArt.LAND_RISE,"Chicago streets stand at bridge-deck height");
+        LandmarkBridge state=null;for(LandmarkBridge b:LocationBridges.chicago())if(b.id.equals("state"))state=b;
+        check(g.landRise(state.x+state.dy*200,state.y-state.dx*200)==ChicagoRiver.STREET_RISE && ChicagoRiver.STREET_RISE>GroundArt.LAND_RISE,"Chicago streets stand at bridge-deck height");
+        check(g.landRise(ChicagoRiver.WHEEL_X,ChicagoRiver.WHEEL_Y)==ChicagoRiver.LAKE_RISE && g.landRise(ChicagoFire.x(1),ChicagoFire.y(1))==ChicagoRiver.LAKE_RISE,"Navy Pier sits lower, near the lake");
         barge.x=ChicagoMission.SPRAY[0];barge.y=ChicagoMission.SPRAY[1];barge.vx=barge.vy=0;
         g.tug.x=barge.x-70;g.tug.y=barge.y;g.tug.vx=g.tug.vy=0;check(ChicagoRiver.contains(g.tug.x,g.tug.y),"tug stands off in open water");
         g.layout=Layout.focused(g.layout.width,g.layout.height,barge.x,barge.y,Game.WORK_ZOOM,g.layout.width*.5f,g.layout.height*.52f);
@@ -93,7 +95,7 @@ public final class ChicagoRiverTest {
         g.pointerCancel(91);
 
         // Only droplets at the burning pavilions cool them.
-        float floor=g.landRise()/ArticulatedModel.Z_SCALE;
+        float floor=g.landRise(ChicagoFire.x(1),ChicagoFire.y(1))/ArticulatedModel.Z_SCALE;
         check(!f.hit(ChicagoMission.SPRAY[0],ChicagoMission.SPRAY[1],floor+10,floor),"open water is not on fire");
         for(int pile=0;pile<ChicagoFire.PILES;pile++)for(int n=0;n<ChicagoFire.PILE_HEAT;n++)f.hit(ChicagoFire.x(pile),ChicagoFire.y(pile),floor+ChicagoFire.rise(pile),floor);
         check(f.total==0,"droplets at every pile cool all of them");

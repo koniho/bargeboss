@@ -68,7 +68,7 @@ public final class ChicagoView {
         return b.build().rigid();
     }
     private static ArticulatedModel.Rigid[] leaves(){HarborLock lock=new HarborLock();ArticulatedModel.Rigid[] out=new ArticulatedModel.Rigid[4];
-        float top=ChicagoRiver.STREET_RISE/ArticulatedModel.Z_SCALE+2;
+        float top=ChicagoRiver.LAKE_RISE/ArticulatedModel.Z_SCALE+2;
         for(int leaf=0;leaf<4;leaf++){ArticulatedModel.Builder b=rigidRoot();float l=lock.leafLength[leaf];
             b.box(0,l*.5f,0,top*.5f,l,3.2f,top,0xff6e6158,SurfaceMaterial.RUST);
             for(int i=0;i<=4;i++)b.box(0,l*i/4f,0,top*.5f,1.6f,3.8f,top+1,0xff4f555a,SurfaceMaterial.STEEL);
@@ -81,10 +81,10 @@ public final class ChicagoView {
     static boolean box(Game g,int i,float[] out){RiverCamera c=g.layout.camera;
         if(i<WHEEL){ChicagoCity.screenBox(g,i,out);return true;}
         float x,y,reach,up;
-        if(i==WHEEL){x=ChicagoRiver.WHEEL_X;y=ChicagoRiver.WHEEL_Y;reach=(RADIUS+20)*c.scale;up=(ChicagoRiver.STREET_RISE+(HUB+RADIUS+12)*ArticulatedModel.Z_SCALE)*c.scale;}
+        if(i==WHEEL){x=ChicagoRiver.WHEEL_X;y=ChicagoRiver.WHEEL_Y;reach=(RADIUS+20)*c.scale;up=(ChicagoRiver.LAKE_RISE+(HUB+RADIUS+12)*ArticulatedModel.Z_SCALE)*c.scale;}
         else if(i<FIRES){HarborLock lock=g.chicago.lock;int leaf=i-LEAVES;float ax=c.screenX(lock.leafX(leaf),lock.leafY(leaf)),ay=c.screenY(lock.leafX(leaf),lock.leafY(leaf)),bx=c.screenX(lock.tipX(leaf),lock.tipY(leaf)),by=c.screenY(lock.tipX(leaf),lock.tipY(leaf)),pad=24*c.scale;
-            out[0]=Math.min(ax,bx)-pad;out[2]=Math.max(ax,bx)+pad;out[1]=Math.min(ay,by)-(ChicagoRiver.STREET_RISE+30)*c.scale;out[3]=Math.max(ay,by)+pad;return true;}
-        else{int pile=i-FIRES;x=ChicagoFire.x(pile);y=ChicagoFire.y(pile);reach=60*c.scale;up=(ChicagoRiver.STREET_RISE+260)*c.scale;}
+            out[0]=Math.min(ax,bx)-pad;out[2]=Math.max(ax,bx)+pad;out[1]=Math.min(ay,by)-(ChicagoRiver.LAKE_RISE+30)*c.scale;out[3]=Math.max(ay,by)+pad;return true;}
+        else{int pile=i-FIRES;x=ChicagoFire.x(pile);y=ChicagoFire.y(pile);reach=60*c.scale;up=(ChicagoRiver.LAKE_RISE+260)*c.scale;}
         float sx=c.screenX(x,y),sy=c.screenY(x,y);out[0]=sx-reach;out[2]=sx+reach;out[1]=sy-up;out[3]=sy+reach;return true;
     }
     /** Visible landmark ids in ground-depth order; static towers are presorted offline. */
@@ -111,7 +111,7 @@ public final class ChicagoView {
     private static void wheel(Game g,Painter p){RiverCamera c=g.layout.camera;float x=ChicagoRiver.WHEEL_X,y=ChicagoRiver.WHEEL_Y;
         float sx=c.screenX(x,y),sy=c.screenY(x,y),pad=(RADIUS*2+40)*c.scale;
         if(sx<-pad || sx>g.layout.width+pad || sy<-pad || sy-(HUB+RADIUS)*c.scale>g.layout.height+pad)return;
-        float deck=ChicagoRiver.STREET_RISE,hub=deck+HUB*ArticulatedModel.Z_SCALE,spin=spin(g);
+        float deck=ChicagoRiver.LAKE_RISE,hub=deck+HUB*ArticulatedModel.Z_SCALE,spin=spin(g);
         Models.SUPPORT.drawSolid(g,p,x,y,deck,0,0,0);
         Models.WHEEL.drawSolid(g,p,x,y,hub,0,spin,0);
         // Same rigid rotation as the rim: a model point at angle t moves to t-spin.
@@ -124,15 +124,15 @@ public final class ChicagoView {
     private static void leaf(Game g,Painter p,int leaf){HarborLock lock=g.chicago.lock;
         Models.LEAF[leaf].drawSolid(g,p,lock.leafX(leaf),lock.leafY(leaf),0,lock.leafAngle(leaf),0,0);
         if(leaf%2==0){RiverCamera c=g.layout.camera;int gate=leaf/2;float hx=lock.leafX(leaf),hy=lock.leafY(leaf);
-            float sx=c.screenX(hx,hy),sy=c.screenY(hx,hy)-(ChicagoRiver.STREET_RISE+14)*c.scale;
+            float sx=c.screenX(hx,hy),sy=c.screenY(hx,hy)-(ChicagoRiver.LAKE_RISE+14)*c.scale;
             int color=lock.green(gate)?0xff59f08a:0xffff3b2e;
             p.material(sx,sy,14*c.scale,0,0,14*c.scale,EffectMaterial.GLOW,0,1,color);
             p.material(sx,sy,4*c.scale,0,0,4*c.scale,EffectMaterial.DOT,0,1,0xffffffff);}
     }
     static void lights(Game g,SceneryLighting out){
         HarborLock lock=g.chicago.lock;
-        for(int k=0;k<2;k++)out.add(lock.leafX(k*2),lock.leafY(k*2),ChicagoRiver.STREET_RISE/ArticulatedModel.Z_SCALE+18,120,.6f,lock.green(k)?0xff59f08a:0xffff3b2e);
-        out.add(ChicagoRiver.WHEEL_X,ChicagoRiver.WHEEL_Y,ChicagoRiver.STREET_RISE/ArticulatedModel.Z_SCALE+HUB,200,.5f,0xff8fd4ff);
+        for(int k=0;k<2;k++)out.add(lock.leafX(k*2),lock.leafY(k*2),ChicagoRiver.LAKE_RISE/ArticulatedModel.Z_SCALE+18,120,.6f,lock.green(k)?0xff59f08a:0xffff3b2e);
+        out.add(ChicagoRiver.WHEEL_X,ChicagoRiver.WHEEL_Y,ChicagoRiver.LAKE_RISE/ArticulatedModel.Z_SCALE+HUB,200,.5f,0xff8fd4ff);
         g.chicago.fire.lights(g,out);
     }
     /** Building fades for towers that cover the tug or its tow; advanced at 60 Hz. */
