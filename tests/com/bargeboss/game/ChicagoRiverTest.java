@@ -3,7 +3,8 @@ package com.bargeboss.game;
 /** Chicago River survey, harbor-lock cycle, fire-barge tow and wheel fire contract. */
 public final class ChicagoRiverTest {
     private static void check(boolean v,String why){if(!v)throw new AssertionError(why);}
-    private static Game stage(){Game g=new Game();g.challengeId=Challenges.CHICAGO;g.reset();return g;}
+    /** Mission-flow checks run on a quiet river; ChicagoTrafficTest covers the traffic. */
+    private static Game stage(){Game g=new Game();g.challengeId=Challenges.CHICAGO;g.reset();g.harborTraffic.craft=new HarborTraffic.Craft[0];return g;}
     private static void place(Body b,HarborLock lock,float along,float across,float angle){
         b.x=lock.originX+lock.axisX*along-lock.axisY*across;b.y=lock.originY+lock.axisY*along+lock.axisX*across;b.angle=angle;b.vx=b.vy=b.spin=0;
     }

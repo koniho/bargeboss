@@ -15,6 +15,8 @@ final class HarborTraffic {
         final Body body;final float[] route;final boolean loop;final float cruise;
         /** Ignores the no-wake zone (one per harbor, for contrast and to chase). */
         boolean hooligan;
+        /** Chicago lock passage, null for boats that never lock through. */
+        ChicagoTraffic.Trip trip;
         int leg,dir=1,idle,blocked,shoutTicks,shoutCooldown;String shout="";
         Craft(Body body,float[] route,boolean loop,float cruise,int leg){this.body=body;this.route=route;this.loop=loop;this.cruise=cruise;this.leg=leg;}
         float targetX(){return route[leg*2];}
@@ -35,6 +37,7 @@ final class HarborTraffic {
 
     void reset(Game g){
         if(!active(g)){craft=new Craft[0];return;}
+        SurveyLevel level=g.level();if(level!=null){craft=level.traffic(g);return;}
         craft=new Craft[]{
             hooligan(make(g,INLET_RUN,false,2,58,0)),make(g,INLET_RUN,false,5,52,5),make(g,INLET_RUN,false,0,50,3),
             make(g,NORTH_RUN,false,4,46,0),make(g,NORTH_RUN,false,3,42,3),make(g,MOUTH,false,1,50,2),
@@ -69,12 +72,12 @@ final class HarborTraffic {
             route[i*2]=INLET_RUN[i*2]-dy/d*8*direction;route[i*2+1]=INLET_RUN[i*2+1]+dx/d*8*direction;
         }return route;
     }
-    static boolean active(Game g){return g.montroseStage();}
+    static boolean active(Game g){SurveyLevel level=g.level();return g.montroseStage() || level!=null && level.hasTraffic();}
     private static Craft hooligan(Craft c){c.hooligan=true;return c;}
     /** Marina and inlet are a no-wake zone: law-abiding skippers idle through at NO_WAKE world units/s. */
     static final float NO_WAKE=20,NO_WAKE_Y=320;
     static boolean noWake(float x,float y){return x>-650 && x<1950 && y>-1150 && y<NO_WAKE_Y;}
-    private static Craft make(Game g,float[] route,boolean loop,int kind,float cruise,int start){
+    static Craft make(Game g,float[] route,boolean loop,int kind,float cruise,int start){
         int n=route.length/2,from=Math.min(start,n-1),to=loop?(from+1)%n:Math.min(from+1,n-1);
         if(to==from)to=from-1;
         float x=route[from*2],y=route[from*2+1],angle=(float)StrictMath.atan2(route[to*2+1]-y,route[to*2]-x);
@@ -95,34 +98,49 @@ final class HarborTraffic {
             if(b.sinkTicks<=0)pilot(g,c);
             Physics.integrate(b);
             // Lanes are verified clear of shore, docks and hulls; only craft near the view need the full wall test.
-            if(HarborTrafficView.near(view,b,500) || b.sinkTicks>0)MontroseHarbor.collide(g,b,splashes);
+            SurveyLevel level=g.level();
+            if(level!=null){level.collide(b,splashes);level.obstacles(g,b,splashes);}
+            else if(HarborTrafficView.near(view,b,500) || b.sinkTicks>0)MontroseHarbor.collide(g,b,splashes);
         }
     }
     private void pilot(Game g,Craft c){
         Body b=c.body;
-        float tx=c.targetX(),ty=c.targetY(),dx=tx-b.x,dy=ty-b.y,d=Physics.length(dx,dy);
-        if(d<(b.racing?70:38))advance(c);
-        if(c.idle>0){c.idle--;brake(b);return;}
-        tx=c.targetX();ty=c.targetY();dx=tx-b.x;dy=ty-b.y;d=Math.max(1,Physics.length(dx,dy));
+        float tx,ty,dx,dy,d;boolean hold=false;
+        if(c.trip!=null && c.trip.steer(g,c)){tx=c.trip.x;ty=c.trip.y;hold=c.trip.hold;}
+        else{
+            tx=c.targetX();ty=c.targetY();dx=tx-b.x;dy=ty-b.y;d=Physics.length(dx,dy);
+            if(d<(b.racing?70:38))advance(c);
+            if(c.idle>0){c.idle--;brake(b);return;}
+            // A lock-goer that just reached a queue place starts its passage on the next step.
+            if(c.trip!=null && c.trip.steer(g,c)){tx=c.trip.x;ty=c.trip.y;hold=c.trip.hold;}
+            else{tx=c.targetX();ty=c.targetY();}
+        }
+        dx=tx-b.x;dy=ty-b.y;d=Math.max(1,Physics.length(dx,dy));
+        // Holding station (a queue place or a chamber berth): drift up to it and sit.
+        if(hold && d<6){brake(b);float error=Physics.angle(lockHeading(g,c)-b.angle);b.spin+=Physics.clamp(error*2-b.spin*2.6f,-3,3)*Physics.DT;return;}
         float cos=(float)StrictMath.cos(b.angle),sin=(float)StrictMath.sin(b.angle);
         // Look down the lane for hulls: stop for the tug and tows, swerve right around other traffic.
         float look=70+c.cruise*.9f,limit=1,swerve=0;Body blocker=null;
-        limit=Math.min(limit,clearance(b,g.tug,cos,sin,look));if(limit<1)blocker=g.tug;
-        for(Body o:g.cargo)if(o!=null && o.active){float l=clearance(b,o,cos,sin,look);if(l<limit){limit=l;blocker=o;}}
+        // In the lock chamber boats ride in single file along the wall: only a hull dead ahead blocks.
+        float margin=c.trip!=null && c.trip.state>=ChicagoTraffic.Trip.ENTER?4:20;
+        limit=Math.min(limit,clearance(b,g.tug,cos,sin,look,margin));if(limit<1)blocker=g.tug;
+        for(Body o:g.cargo)if(o!=null && o.active){float l=clearance(b,o,cos,sin,look,margin);if(l<limit){limit=l;blocker=o;}}
         for(Craft other:craft)if(other!=c && other.body.active){
-            float l=clearance(b,other.body,cos,sin,look);
+            float l=clearance(b,other.body,cos,sin,look,margin);
             if(l<1){swerve=1;limit=Math.min(limit,Math.max(.35f,l));}
         }
         if(blocker!=null && limit<.5f){
             c.blocked++;
             // A skipper kept waiting edges around the obstruction instead of deadlocking with it.
             if(c.blocked>150){limit=Math.max(limit,.4f);swerve=1;}
-            if(c.blocked>45 && c.shoutCooldown==0)shout(c,COMPLAINTS[(b.id+c.blocked/45)%COMPLAINTS.length]);
+            if(c.blocked>45 && c.shoutCooldown==0){String[] lines=c.trip!=null && c.trip.state!=ChicagoTraffic.Trip.NONE?LOCK_COMPLAINTS:COMPLAINTS;shout(c,lines[(b.id+c.blocked/45)%lines.length]);}
         }else c.blocked=0;
         float desired=(float)StrictMath.atan2(dy,dx)-swerve*.55f,error=Physics.angle(desired-b.angle);
         float turn=b.racing?3.2f:4.5f;
         b.spin+=Physics.clamp(error*turn-b.spin*2.6f,-6,6)*Physics.DT;
-        float cruise=!c.hooligan && noWake(b.x,b.y)?Math.min(c.cruise,NO_WAKE):c.cruise;
+        SurveyLevel level=g.level();float limit2=level!=null?level.noWake():NO_WAKE;
+        float cruise=!c.hooligan && (level!=null?limit2>0:noWake(b.x,b.y))?Math.min(c.cruise,limit2):c.cruise;
+        if(hold)cruise=Math.min(cruise,Math.max(4,d*.5f));
         float speed=cruise*limit*Math.max(.2f,1-Math.abs(error)*.55f);
         // Ease in to the end of a ping-pong lane.
         if(!c.loop && (c.leg==0 || c.leg==c.points()-1))speed=Math.min(speed,(float)StrictMath.sqrt(d*60));
@@ -130,13 +148,16 @@ final class HarborTraffic {
         if(force>max){dvx*=max/force;dvy*=max/force;}
         b.vx+=dvx;b.vy+=dvy;
     }
+    /** Boats at the lock line up with the chamber; others keep their heading. */
+    private static float lockHeading(Game g,Craft c){if(c.trip==null)return c.body.angle;HarborLock l=g.chicago.lock;
+        float a=(float)StrictMath.atan2(l.axisY,l.axisX);return c.trip.side==HarborLock.LAKE?a+(float)Math.PI:a;}
     private static void brake(Body b){b.vx*=.96f;b.vy*=.96f;b.spin*=.9f;}
     /** 1 when o is clear of b's lane ahead; falls to 0 as o closes inside the stopping distance. */
-    private static float clearance(Body b,Body o,float cos,float sin,float look){
+    private static float clearance(Body b,Body o,float cos,float sin,float look,float margin){
         float rx=o.x-b.x,ry=o.y-b.y,ahead=rx*cos+ry*sin;
         if(ahead<=0 || ahead>look+o.half)return 1;
         float lateral=Math.abs(-rx*sin+ry*cos);
-        if(lateral>b.radius+o.radius+o.half*.5f+20)return 1;
+        if(lateral>b.radius+o.radius+(margin<20?0:o.half*.5f)+margin)return 1;
         float stop=b.half+o.half+18;
         return Physics.clamp((ahead-stop)/Math.max(1,look-stop),0,1);
     }
@@ -148,6 +169,8 @@ final class HarborTraffic {
         c.leg=next;
     }
     static final String[] COMPLAINTS={"HONK HONK!","MOVE IT, TUG!","RIGHT OF WAY!","COMING THROUGH!","OUT OF THE LANE!","BEEP BEEP!"};
+    /** Lock-goers waiting their turn when the tug is in the way. */
+    static final String[] LOCK_COMPLAINTS={"WAIT YOUR TURN!","WE WERE HERE FIRST!","NO CUTTING!","IT'S A LOCK, NOT A RACE!","THE LINE IS BACK THERE!"};
     static final String[] RAMMED={"MY BOAT!","WATCH THE PAINT!","HEY! I JUST WAXED IT!","YOU'LL PAY FOR THAT!","OW!"};
     private static void shout(Craft c,String words){c.shout=words;c.shoutTicks=110;c.shoutCooldown=260;}
     /** The skipper of a traffic hull the player just damaged yells about it. */

@@ -173,7 +173,7 @@ public final class CoreTest {
         MontroseBeaconTest.run();
         CalumetMapTest.run();
         IndianaHarborTest.run();
-        ChicagoRiverTest.run();
+        ChicagoRiverTest.run();ChicagoTrafficTest.run();
         LevelContractTest.run();
         MarinaArtTest.run();
         MarinaLayerPreparationTest.run();

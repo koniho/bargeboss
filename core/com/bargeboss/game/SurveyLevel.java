@@ -51,6 +51,11 @@ abstract class SurveyLevel {
 
     // Level-owned moving obstacles (for example Chicago's harbor lock). Defaults: none.
     void integrate(Game g,Body b){Physics.integrate(b);}
+    /** Pleasure-boat traffic for this level, built at stage reset (hasTraffic says whether there is any). */
+    boolean hasTraffic(){return false;}
+    HarborTraffic.Craft[] traffic(Game g){return new HarborTraffic.Craft[0];}
+    /** Speed limit for law-abiding traffic anywhere on this level, world units per second (0: none). */
+    float noWake(){return 0;}
     float obstacles(Game g,Body b,CollisionSplashes splashes){return 0;}
 
     // Rendering.
@@ -127,6 +132,9 @@ abstract class SurveyLevel {
         /** The lake and Navy Pier water east of the harbour entrance; the river west of it is sheltered. */
         float[][] waveZones(){return new float[][]{{160,4097,0,1,900,600,1}};}
         void integrate(Game g,Body b){g.chicago.lock.integrate(b);}
+        boolean hasTraffic(){return true;}
+        HarborTraffic.Craft[] traffic(Game g){return ChicagoTraffic.fleet(g);}
+        float noWake(){return ChicagoTraffic.NO_WAKE;}
         float obstacles(Game g,Body b,CollisionSplashes splashes){return g.chicago.lock.collide(b,splashes);}
         int background(LightingProfile light){return light==LightingProfile.DUSK?0xff121820:light.water;}
         boolean dockWorkers(){return false;}
