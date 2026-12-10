@@ -5,9 +5,9 @@ public final class OverlayTextTest {
     private static int checks;
     private static void check(boolean ok,String why){checks++;if(!ok)throw new AssertionError(why);}
     private static final class Count implements Painter {
-        int text,circles,starInk;StaticLayer last;float alpha;
+        int text,circles,starInk,amber,amberInk;StaticLayer last;float alpha;
         public void layer(StaticLayer l,float x,float y,float s,float a){if((l.key()&0xf0000000)==0x60000000){text++;last=l;alpha=a;}}
-        public void poly(float[] q,int c){}public void rect(float x,float y,float w,float h,int c){}public void circle(float x,float y,float r,int c){circles++;starInk=c;}
+        public void poly(float[] q,int c){if((c&0xffffff)==(PilotGlass.AMBER&0xffffff)){if(amber++==0)amberInk=c;}}public void rect(float x,float y,float w,float h,int c){poly(null,c);}public void circle(float x,float y,float r,int c){circles++;starInk=c;}
         public void line(float x,float y,float xx,float yy,float w,int c){}
         public void sprite(int a,int f,float x,float y,float w,float h,float r,float alpha){}
         public void spriteBlend(int a,int f,int ff,float x,float y,float w,float h,float r,float mix,float alpha){}
@@ -55,13 +55,20 @@ public final class OverlayTextTest {
         check(panel.hidden() && panel.open()==0,"completion shuts instruction panel down");
         panel.reset();check(!panel.hidden() && panel.open()==0,"reset restarts CRT reveal");
         Game waitingGame=new Game();InstructionPanel waitingPanel=new InstructionPanel();
-        InstructionPanel.Content waiting=new InstructionPanel.Content("waiting","RADIO CHECK","COPY?","SELECT A REPLY.",-1,0,"BRIDGE","RADIO",true);
+        InstructionPanel.Content waiting=new InstructionPanel.Content("waiting","RADIO CHECK","COPY?","",-1,0,"BRIDGE","RADIO",true);
         for(int i=0;i<100;i++)waitingPanel.step(waiting);
-        Count star=new Count();waitingPanel.draw(waitingGame,star);check(star.circles==2,"waiting star remains after opening shimmer expires");
-        int starInk=star.starInk;for(int i=0;i<15;i++)waitingPanel.step(waiting);
-        star=new Count();waitingPanel.draw(waitingGame,star);check(star.starInk!=starInk,"pending response star pulses on fixed simulation ticks");
-        waitingPanel.step(new InstructionPanel.Content("waiting","RADIO CHECK","COPY?","REPLY SENT.",-1,0,"YOU","RADIO",false));
-        star=new Count();waitingPanel.draw(waitingGame,star);check(star.circles==0,"reply stops the waiting star without restarting the text wipe");
+        Count star=new Count();waitingPanel.draw(waitingGame,star);check(star.circles==0 && star.amber>0,"a pending reply shows the amber REPLY plate, not a corner star");
+        int badgeInk=star.amberInk,waitingAmber=star.amber;waitingGame.visualTicks+=15;
+        star=new Count();waitingPanel.draw(waitingGame,star);check(star.amberInk!=badgeInk,"pending reply plate pulses on fixed simulation ticks");
+        waitingPanel.step(new InstructionPanel.Content("waiting","RADIO CHECK","COPY?","",-1,0,"YOU","RADIO",false));
+        star=new Count();waitingPanel.draw(waitingGame,star);check(star.circles==0 && star.amber<waitingAmber,"reply clears the pulse without restarting the text wipe");
+        String briefing="PICK UP THE RESCUE BARGE AT DOCK N. RESCUE SIX OUTSIDE THE SOUTHEAST SEAWALL, THEN RETURN AND TIE OFF.";
+        int briefingLines=RadioText.lines(briefing,396).length;check(briefingLines>1 && briefingLines<=3,"radio briefing wraps within the three body lines at the radio size");
+        InstructionPanel shortPanel=new InstructionPanel(),longPanel=new InstructionPanel();
+        InstructionPanel.Content shortBody=new InstructionPanel.Content("s","PEOPLE IN THE WATER","COPY?","",-1,0,"GAVIN","RADIO",false),longBody=new InstructionPanel.Content("l","PEOPLE IN THE WATER",briefing,"",-1,0,"GAVIN","RADIO",false);
+        for(int i=0;i<100;i++){shortPanel.step(shortBody);longPanel.step(longBody);}
+        Count shortText=new Count(),longText=new Count();shortPanel.draw(waitingGame,shortText);longPanel.draw(waitingGame,longText);
+        check(longText.text==shortText.text+briefingLines-1,"a long briefing wraps onto more body lines instead of shrinking");
         check(old.header.startsWith("INSTRUCTOR"),"ordinary lesson instructions identify their transmitter");
         Count p=new Count();Lettering.draw(p,"READY",10,20,14,0xffabcdef);StaticLayer first=p.last;
         Lettering.draw(p,"READY",40,70,14,0x44abcdef);

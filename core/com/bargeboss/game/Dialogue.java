@@ -56,7 +56,7 @@ public final class Dialogue {
     int portrait(){return active && current!=null?current.portrait:-1;}
     private void install(Game g,Message message){
         nextId=Math.max(nextId,message.id);
-        g.cancelInputs();current=message;active=true;speakerKind=message.kind;speaker=message.speaker;title=message.title;first=message.detail;second="SELECT A REPLY TO TRANSMIT.";
+        g.cancelInputs();current=message;active=true;speakerKind=message.kind;speaker=message.speaker;title=message.title;first=message.detail;second="";
         choices=message.answers;result=-1;ticks=0;revision++;cachedContent=null;cancel();panel.reset();panel.step(content());
         switch(speakerKind){
             case RadioAudio.CREW:g.radio.receiveCrew(message.source);break;
@@ -126,6 +126,13 @@ public final class Dialogue {
             boolean left=i%2==0;
             float[] q=PilotGlass.replyShape(b,left);
             PilotGlass.plate(glass,q,selected?PilotGlass.AMBER:PilotGlass.FILL,selected?0xffad7730:PilotGlass.LINE,1.5f);
+            if(ready() && !selected){
+                // Reply needed: each choice pulses an amber outline in step with the panel's REPLY badge.
+                float pulse=.5f+.5f*(float)StrictMath.sin(g.visualTicks*.12);
+                for(int k=0;k<q.length;k+=2){int n=(k+2)%q.length;
+                    glass.line(q[k],q[k+1],q[n],q[n+1],5,SoftCue.alpha(PilotGlass.AMBER,.18f*pulse));
+                    glass.line(q[k],q[k+1],q[n],q[n+1],1.8f,SoftCue.alpha(PilotGlass.AMBER,.35f+.6f*pulse));}
+            }
             int ink=PilotGlass.buttonText(selected);
             glass.circle(b.x+32,b.y+25,14,selected?PilotGlass.NAVY:0xff26334a);
             Lettering.draw(glass,"0"+(i+1),b.x+26,b.y+18,11,PilotGlass.AMBER);

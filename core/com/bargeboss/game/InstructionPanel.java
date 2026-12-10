@@ -9,6 +9,8 @@ final class InstructionPanel {
     private Content content,pending;
     static final class Content {
         final String key,title,first,second,header,badge;final int lesson;final float progress;final boolean waiting;
+        /** Reply-needed pulse 0..1, set by the panel each frame while waiting. */
+        float pulse;
         Content(String key,String title,String first,String second,int lesson,float progress){
             this(key,title,first,second,lesson,progress,"INSTRUCTOR / CHANNEL 08",null);
         }
@@ -20,17 +22,29 @@ final class InstructionPanel {
             this.header=header;this.badge=badge;this.key=key;this.title=title;this.first=first;this.second=second;this.lesson=lesson;this.progress=progress;
         }
         void draw(Painter p){
-            String count=badge!=null?badge:lesson<0?"ARRIVAL":"";
+            // A reply is needed: the badge becomes a pulsing amber REPLY plate.
+            String count=waiting?"REPLY":badge!=null?badge:lesson<0?"ARRIVAL":"";
             float badgeWidth=count.isEmpty()?0:Lettering.width(count,9)+16,badgeX=414-badgeWidth;
-            p.rect(badgeX,12,badgeWidth,22,0xff26334a);
-            Lettering.draw(p,count,badgeX+8,18,9,PilotGlass.MUTED);
+            if(waiting){
+                p.rect(badgeX-3,9,badgeWidth+6,28,SoftCue.alpha(PilotGlass.AMBER,.25f*pulse));
+                p.rect(badgeX,12,badgeWidth,22,SoftCue.alpha(PilotGlass.AMBER,.55f+.45f*pulse));
+                Lettering.draw(p,count,badgeX+8,18,9,PilotGlass.NAVY);
+            }else{p.rect(badgeX,12,badgeWidth,22,0xff26334a);Lettering.draw(p,count,badgeX+8,18,9,PilotGlass.MUTED);}
             ArcadeIcons.draw(p,ArcadeIcons.RADIO,24,22,.65f,PilotGlass.AMBER);
             Lettering.draw(p,header,38,18,Math.min(9,(badgeX-48)/Math.max(1,Lettering.width(header,1))),PilotGlass.AMBER);
             Lettering.draw(p,title,18,43,Math.min(RadioText.SIZE,RadioText.SIZE*(waiting?382:396)/Math.max(1,Lettering.width(title,RadioText.SIZE))),PilotGlass.TEXT);
-            Lettering.draw(p,first,18,70,Math.min(12,396/Math.max(1,Lettering.width(first,1))),PilotGlass.TEXT);
-            float secondSize=Math.min(RadioText.SIZE,396/Math.max(1,Lettering.width(second,1)));
-            if(second.indexOf('%')>=0)Lettering.changingNumbers(p,second,18,89,secondSize,PilotGlass.MUTED);
-            else Lettering.draw(p,second,18,89,secondSize,PilotGlass.MUTED);
+            // Body text keeps the one radio size and wraps over the free lines (three without a progress bar);
+            // only text that cannot fit even wrapped shrinks, and then the whole block shrinks together.
+            int rows=lesson>=0?2:3;boolean hasSecond=second!=null && !second.isEmpty();
+            float size=RadioText.SIZE;String[] lines=RadioText.lines(first,396,size);
+            while(size>7 && lines.length+(hasSecond?1:0)>rows){size-=.5f;lines=RadioText.lines(first,396,size);}
+            float leading=18*size/RadioText.SIZE,y=68;
+            for(String line:lines){Lettering.draw(p,line,18,y,size,PilotGlass.TEXT);y+=leading;}
+            if(hasSecond){
+                float secondSize=Math.min(size,396/Math.max(1,Lettering.width(second,1)));
+                if(second.indexOf('%')>=0)Lettering.changingNumbers(p,second,18,y,secondSize,PilotGlass.MUTED);
+                else Lettering.draw(p,second,18,y,secondSize,PilotGlass.MUTED);
+            }
             if(lesson==Tutorial.CHANNEL){p.rect(18,112,400,4,PilotGlass.TRACK);p.rect(18,112,400*progress,4,ControlView.GREEN);}
             else if(lesson>=0){p.rect(18,112,400,3,PilotGlass.TRACK);p.rect(18,112,400f*(lesson+1)/Tutorial.DONE,3,PilotGlass.AMBER);}
         }
@@ -137,17 +151,19 @@ final class InstructionPanel {
             // Exclude only the wiped contents; frame was already drawn. Same winding, disjoint triangles.
             p.pushClipOutside(new float[]{left,y,right,y,right,y+124,left,y,right,y+124,left,y+124});
         }
+        shown.pulse=shown.waiting && phase==STEADY?.5f+.5f*(float)StrictMath.sin(g.visualTicks*.12):0;
         try{if(textAlpha()>0)shown.draw(ScreenView.offset(new OpacityPainter(p,textAlpha()),x,y));}
         finally{if(wipe)p.popClip();}
         wipeLine(p,x,y);
         shimmer(p,x,y);
-        sparkle(p,x,y,shown.waiting);
+        sparkle(p,x,y,false);
         SpeakerPortrait.draw(g,p,x,y,open(),shown.header);
     }
     void paint(Painter p,float x,float y,float width){
         if(hidden())return;
         float amount=open(),h=Math.max(1,124*amount),cy=y+62;
-        PilotGlass.panel(p,x,cy-h*.5f,width,h,PilotGlass.FILL);
+        // Nearly opaque, so world labels underneath never ghost through the radio text.
+        PilotGlass.panel(p,x,cy-h*.5f,width,h,0xf8101c30);
         if(amount<1){
             float light=1-amount,beamY=phase==CLOSE?cy:cy-h*.5f+h*amount;
             p.line(x+9,beamY,x+width-9,beamY,7,SoftCue.alpha(0x20ffc52f,light));
