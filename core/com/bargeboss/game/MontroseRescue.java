@@ -33,8 +33,42 @@ public final class MontroseRescue {
                 "STAY ABOARD. I'LL SPLIT THE RAFT AND TOW YOU HOME.");
         }else {g.dialogue.close(g);radioPhase=0;g.tell("RESCUE RUMRUNNER 2 AND NEVER WETTER / RETURN TO DOCK C");}
     }
-    private static final float[][] TOUR={{1060,550},{870,570},{330,650},{330,950},{440,1160},{453,1370},{1800,1360},{2370,350}};
-    float[] tourTarget(Game g){float[] p=TOUR[tourLeg];return new float[]{MontroseHarbor.mapX(p[0]),MontroseHarbor.mapY(p[1])};}
+    /** Explore the area: two wide crossings in plan coordinates (x1,y1,x2,y2, crossed toward the left-hand normal
+     * of the segment), so any line across counts: the harbor-exit channel bank to bank, then the open lake on
+     * the way to the beach, from the north shore far out into open water. The last leg points at the beach,
+     * where the distress call fires. */
+    static final float[][] TOUR_GATES={{440,1010,210,1010},{1750,700,1750,3200}};
+    private static final float[] BEACH={2370,350};
+    int tourLeg(){return tourLeg;}
+    float[] tourTarget(Game g){
+        // The arrow aims at the gate's nearest water rather than its midpoint far out in the lake.
+        float px,py;if(tourLeg<TOUR_GATES.length){float[] gate=TOUR_GATES[tourLeg];float f=tourLeg==0?.5f:.12f;px=gate[0]+(gate[2]-gate[0])*f;py=gate[1]+(gate[3]-gate[1])*f;}else{px=BEACH[0];py=BEACH[1];}
+        return new float[]{MontroseHarbor.mapX(px),MontroseHarbor.mapY(py)};
+    }
+    /** The active crossing on the water: a dashed DIRECTION-gold line shore to shore with chevrons pointing the way. */
+    void drawTourGate(Game g,Painter world){
+        if(!touring || tourLeg>=TOUR_GATES.length)return;
+        float[] gate=TOUR_GATES[tourLeg];
+        float ax=MontroseHarbor.mapX(gate[0]),ay=MontroseHarbor.mapY(gate[1]),bx=MontroseHarbor.mapX(gate[2]),by=MontroseHarbor.mapY(gate[3]);
+        float dx=bx-ax,dy=by-ay,len=Physics.length(dx,dy),ux=dx/len,uy=dy/len,nx=uy,ny=-ux;
+        int gold=EffectStyle.primary(EffectStyle.DIRECTION);float pulse=.7f+.3f*(float)StrictMath.sin(g.visualTicks*.08);
+        for(float s=0;s<len;s+=26){
+            float x=ax+ux*s,y=ay+uy*s,xx=ax+ux*Math.min(len,s+15),yy=ay+uy*Math.min(len,s+15);
+            if(MontroseHarbor.contains(x,y) && MontroseHarbor.contains(xx,yy))world.line(x,y,xx,yy,3.2f,SoftCue.alpha(gold,.85f*pulse));
+        }
+        int count=Math.max(2,(int)(len/120));
+        for(int i=0;i<count;i++){
+            float s=len*(i+.5f)/count,x=ax+ux*s,y=ay+uy*s;if(!MontroseHarbor.contains(x,y))continue;
+            float slide=((g.visualTicks+i*13)%60)/60f*16,size=44;
+            WavePatch.material(g,world,x+nx*slide,y+ny*slide,nx*size,ny*size,-ny*size*1.05f,nx*size*1.05f,ArcadeFx.CHEVRON,0,1,SoftCue.alpha(gold,pulse*(1-slide/20)));
+        }
+    }
+    /** True once the plan point lies past the gate line, anywhere along its span. */
+    static boolean crossed(float[] gate,float px,float py){
+        float dx=gate[2]-gate[0],dy=gate[3]-gate[1],len=Physics.length(dx,dy),ux=dx/len,uy=dy/len;
+        float along=(px-gate[0])*ux+(py-gate[1])*uy,ahead=(px-gate[0])*uy-(py-gate[1])*ux;
+        return along>=-20 && along<=len+20 && ahead>0 && ahead<160;
+    }
 
     public final boolean[] towed=new boolean[2],warping=new boolean[2];
     public final int[] settled=new int[2];
@@ -104,7 +138,9 @@ public final class MontroseRescue {
     }
     public void step(Game g){
         if(touring){
-            float[] target=tourTarget(g);if(tourLeg<TOUR.length-1 && Physics.length(g.tug.x-target[0],g.tug.y-target[1])<100)tourLeg++;
+            if(tourLeg<TOUR_GATES.length && crossed(TOUR_GATES[tourLeg],MontroseHarbor.planX(g.tug.x),MontroseHarbor.planY(g.tug.y))){
+                g.bursts.goal(g.tug.x,g.tug.y);g.haptic(Game.HAPTIC_TICK);tourLeg++;
+            }
             if(MontroseHarbor.planX(g.tug.x)>2250 && MontroseHarbor.planY(g.tug.y)<550)distress(g);
             return;
         }
