@@ -123,8 +123,15 @@ final class HarborTraffic {
         float look=70+c.cruise*.9f,limit=1,swerve=0;Body blocker=null;
         // In the lock chamber boats ride in single file along the wall: only a hull dead ahead blocks.
         float margin=c.trip!=null && c.trip.state>=ChicagoTraffic.Trip.ENTER?4:20;
-        limit=Math.min(limit,clearance(b,g.tug,cos,sin,look,margin));if(limit<1)blocker=g.tug;
-        for(Body o:g.cargo)if(o!=null && o.active){float l=clearance(b,o,cos,sin,look,margin);if(l<limit){limit=l;blocker=o;}}
+        SurveyLevel stage=g.level();
+        if(stage==null || stage.boatersYield()){
+            limit=Math.min(limit,clearance(b,g.tug,cos,sin,look,margin));if(limit<1)blocker=g.tug;
+            for(Body o:g.cargo)if(o!=null && o.active){float l=clearance(b,o,cos,sin,look,margin);if(l<limit){limit=l;blocker=o;}}
+        }
+        // Entitled recreational skippers hold their course at the working tug and its tow and yell instead.
+        else if(c.shoutCooldown==0){float close=clearance(b,g.tug,cos,sin,look,margin);
+            for(Body o:g.cargo)if(o!=null && o.active)close=Math.min(close,clearance(b,o,cos,sin,look,margin));
+            if(close<.6f){String[] lines=c.trip!=null && c.trip.state!=ChicagoTraffic.Trip.NONE?LOCK_COMPLAINTS:ENTITLED;shout(c,lines[(b.id+g.ticks/97)%lines.length]);}}
         for(Craft other:craft)if(other!=c && other.body.active){
             float l=clearance(b,other.body,cos,sin,look,margin);
             if(l<1){swerve=1;limit=Math.min(limit,Math.max(.35f,l));}
@@ -169,8 +176,10 @@ final class HarborTraffic {
         c.leg=next;
     }
     static final String[] COMPLAINTS={"HONK HONK!","MOVE IT, TUG!","RIGHT OF WAY!","COMING THROUGH!","OUT OF THE LANE!","BEEP BEEP!"};
-    /** Lock-goers waiting their turn when the tug is in the way. */
-    static final String[] LOCK_COMPLAINTS={"WAIT YOUR TURN!","WE WERE HERE FIRST!","NO CUTTING!","IT'S A LOCK, NOT A RACE!","THE LINE IS BACK THERE!"};
+    /** Recreational skippers who will not give way to a working tug. */
+    static final String[] ENTITLED={"I HAVE RIGHT OF WAY!","DO YOU KNOW WHO I AM?","I'M CALLING THE COAST GUARD!","WE'RE ON VACATION!","THIS BOAT COST MORE THAN YOURS!","GO AROUND, TUGBOAT!"};
+    /** Lock-goers when the tug takes its priority lockage. */
+    static final String[] LOCK_COMPLAINTS={"WE WERE HERE FIRST!","NO CUTTING!","WAIT YOUR TURN!","WHY DO THEY GET TO GO?","I PAID FOR THIS SLIP!"};
     static final String[] RAMMED={"MY BOAT!","WATCH THE PAINT!","HEY! I JUST WAXED IT!","YOU'LL PAY FOR THAT!","OW!"};
     private static void shout(Craft c,String words){c.shout=words;c.shoutTicks=110;c.shoutCooldown=260;}
     /** The skipper of a traffic hull the player just damaged yells about it. */

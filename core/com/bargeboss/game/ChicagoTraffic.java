@@ -4,8 +4,9 @@ import java.util.ArrayList;
 
 /** Chicago River traffic: pleasure cruisers idling up and down the river at no-wake speed, a Navy
  * Pier tour, lake loops with one speeding hooligan, sailboats south of the lock, and boats that lock
- * through in both directions. Lock-goers queue at the approach walls, enter on amber, ride the
- * chamber along its north wall and leave when the far gates open, so the player shares every cycle.
+ * through in both directions. Lock-goers queue at the approach walls, enter on green, ride the
+ * chamber along its north wall and leave when the far gates open. The working tug has priority:
+ * the lock cycles to it first, and the boaters, who never give way, have to be shoved aside.
  * Everything is a {@link HarborTraffic.Craft}: it collides, throws wakes and complains. */
 final class ChicagoTraffic {
     /** Chicago is no-wake from the forks to the lake (world units per second). */
@@ -105,12 +106,12 @@ final class ChicagoTraffic {
                 state=WAIT;side=fromLake?HarborLock.LAKE:HarborLock.RIVER;
             }
             if(state==WAIT){
-                if(lock.phase==HarborLock.OPEN && lock.gate==side && !lock.exiting() && count(g,ENTER,-1)+count(g,INSIDE,-1)<SLOTS.length){state=ENTER;slot=places(g,c,side);}
+                if(lock.phase==HarborLock.OPEN && lock.gate==side && !lock.exiting() && !lock.priority && count(g,ENTER,-1)+count(g,INSIDE,-1)<SLOTS.length){state=ENTER;slot=places(g,c,side);}
                 else{float[] q=queuePoint(side,queuePlace(g,c,side));x=q[0];y=q[1];hold=true;return true;}
             }
             if(state==ENTER){
                 if(lock.inside(b) && Physics.length(b.x-slot(side,slot)[0],b.y-slot(side,slot)[1])<20)state=INSIDE;
-                else if(lock.phase!=HarborLock.OPEN && !lock.inside(b) && !lock.nearGateMouth(b,side)){state=WAIT;return steer(g,c);}
+                else if((lock.phase!=HarborLock.OPEN || lock.priority) && !lock.inside(b) && !lock.nearGateMouth(b,side)){state=WAIT;return steer(g,c);}
                 else{float[] s=slot(side,slot);x=s[0];y=s[1];hold=true;return true;}
             }
             if(state==INSIDE){

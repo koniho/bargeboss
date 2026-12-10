@@ -25,6 +25,7 @@ public final class ChicagoTrafficTest {
         for(HarborTraffic.Craft c:g.harborTraffic.craft)if(c.trip!=null)start.put(c.body,lock.side(c.body.x,c.body.y));
         for(int t=0;t<9000;t++){g.tug.x=-1400;g.tug.y=6500;g.tug.vx=g.tug.vy=0;g.step();
             if(lock.phase!=last){if(lock.phase==HarborLock.LEVELLING)cycles++;last=lock.phase;}
+            if(lock.phase==HarborLock.OPEN)check(lock.signal(lock.gate)==HarborLock.GREEN,"recreational-only lockage shows green");
             for(HarborTraffic.Craft c:g.harborTraffic.craft){if(c.trip==null || !c.body.active)continue;
                 check(ChicagoRiver.contains(c.body.x,c.body.y),"lock-goers stay on the water");
                 int was=start.get(c.body),now=lock.side(c.body.x,c.body.y);
@@ -44,8 +45,16 @@ public final class ChicagoTrafficTest {
             in=lock.inside(g.tug);
         }
         check(in,"tug gets its turn through the lake gate");
+        check(waited<16*60,"commercial priority: the lock cycles straight to the tug ("+waited/60+" s)");
         int s=0;while(s<3000 && !(lock.phase==HarborLock.OPEN && lock.gate==HarborLock.RIVER)){place(g.tug,lock,lock.length*.5f,6,west);g.step();s++;}
         check(lock.phase==HarborLock.OPEN && lock.gate==HarborLock.RIVER,"the shared cycle lowers the tug to the river ("+waited+" ticks waiting)");
+        // Boaters never give way: a cruiser on a collision course with the stopped tug keeps coming and yells.
+        g=stage();HarborTraffic.Craft boat=null;for(HarborTraffic.Craft c:g.harborTraffic.craft)if(c.trip==null && !c.loop){boat=c;break;}
+        if(boat==null)boat=g.harborTraffic.craft[0];
+        float hx=(float)StrictMath.cos(boat.body.angle),hy=(float)StrictMath.sin(boat.body.angle);
+        g.tug.x=boat.body.x+hx*70;g.tug.y=boat.body.y+hy*70;float gap=Physics.length(g.tug.x-boat.body.x,g.tug.y-boat.body.y);
+        for(int t=0;t<120;t++){g.tug.vx=g.tug.vy=0;g.step();}
+        check(Physics.length(g.tug.x-boat.body.x,g.tug.y-boat.body.y)<gap-20 && boat.shoutTicks>0 || boat.shoutCooldown>0,"boaters hold course at the tug and yell instead of yielding");
         System.out.println("Chicago traffic: "+a.harborTraffic.craft.length+" boats, lock cycles both ways, tug waited "+waited/60+" s for its turn");
     }
     private static void place(Body b,HarborLock lock,float along,float across,float angle){

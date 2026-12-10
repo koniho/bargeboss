@@ -31,7 +31,7 @@ final class HarborLock {
         }
         reset();
     }
-    void reset(){hold=0;busy=false;phase=IDLE;gate=-1;target=RIVER;ticks=0;entry=-1;level=0;partyTicks=0;opening[0]=opening[1]=0;}
+    void reset(){hold=0;busy=false;priority=commercial=false;phase=IDLE;gate=-1;target=RIVER;ticks=0;entry=-1;level=0;partyTicks=0;opening[0]=opening[1]=0;}
     float along(float x,float y){return (x-originX)*axisX+(y-originY)*axisY;}
     float across(float x,float y){return -(x-originX)*axisY+(y-originY)*axisX;}
     float centerX(){return originX+axisX*length*.5f;}
@@ -86,19 +86,26 @@ final class HarborLock {
     private static String boats(int n){return n==1?"1 BOAT":n+" BOATS";}
     /** The tug is close enough to the lock to hear its radio. */
     private boolean audience(Game g){float s=along(g.tug.x,g.tug.y);return s>-APPROACH-100 && s<length+APPROACH+100 && Math.abs(across(g.tug.x,g.tug.y))<halfWidth+300;}
-    /** Ticks the lock waits for the tug while other boats are already aboard. */
-    static final int HOLD_TICKS=15*60;
     int hold;boolean busy;
+    /** The tug is calling at a gate the lock is not serving: stop admitting boats and cycle to it. */
+    boolean priority;
+    /** This cycle carries the working tug (amber); recreational-only cycles show green. */
+    boolean commercial;
     /** The tug calls at a gate the lock is not serving: tell it once why it has to wait. */
-    private void busy(Game g){int want=request(g);if(want<0 || busy)return;
+    private void busy(Game g){int want=request(g);
         boolean serving=phase==LEVELLING && target==want && !exiting() || (phase==OPENING || phase==OPEN) && gate==want && !exiting();
-        if(phase==IDLE || serving)return;busy=true;int ahead=npc(g,ChicagoTraffic.Trip.WAIT,want);
-        g.tell("LOCK BUSY / "+(ahead>0?boats(ahead)+" AHEAD OF YOU / ":"")+"HOLD CLEAR OF THE GATES");}
+        priority=want>=0 && phase!=IDLE && !serving;
+        commercial=want>=0 || nearChamber(g.tug) || partyInside(g);
+        if(!priority || busy)return;busy=true;
+        g.tell("PRIORITY LOCKAGE / LOCK CYCLING TO YOU / HOLD CLEAR");}
     void step(Game g){ticks++;busy(g);
         switch(phase){
             case IDLE:{
                 busy=false;
-                int aboard=npc(g,ChicagoTraffic.Trip.INSIDE,-1);
+                int aboard=npc(g,ChicagoTraffic.Trip.INSIDE,-1),call=request(g);
+                // Priority lockage: a tug calling at the gate the boats aboard came in by joins them first.
+                if(entry>=0 && aboard>0 && call==entry && level==levelOf(call) && !partyInside(g)){gate=call;g.sounds.horn(SoundEffects.LOCK_HORN);
+                    change(g,OPENING,(call==LAKE?"LAKE":"RIVER")+" GATES OPENING / PRIORITY LOCKAGE");break;}
                 if(entry>=0 && (partyInside(g) || aboard>0)){target=1-entry;
                     change(g,LEVELLING,partyInside(g)?(target==RIVER?"LOCK LOWERING TO RIVER / HOLD POSITION":"LOCK RAISING TO LAKE / HOLD POSITION")
                         :audience(g)?"LOCK "+(target==RIVER?"LOWERING":"RAISING")+" / "+boats(aboard)+" ABOARD":null);break;}
@@ -120,6 +127,8 @@ final class HarborLock {
                 if(level==goal){gate=target;g.sounds.horn(SoundEffects.LOCK_HORN);change(g,OPENING,audience(g)?(target==LAKE?"LAKE":"RIVER")+" GATES OPENING":null);}
                 break;}
             case OPENING:
+                // Priority: gates opening only for boaters swing shut again when the tug calls elsewhere.
+                if(priority && !exiting() && npc(g,ChicagoTraffic.Trip.INSIDE,-1)==0 && npc(g,ChicagoTraffic.Trip.ENTER,-1)==0){entry=-1;change(g,CLOSING,null);break;}
                 opening[gate]=Math.min(1,opening[gate]+1f/GATE_TICKS);
                 if(opening[gate]>=1){
                     change(g,OPEN,!audience(g)?null:exiting()?"AMBER / CLEAR THE LOCK":gate==LAKE?"AMBER / COMMERCIAL ENTER FROM THE LAKE":"AMBER / COMMERCIAL ENTER FROM THE RIVER");}
@@ -133,12 +142,11 @@ final class HarborLock {
                     if((tugIn || aboard>0) && entering==0){
                         if(!tugComing){hold=0;if(++partyTicks>=SETTLE_TICKS){entry=gate;partyTicks=0;
                             change(g,CLOSING,tugIn?"ALL ABOARD / GATES CLOSING":audience(g)?"GATES CLOSING / "+boats(aboard)+" ABOARD":null);}}
-                        // Boats are aboard and the tug is on its way: hold the gates a while, then go without it.
-                        else{partyTicks=0;hold++;
-                            if(hold==1)g.tell("AMBER / LOCK HOLDING FOR YOU / "+HOLD_TICKS/60+" S");
-                            else if(hold==HOLD_TICKS-5*60)g.tell("GATES CLOSING IN 5 S");
-                            if(hold>=HOLD_TICKS && !nearChamber(g.tug)){hold=0;entry=gate;change(g,CLOSING,"GATES CLOSING / CATCH THE NEXT CYCLE");}}
+                        // Commercial priority: boats aboard wait for the tug as long as it is on its way.
+                        else{partyTicks=0;if(++hold==1)g.tell("AMBER / LOCK HOLDING FOR YOU");}
                         break;}
+                    // The tug calls at the other gate: carry whoever is aboard its way, or close straight away.
+                    if(priority && entering==0){entry=aboard>0?gate:-1;change(g,CLOSING,"PRIORITY LOCKAGE / CYCLING TO YOU");break;}
                 }
                 partyTicks=0;
                 if(partyClear(g,gate) && npc(g,ChicagoTraffic.Trip.ENTER,-1)==0 && ticks>CLEAR_TICKS){entry=-1;change(g,CLOSING,null);}
@@ -202,7 +210,7 @@ final class HarborLock {
      * green is for recreational boats, red means do not enter. */
     boolean green(int k){return gate==k && phase==OPEN;}
     static final int RED=0,AMBER=1,GREEN=2;
-    int signal(int k){return green(k)?AMBER:RED;}
+    int signal(int k){return !green(k)?RED:commercial?AMBER:GREEN;}
     String signal(){
         if(phase==LEVELLING)return (target==LAKE?"RAISING":"LOWERING")+" "+(int)(LIFT_METRES*100)+" CM / "+(int)StrictMath.ceil(Math.abs(levelOf(target)-level)*LEVEL_TICKS/60f)+"S";
         if(phase==OPENING)return "GATES OPENING";

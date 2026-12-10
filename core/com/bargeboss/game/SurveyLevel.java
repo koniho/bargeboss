@@ -56,6 +56,8 @@ abstract class SurveyLevel {
     HarborTraffic.Craft[] traffic(Game g){return new HarborTraffic.Craft[0];}
     /** Speed limit for law-abiding traffic anywhere on this level, world units per second (0: none). */
     float noWake(){return 0;}
+    /** Whether pleasure boats give way to the working tug (false: they hold course and it must shove through). */
+    boolean boatersYield(){return true;}
     float obstacles(Game g,Body b,CollisionSplashes splashes){return 0;}
 
     // Rendering.
@@ -135,6 +137,7 @@ abstract class SurveyLevel {
         boolean hasTraffic(){return true;}
         HarborTraffic.Craft[] traffic(Game g){return ChicagoTraffic.fleet(g);}
         float noWake(){return ChicagoTraffic.NO_WAKE;}
+        boolean boatersYield(){return false;}
         float obstacles(Game g,Body b,CollisionSplashes splashes){return g.chicago.lock.collide(b,splashes);}
         int background(LightingProfile light){return light==LightingProfile.DUSK?0xff121820:light.water;}
         boolean dockWorkers(){return false;}
