@@ -107,7 +107,7 @@ public final class ChicagoView {
     }
     /** Visible landmark ids in ground-depth order; static towers are presorted offline. */
     static int[] ordered(Game g){int[] ids=new int[COUNT];int n=0;
-        for(int i=0;i<ChicagoCity.COUNT;i++)if(ChicagoCity.visible(g,i))ids[n++]=i;
+        for(int i=0;i<ChicagoCity.COUNT;i++)if(!ChicagoHarbor.replaced(i) && ChicagoCity.visible(g,i))ids[n++]=i;
         for(int i=WHEEL;i<COUNT;i++)ids[n++]=i;
         for(int i=1;i<n;i++){int id=ids[i],j=i;float d=depth(g,id);while(j>0 && depth(g,ids[j-1])>d){ids[j]=ids[j-1];j--;}ids[j]=id;}
         return java.util.Arrays.copyOf(ids,n);
