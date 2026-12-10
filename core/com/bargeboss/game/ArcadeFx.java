@@ -135,6 +135,14 @@ public final class ArcadeFx {
             // Foam lace: ridged, domain-warped noise makes a curling web, densest near the centre, inside a
             // ragged soft edge that reaches zero before the quad border. It thins as the foam ages.
             float texture=(float)Math.floor(detail),age=detail-texture,t=phase;
+            if(texture>=2){
+                // Prop wash keeps its streaked whirl: bright fibres stretched along the motion axis, thinning with age.
+                float env=smoothstep(1,.3f,(float)Math.sqrt(qx*qx*.55f+qy*qy*1.5f));
+                float n=noise(qx*1.2f-t*.7f+texture*5.1f,qy*14+texture*3.7f)*.55f+noise(qx*2.6f-t*1.3f,qy*34-texture*2.3f)*.45f;
+                float cut=.5f+age*.14f,fibre=smoothstep(cut,cut+.06f,n)*env,hot=smoothstep(cut+.12f,cut+.26f,n)*env;
+                float a=fibre*.9f,lr=mix(r,1,.65f*hot),lg=mix(g,1,.65f*hot),lb=mix(b,1,.65f*hot);
+                out[0]=lr*a*fade;out[1]=lg*a*fade;out[2]=lb*a*fade;out[3]=a*fade;return;
+            }
             float edge=noise(qx*2.3f+texture*7.1f,qy*2.3f-t*.3f);
             float env=smoothstep(.8f,.3f,rad+(edge-.5f)*.3f);
             float wx=qx*2.2f+noise(qx*1.7f+t*.2f+texture*3.3f,qy*1.7f)*1.6f,wy=qy*2.2f+noise(qx*1.7f-5.2f,qy*1.7f+t*.25f+texture*1.9f)*1.6f;

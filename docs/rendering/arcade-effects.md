@@ -32,7 +32,7 @@ Cyan, yellow and red match the HUD cues in `SoftCue`. Add a new effect by choosi
 | 46 | `CHEVRON` | gold-graded double chevron pointing along +u |
 | 47 | `RIBBON` | wake crest, a continuous line across segments; detail = segment index |
 | 48 | `AURA` | slowly turning segmented ring (mission bollards); detail = strength |
-| 49 | `WAKE` | curling foam lace for stern wash and prop wash (`VesselFoam`); detail = foam texture plus age |
+| 49 | `WAKE` | curling foam lace for shoulder wash, streaked whirls for prop wash (`VesselFoam`); detail = foam texture plus age |
 
 Rules:
 - **Amounts must be positive.** Hosts skip amounts of 0 or less. Use `ArcadeFx.progress(age, life)` and `ArcadeFx.seconds(ticks)`.
@@ -58,7 +58,7 @@ Rules:
   - the bow spray;
   - gold `DIRECTION` double chevrons that appear at the stern, slide back along the track and fade. They brighten as speed nears `Body.cruise`, the hull's boosted full-ahead speed, which is visual only.
 - **Mission bollards** (`MooringView`): tie points that are part of the current job stand in a turning `GOAL` ring under a solid 3D bollard (`BollardModel`).
-- **Wakes**: `VesselFoam` draws its stern wash and prop wash as `WAKE` foam lace, and `WaterSurface.drawCrests` draws each outer crest as `RIBBON` segments.
+- **Wakes**: `VesselFoam` draws its shoulder wash as `WAKE` foam lace and its prop wash as streaked whirls, and `WaterSurface.drawCrests` draws each outer crest as `RIBBON` segments.
 
 ## Review
 
