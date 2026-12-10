@@ -1,6 +1,6 @@
 # Shoreline-focused water refinement
 
-Continuation of [the displaced-water POC](water-caustics-poc.md) in
+Continuation of the first displaced-water (UV displacement) prototype from
 `codex/water-caustics-poc`, based on commit 9cc74dcd.
 
 The [tutorial](https://hackernoon.com/the-four-elements-and-their-graphic-effects-exploring-shaders-in-a-2d-game)

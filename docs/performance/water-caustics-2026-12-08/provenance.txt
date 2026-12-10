@@ -1,6 +1,0 @@
-Baseline: b6a9d381
-Branch: codex/water-caustics-poc
-Build: BARGEBOSS_PROFILE=1 ./build-android.sh; reused main build/debug.keystore
-3a7a61bc3461b6e554d4553f52013dcbbffacdd3a1486e6ac7ad61ed19e81d03  build/bargeboss-debug.apk
-16fb339b82b2747505c8aa7254d192c56a27fa8804e4c944ab840433f7ffcd45  assets/shaders/water-foam.inc
-69e3d592e35fd8a9f5378d4b738d899043f38e6105c15ddb6b61edd764ce7fd9  core/com/bargeboss/game/WaterCaustics.java

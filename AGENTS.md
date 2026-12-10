@@ -5,6 +5,8 @@ gameplay, input rules, timing, layout, menus, lettering and scene composition.
 Android Vulkan (with automatic Canvas fallback), iOS Metal (with a Core Graphics reference path) via J2ObjC 3.1, and desktop Java2D implement
 the same `Painter`. Do not add a second game implementation for any platform.
 
+- Read [the visual style guide](docs/art-direction/style-guide.md) before making or changing any
+  visual asset, effect, UI or lighting, and include it in every art generation prompt.
 - Default art direction for both Calumet and Montrose is late dusk, close to night,
   unless the user explicitly requests another ambience. Docks should appear almost
   dark; keep shore/scenery subdued and cool, with warm lamps/windows and navigation

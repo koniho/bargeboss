@@ -89,29 +89,10 @@ route to the shared Game.back action. Back cancels held inputs before pausing or
 resuming, including nested tutorials, and closes Settings to its prior screen.
 Keep the instruction overlay below the header and the driving/map controls clear.
 
-## Pilot Glass UI
+## Instruction panel
 
-Use the approved Pilot Glass concept for screen-space panels and controls:
-translucent blue-black surfaces, a single fine cyan perimeter with clipped
-corners, short calibration marks, cool readable lettering, and restrained amber
-for active/primary actions. Primary buttons use a thin edge accent and open
-chevron, not solid yellow fills or moving attention arrows. Keep instructional
-backing dark enough to read over detailed scenery. Progress segments show real
-lesson progress; do not animate decorative progress unrelated to the task.
-
-`PilotGlass` owns these UI primitives. Keep `VisualStyle` world materials, vessel
-cues, map projection and throttle behavior independent. Preserve the Barge Boss
-logo artwork/colors and animated title harbor while styling the title menu,
-Settings, rank strip, pause/help/results, mission header and tutorial cards.
-Retain existing control hit boxes and Back navigation. This is a UI treatment,
-not a replacement for the separate tutorial-flow improvement ticket.
-
-Pilot Glass typography uses Rajdhani SemiBold, with proportional uppercase
-lettering and restrained tracking. Pale cyan is the primary text color; amber
-marks selection, progress and secondary mission state. Use `Lettering.width`
-for fitting, never fixed pixel-font character counts. The original Barge Boss
-logo deliberately retains `LogoLettering`. Font provenance and regeneration
-instructions are in [the font README](../../assets/fonts/rajdhani/README.md).
+Panel colours, typography and component shapes follow
+[industrial UI](industrial-ui.md). This section fixes the panel's placement and motion.
 
 Tutorial instructions occupy one fixed upper-right screen-space slot (544x124,
 18 units from the right edge, y=68). The rightmost 112 units reserve the inward-facing instructor portrait; text

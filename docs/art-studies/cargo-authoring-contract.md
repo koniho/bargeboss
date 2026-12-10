@@ -6,7 +6,6 @@ The skill supplies the generation, reference, anchor and shadow workflow; this
 repository contract supplies the current barge dimensions and runtime behavior.
 Use the [industrial concept](../reference/industrial-isometric-concept.png) for
 material/style direction and the accepted production barge for the actual fit.
-The [cargo style review](cargo-style-review.md) records the problems this prevents.
 
 ## Current pose target and symmetry rule
 

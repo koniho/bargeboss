@@ -1,11 +1,12 @@
-# Time-of-day LUT prototype
+# Time-of-day LUT grade
 
-The session-only **LUT GRADE** switch in the developer panel selects a neutral
-lighting baseline followed by one world-composition color-grade pass. The
-weather/time slider scrubs continuously through dawn, daylight, dusk and night.
-Night blends back into dawn at the right end. Dragging the slider enables the
-LUT path; the switch restores the original discrete rendering for comparison. The switch defaults off; saved careers and
-mission clocks do not change.
+Montrose gameplay always renders through this path (`Game.lutActive()`): a neutral
+lighting baseline followed by one world-composition color-grade pass. Other
+stages, the title and the tutorial keep the discrete `LightingProfile` rendering
+unless the developer panel's session-only **LUT GRADE** switch turns the LUT on.
+The panel's weather/time slider scrubs continuously through dawn, daylight, dusk
+and night, and night blends back into dawn at the right end. Mission time-of-day
+changes ease the grade over 15 seconds. Saved careers and mission clocks do not change.
 
 `WorldGrade.java` is the canonical reproducible LUT recipe and CPU sampler.
 Four 17×17×17 sRGB cubes are packed in a 289×68 RGBA8 texture (76.8 KiB).

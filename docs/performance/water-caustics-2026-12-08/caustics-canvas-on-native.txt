@@ -1,4 +1,0 @@
---------- beginning of main
-12-08 21:29:39.142 19198 19198 I BargeBossProfile: READY scene=montrose-overview mode=replay width=1243.3334 height=600.0 warmup=120 samples=300 compound_paths=false frame_textures=true async_layers=true water_caustics=true water_grouping=false frame_cache_mib=160 rotation_prefetch=true
-12-08 21:29:42.665 19198 19198 I BargeBossProfile: SAMPLING montrose-overview replay
-12-08 21:29:47.805 19198 19657 I BargeBossProfile: SAVED complete /storage/emulated/0/Android/data/com.bargeboss.game/files/profiles/montrose-overview-replay.csv frames=420

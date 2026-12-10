@@ -27,8 +27,8 @@ material maps. The model is deliberately lower-detail than the design proof.
 Barrels remain live geometry for continuous aiming. No AI turntable is claimed
 geometrically consistent merely because it contains 64 cells.
 
-The **existing hull/cargo family is still 32 poses**. Earlier rejected 64-pose
-painting attempts are documented in `vessel-64-review.md`. This increment adds
+The **existing hull/cargo family is still 32 poses**. Earlier 64-pose painting
+attempts were rejected. This increment adds
 64-pose equipment and mixed-count runtime support, not the complete requested
 fleet upgrade. Do not duplicate or crossfade old frames and label those 64
 new authored views. Future barge/cargo source models must deliver 64 actual
