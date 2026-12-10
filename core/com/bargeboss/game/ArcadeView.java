@@ -7,6 +7,11 @@ public final class ArcadeView {
         if(!g.montroseStage() && !g.surveyStage())HarborAtmosphere.reflections(g,p);
         surface(g,p);
     }
+    /** Rooster-tail spray nearer the camera than its hull: drawn over the vessels, inside the world grade. */
+    public static void spray(Game g,Painter canvas) {
+        int boost=g.boostTicks(g.tug);if(boost>0)TransitEffects.rooster(g,canvas,g.tug,boost,true);
+        for(Body b:StageWater.extraWatercraft(g)){if(b==null || !b.active)continue;boost=g.boostTicks(b);if(boost>0)TransitEffects.rooster(g,canvas,b,boost,true);}
+    }
     /** Every stage's water-plane effects: wakes and foam, collision rings, reward shockwaves and hull damage. */
     public static void surface(Game g,Painter p) {
         g.water.draw(g,p);g.splashes.water(g,p);g.bursts.water(g,p);
@@ -14,11 +19,6 @@ public final class ArcadeView {
     }
     public static void effects(Game g,Painter p) {
         g.bursts.draw(g,p);
-        // Rooster-tail spray nearer the camera than its hull draws over the vessels.
-        if(p instanceof RiverPainter){Painter canvas=((RiverPainter)p).canvas();
-            int boost=g.boostTicks(g.tug);if(boost>0)TransitEffects.rooster(g,canvas,g.tug,boost,true);
-            for(Body b:StageWater.extraWatercraft(g)){if(b==null || !b.active)continue;boost=g.boostTicks(b);if(boost>0)TransitEffects.rooster(g,canvas,b,boost,true);}
-        }
         if(g.celebrationTicks>0) {
             float t=1-g.celebrationTicks/90f;
             if(t<.6f) ring(p,g.celebrationX,g.celebrationY,15+95*t,0xbb8bffd0,3*(1-t));

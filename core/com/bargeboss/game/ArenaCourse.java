@@ -59,7 +59,8 @@ abstract class ArenaCourse {
         }
         boolean contains(float x,float y){
             if(x<SHORE || x>w-SHORE || y<SHORE || y>h-SHORE)return false;
-            for(float[] s:ISLES)if(Physics.length(x-s[0],y-s[1])<s[2])return false;
+            // Squared distance: wake line-of-sight samples call this per island many times a frame.
+            for(float[] s:ISLES){float dx=x-s[0],dy=y-s[1];if(dx*dx+dy*dy<s[2]*s[2])return false;}
             return true;
         }
         float walls(Body b,CollisionSplashes splashes,float x,float y,float r){

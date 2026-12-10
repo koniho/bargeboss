@@ -34,7 +34,7 @@ void main(){
  if(family==30){vec4 t=texture(imageA,uv);result=tint*t.a*boatSurfaceLight(t.rgb/max(t.a,.001),uv,lighting.xyz,lighting.w);return;}
  if(family>=20){result=tint*shorelineCoverage(uv,phase,detail,kind-20);return;}
  if(family>=14){result=vec4(min(tint.rgb*surfaceShade(uv,kind>=44?kind-38:kind-14,phase),vec3(tint.a)),tint.a);return;}
- if(family>=11){if(kind>52.5){result=arcadeShade(uv,kind-11.0,phase,detail,tint);return;}result=tint*effectCoverage(uv,kind-11,detail,phase);return;}
+ if(family>=11){if(kind>60.5){result=arcadeShade(uv,kind-19.0,phase,detail,tint);return;}result=tint*effectCoverage(uv,kind-11,detail,phase);return;}
  if(family==10){result=tint*ropeShade(uv);return;}
  if(family>=2){result=tint*foamCoverage(uv,phase,kind-2);return;}
  if(kind==1){float d=length(uv*2-1);result=tint*(1-smoothstep(1-fwidth(d),1,d));return;}

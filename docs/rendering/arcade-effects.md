@@ -22,7 +22,7 @@ Cyan, yellow and red match the HUD cues in `SoftCue`. Add a new effect by choosi
 
 ## Materials (`ArcadeFx`)
 
-`Painter.material` kinds 42 to 48:
+`Painter.material` kinds 42 to 49:
 
 | Kind | Effect | Parameters |
 | --- | --- | --- |
@@ -33,14 +33,17 @@ Cyan, yellow and red match the HUD cues in `SoftCue`. Add a new effect by choosi
 | 46 | `ROOSTER` | one spray puff of a rooster-tail chain; detail = position along the plume |
 | 47 | `RIBBON` | wake crest, a continuous line across segments; detail = segment index |
 | 48 | `AURA` | electric rim around a boosted hull |
+| 49 | `WAKE` | churned stern wash and prop whirls (`VesselFoam`); detail = foam texture plus age |
 
 Rules:
 - **Amounts must be positive.** Hosts skip amounts of 0 or less. Use `ArcadeFx.progress(age, life)` and `ArcadeFx.seconds(ticks)`.
 - **One shader, every renderer.**
-  - `assets/shaders/arcade.inc` is shared by Vulkan (`scene.frag`, effects pipeline, patch kinds 53 to 59), Metal (`BBShaders.metal`) and Android Canvas AGSL (`WaterFoamShader`, kinds 200 to 206).
+  - `assets/shaders/arcade.inc` is shared by Vulkan (`scene.frag`, effects pipeline) and Metal (`BBShaders.metal`), both as patch kinds 61 to 68, and Android Canvas AGSL (`WaterFoamShader`, kinds 200 to 206).
   - `ArcadeFx.shade` is its exact Java reference. Keep the two in step.
   - The desktop rasterizes the reference per pixel, with a real additive composite for halos. Wake ribbons are drawn per pixel only with `-Dbargeboss.fxPixels=true`, because they come in thousands.
-  - Reference painters (the iOS Core Graphics painter, software Canvas) use `ArcadeFx.fallback`.
+  - Reference painters (the iOS Core Graphics painter, software Canvas) use `ArcadeFx.fallback`. For `WAKE` that is the old textured foam stamp.
+  - **Never route an effect to patch kind 60.** On Vulkan and Metal, 60 is the world-grade composite, which samples the whole graded frame. `WAKE` first landed there and drew white sheets behind boats. `ArcadeRoutingTest` guards the range.
+- **Lift by open sea only.** `WavePatch.material` lifts by `water.sea`, like foam. The full height sums every wake and its shore test, and calling it per crest segment dropped the phone below 1 FPS.
 - **Rope.** `rope.inc` uses the same style, and `RopeMaterial.shade` is its reference.
 
 ## Where effects fire
@@ -54,8 +57,8 @@ Rules:
   - a `POWER` aura on the water;
   - the bow spray;
   - a rooster tail. The tail ramps in as speed nears `Body.cruise`, the hull's boosted full-ahead speed, which is visual only.
-  - The tail is a 3D chain of puffs that span the hull's lateral axis, so it keeps its volume from any heading. Puffs behind the hull draw in the water pass, and puffs nearer the camera draw over the vessels.
-- **Wakes**: `WaterSurface.drawCrests` draws each crest as `RIBBON` segments.
+  - The tail is a chain of puffs along a 3D arc. Each puff is a screen-aligned curtain hanging toward the water, full at the stern and detached at the tail, so it stays solid from any heading. Puffs behind the hull draw in the water pass, and puffs nearer the camera draw over the vessels from `ArcadeView.spray`, inside the world grade.
+- **Wakes**: `VesselFoam` draws its stern wash and prop whirls as `WAKE` lace, and `WaterSurface.drawCrests` draws each outer crest as `RIBBON` segments.
 
 ## Review
 

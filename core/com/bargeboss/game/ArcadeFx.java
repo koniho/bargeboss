@@ -4,7 +4,8 @@ package com.bargeboss.game;
  * source colour (EffectStyle), a dark contrast rim and an additive halo, all premultiplied.
  *
  * shade() is the exact reference of assets/shaders/arcade.inc (same constants, same order of operations);
- * GPU hosts run the shader, the desktop rasterizes shade() per pixel, and reference painters use fallback().
+ * GPU hosts run the shader (Vulkan/Metal patch kinds 61..68, never 60: that is the grade composite; AGSL 200..207),
+ * the desktop rasterizes shade() per pixel, and reference painters use fallback().
  * Shared code owns geometry and timing: phase is supplied from simulation ticks, never from a host clock.
  * Amounts must be positive (hosts skip amount<=0): use progress() and seconds().
  * Painter.material kinds; uv spans the affine patch with u along (ax,ay) and v along (bx,by). */
@@ -24,7 +25,10 @@ public final class ArcadeFx {
     public static final int RIBBON=47;
     /** Electric aura ellipse around a hull; phase=seconds; detail=strength 0..1. */
     public static final int AURA=48;
-    public static final int FIRST=BURST,LAST=AURA;
+    /** Churned wake foam (VesselFoam): u along the stamp's motion axis; phase=seconds;
+     * detail=foam texture (0,1 shoulder wash; 2,3 prop whirl) plus age fraction 0..0.99. */
+    public static final int WAKE=49;
+    public static final int FIRST=BURST,LAST=WAKE;
     /** Hosts skip materials with amount<=0, so every arcade amount stays positive. */
     static float progress(int age,int life){return (age+.5f)/life;}
     /** Shader time in seconds for animated kinds; offset so tick 0 is still positive. */
@@ -103,7 +107,7 @@ public final class ArcadeFx {
             float cx=qx*4+t*3+x*17,cy=qy*4-t*5,fx=fract(cx)-.5f,fy=fract(cy)-.5f,cell=hash((float)Math.floor(cx),(float)Math.floor(cy));
             float drops=smoothstep(.6f-.3f*x,.68f-.3f*x,cell)*smoothstep(.3f,.16f,(float)Math.sqrt(fx*fx+fy*fy))*smoothstep(1.05f,.5f,rad)*smoothstep(.05f,.4f,x);
             body=Math.max(smoothstep(edge,edge-.22f,shape),drops);
-            heat=.35f+.85f*smoothstep(.5f,-.7f,qy)+n*.35f-x*.25f;
+            heat=.1f+.85f*smoothstep(.2f,-.8f,qy)+n*.3f-x*.3f;
             rim=smoothstep(edge+.12f,edge,shape)*smoothstep(.1f,.7f,qy)*.3f;
             glow=0;
         }else if(kind==RIBBON){
@@ -120,6 +124,19 @@ public final class ArcadeFx {
             float ring=.82f+.07f*n,d=Math.abs(rad-ring),th=.025f+.045f*flick;
             body=smoothstep(th,th*.3f,d)*(.35f+.65f*smoothstep(.2f,.8f,flick))*k;heat=.75f+.4f*flick;
             glow=((float)Math.exp(-d*9)*.5f+smoothstep(1,.2f,rad)*.18f)*k;
+        }else if(kind==WAKE){
+            float texture=(float)Math.floor(detail),age=detail-texture,t=phase,x=qx,y=qy;
+            if(texture>1.5f){
+                // Prop whirl: twist the domain about the centre, alternate whirls spin opposite ways.
+                float spin=(fract(texture*.5f)>.25f?1:-1)*((1-clamp(rad,0,1))*1.3f+t*.5f);
+                float cs=(float)Math.cos(spin),sn=(float)Math.sin(spin);x=qx*cs-qy*sn;y=qx*sn+qy*cs;
+            }
+            float env=smoothstep(1,.35f,rad);
+            float n=noise(x*2.6f+texture*7.3f-t*.35f,y*2.6f+texture*3.1f)*.6f+noise(x*6.2f+t*.6f,y*6.2f-texture*5.7f)*.4f;
+            float cut=.47f+age*.16f+(1-env)*.22f;
+            float lace=smoothstep(cut,cut+.05f,n);
+            body=lace*(.55f+.45f*env);heat=smoothstep(cut+.08f,cut+.22f,n)*1.1f+.25f;
+            rim=smoothstep(cut-.12f,cut-.02f,n)*(1-lace)*env*.6f;glow=lace*env*.2f;
         }
         compose(r,g,b,body,heat,rim,glow,out);
         out[0]*=fade;out[1]*=fade;out[2]*=fade;out[3]*=fade;
@@ -129,6 +146,10 @@ public final class ArcadeFx {
     static void fallback(Painter p,float x,float y,float ax,float ay,float bx,float by,int kind,float detail,float amount,int color){
         if((color>>>24)==0)return;
         int white=0xffffffff|(color&0xff000000),dark=SoftCue.alpha(0xff000000|darken(color),(color>>>24)/255f*.8f);
+        if(kind==WAKE){
+            // Reference hosts keep the textured foam stamp this material replaces.
+            float texture=(float)Math.floor(detail);p.waterFoam(x,y,ax,ay,bx,by,amount,(int)texture,(color>>>24)/255f);return;
+        }
         if(kind==BURST || kind==STAR){
             float t=kind==BURST?clamp(amount,0,1):0,e=1-(1-t)*(1-t);int n=kind==BURST?Math.max(3,(int)detail):4;
             float fade=kind==BURST?1-smoothstep(.65f,1,t):1,len=kind==BURST?(.3f+.68f*e)*.5f:.5f,w=kind==BURST?(.2f*(1-t)+.035f)*.5f:.12f;

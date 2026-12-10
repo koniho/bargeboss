@@ -83,11 +83,9 @@ public final class VesselFoam {
                     if(age[i]>=BowShed.FLIGHT)BowShed.stamp(p,i,x[i],y[i],angle[i],l,w,age[i],alpha*.75f);
                     continue;
                 }
-                if(texture==2 && t>.35f) {
-                    float mix=Math.min(1,(t-.35f)/.3f);
-                    patch(p,2,x[i],y[i],angle[i],l,w,alpha*(1-mix),WaterFoam.phase(g.visualTicks,i));
-                    patch(p,3,x[i],y[i],angle[i],l,w,alpha*mix,WaterFoam.phase(g.visualTicks,i));
-                } else patch(p,texture,x[i],y[i],angle[i],l,w,alpha,WaterFoam.phase(g.visualTicks,i));
+                // Prop wash alternates whirl direction by slot; the lace thins as the foam ages.
+                int variant=texture==2?2+(i&1):texture;
+                wake(p,variant,x[i],y[i],angle[i],l,w,alpha,ArcadeFx.seconds(g.visualTicks)+(i%17)*.37f,t);
             }
         } finally {if(clip.length>0)canvas.popClip();}
     }
@@ -105,6 +103,14 @@ public final class VesselFoam {
         finally{if(clip.length>0)canvas.popClip();}
     }
 
+    /** Arcade wake foam (ArcadeFx.WAKE) for shoulder wash and prop whirls, in the WATER source colour. */
+    static void wake(Painter p,int texture,float x,float y,float angle,float length,float width,float alpha,float seconds,float age) {
+        alpha*=texture>=2?1.05f:1.3f;
+        if(alpha<=.005f)return;
+        float c=(float)StrictMath.cos(angle),s=(float)StrictMath.sin(angle);
+        p.material(x,y,c*length,s*length,-s*width,c*width,ArcadeFx.WAKE,texture+Math.min(.99f,age),seconds,
+                SoftCue.alpha(EffectStyle.primary(EffectStyle.WATER),Math.min(1,alpha)));
+    }
     static void patch(Painter p,int frame,float x,float y,float angle,float length,float width,float alpha) {
         patch(p,frame,x,y,angle,length,width,alpha,0);
     }

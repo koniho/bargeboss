@@ -66,7 +66,7 @@ float4 arcadeShade(float2 uv,float kind,float phase,float detail,float4 tint){
         float cx=qx*4.0+t*3.0+x*17.0,cy=qy*4.0-t*5.0,fx=fract(cx)-0.5,fy=fract(cy)-0.5,cell=axHash(floor(cx),floor(cy));
         float drops=axStep(0.6-0.3*x,0.68-0.3*x,cell)*axStep(0.3,0.16,sqrt(fx*fx+fy*fy))*axStep(1.05,0.5,rad)*axStep(0.05,0.4,x);
         body=max(axStep(edge,edge-0.22,shape),drops);
-        heat=0.35+0.85*axStep(0.5,-0.7,qy)+n*0.35-x*0.25;
+        heat=0.1+0.85*axStep(0.2,-0.8,qy)+n*0.3-x*0.3;
         rim=axStep(edge+0.12,edge,shape)*axStep(0.1,0.7,qy)*0.3;
     }else if(kind<47.5){
         float s2=detail+u,t=phase,d=v-0.4;
@@ -76,12 +76,24 @@ float4 arcadeShade(float2 uv,float kind,float phase,float detail,float4 tint){
         float wash=axStep(0.6,0.06,d)*axStep(-0.01,0.06,d)*lace;
         body=max(crest*br,wash*0.35*br);heat=crest*(0.85+0.3*br)+wash*0.3;
         rim=axStep(-0.24,-0.1,d)*axStep(-0.02,-0.1,d)*0.45*br;glow=crest*br*0.35;
-    }else{
+    }else if(kind<48.5){
         float t=phase,k=clamp(detail,0.0,1.0),a=axAngle(qx,qy);
         float n=axNoise(a*4.0+t*5.0,t*7.0),flick=axNoise(a*11.0-t*13.0,t*3.0);
         float ring=0.82+0.07*n,d=abs(rad-ring),th=0.025+0.045*flick;
         body=axStep(th,th*0.3,d)*(0.35+0.65*axStep(0.2,0.8,flick))*k;heat=0.75+0.4*flick;
         glow=(exp(-d*9.0)*0.5+axStep(1.0,0.2,rad)*0.18)*k;
+    }else{
+        float texture=floor(detail),age=detail-texture,t=phase,x=qx,y=qy;
+        if(texture>1.5){
+            float spin=(fract(texture*0.5)>0.25?1.0:-1.0)*((1.0-clamp(rad,0.0,1.0))*1.3+t*0.5);
+            float cs=cos(spin),sn=sin(spin);x=qx*cs-qy*sn;y=qx*sn+qy*cs;
+        }
+        float env=axStep(1.0,0.35,rad);
+        float n=axNoise(x*2.6+texture*7.3-t*0.35,y*2.6+texture*3.1)*0.6+axNoise(x*6.2+t*0.6,y*6.2-texture*5.7)*0.4;
+        float cut=0.47+age*0.16+(1.0-env)*0.22;
+        float lace=axStep(cut,cut+0.05,n);
+        body=lace*(0.55+0.45*env);heat=axStep(cut+0.08,cut+0.22,n)*1.1+0.25;
+        rim=axStep(cut-0.12,cut-0.02,n)*(1.0-lace)*env*0.6;glow=lace*env*0.2;
     }
     return axCompose(c,body,heat,rim,glow)*(fade*tint.a);
 }

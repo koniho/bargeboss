@@ -18,7 +18,8 @@ final class WavePatch {
     }
     /** Water-plane arcade material riding the wave height, like foam. */
     static void material(Game g,Painter p,float x,float y,float ax,float ay,float bx,float by,int kind,float detail,float amount,int color){
-        if(p instanceof RiverPainter){float h=g.surface().height(g,x,y,g.visualTicks,null);x+=RiverCamera.riseX(h);y+=RiverCamera.riseY(h);}
+        // Open-sea lift only, like foam: the full height sums every wake and its shore test, far too slow per segment.
+        if(p instanceof RiverPainter){float h=g.surface().sea(g,x,y,g.visualTicks,0);x+=RiverCamera.riseX(h);y+=RiverCamera.riseY(h);}
         p.material(x,y,ax,ay,bx,by,kind,detail,amount,color);
     }
     static void foam(Game g,Painter p,float x,float y,float ax,float ay,float bx,float by,float phase,int kind,float alpha){

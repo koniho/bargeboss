@@ -360,7 +360,7 @@ public final class DesktopPainter implements Painter {
     /** Arcade materials rasterize the shader's exact Java reference (ArcadeFx.shade) per pixel. */
     public void material(float x,float y,float ax,float ay,float bx,float by,int kind,float detail,float amount,int color) {
         // Wake ribbons come in thousands per frame: exact per-pixel shading only when previewing (-Dbargeboss.fxPixels=true).
-        if(!ArcadeFx.arcade(kind) || kind==ArcadeFx.RIBBON && !FX_PIXELS){Painter.super.material(x,y,ax,ay,bx,by,kind,detail,amount,color);return;}
+        if(!ArcadeFx.arcade(kind) || (kind==ArcadeFx.RIBBON || kind==ArcadeFx.WAKE) && !FX_PIXELS){Painter.super.material(x,y,ax,ay,bx,by,kind,detail,amount,color);return;}
         float alpha=(color>>>24)/255f;if(alpha<=0)return;
         double scale=Math.sqrt(Math.abs(g.getTransform().getDeterminant()));
         int w=(int)Math.min(640,Math.max(2,Math.ceil(Math.hypot(ax,ay)*scale))),h=(int)Math.min(640,Math.max(2,Math.ceil(Math.hypot(bx,by)*scale)));

@@ -61,12 +61,13 @@ final class TransitEffects {
         float speed=Math.max(1,t.speed()),bx=-t.vx/speed,by=-t.vy/speed,lx=-by,ly=bx;
         float stern=t.half+t.radius*.6f,sx=t.x-(float)StrictMath.cos(t.angle)*stern,sy=t.y-(float)StrictMath.sin(t.angle)*stern;
         float length=(30+34*k)*size,height=(18+20*k)*size;
-        float[] px=new float[PUFFS],py=new float[PUFFS],ux=new float[PUFFS],uy=new float[PUFFS],r=new float[PUFFS];int[] order=new int[PUFFS];
+        float[] curtain=new float[PUFFS],px=new float[PUFFS],py=new float[PUFFS],ux=new float[PUFFS],uy=new float[PUFFS],r=new float[PUFFS];int[] order=new int[PUFFS];
         for(int i=0;i<PUFFS;i++){
             float u=puff(i),wx=sx+bx*u*length,wy=sy+by*u*length;
             float rise=(float)StrictMath.sin(Math.PI*StrictMath.pow(u,.62))*(1-.3f*u)*height;
             float width=(7+16*u)*size*(.6f+.4f*k);
-            px[i]=c.screenX(wx,wy);py[i]=c.screenY(wx,wy)-rise*s;
+            // Each puff hangs as a curtain from its arc point most of the way to the water: a solid fan, not a hollow arch.
+            curtain[i]=rise*s*.8f*(1-u)*(1-u);px[i]=c.screenX(wx,wy);py[i]=c.screenY(wx,wy)-rise*s+curtain[i]*.5f;
             ux[i]=c.screenX(wx+lx*width,wy+ly*width)-c.screenX(wx,wy);uy[i]=c.screenY(wx+lx*width,wy+ly*width)-c.screenY(wx,wy);
             r[i]=(11+7*u)*size*s*(.7f+.3f*k);
             int at=i;while(at>0 && c.screenY(sx+bx*puff(order[at-1])*length,sy+by*puff(order[at-1])*length)>c.screenY(wx,wy)){order[at]=order[at-1];at--;}order[at]=i;
@@ -78,11 +79,11 @@ final class TransitEffects {
             for(int n=0;n<PUFFS;n++){
                 int i=order[n];float u=puff(i);
                 float ground=c.screenY(sx+bx*u*length,sy+by*u*length);if(ground>hull!=front)continue;
-                // Lateral fan span plus a minimum round footprint, so a puff never collapses edge-on.
-                float spanX=ux[i]*2,spanY=uy[i]*2,len=Physics.length(spanX,spanY),min=r[i]*2;
-                if(len<min){if(len<.001f){spanX=min;spanY=0;}else{spanX*=min/len;spanY*=min/len;}}
+                // Screen-aligned footprint covering the lateral fan: a puff stays round from every heading
+                // (a lateral axis projected near-vertical would otherwise collapse the quad onto its rise axis).
+                float w=Math.max(r[i]*2,Math.abs(ux[i])*2+r[i]),h=r[i]*2+Math.abs(uy[i])*2+curtain[i];
                 int color=SoftCue.alpha(EffectStyle.primary(EffectStyle.WATER),k*(1-.6f*u*u));
-                p.material(px[i],py[i],spanX,spanY,0,r[i]*2,ArcadeFx.ROOSTER,u,time+i*.13f,color);
+                p.material(px[i],py[i],w,0,0,h,ArcadeFx.ROOSTER,u,time+i*.13f,color);
             }
         }finally{p.popClip();}
     }

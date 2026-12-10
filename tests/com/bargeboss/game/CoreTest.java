@@ -2,7 +2,7 @@ package com.bargeboss.game;
 
 public final class CoreTest {
     /** Strict gameplay replay hash, and the advisory draw-command hash (see Parity). */
-    static final String STATE_BASELINE="state=529ae157:2:1350",DRAW_BASELINE="b7d0a5a6";
+    static final String STATE_BASELINE="state=529ae157:2:1350",DRAW_BASELINE="effa3cd3";
     private static int assertions;
     private static void check(boolean condition,String message) {
         assertions++; if(!condition) throw new AssertionError(message);
@@ -12,6 +12,7 @@ public final class CoreTest {
     private static void tap(Game g,Layout.Box box) { ReplayInput.tap(g,box); }
     public static void main(String[] args) {
         TypographyTest.run();
+        ArcadeRoutingTest.run();
         ChangingNumberTextTest.run();
         LocationCatalogTest.run();
         LocationVoyageTest.run();
@@ -292,6 +293,8 @@ public final class CoreTest {
         // perspective-flattened); parity's opening title frames change. State unchanged, 2026-12-09.
         // b7d0a5a6: arcade effect materials (ArcadeFx): collision bursts/shockwaves/sparks, wake crest ribbons,
         // pickup/goal bursts, boost aura and rooster tail, restyled rope. State unchanged, 2026-12-09.
+        // effa3cd3: arcade WAKE foam replaces textured stern wash/whirls; rooster puffs screen-aligned curtains
+        // drawn inside the world grade; materials lift by open sea only. State unchanged, 2026-12-09.
         // Main already drew 7d3b08dd before the island route rework (CI parity, 2026-12-09);
         // the island weave/boost changes leave both replay hashes unchanged.
         check(state.equals(STATE_BASELINE),"gameplay replay changed; bisect and document before updating STATE_BASELINE: "+state);

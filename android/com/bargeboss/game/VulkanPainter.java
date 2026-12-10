@@ -201,7 +201,7 @@ final class VulkanPainter implements Painter,AutoCloseable {
     public void waterFoam(float x,float y,float ax,float ay,float bx,float by,float phase,int kind,float alpha){if(resources!=null && resources.profileFoamSkipped())return;patch(x,y,ax,ay,bx,by,0xffe5fcf7,alpha,kind>=8?kind+24:kind+2,phase,0);}
     public void waterReflection(float x,float y,float ax,float ay,float bx,float by,float phase,int color){patch(x,y,ax,ay,bx,by,color,1,8,phase,0);}
     public void smokePuff(float x,float y,float radius,float phase,int color){patch(x,y,2*radius,0,0,2*radius,color,1,9,phase,0);}
-    public void material(float x,float y,float ax,float ay,float bx,float by,int kind,float detail,float amount,int color){patch(x,y,ax,ay,bx,by,color,1,11+kind,amount,detail);}
+    public void material(float x,float y,float ax,float ay,float bx,float by,int kind,float detail,float amount,int color){patch(x,y,ax,ay,bx,by,color,1,ArcadeFx.arcade(kind)?kind+19:11+kind,amount,detail);} // arcade 61..68: 60 is the grade composite
     private void face(float[] xy,float[] uv,int kind,int color,float phase,float detail){if((color>>>24)==0)return;int first=used;for(int i=2;i<xy.length-2;i+=2)for(int j=0;j<3;j++){int at=j==0?0:j==1?i:i+2;vertex(xy[at],xy[at+1],uv[at],uv[at+1],color,1,kind,phase,detail,0,0,0,0);}batch(first,(used-first)/STRIDE,0,0,0);}
     public void surfacePolygon(float[] xy,float[] uv,int material,int color,float wetness){if(material==SurfaceMaterial.EMISSIVE){poly(xy,color);return;}face(xy,uv,SurfaceMaterial.shaderKind(material),lightingProfile.surface(color,material),wetness,0);}
     public void shoreline(float[] xy,float[] uv,float phase,float energy,int kind,int color){face(xy,uv,20+kind,color,phase,energy);}

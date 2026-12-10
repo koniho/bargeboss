@@ -24,6 +24,7 @@ public final class Renderer {
         else if(g.arenaStage())IslandArenaView.draw(g,p);
         else if(g.montroseStage())MontroseView.draw(g,p);
         else TrainingChannelView.draw(g,p);
+        if(level==null)ArcadeView.spray(g,p);
         g.smoke.draw(p,g.layout.camera,g.layout.width,g.layout.height);
         WeatherView.draw(g,p);
         if(grade){terminal.endWorldGrade(g.gradeTime());grade=false;}
