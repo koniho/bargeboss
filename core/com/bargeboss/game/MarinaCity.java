@@ -6,7 +6,7 @@ package com.bargeboss.game;
 final class MarinaCity {
     static final int FLOORS=60,BAYS=18,ARC=4;
     static final float HEIGHT=179*ChicagoSurvey.UNITS_PER_METRE,RADIUS=19.5f*ChicagoSurvey.UNITS_PER_METRE;
-    private static final float FLOOR=HEIGHT/61,RISE=GroundArt.LAND_RISE/ArticulatedModel.Z_SCALE;
+    private static final float FLOOR=HEIGHT/61,RISE=ChicagoRiver.STREET_RISE/ArticulatedModel.Z_SCALE;
     private static final int STONE=0xffb4ada1,GLASS=0xff344750,GARAGE=0xff242c32;
     private static final class Tower {
         final ArticulatedModel model;

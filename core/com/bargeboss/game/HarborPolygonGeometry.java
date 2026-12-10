@@ -13,6 +13,8 @@ final class HarborPolygonGeometry {
     private final float[][] water,waterBounds,edges,edgeBounds;
     private final Index waterIndex,edgeIndex;
     private final float maxX,maxY,openMinX,openMinY;
+    /** Land height above the water for this level (seawall height, raised land tops and masks). */
+    final float rise;
     private final LinkedHashMap<Long,float[][]> DRY=new LinkedHashMap<Long,float[][]>(64,.75f,true){
         protected boolean removeEldestEntry(Map.Entry<Long,float[][]> e){return size()>DRY_CACHE_LIMIT;}
     };
@@ -31,8 +33,11 @@ final class HarborPolygonGeometry {
     }
     HarborPolygonGeometry(float[] coast,float[][] water,float maxX,float maxY){this(coast,water,maxX,maxY,Float.NaN);}
     HarborPolygonGeometry(float[] coast,float[][] water,float maxX,float maxY,float openMinX){this(coast,water,maxX,maxY,openMinX,Float.NaN);}
-    HarborPolygonGeometry(float[] coast,float[][] water,float maxX,float maxY,float openMinX,float openMinY){
-        this.coast=coast;this.water=water;this.maxX=maxX;this.maxY=maxY;this.openMinX=openMinX;this.openMinY=openMinY;
+    HarborPolygonGeometry(float[] coast,float[][] water,float maxX,float maxY,float openMinX,float openMinY){this(coast,water,maxX,maxY,openMinX,openMinY,GroundArt.LAND_RISE);}
+    /** rise: how far this level's land stands above the water, in world screen units. Levels set it from
+     * their own structures (Chicago's streets meet its bridge decks); there is no single land height. */
+    HarborPolygonGeometry(float[] coast,float[][] water,float maxX,float maxY,float openMinX,float openMinY,float rise){
+        this.rise=rise;this.coast=coast;this.water=water;this.maxX=maxX;this.maxY=maxY;this.openMinX=openMinX;this.openMinY=openMinY;
         waterBounds=bounds(water);waterIndex=new Index(waterBounds);
         edges=edges();edgeBounds=bounds(edges);edgeIndex=new Index(edgeBounds);
     }
@@ -113,7 +118,7 @@ final class HarborPolygonGeometry {
                 || Math.abs(ay-openMinY)<.1f && Math.abs(by-openMinY)<.1f);
     }
     float[] tops(RiverCamera c,float l,float t,float r,float b,float depth){ArrayList<float[]> pieces=new ArrayList<float[]>();
-        float rise=GroundArt.LAND_RISE*c.scale;
+        float rise=this.rise*c.scale;
         for(float[] q:dry(l,t,r,b)){for(int i=0;i<q.length;i+=2){float sx=c.screenX(q[i],q[i+1]);q[i+1]=c.screenY(q[i],q[i+1])-rise;q[i]=sx;}
             if(depth!=Float.NEGATIVE_INFINITY)q=PolygonWater.edge(q,0,depth-rise,1,depth-rise,true);
             if(solid(q))pieces.add(q);
@@ -127,7 +132,7 @@ final class HarborPolygonGeometry {
     /** Whole-view full-depth mask (water surface and wave clips). Small local queries use
      * shore(). The camera enters only through a uniform scale and translation:
      * screen = origin + scale * unit, where unit is the scale-1 isometric projection with raised
-     * points lifted by LAND_RISE. Unit space is cut into fixed tiles; each tile holds the land
+     * points lifted by the level rise. Unit space is cut into fixed tiles; each tile holds the land
      * tops and seawall faces projecting into it, clipped to the tile and (for hosts without
      * union clips) made disjoint. Tiles partition the plane, so the mask is disjoint overall,
      * and a tile depends only on its coordinates: output never depends on cache history, and a
@@ -165,12 +170,12 @@ final class HarborPolygonGeometry {
     private final ThreadLocal<TileCache> unionTiles=new ThreadLocal<TileCache>(){protected TileCache initialValue(){return new TileCache();}};
     private final ThreadLocal<TileCache> disjointTiles=new ThreadLocal<TileCache>(){protected TileCache initialValue(){return new TileCache();}};
     private static float unitX(float x,float y){return RiverCamera.Q*(x+y);}
-    private static float unitY(float x,float y,float raised){return RiverCamera.Q*RiverCamera.DEPTH*(y-x)-raised*GroundArt.LAND_RISE;}
+    private float unitY(float x,float y,float raised){return RiverCamera.Q*RiverCamera.DEPTH*(y-x)-raised*rise;}
     /** Positively wound triangles of everything projecting into one unit tile. */
     private float[] unitTile(int i,int j,boolean union){float u0=i*UNIT_TILE,u1=u0+UNIT_TILE,v0=j*UNIT_TILE,v1=v0+UNIT_TILE;
         // World rectangle covering every ground (raised=0) or raised (1) point that lands in the tile.
         float l=Float.MAX_VALUE,t=Float.MAX_VALUE,r=-Float.MAX_VALUE,b=-Float.MAX_VALUE;
-        for(int k=0;k<8;k++){float u=(k&1)==0?u0:u1,v=((k&2)==0?v0:v1)+((k&4)==0?0:GroundArt.LAND_RISE);
+        for(int k=0;k<8;k++){float u=(k&1)==0?u0:u1,v=((k&2)==0?v0:v1)+((k&4)==0?0:rise);
             float sum=u/RiverCamera.Q,diff=v/(RiverCamera.Q*RiverCamera.DEPTH),x=(sum-diff)*.5f,y=(sum+diff)*.5f;
             l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);}
         ArrayList<float[]> pieces=new ArrayList<float[]>();
@@ -213,7 +218,7 @@ final class HarborPolygonGeometry {
                 else if(slope>0)start=Math.max(start,(depth-ground)/slope);else end=Math.min(end,(depth-ground)/slope);}
             if(end<=start)continue;
             float x=c.screenX(ax+dx*start,ay+dy*start),y=c.screenY(ax+dx*start,ay+dy*start);
-            float xx=c.screenX(ax+dx*end,ay+dy*end),yy=c.screenY(ax+dx*end,ay+dy*end),h=GroundArt.LAND_RISE*c.scale;
+            float xx=c.screenX(ax+dx*end,ay+dy*end),yy=c.screenY(ax+dx*end,ay+dy*end),h=rise*c.scale;
             pieces.add(new float[]{x,y,xx,yy,xx,yy-h,x,y-h});
         }
         if(!union)pieces=disjoint(pieces);

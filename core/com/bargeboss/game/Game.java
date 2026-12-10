@@ -145,9 +145,12 @@ public final class Game {
     private LightingProfile stageLighting=LightingProfile.DUSK;
     private int nextLighting=2;
     public LightingProfile lighting(){return mode==TITLE || mode==CHALLENGES || mode==CAPTAINS?LightingProfile.DUSK:settings.worldGrade || gradedFrame?LightingProfile.neutral():stageLighting;}
-    /** Montrose time of day moves through the world LUT (or the LUT is forced on). Pure simulation: the
-     * time ease runs on every host; only Renderer decides whether this host can display it graded. */
-    public boolean lutActive(){return settings.worldGrade || montroseStage() && tutorial==null && mode!=TITLE && mode!=CHALLENGES && mode!=CAPTAINS;}
+    /** Every stage and the practice harbor move their time of day through the world LUT; only the painted
+     * title and its menus keep the preset dusk look. Pure simulation: the time ease runs on every host;
+     * only Renderer decides whether this host can display it graded. */
+    /** Land height above the water on this stage: survey levels own it through their geometry. */
+    public float landRise(){SurveyLevel level=level();return level!=null?level.geometry().rise:GroundArt.LAND_RISE;}
+    public boolean lutActive(){return settings.worldGrade || mode!=TITLE && mode!=CHALLENGES && mode!=CAPTAINS;}
     /** Set by Renderer before each frame's lighting and kept between frames: true while this host draws
      * through the LUT, so scenery and prepared layers use the neutral baseline. Hosts without fast GPU
      * grading keep the preset look instead. Visual only. */

@@ -65,7 +65,7 @@ final class SurveyGround {
         float[] q=roads[i],box=roadBounds[i];java.util.ArrayList<float[]> out=new java.util.ArrayList<float[]>();
         for(float[] dry:geometry.dry(box[0],box[1],box[2],box[3])){float[] piece=PolygonWater.clip(q,dry);if(piece.length>=6)out.add(piece);}
         return roadPieces[i]=out.isEmpty()?NONE:out.toArray(new float[out.size()][]);}
-    private void surface(Game g,Painter p,float[] world,int kind){float[] q=new float[world.length];RiverCamera c=g.layout.camera;float rise=GroundArt.LAND_RISE*c.scale;
+    private void surface(Game g,Painter p,float[] world,int kind){float[] q=new float[world.length];RiverCamera c=g.layout.camera;float rise=geometry.rise*c.scale;
         for(int i=0;i<world.length;i+=2){q[i]=c.screenX(world[i],world[i+1]);q[i+1]=c.screenY(world[i],world[i+1])-rise;}
         int material=style.material(kind),color=style.color(kind);
         if(material<0)p.poly(q,p.lighting().scenery(color));else p.surfacePolygon(q,world,material,color,style.wetness(kind));
@@ -93,8 +93,8 @@ final class SurveyGround {
         for(int i=0;i<coast.length;i+=2){int next=(i+2)%coast.length;float x=coast[i],y=coast[i+1],xx=coast[next],yy=coast[next+1];
             if(Math.max(x,xx)<box[0] || Math.min(x,xx)>box[2] || Math.max(y,yy)<box[1] || Math.min(y,yy)>box[3] || !geometry.shoreEdge(x,y,xx,yy))continue;
             float dx=xx-x,dy=yy-y,len=Physics.length(dx,dy),nx=-dy/len*sign,ny=dx/len*sign;if(-nx+ny<=0)continue;
-            float ax=c.screenX(x,y),ay=c.screenY(x,y),bx=c.screenX(xx,yy),by=c.screenY(xx,yy),h=GroundArt.LAND_RISE*c.scale;
-            p.surfacePolygon(new float[]{ax,ay,bx,by,bx,by-h,ax,ay-h},new float[]{0,0,len,0,len,GroundArt.LAND_RISE,0,GroundArt.LAND_RISE},SurfaceMaterial.CORRUGATED,0xff73685e,.65f);
+            float ax=c.screenX(x,y),ay=c.screenY(x,y),bx=c.screenX(xx,yy),by=c.screenY(xx,yy),rise=geometry.rise,h=rise*c.scale;
+            p.surfacePolygon(new float[]{ax,ay,bx,by,bx,by-h,ax,ay-h},new float[]{0,0,len,0,len,rise,0,rise},SurfaceMaterial.CORRUGATED,0xff73685e,.65f);
         }
     }
 }

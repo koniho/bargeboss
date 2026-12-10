@@ -15,8 +15,11 @@ public final class ChicagoRiver {
     public static final float WHEEL_X=ChicagoSurvey.WHEEL[0],WHEEL_Y=ChicagoSurvey.WHEEL[1],WHEEL_HEIGHT=ChicagoSurvey.WHEEL[2];
     /** Lake-side lock entrance pair, red to starboard when returning upstream (westbound). */
     public static final float[][] MARKERS=markers();
-    private static final class Geometry {static final HarborPolygonGeometry DATA=new HarborPolygonGeometry(COAST,WATER,MAX_X,MAX_Y,MIN_X,MIN_Y);}
+    private static final class Geometry {static final HarborPolygonGeometry DATA=new HarborPolygonGeometry(COAST,WATER,MAX_X,MAX_Y,MIN_X,MIN_Y,STREET_RISE);}
     private ChicagoRiver(){}
+    /** Chicago's streets run at the closed bascule decks (hinge at the standard rise plus the leaf's raised
+     * deck, 18 + CHICAGO_RISE model units), so roads, riverwalk tops and bridges meet at one level. */
+    static final float STREET_RISE=GroundArt.LAND_RISE+(18+LandmarkBridge.CHICAGO_RISE)*ArticulatedModel.Z_SCALE;
     static HarborPolygonGeometry geometry(){return Geometry.DATA;}
     public static boolean contains(float x,float y){return geometry().contains(x,y);}
     public static void paintWater(Painter p,float[] polygon,int color){geometry().paintWater(p,polygon,color);}

@@ -1,9 +1,11 @@
 # Time-of-day LUT grade
 
-Montrose gameplay always renders through this path (`Game.lutActive()`): a neutral
-lighting baseline followed by one world-composition color-grade pass. Other
-stages, the title and the tutorial keep the discrete `LightingProfile` rendering
-unless the developer panel's session-only **LUT GRADE** switch turns the LUT on.
+Every stage and the practice harbor render through this path (`Game.lutActive()`):
+a neutral lighting baseline followed by one world-composition color-grade pass.
+Only the painted title and its menus keep the discrete dusk `LightingProfile`.
+Vulkan, Metal and desktop Java2D grade every frame; the Canvas and Core Graphics
+fallbacks keep the preset look unless the developer panel's session-only **LUT GRADE**
+switch forces the CPU grade.
 The panel's weather/time slider scrubs continuously through dawn, daylight, dusk
 and night, and night blends back into dawn at the right end. Mission time-of-day
 changes ease the grade over 15 seconds. Saved careers and mission clocks do not change.

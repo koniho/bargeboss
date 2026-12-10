@@ -13,7 +13,7 @@ final class ShoreTopClip {
                 && height==g.layout.height && stage==stage(g))return cached;
         float l=Float.MAX_VALUE,t=l,r=-l,b=-l;
         for(int i=0;i<4;i++){
-            float sx=(i%2==0?-32:g.layout.width+32),sy=(i<2?-32:g.layout.height+32)+GroundArt.LAND_RISE*c.scale;
+            float sx=(i%2==0?-32:g.layout.width+32),sy=(i<2?-32:g.layout.height+32)+g.landRise()*c.scale;
             float wx=c.worldX(sx,sy),wy=c.worldY(sx,sy);
             l=Math.min(l,wx);t=Math.min(t,wy);r=Math.max(r,wx);b=Math.max(b,wy);
         }

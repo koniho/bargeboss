@@ -69,14 +69,14 @@ final class ChicagoCity {
     /** Screen-space rectangle of the full extrusion: left, top, right, bottom. */
     static void screenBox(Game g,int i,float[] out){RiverCamera c=g.layout.camera;float[] b=BOX[i];float l=Float.MAX_VALUE,t=l,r=-l,d=-l;
         for(int k=0;k<4;k++){float x=(k&1)==0?b[0]:b[2],y=(k&2)==0?b[1]:b[3],sx=c.screenX(x,y),sy=c.screenY(x,y);l=Math.min(l,sx);r=Math.max(r,sx);t=Math.min(t,sy);d=Math.max(d,sy);}
-        float rise=GroundArt.LAND_RISE*c.scale;out[0]=l;out[1]=t-rise-height(i)*ArticulatedModel.Z_SCALE*c.scale;out[2]=r;out[3]=d-rise;
+        float rise=ChicagoRiver.STREET_RISE*c.scale;out[0]=l;out[1]=t-rise-height(i)*ArticulatedModel.Z_SCALE*c.scale;out[2]=r;out[3]=d-rise;
     }
     private static final ThreadLocal<float[]> BOX_SCRATCH=new ThreadLocal<float[]>(){protected float[] initialValue(){return new float[4];}};
     static boolean visible(Game g,int i){float[] s=BOX_SCRATCH.get();screenBox(g,i,s);return s[2]>=-8 && s[0]<=g.layout.width+8 && s[3]>=-8 && s[1]<=g.layout.height+8;}
     /** True when screen point (sx,sy) lies inside the building's projected solid: some base
      * footprint point directly below it on screen, within the extrusion height. */
     static boolean covers(Game g,int i,float sx,float sy){RiverCamera c=g.layout.camera;float[] o=OUTLINES[i];int n=o.length/2;
-        float rise=GroundArt.LAND_RISE*c.scale,lo=sy,hi=sy+height(i)*ArticulatedModel.Z_SCALE*c.scale;
+        float rise=ChicagoRiver.STREET_RISE*c.scale,lo=sy,hi=sy+height(i)*ArticulatedModel.Z_SCALE*c.scale;
         // Vertical screen segment x=sx, y in [lo,hi] against the projected base polygon.
         int crossings=0;float px=c.screenX(o[(n-1)*2],o[(n-1)*2+1]),py=c.screenY(o[(n-1)*2],o[(n-1)*2+1])-rise;
         for(int k=0;k<n;k++){float qx=c.screenX(o[k*2],o[k*2+1]),qy=c.screenY(o[k*2],o[k*2+1])-rise;
@@ -87,12 +87,12 @@ final class ChicagoCity {
     }
     private static final ThreadLocal<float[][]> PROJECTED=new ThreadLocal<float[][]>(){protected float[][] initialValue(){return new float[2][64];}};
     /** Base of every wall sits on the raised land plane, in model z units. */
-    private static final float GROUND_Z=GroundArt.LAND_RISE/ArticulatedModel.Z_SCALE;
+    private static final float GROUND_Z=ChicagoRiver.STREET_RISE/ArticulatedModel.Z_SCALE;
     static void draw(Game g,Painter p,int i,float alpha){
         if(alpha<=.01f || !visible(g,i))return;
         if(MARINA[i]){MarinaCity.draw(g,p,i,alpha);return;}
         RiverCamera c=g.layout.camera;float[] o=OUTLINES[i];int n=o.length/2;
-        float rise=GroundArt.LAND_RISE*c.scale,h=height(i),top=h*ArticulatedModel.Z_SCALE*c.scale;
+        float rise=ChicagoRiver.STREET_RISE*c.scale,h=height(i),top=h*ArticulatedModel.Z_SCALE*c.scale;
         float[][] scratch=PROJECTED.get();if(scratch[0].length<n){scratch[0]=new float[n];scratch[1]=new float[n];}
         float[] sx=scratch[0],sy=scratch[1];
         for(int k=0;k<n;k++){sx[k]=c.screenX(o[k*2],o[k*2+1]);sy[k]=c.screenY(o[k*2],o[k*2+1])-rise;}

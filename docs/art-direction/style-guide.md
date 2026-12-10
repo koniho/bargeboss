@@ -24,9 +24,16 @@ Barge Boss is a **stylized, painted, industrial harbor at late dusk**, seen from
 - **Projection is fixed** (`RiverCamera`): a 45° yaw (`Q=0.7071`), a 30° elevation (`DEPTH=0.5774`) and a
   height scale of `Z_SCALE=0.8165` (`ArticulatedModel`). Author and review everything in this projection,
   never in a default 3D viewport.
-- **Rises:** land sits 18 units above the water (`LAND_RISE`) and Montrose docks sit 4 units above it
-  (`DOCK_RISE`). Tie points, lamps and effect anchors include the rise, so the visual point and the touch
-  target are the same point.
+- **Land height is set by each level, not by one constant.** Land meets the structures that join it:
+  - Chicago's streets stand at its bascule bridge decks (`ChicagoRiver.STREET_RISE`, about 57 units), so
+    roads run straight onto the bridges.
+  - Calumet, Indiana and the practice harbor use the standard 18-unit quay (`GroundArt.LAND_RISE`).
+  - Montrose varies along its shore (`MontroseShoreArt.riseAt`), and its docks sit 4 units up (`DOCK_RISE`).
+
+  Survey levels carry their height in their shore geometry, and shared code reads it from
+  `Game.landRise()`. Scenery, tie points, lamps and effect anchors stand on that height, so the visual point
+  and the touch target are the same point. Gameplay that crosses a quay, such as the fire hose arc, scales
+  with the height. Never hard-code 18 for a new level.
 - **Headings:**
   - Watercraft use 32 genuine headings, 11.25° apart.
   - New or revised cargo uses 64 headings, 5.625° apart.
@@ -123,7 +130,8 @@ Do not introduce a tool-specific texture, a private shader or a baked colour tre
 
 ## 5. Lighting and colour grade
 
-- **One grade for the whole world.** Montrose uses the time-of-day LUT: a neutral baseline lighting followed
+- **One grade for the whole world.** Every level and the practice harbor use the time-of-day LUT (only the
+  painted title keeps its preset): a neutral baseline lighting followed
   by one world colour grade across dawn, daylight, dusk and night
   ([time-of-day LUT](../rendering/time-of-day-lut.md)). It warms midtones toward amber at dusk, keeps
   shadows cool and darkens toward navy at night. Everything in the world pass is graded; screen UI is not.

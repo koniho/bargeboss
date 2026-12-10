@@ -77,10 +77,26 @@ public final class ChicagoRiverTest {
         stepUntil(g,120,()->a.chicago.phase==ChicagoMission.FIGHT);
         check(g.chicago.phase==ChicagoMission.FIGHT && g.tow.connected(barge,g.tug),"towing clear of the lock starts the firefight");
 
+        // The real hose arc reaches the pavilions on the raised Navy Pier street.
+        ChicagoFire f=g.chicago.fire;
+        check(g.landRise()==ChicagoRiver.STREET_RISE && g.landRise()>GroundArt.LAND_RISE,"Chicago streets stand at bridge-deck height");
+        barge.x=ChicagoMission.SPRAY[0];barge.y=ChicagoMission.SPRAY[1];barge.vx=barge.vy=0;
+        g.tug.x=barge.x-70;g.tug.y=barge.y;g.tug.vx=g.tug.vy=0;check(ChicagoRiver.contains(g.tug.x,g.tug.y),"tug stands off in open water");
+        g.layout=Layout.focused(g.layout.width,g.layout.height,barge.x,barge.y,Game.WORK_ZOOM,g.layout.width*.5f,g.layout.height*.52f);
+        ReplayInput.down(g,barge.x,barge.y);ReplayInput.up(g,barge.x,barge.y);
+        check(g.abilities.selected==barge,"tap selects the fire barge's hose");
+        g.pointerDown(91,g.abilities.buttonX(g,0),g.abilities.buttonY(g));for(int i=0;i<14;i++)g.step();
+        int heat=f.total;
+        for(int i=0;i<300 && f.total==heat;i++){barge.x=ChicagoMission.SPRAY[0];barge.y=ChicagoMission.SPRAY[1];barge.vx=barge.vy=0;g.tug.x=barge.x-70;g.tug.y=barge.y;g.tug.vx=g.tug.vy=0;
+            ReplayInput.hoseAim(g,91,ChicagoFire.x(1),ChicagoFire.y(1));g.step();}
+        check(g.abilities.spraying && f.total<heat,"hose spray lands on the raised pier fire");
+        g.pointerCancel(91);
+
         // Only droplets at the burning pavilions cool them.
-        ChicagoFire f=g.chicago.fire;float floor=GroundArt.LAND_RISE/ArticulatedModel.Z_SCALE;
+        float floor=g.landRise()/ArticulatedModel.Z_SCALE;
         check(!f.hit(ChicagoMission.SPRAY[0],ChicagoMission.SPRAY[1],floor+10,floor),"open water is not on fire");
-        for(int pile=0;pile<ChicagoFire.PILES;pile++)for(int n=0;n<ChicagoFire.PILE_HEAT;n++)check(f.hit(ChicagoFire.x(pile),ChicagoFire.y(pile),floor+ChicagoFire.rise(pile),floor),"droplet cools pile "+pile);
+        for(int pile=0;pile<ChicagoFire.PILES;pile++)for(int n=0;n<ChicagoFire.PILE_HEAT;n++)f.hit(ChicagoFire.x(pile),ChicagoFire.y(pile),floor+ChicagoFire.rise(pile),floor);
+        check(f.total==0,"droplets at every pile cool all of them");
         g.step();
         check(f.out() && g.chicago.complete() && g.goalComplete() && g.mode==Game.FINISH,"extinguishing the wheel completes the call");
         System.out.println("Chicago River survey, harbor lock and Navy Pier fire pass");

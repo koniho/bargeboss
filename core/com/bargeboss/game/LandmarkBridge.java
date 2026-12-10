@@ -12,6 +12,8 @@ final class LandmarkBridge {
     final float rise;
     /** Chicago bascules: the tug passes beneath closed decks (funnel top is about 37 z). */
     static final float CHICAGO_RISE=30;
+    /** Model height of the street a bridge house stands on: raised decks sit at street level. */
+    private static float street(float rise){return rise>0?18+rise:0;}
     final int type,style;
     final ArticulatedModel fixed,moving;
     final ArticulatedModel.Pose fixedPose;
@@ -39,17 +41,18 @@ final class LandmarkBridge {
         int motion=b.node(id+"-motion-root",-1,x,y,GroundArt.LAND_RISE/ArticulatedModel.Z_SCALE,yaw,0);
         ArrayList<Lamp> lights=new ArrayList<Lamp>();ArrayList<Integer> leafIds=new ArrayList<Integer>();
         for(int side=-1;side<=1;side+=2){float bank=side<0?-left:right;
-            a.box(root,bank+side*14,0,(10+rise)*.5f,28,width+24,10+rise,STONE,SurfaceMaterial.CONCRETE);
+            // Raised (Chicago) bascules land on streets at deck level, so no abutment block stands above them.
+            if(rise==0)a.box(root,bank+side*14,0,5,28,width+24,10,STONE,SurfaceMaterial.CONCRETE);
             if(type==SKYWAY || type==FIXED)continue;
             // Fender piles and abutment sit outside the navigable bank line.
-            for(int edge=-1;edge<=1;edge+=2)a.box(root,bank+side*5,edge*(width*.5f+9),4,9,12,20,0xff686658,SurfaceMaterial.WOOD);
+            if(rise==0)for(int edge=-1;edge<=1;edge+=2)a.box(root,bank+side*5,edge*(width*.5f+9),4,9,12,20,0xff686658,SurfaceMaterial.WOOD);
             if(type==LIFT){tower(a,root,bank+side*18,width,height,style==0?0xffa66e4e:style==6?0xffb8b7ae:RUST);
                 int counter=b.movingNode(id+"-counterweight-"+side,motion,bank+side*18,0,height-28,0,0,0,0,-(height-56));
                 b.box(counter,0,0,0,22,width-8,20,STONE,SurfaceMaterial.CONCRETE);
                 lamp(a,lights,false,id+"-tower-beacon-"+side,root,bank+side*18,0,height+16,2.3f,true);
             }else{
                 float houseHeight=style==2?72:style==3?48:34;
-                int house=a.node(id+"-bridgehouse-"+side,root,bank+side*29,-width*.5f-18,0,0,0);
+                int house=a.node(id+"-bridgehouse-"+side,root,bank+side*29,-width*.5f-18,street(rise),0,0);
                 a.box(house,0,0,houseHeight*.5f,style==2?18:26,24,houseHeight,style==1?0xff705750:STONE,SurfaceMaterial.CONCRETE);
                 a.box(house,0,0,houseHeight+2,32,30,5,0xff535b60,SurfaceMaterial.STEEL);
                 for(int edge=-1;edge<=1;edge+=2)a.box(house,0,edge*12.5f,houseHeight-7,20,1,9,0xffbd985c,SurfaceMaterial.EMISSIVE);
@@ -74,7 +77,7 @@ final class LandmarkBridge {
                 int leaf=b.movingNode(id+"-leaf-"+k,motion,bank,0,18+rise,angle,1.37f,type==ROLLING?-18:0,0,0);leafIds.add(leaf);
                 float trussHeight=type==ROLLING?46:style==2?17:style==4?40:style==3?27:23;
                 truss(b,leaf,length,width,trussHeight,style==2?0xff8d9ea2:style==4?0xff557e78:RUST,type==ROLLING,style==2);
-                b.box(leaf,-15,0,-8,25,width*.8f,22,STONE,SurfaceMaterial.CONCRETE);
+                if(rise==0)b.box(leaf,-15,0,-8,25,width*.8f,22,STONE,SurfaceMaterial.CONCRETE);
                 if(type==ROLLING){
                     // Scherzer rolling heel: rigid rear frame and counterweight translate with its rack.
                     for(int edge=-1;edge<=1;edge+=2){
@@ -90,7 +93,7 @@ final class LandmarkBridge {
         fixed=a.build();fixedPose=fixed.pose(0);moving=b.build();
         // Same foundation transform and house dimensions used by the visible right-bank house.
         float houseHeight=style==2?72:style==3?48:34;
-        radioPoint=fixedPose.point(root,right+29,-width*.5f-18,houseHeight*.65f);
+        radioPoint=fixedPose.point(root,right+29,-width*.5f-18,street(rise)+houseHeight*.65f);
         lamps=lights.toArray(new Lamp[lights.size()]);leaves=new int[leafIds.size()];for(int i=0;i<leaves.length;i++)leaves[i]=leafIds.get(i);
     }
     private static float bank(int location,float x,float y,float yaw,int side){

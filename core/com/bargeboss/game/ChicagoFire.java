@@ -63,12 +63,12 @@ final class ChicagoFire {
     }
     private float fraction(int pile){return heat[pile]/(float)PILE_HEAT;}
     /** Sprite-unit height of the pavilion floor the flames stand on. */
-    private static float base(int pile){return GroundArt.LAND_RISE+RISE[pile]*ArticulatedModel.Z_SCALE;}
+    private static float base(int pile){return ChicagoRiver.STREET_RISE+RISE[pile]*ArticulatedModel.Z_SCALE;}
     float energy(Game g,int pile){return FireArt.energy(g,fraction(pile),pile);}
     float intensity(Game g,int pile){return FireArt.intensity(g,fraction(pile),steam[pile]/(float)STEAM_TICKS,pile);}
     float depth(Game g,int pile){return g.layout.camera.screenY(x(pile),y(pile));}
     void lights(Game g,SceneryLighting out){for(int i=0;i<PILES;i++){float e=energy(g,i);
-        if(e>0)out.add(x(i),y(i),GroundArt.LAND_RISE/ArticulatedModel.Z_SCALE+RISE[i]+20,240,1.2f*e,FireLight.color(g,i));}}
+        if(e>0)out.add(x(i),y(i),ChicagoRiver.STREET_RISE/ArticulatedModel.Z_SCALE+RISE[i]+20,240,1.2f*e,FireLight.color(g,i));}}
     /** Smoke from the wheel's scorched lower south gondolas while the pier burns: the same soot,
      * drifting downwind with the pavilion plumes. */
     void wheelSmoke(Game g,Painter p,float sx,float sy){if(!ignited || total==0)return;float scale=g.layout.camera.scale,strength=total/(float)HEAT;
@@ -81,14 +81,14 @@ final class ChicagoFire {
         if(!ignited)return;
         float e=0,wx=0,wy=0;int hottest=0;
         for(int i=0;i<PILES;i++){float k=intensity(g,i);e+=k;wx+=x(i)*k;wy+=y(i)*k;if(k>intensity(g,hottest))hottest=i;}
-        if(e>.003f)FireArt.wash(g,p,wx/e,wy/e,GroundArt.LAND_RISE,e,FireArt.washColor(g,hottest));
+        if(e>.003f)FireArt.wash(g,p,wx/e,wy/e,ChicagoRiver.STREET_RISE,e,FireArt.washColor(g,hottest));
         for(int i=0;i<PILES;i++)FireArt.plume(g,p,x(i),y(i),base(i),intensity(g,i),heat[i]==0,steam[i]/(float)STEAM_TICKS,smokeTicks,wetAt[i],i);
     }
     void draw(Game g,Painter p,int pile){
         RiverCamera c=g.layout.camera;float scale=c.scale,X=x(pile),Y=y(pile);
         float sx=c.screenX(X,Y),sy=c.screenY(X,Y)-base(pile)*scale;
         if(sx<-220*scale || sx>g.layout.width+220*scale || sy<-260*scale || sy>g.layout.height+220*scale)return;
-        Models.PAVILION.drawSolid(g,p,X,Y,GroundArt.LAND_RISE,0,0,0);
+        Models.PAVILION.drawSolid(g,p,X,Y,ChicagoRiver.STREET_RISE,0,0,0);
         FireArt.burn(g,p,X,Y,base(pile),fraction(pile),pile);
         contactSteam.draw(g,p,pile,RISE[pile]*ArticulatedModel.Z_SCALE);
         if(heat[pile]==0 && steam[pile]>0)FireArt.steamTail(g,p,X,Y,base(pile),1-steam[pile]/(float)STEAM_TICKS);

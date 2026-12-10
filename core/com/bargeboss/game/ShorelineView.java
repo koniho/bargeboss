@@ -45,7 +45,7 @@ public final class ShorelineView {
     private static boolean water(int stage,SurveyLevel level,float x,float y){return level!=null?level.contains(x,y):stage==1?MontroseHarbor.contains(x,y):CalumetMap.contains(x,y);}
     /** Seawall receivers along a survey coast; open play bounds are skipped. */
     static Segment[] polygon(SurveyLevel level){ArrayList<Segment> out=new ArrayList<Segment>();float u=0;float[] bank=level.coast();HarborPolygonGeometry geo=level.geometry();
-        for(int i=0;i<bank.length;i+=2){int j=(i+2)%bank.length;if(geo.shoreEdge(bank[i],bank[i+1],bank[j],bank[j+1]))u=edge(out,bank[i],bank[i+1],bank[j],bank[j+1],u,GroundArt.LAND_RISE,-1,level);}
+        for(int i=0;i<bank.length;i+=2){int j=(i+2)%bank.length;if(geo.shoreEdge(bank[i],bank[i+1],bank[j],bank[j+1]))u=edge(out,bank[i],bank[i+1],bank[j],bank[j+1],u,geo.rise,-1,level);}
         return finish(out);
     }
     static HarborPolygonGeometry.Index index(Segment[] s){float[][] boxes=new float[s.length][];
@@ -91,7 +91,7 @@ public final class ShorelineView {
         int[] candidates=index.area(l,t,r,b);Segment[] result=new Segment[candidates.length];for(int i=0;i<result.length;i++)result[i]=all[candidates[i]];return result;
     }
     private static Segment[] visible(Game g){RiverCamera c=g.layout.camera;float l=Float.MAX_VALUE,t=l,r=-l,b=-l;
-        for(int i=0;i<4;i++){float sx=i%2==0?-32:g.layout.width+32,sy=i<2?-32:g.layout.height+32+GroundArt.LAND_RISE*c.scale;
+        for(int i=0;i<4;i++){float sx=i%2==0?-32:g.layout.width+32,sy=i<2?-32:g.layout.height+32+g.landRise()*c.scale;
             float x=c.worldX(sx,sy),y=c.worldY(sx,sy);l=Math.min(l,x);t=Math.min(t,y);r=Math.max(r,x);b=Math.max(b,y);}
         return near(g,l,t,r,b);
     }

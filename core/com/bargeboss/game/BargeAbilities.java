@@ -112,9 +112,12 @@ public final class BargeAbilities {
             float dx=aimX-selected.x,dy=aimY-selected.y,len=Math.max(1,Physics.length(dx,dy));
             float range=Physics.clamp(len,40,210),flight=.9f;
             float targetX=selected.x+dx/len*range,targetY=selected.y+dy/len*range;
+            // Higher land (Chicago streets) lifts the arc so its falling stretch over the target keeps the same
+            // height above the ground as on standard quays.
+            float lift=30+(g.landRise()-GroundArt.LAND_RISE)/ArticulatedModel.Z_SCALE/(flight*.85f);
             for(int side=-1;side<=1;side+=2){
                 float sx=BargeEquipment.anchorX(selected,side),sy=BargeEquipment.anchorY(selected,side);
-                emit(sx,sy,22,(targetX-sx)/flight,(targetY-sy)/flight,30,70,0xffb9e9f4);
+                emit(sx,sy,22,(targetX-sx)/flight,(targetY-sy)/flight,lift,70,0xffb9e9f4);
             }
             selected.abilityAim=(float)StrictMath.atan2(dy,dx);
             if(g.visualTicks%6==0)g.smoke.equipment(g,selected,-24,6,30.5f);
@@ -124,14 +127,15 @@ public final class BargeAbilities {
             x[i]+=vx[i]/60;y[i]+=vy[i]/60;z[i]+=vz[i]/60;vz[i]-=80f/60;
             if(!impact[i] && color[i]==0xffb9e9f4 && z[i]>=GroundArt.LAND_RISE-2 && z[i]<=GroundArt.LAND_RISE+23 && g.crew.hit(g,x[i],y[i],vx[i],vy[i]))life[i]=0;
             if(life[i]>0 && !impact[i] && color[i]==0xffb9e9f4){
-                float floor=(g.montroseStage() && MontroseHarbor.openWater(x[i],y[i])?MontroseHarbor.DOCK_RISE:GroundArt.LAND_RISE)/ArticulatedModel.Z_SCALE;
+                float floor=(g.montroseStage() && MontroseHarbor.openWater(x[i],y[i])?MontroseHarbor.DOCK_RISE:g.landRise())/ArticulatedModel.Z_SCALE;
                 boolean wood=false;
                 if(g.tutorial!=null && z[i]>=floor && z[i]<=floor+40)for(int pile=0;pile<FireworksLesson.PILES;pile++){
                     if(FireworksLesson.onPile(pile,x[i],y[i])){wood=true;break;}
                 }
                 // Navy Pier wheel fire: the hit consumes this droplet and cools that gondola fire.
                 if(!wood && g.chicagoStage() && g.chicago.fire.hit(x[i],y[i],z[i],floor))wood=true;
-                boolean ground=z[i]<=floor && !WaterEffectsPainter.contains(g,x[i],y[i]);
+                // Only falling water lands: a jet rising from the river passes the face of a tall wall.
+                boolean ground=z[i]<=floor && vz[i]<0 && !WaterEffectsPainter.contains(g,x[i],y[i]);
                 if(wood || ground){
                     if(g.tutorial!=null)g.tutorial.fireworks.waterHit(x[i],y[i]);
                     impact[i]=true;age[i]=0;life[i]=24;impactFloor[i]=floor;z[i]=Math.max(z[i],floor+.5f);
