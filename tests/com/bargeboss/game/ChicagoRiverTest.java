@@ -9,7 +9,18 @@ public final class ChicagoRiverTest {
         b.x=lock.originX+lock.axisX*along-lock.axisY*across;b.y=lock.originY+lock.axisY*along+lock.axisX*across;b.angle=angle;b.vx=b.vy=b.spin=0;
     }
     private static int stepUntil(Game g,int limit,java.util.function.BooleanSupplier done){int n=0;while(n<limit && !done.getAsBoolean()){g.step();n++;}return n;}
-    public static void run(){
+    /** Regression: a tug resting its bow on the closed lake gate (whose mitre leaves bow out past the
+     * chamber's end line) still counts as aboard, so the lock closes behind it, levels and opens the
+     * lake gate. It used to hold the river gate open forever. */
+    private static void farGate(){Game g=stage();HarborLock lock=g.chicago.lock;
+        float east=(float)StrictMath.atan2(lock.axisY,lock.axisX);
+        place(g.tug,lock,-150,0,east);
+        stepUntil(g,3000,()->lock.phase==HarborLock.OPEN && lock.gate==HarborLock.RIVER);
+        float bow=0;for(int i=0;i<3;i++)bow=Math.max(bow,lock.along(g.tug.discX(i),g.tug.discY(i))-lock.along(g.tug.x,g.tug.y));
+        int n=0;while(n<4000 && !(lock.phase==HarborLock.OPEN && lock.gate==HarborLock.LAKE)){place(g.tug,lock,lock.length+7-bow,0,east);g.step();n++;}
+        check(lock.phase==HarborLock.OPEN && lock.gate==HarborLock.LAKE,"lake gate opens with the tug's bow on it ("+n+" ticks)");
+    }
+    public static void run(){farGate();
         // Regression: the title convoy never reads the selected location, even before any Chicago round.
         Game title=new Game();title.configureCanvas(1205,540);title.challengeId=Challenges.CHICAGO;title.chicago=null;
         for(int i=0;i<30;i++)title.step();Renderer.draw(title,new Parity());

@@ -50,9 +50,14 @@ final class HarborLock {
      * may rest against a closed far gate; the swing test below protects the near gate. */
     boolean inside(Body b){if(b==null || !b.active)return false;
         for(int i=0;i<3;i++){float s=along(b.discX(i),b.discY(i)),a=across(b.discX(i),b.discY(i));
-            if(s<0 || s>length || Math.abs(a)>halfWidth+6)return false;}
+            if(s<end(RIVER,a) || s>end(LAKE,a) || Math.abs(a)>halfWidth+6)return false;}
         return true;
     }
+    /** Where the chamber ends at gate k for a hull this far across: the straight end line, or the
+     * closed mitre leaves where they bow outward (a bow resting on the closed lake gate is still inside). */
+    private float end(int k,float across){float line=k==RIVER?0:length,tip=along(apex[k][0],apex[k][1]);
+        float bulge=k==RIVER?Math.min(0,tip):Math.max(0,tip-length);
+        return line+bulge*Math.max(0,1-Math.abs(across-across(apex[k][0],apex[k][1]))/halfWidth);}
     boolean nearChamber(Body b){float s=along(b.x,b.y);return s>-80 && s<length+80 && Math.abs(across(b.x,b.y))<halfWidth+40;}
     int side(float x,float y){return along(x,y)<length*.5f?RIVER:LAKE;}
     float levelOf(int side){return side==LAKE?1:0;}
