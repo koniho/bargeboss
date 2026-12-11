@@ -31,7 +31,7 @@ final class HarborLock {
         }
         reset();
     }
-    void reset(){hold=0;busy=false;priority=commercial=false;phase=IDLE;gate=-1;target=RIVER;ticks=0;entry=-1;level=0;partyTicks=0;opening[0]=opening[1]=0;}
+    void reset(){hold=swingTicks=0;inSwing=false;busy=false;priority=commercial=false;phase=IDLE;gate=-1;target=RIVER;ticks=0;entry=-1;level=0;partyTicks=0;opening[0]=opening[1]=0;}
     float along(float x,float y){return (x-originX)*axisX+(y-originY)*axisY;}
     float across(float x,float y){return -(x-originX)*axisY+(y-originY)*axisX;}
     float centerX(){return originX+axisX*length*.5f;}
@@ -85,13 +85,15 @@ final class HarborLock {
     }
     /** The open gate is the far side of the chamber the party entered. */
     boolean exiting(){return entry>=0 && gate==1-entry;}
-    private void change(Game g,int next,String words){phase=next;ticks=0;hold=0;if(words!=null){g.tell(words);g.haptic(Game.HAPTIC_TICK);}}
+    private void change(Game g,int next,String words){phase=next;ticks=0;hold=0;swingTicks=0;inSwing=false;if(words!=null){g.tell(words);g.haptic(Game.HAPTIC_TICK);}}
     /** Lock-goers in a passage state (and side, or -1 for either). */
     private static int npc(Game g,int state,int side){return ChicagoTraffic.count(g,state,side);}
     private static String boats(int n){return n==1?"1 BOAT":n+" BOATS";}
     /** The tug is close enough to the lock to hear its radio. */
     private boolean audience(Game g){float s=along(g.tug.x,g.tug.y);return s>-APPROACH-100 && s<length+APPROACH+100 && Math.abs(across(g.tug.x,g.tug.y))<halfWidth+300;}
-    int hold;boolean busy;
+    int hold,swingTicks;boolean busy;
+    /** The tug is aboard but the open gate behind it cannot swing shut past its hull or tow. */
+    boolean inSwing;
     /** The tug is calling at a gate the lock is not serving: stop admitting boats and cycle to it. */
     boolean priority;
     /** This cycle carries the working tug (amber); recreational-only cycles show green. */
@@ -141,6 +143,9 @@ final class HarborLock {
             case OPEN:
                 // Leaving the chamber completes an exit even while the gate is still open.
                 if(exiting() && !anyInChamber(g))entry=-1;
+                // In the chamber but still inside the swing of the gate behind: the gate cannot close on the hull.
+                inSwing=!exiting() && partyInside(g) && !partyInside(g,gate);
+                if(inSwing){if(++swingTicks%(8*60)==60)g.tell("PULL AHEAD / CLEAR OF THE "+(gate==LAKE?"LAKE":"RIVER")+" GATE");}else swingTicks=0;
                 if(!exiting()){
                     int entering=npc(g,ChicagoTraffic.Trip.ENTER,-1),aboard=npc(g,ChicagoTraffic.Trip.INSIDE,-1);
                     boolean tugIn=partyInside(g,gate),tugComing=!tugIn && (request(g)==gate || nearChamber(g.tug));
@@ -220,6 +225,7 @@ final class HarborLock {
         if(phase==LEVELLING)return (target==LAKE?"RAISING":"LOWERING")+" "+(int)(LIFT_METRES*100)+" CM / "+(int)StrictMath.ceil(Math.abs(levelOf(target)-level)*LEVEL_TICKS/60f)+"S";
         if(phase==OPENING)return "GATES OPENING";
         if(phase==CLOSING)return "GATES CLOSING";
+        if(phase==OPEN && inSwing)return "PULL AHEAD CLEAR OF THE GATE";
         if(phase==OPEN)return gate==LAKE?"LAKE GATES OPEN":"RIVER GATES OPEN";
         return "LOCK AT "+(level>.5f?"LAKE":"RIVER")+" LEVEL";
     }

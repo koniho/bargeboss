@@ -20,7 +20,19 @@ public final class ChicagoRiverTest {
         int n=0;while(n<4000 && !(lock.phase==HarborLock.OPEN && lock.gate==HarborLock.LAKE)){place(g.tug,lock,lock.length+7-bow,0,east);g.step();n++;}
         check(lock.phase==HarborLock.OPEN && lock.gate==HarborLock.LAKE,"lake gate opens with the tug's bow on it ("+n+" ticks)");
     }
-    public static void run(){farGate();
+    /** Regression: entering from the lake and stopping with the stern still in the lake gate's swing,
+     * the lockmaster tells the tug to pull ahead, and the lock cycles once it does. */
+    private static void pullAhead(){Game g=stage();HarborLock lock=g.chicago.lock;
+        float west=(float)StrictMath.atan2(-lock.axisY,-lock.axisX);
+        place(g.tug,lock,lock.length+150,0,west);
+        stepUntil(g,3000,()->lock.phase==HarborLock.OPEN && lock.gate==HarborLock.LAKE);
+        for(int t=0;t<300;t++){place(g.tug,lock,lock.length-43,0,west);g.step();}
+        check(lock.phase==HarborLock.OPEN && lock.inSwing,"stern in the lake gate's swing holds the gate open");
+        check(lock.signal().contains("PULL AHEAD") && g.notice!=null && g.notice.contains("PULL AHEAD"),"lockmaster tells the tug to pull ahead: "+lock.signal());
+        int n=0;while(n<3000 && !(lock.phase==HarborLock.OPEN && lock.gate==HarborLock.RIVER)){place(g.tug,lock,lock.length*.5f,0,west);g.step();n++;}
+        check(lock.phase==HarborLock.OPEN && lock.gate==HarborLock.RIVER,"pulling ahead lets the lock cycle to the river");
+    }
+    public static void run(){farGate();pullAhead();
         // Regression: the title convoy never reads the selected location, even before any Chicago round.
         Game title=new Game();title.configureCanvas(1205,540);title.challengeId=Challenges.CHICAGO;title.chicago=null;
         for(int i=0;i<30;i++)title.step();Renderer.draw(title,new Parity());
