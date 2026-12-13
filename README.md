@@ -170,6 +170,12 @@ from the lake, collect the Engine 2 fire barge, lock back out with it in tow, ta
 the barge and spray the burning Centennial Wheel gondolas. See
 [the Chicago River map notes](docs/maps/chicago-river.md).
 
+**Thousand Islands** opens **Barge Brawl**: you and three rival tugs fight over drifting
+barges. Tow them into your gold ring; the first to bank five wins. Ram a rival's bow to stun it
+and steal its tow, guard your tail from raids, and grab glowing power barges (fire monitor,
+fireworks) to use while they ride your line. There is no radio briefing; rivals heckle in speech
+bubbles. See the [Barge Brawl notes](docs/gameplay/barge-brawl.md).
+
 Each level ends immediately when its goal is complete. Cargo does not expire,
 and feeders dispatch only the barges required by that level.
 

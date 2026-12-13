@@ -31,7 +31,9 @@ public final class HarborMasterReview {
             }
             Game g=new Game();g.configureCanvas(1333,600);g.challengeId=id;g.reset();
             for(int i=0;i<80;i++)g.step();
-            if(g.arena!=null && g.arena.islands!=null){
+            if(g.brawl()){
+                check(!g.dialogue.active,"Barge Brawl opens on a countdown, never a radio briefing");
+            }else if(g.arena!=null && g.arena.islands!=null){
                 check(g.dialogue.owns(g.arena.islands.prompt) && g.dialogue.portrait()==atlas,"Island organizer owns the race briefing");
                 check(!g.harborMasters.visible(),"Ambient greeting does not compete with organizer");
             }else{

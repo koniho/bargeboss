@@ -14,6 +14,7 @@ public final class VesselSmoke {
         if(g.teacherBoat()!=null)emit(g,g.teacherBoat());
         if(g.tutorial==null)for(Feeder f:g.feeders)if(f.phase!=Feeder.IDLE)emit(g,f.boat);
         if(g.trafficActive())emit(g,g.trafficBoat);
+        for(Body b:g.cargo)if(b!=null && b.active && b.rivalTug)emit(g,b);
     }
     public void titleStep(Game g) {
         drift();for(Body b:g.titleHandoff.boats)emit(g,b);

@@ -26,12 +26,16 @@ final class LevelAssetsTest {
             check(preparation[preparation.length-3]==SpriteAtlas.FOAM,"Cyclic foam is prepared before active draws");
             for(int receiver:scenery){int atlas=SpotlightArt.source(receiver);check(marina?((Challenges.kind(id)==Challenges.ISLAND_TAG && (atlas==SpriteAtlas.ISLAND_GROUND||atlas==SpriteAtlas.ISLAND_WOODLAND))||atlas==SpriteAtlas.POLICE_PORTRAIT||atlas==SpriteAtlas.POLICE_SHADOW||atlas==SpriteAtlas.RACING_SHADOW||atlas==SpriteAtlas.CHAS_PORTRAIT||atlas==SpriteAtlas.ALEX_PORTRAIT||atlas==SpriteAtlas.GAVIN_PORTRAIT||atlas==SpriteAtlas.MOORED_BIMINI||atlas==SpriteAtlas.MARINA||atlas==SpriteAtlas.MOORED_BOATS||atlas==SpriteAtlas.MOORED_NORMALS||atlas==SpriteAtlas.STATIC_HARBOR):atlas==SpriteAtlas.SHORE_BOLLARDS||atlas==SpriteAtlas.SHORE_LOADING||atlas==SpriteAtlas.SHORE_TRUCKS||atlas==SpriteAtlas.STEELWORKS||atlas==SpriteAtlas.FACTORY,"Scenery stays level-specific");}
             Game game=new Game();game.challengeId=id;game.reset();
-            check(LevelAssets.upcoming(game)==LevelAssets.challenge(Challenges.kind(id)==Challenges.ISLAND_TAG?id:Challenges.stageEntry(id)),"Gameplay manifest matches selected level");
+            check(LevelAssets.upcoming(game)==LevelAssets.challenge(id==Challenges.ISLAND_TAG?Challenges.ISLAND_BRAWL:Challenges.kind(id)==Challenges.ISLAND_TAG?id:Challenges.stageEntry(id)),"Gameplay manifest matches selected level");
             game.mode=Game.CHALLENGES;
             check(LevelAssets.upcoming(game)==LevelAssets.menu(),"Menu keeps stable title assets across selections");
             if(id==Challenges.RAFT_RESCUE || id==Challenges.SWIMMER_RESCUE){
                 check(includes(plan,SpriteAtlas.TUG) && includes(plan,SpriteAtlas.YACHT),"Rescue retains yacht rotations from earlier job");
                 if(id==Challenges.SWIMMER_RESCUE)check(java.util.Arrays.stream(preparation).noneMatch(a -> a==SpriteAtlas.SWIMMERS),"3D swimmers need no legacy atlas");
+                continue;
+            }
+            if(id==Challenges.ISLAND_BRAWL){
+                for(int atlas:new int[]{SpriteAtlas.TUG,SpriteAtlas.TEACHER_TUG,SpriteAtlas.BARGE,SpriteAtlas.STEEL,SpriteAtlas.BULK,SpriteAtlas.CONTAINER,SpriteAtlas.FIREWORKS,SpriteAtlas.FIRE_BARGE})check(includes(plan,atlas),"Barge Brawl prepares rival tugs, every cargo family and both equipment decks: "+atlas);
                 continue;
             }
             if(Challenges.kind(id)==Challenges.ISLAND_TAG){check(includes(plan,SpriteAtlas.TUG) && !includes(plan,SpriteAtlas.BULK),"Thousand Islands prepares the tug and the marina boat sprites, no cargo");continue;}

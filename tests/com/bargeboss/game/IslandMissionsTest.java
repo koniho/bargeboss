@@ -23,7 +23,7 @@ public final class IslandMissionsTest {
         return turns;
     }
     public static void run(){
-        check(Challenges.locationJobs(Challenges.ISLAND_TAG).length==8,"eight island missions in saved catalog");
+        check(Challenges.locationJobs(Challenges.ISLAND_TAG).length==9 && Challenges.locationJobs(Challenges.ISLAND_TAG)[0]==Challenges.ISLAND_BRAWL,"Barge Brawl leads the nine island jobs in the saved catalog");
         Game g=game(Challenges.ISLAND_TAG);IslandMissions m=g.arena.islands;
         check(g.arena.course.gates()==0,"no island bridges or collision gates");
         routeClear(g,"race");check(m.count()==20 && weaves(m)>=6,"race weaves in and out of the islands: "+weaves(m)+" side changes");

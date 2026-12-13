@@ -151,6 +151,6 @@ final class IslandArena {
         shout[i]=lines[random(lines.length)];shoutTicks[i]=110;shoutCooldown[i]=200+random(220);
     }
     int secondsLeft(){return Math.max(0,(limit-ticks+59)/60);}
-    int stars(){return !won?0:ticks<limit/2?3:ticks<limit*3/4?2:1;}
+    int stars(){return !won?0:islands!=null && islands.brawl!=null?1:ticks<limit/2?3:ticks<limit*3/4?2:1;}
     String status(Game g){return islands.status(g);}
 }

@@ -48,7 +48,7 @@ public final class VehicleCatalog {
     public static EquipmentRig equipment(Entry e){return equipment(e,GroundArt.LAND_RISE);}
     public static EquipmentRig equipment(Entry e,float groundRise){require(e,Family.CONSTRUCTION);if(!Float.isFinite(groundRise))throw new IllegalArgumentException("Invalid ground height");EquipmentRig rig=ConstructionModels.rig(e.variant);rig.vehicle=e;for(EquipmentRig.Part part:rig.parts)part.groundRise=groundRise;return rig;}
     static HarborBoatModel marinaModel(int kind){Entry e=marina(kind);if(kind>=6)throw new IllegalArgumentException("Painted boat has no live marina kit");HarborBoatModel.prepare();return HarborBoatModel.get(e.variant);}
-    public static int hullAtlas(Game g,Body body,boolean tug){return (body==g.teacherBoat()?TEACHER:body.yacht?YACHT:tug?(body.longTug?TUG:SHORT_TUG):BARGE).atlas;}
+    public static int hullAtlas(Game g,Body body,boolean tug){return (body==g.teacherBoat() || body.rivalTug?TEACHER:body.yacht?YACHT:tug?(body.longTug?TUG:SHORT_TUG):BARGE).atlas;}
     static ArticulatedModel cargoCrane(float x,float y,float heading,float reach){return HarborCrane.cargo(x,y,heading,reach);}
     static ArticulatedModel boatHoist(float x,float y,float rise,float heading){return HarborCrane.build(x,y,rise,heading);}
     // Placements are prepared at level entry; eight immutable definitions bound retained geometry.
@@ -63,6 +63,8 @@ public final class VehicleCatalog {
     static int tugAtlas(Body b){return b.longTug?SpriteAtlas.TUG:SpriteAtlas.SHORT_TUG;}
     /** Service actors retain the compact footprint required by their authored routes. */
     public static Body serviceTug(float x,float y,float angle){return new Body(0,-1,x,y,angle,false,false,false,false);}
+    /** Barge Brawl rival: the registered instructor-tug paint on a short tug hull. */
+    static Body rivalTug(int id,float x,float y,float angle){return new Body(id,-1,x,y,angle,false,false,false,false,true);}
     static SweepBoomVehicleModel sweepBoom(int id,float x,float y,float angle){return new SweepBoomVehicleModel(id,x,y,angle);}
     private VehicleCatalog(){}
 }

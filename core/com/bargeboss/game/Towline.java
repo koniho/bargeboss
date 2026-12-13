@@ -42,7 +42,9 @@ public final class Towline {
         return StageWater.lineClear(g,x,y,xx,yy);
     }
     public void attach(Game g,Body b) {attach(g,b,g.tug);}
-    public boolean attach(Game g,Body b,Body parent) {
+    public boolean attach(Game g,Body b,Body parent) {return attach(g,b,parent,true);}
+    /** As above; announce=false keeps an opponent's catch out of the player's notices and radio events. */
+    public boolean attach(Game g,Body b,Body parent,boolean announce) {
         if(!canAttach(g,b,parent))return false;
         Towline slot=null;
         for(int i=0;i<CAPACITY;i++){Towline l=link(i);if(l==null){additional[i-1]=l=new Towline();}if(l.cargo==null){slot=l;break;}}
@@ -52,9 +54,10 @@ public final class Towline {
         slot.cargoEnd=(dot>=0?1:-1)*(b.half+7);
         Towline parentLine=incoming(parent);
         float parentDot=(b.x-parent.x)*(float)StrictMath.cos(parent.angle)+(b.y-parent.y)*(float)StrictMath.sin(parent.angle);
-        slot.leaderEnd=parent==g.tug?-(parent.half+7):parentLine!=null?-parentLine.cargoEnd:(parentDot>=0?1:-1)*(parent.half+7);
+        slot.leaderEnd=parent==g.tug || parent.rivalTug?-(parent.half+7):parentLine!=null?-parentLine.cargoEnd:(parentDot>=0?1:-1)*(parent.half+7);
         slot.length=Physics.clamp(Physics.length(slot.tugX(g.tug)-slot.cargoX(),slot.tugY(g.tug)-slot.cargoY()),32,85);
         slot.tension=0;slot.catchTicks=24;slot.releaseTicks=0;
+        if(!announce)return true;
         g.eventDialogue.emit(g,EventDialogue.TOW_CONNECTED);
         g.tell(parent==g.tug?"TOWLINE CAUGHT / USE THROTTLE TO PULL":"BARGES LINKED / USE THROTTLE TO PULL THE TRAIN");return true;
     }

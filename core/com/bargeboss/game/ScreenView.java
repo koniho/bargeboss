@@ -250,7 +250,7 @@ public final class ScreenView {
         text(p,label,x+12,y+10,9,MUTED);text(p,value,x+12,y+31,24,PAPER);
     }
     private static String goalSummary(int id) {
-        return Challenges.calumet(id)?"FOUR JOBS / INLET TO BASIN FIVE":Challenges.stageEntry(id)==Challenges.MONTROSE?"THREE JOBS / TOW AND RESCUE":Challenges.stageEntry(id)==Challenges.CHICAGO?"FIRE CALL / HARBOR LOCK":Challenges.kind(id)==Challenges.ISLAND_TAG?"EIGHT EVENTS / RACE AND RECOVERY":"STEEL TOW / HARBOR AND CANAL";
+        return Challenges.calumet(id)?"FOUR JOBS / INLET TO BASIN FIVE":Challenges.stageEntry(id)==Challenges.MONTROSE?"THREE JOBS / TOW AND RESCUE":Challenges.stageEntry(id)==Challenges.CHICAGO?"FIRE CALL / HARBOR LOCK":Challenges.kind(id)==Challenges.ISLAND_TAG?"BARGE BRAWL / RIVAL TUGS":"STEEL TOW / HARBOR AND CANAL";
     }
     /** Persistent career board; levels finish when their displayed goal is complete. */
     public static void challenges(Game g,Painter p) {

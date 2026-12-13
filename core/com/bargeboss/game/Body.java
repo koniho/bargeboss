@@ -6,6 +6,8 @@ public final class Body implements Watercraft {
     /** Stable stage berth and job assignment; cargo family stays in berth. */
     public int destination=-1,voyageJob=-1;
     public final boolean yacht,cruiser,racing,longTug;
+    /** Barge Brawl rival: a short tug hull with its own id, so it can lead towlines. */
+    public final boolean rivalTug;
     public final float mass, half, radius, inertia;
     public float x, y, vx, vy, angle, spin, age, dockTime;
     public int ability,abilityTicks,abilityCooldown,abilityLaunches;
@@ -48,11 +50,15 @@ public final class Body implements Watercraft {
         this(id,berth,x,y,angle,yacht,cruiser,racing,true);
     }
     Body(int id,int berth,float x,float y,float angle,boolean yacht,boolean cruiser,boolean racing,boolean longTug) {
-        this.longTug=longTug;this.yacht=yacht;this.cruiser=cruiser;this.racing=racing;
+        this(id,berth,x,y,angle,yacht,cruiser,racing,longTug,false);
+    }
+    Body(int id,int berth,float x,float y,float angle,boolean yacht,boolean cruiser,boolean racing,boolean longTug,boolean rivalTug) {
+        this.longTug=longTug;this.yacht=yacht;this.cruiser=cruiser;this.racing=racing;this.rivalTug=rivalTug;
+        boolean tugHull=id==0 || rivalTug;
         this.id = id; this.berth = berth; this.x = x; this.y = y; this.angle = angle;
-        mass = racing?3.8f:cruiser?2.5f:yacht?6.5f:berth>=0?5f:id==0?2f:4f;
-        half = racing?18:cruiser?11:yacht?40:id == 0 ? (longTug?TugArt.PLAYER_LENGTH*.5f-15:12.5f) : 21.25f;
-        radius = racing?7:cruiser?8:yacht?15:id == 0 ? 15f : 17.5f;
+        mass = racing?3.8f:cruiser?2.5f:yacht?6.5f:berth>=0?5f:tugHull?2f:4f;
+        half = racing?18:cruiser?11:yacht?40:tugHull ? (longTug?TugArt.PLAYER_LENGTH*.5f-15:12.5f) : 21.25f;
+        radius = racing?7:cruiser?8:yacht?15:tugHull ? 15f : 17.5f;
         inertia = mass * (half * half + radius * radius) * .8f;
     }
     public float speed() { return (float) StrictMath.sqrt(vx * vx + vy * vy); }

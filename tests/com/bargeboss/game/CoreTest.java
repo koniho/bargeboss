@@ -2,7 +2,7 @@ package com.bargeboss.game;
 
 public final class CoreTest {
     /** Strict gameplay replay hash, and the advisory draw-command hash (see Parity). */
-    static final String STATE_BASELINE="state=529ae157:2:1350",DRAW_BASELINE="f66e0aa0";
+    static final String STATE_BASELINE="state=bec08c57:2:1350",DRAW_BASELINE="f66e0aa0";
     private static int assertions;
     private static void check(boolean condition,String message) {
         assertions++; if(!condition) throw new AssertionError(message);
@@ -169,7 +169,7 @@ public final class CoreTest {
         MontroseEntranceShoreTest.run();
         MontroseWaterIndexTest.run();
         MontroseBeachTest.run();
-        IslandMissionsTest.run();FlotsamSweepTest.run();WaterUnificationTest.run();IslandSceneryTest.run();EffectsStyleTest.run();
+        IslandMissionsTest.run();BargeBrawlTest.run();FlotsamSweepTest.run();WaterUnificationTest.run();IslandSceneryTest.run();EffectsStyleTest.run();
         MontroseBeaconTest.run();
         CalumetMapTest.run();
         IndianaHarborTest.run();
@@ -306,6 +306,8 @@ public final class CoreTest {
         // and night; ungraded spotlight pass over night grades. State unchanged, 2026-12-09.
         // 644450e8: radio panel body wraps at one size, no reply prompt line, near-opaque panel. State unchanged, 2026-12-10.
         // f66e0aa0: title convoy barges no longer draw a stray quay fitting at the selected location's berth. State unchanged, 2026-12-10.
+        // bec08c57: Barge Brawl appends save slot 27 (careers serialize 28 slots). The same tree with the 27-slot
+        // catalog reproduces state=529ae157:2:1350 and draw f66e0aa0 exactly; deliveries and score unchanged, 2026-12-13.
         // Main already drew 7d3b08dd before the island route rework (CI parity, 2026-12-09);
         // the island weave/boost changes leave both replay hashes unchanged.
         check(state.equals(STATE_BASELINE),"gameplay replay changed; bisect and document before updating STATE_BASELINE: "+state);

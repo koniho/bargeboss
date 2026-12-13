@@ -23,6 +23,7 @@ public final class BargeAbilities {
     public void cancel(){owner=-1;pressed=-1;spraying=false;heldTicks=0;}
     public boolean reveal(Game g,Body b){
         if(b==null || !b.active || b.ability==NONE && b!=g.tug)return false;
+        if(g.brawl() && !g.arena.islands.brawl.equipmentReady(g,b))return false;
         if(selected==b){if(b==g.tug)g.spotlight.on=false;deselect();g.haptic(Game.HAPTIC_TICK);return true;}
         cancel();if(b==g.tug)g.spotlight.on=true;selected=panelBody=b;visibleTicks=600;g.overview.cancelTouch();g.haptic(Game.HAPTIC_TICK);return true;
     }
@@ -134,6 +135,8 @@ public final class BargeAbilities {
                 }
                 // Navy Pier wheel fire: the hit consumes this droplet and cools that gondola fire.
                 if(!wood && g.chicagoStage() && g.chicago.fire.hit(x[i],y[i],z[i],floor))wood=true;
+                // Barge Brawl: falling water on a rival hull shoves it and soaks its skipper.
+                if(!wood && vz[i]<0 && z[i]<=floor+30 && g.brawl() && g.arena.islands.brawl.douse(g,x[i],y[i],vx[i],vy[i]))wood=true;
                 // Only falling water lands: a jet rising from the river passes the face of a tall wall.
                 boolean ground=z[i]<=floor && vz[i]<0 && !WaterEffectsPainter.contains(g,x[i],y[i]);
                 if(wood || ground){

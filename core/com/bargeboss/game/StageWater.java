@@ -22,10 +22,10 @@ final class StageWater {
     /** Mission rule: whether this hull may take a line at all (island events tow only their targets). */
     static boolean towable(Game g,Body b){return !(g.arenaStage() && g.arena!=null && g.arena.islands!=null && !g.arena.islands.towable(b));}
     /** Mission rule: island route events make rivals bumper boats that rams stun but never damage. */
-    static boolean hullsShielded(Game g){return g.arenaStage() && g.arena!=null && g.arena.islands!=null && g.arena.islands.routed();}
+    static boolean hullsShielded(Game g){return g.arenaStage() && g.arena!=null && g.arena.islands!=null && (g.arena.islands.routed() || g.arena.islands.brawl!=null);}
     /** Mission rule: whether sinking this cargo-slot hull fails the job (arena rivals ride in cargo slots
      * for the shared lasso but are never required cargo). */
-    static boolean requiredCargo(Game g,Body b){return !(g.arenaStage() && g.arena!=null && g.arena.rival(b));}
+    static boolean requiredCargo(Game g,Body b){return !(g.arenaStage() && g.arena!=null && (g.arena.rival(b) || g.arena.islands!=null && g.arena.islands.brawl!=null));}
     private static final Body[] NONE=new Body[0];
     /** Watercraft a stage owns outside the cargo/job/traffic lists; they float like every other hull. */
     static Body[] extraWatercraft(Game g){return g.arenaStage() && g.arena!=null?g.arena.npcs:NONE;}

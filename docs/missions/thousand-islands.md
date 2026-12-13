@@ -1,6 +1,10 @@
 # Thousand Islands event series
 
-The existing island area now hosts eight sequential events. Geographic bounds,
+Choosing Thousand Islands now opens [Barge Brawl](../gameplay/barge-brawl.md) (saved ID 27), the
+first mode of the arcade pivot. The eight events below remain in the catalog and in the developer
+job list; the location no longer starts the race series.
+
+The existing island area hosts eight sequential events. Geographic bounds,
 accepted vessel artwork, shared input, fixed steps and native Painter transport
 remain common to all hosts. The three island footbridges have been removed from
 both the rendering and collision geometry. Tag Circuit has been removed from playable locations. Its two historical reward

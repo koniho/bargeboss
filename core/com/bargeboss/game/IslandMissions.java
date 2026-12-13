@@ -18,6 +18,7 @@ final class IslandMissions {
     static final float GATE_HALF=130;
     final IslandArena a;
     FlotsamSweep sweep;
+    BargeBrawl brawl;
     IslandBoosts boosts;
     /** Race gate extents (left/right of travel) clipped to open water. */
     float[] postLeft=new float[0],postRight=new float[0];
@@ -58,6 +59,7 @@ final class IslandMissions {
         }
         oldX[0]=g.tug.x;oldY[0]=g.tug.y;pickupX=X[1];pickupY=Y[1];
         if(job==Challenges.ISLAND_SWEEP){sweep=new FlotsamSweep(g);sweep.attach(g);FlotsamView.prepare();a.limit=300*60;}
+        if(job==Challenges.ISLAND_BRAWL){brawl=new BargeBrawl(a);brawl.setup(g);}
         boosts=routed()?new IslandBoosts(ordered(true),ordered(false)):null;
         if(race())posts();
     }
@@ -77,13 +79,14 @@ final class IslandMissions {
     String event(){return job==Challenges.ISLAND_TAG?"islands.race":job==Challenges.ISLAND_CHASE?"islands.showdown":job==Challenges.ISLAND_SLALOM?"islands.slalom":job==Challenges.ISLAND_COURIER?"islands.courier":job==Challenges.ISLAND_COVE?"islands.cove":job==Challenges.ISLAND_RESCUE?"islands.rescue":job==Challenges.ISLAND_REMATCH?"islands.rematch":"islands.sweep";}
     /** Own the acknowledgement token and freeze simulation until the organizer releases the field. */
     boolean briefing(Game g){
+        if(brawl!=null)briefed=true;
         if(!briefed){
             if(g.dialogue.active)return true;
             if(!DialogueBook.showOverride(g,event()))throw new IllegalStateException("Missing island briefing: "+event());
             prompt=g.dialogue.promptId();briefed=true;return true;
         }
         if(!started){
-            if(g.dialogue.resultFor(prompt)<0)return true;
+            if(brawl==null && g.dialogue.resultFor(prompt)<0)return true;
             if(g.dialogue.owns(prompt))g.dialogue.close(g);
             if(countdown>0){countdown--;if(countdown%60==0){g.haptic(Game.HAPTIC_TICK);g.tell(countdown==0?"GO!":Integer.toString(countdown/60));}return true;}
             started=true;
@@ -101,7 +104,8 @@ final class IslandMissions {
         if(hitCooldown>0)hitCooldown--;
         impacts(g);
         if(boosts!=null && (race() || job==Challenges.ISLAND_SLALOM))boosts.step(g,race()?a.npcs:new Body[0]);
-        if(sweep!=null)sweep.step(g);
+        if(brawl!=null)brawl.step(g);
+        else if(sweep!=null)sweep.step(g);
         else if(race())raceStep(g);
         else if(towing())tieStep(g);
         else if(job==Challenges.ISLAND_SLALOM)slalom(g);
@@ -178,6 +182,7 @@ final class IslandMissions {
         if(hold>=600){hold=0;progress++;g.delivered=progress;g.score+=750;g.haptic(Game.HAPTIC_SUCCESS);g.tell("COVE CLAIMED! ON TO THE NEXT.");if(progress==3)win(g,"KING OF ALL THREE COVES!");}
     }
     boolean towable(Body b){
+        if(brawl!=null)return brawl.towable(b);
         if(job==Challenges.ISLAND_SWEEP)return sweep!=null && b==sweep.boom.body;
         if(!towing() && job!=Challenges.ISLAND_COVE)return false;
         for(int i=0;i<3;i++)if(a.npcs[i]==b)return !a.moored[i] && (job!=Challenges.ISLAND_CHASE || bumped[i] || a.stunned[i]>0);
@@ -199,6 +204,7 @@ final class IslandMissions {
     }
     void win(Game g,String message){if(race())g.delivered=1;a.finished=a.won=true;g.score+=Math.max(0,a.limit-a.ticks)/6;g.tell(message);}
     boolean pilot(Game g,int i){
+        if(brawl!=null)return brawl.pilot(g,i);
         Body b=a.npcs[i];
         if(job==Challenges.ISLAND_RESCUE){b.vx*=.995f;b.vy*=.995f;return true;}
         if(race()){
@@ -226,8 +232,9 @@ final class IslandMissions {
         IslandArena.steer(b,tx,ty,job==Challenges.ISLAND_COVE?57:82);return true;
     }
     String status(Game g){
-        if(!started)return countdown>0 && briefed && g.dialogue.resultFor(prompt)>=0?"START IN "+((countdown+59)/60):"RACE CONTROL / NELL";
+        if(!started)return countdown>0 && briefed && (brawl!=null || g.dialogue.resultFor(prompt)>=0)?"START IN "+((countdown+59)/60):"RACE CONTROL / NELL";
         if(a.finished)return a.won?"MISSION COMPLETE":"TRY AGAIN";
+        if(brawl!=null)return brawl.status(g);
         if(sweep!=null)return sweep.status(g);
         if(race())return "LAP "+Math.min(LAPS,1+Math.max(0,progress-1)/count())+" / "+LAPS+" / GATE "+(progress%count()+1)+" / "+count();
         if(towing()){

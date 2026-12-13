@@ -6,6 +6,7 @@ final class IslandMissionView {
     static void water(Game g,Painter p){
         IslandMissions m=g.arena.islands;RiverCamera c=g.layout.camera;
         if(m.sweep!=null){FlotsamView.draw(g,p,m.sweep);return;}
+        if(m.brawl!=null){BargeBrawlView.water(g,p,m.brawl);return;}
         if(m.race()){raceGates(g,p,m);
         }else if(m.job==Challenges.ISLAND_SLALOM){
             int n=m.count(),current=m.gate(m.progress),next=m.gate(m.progress+1);
@@ -60,7 +61,10 @@ final class IslandMissionView {
         IslandMissions m=g.arena.islands;
         if(!m.started && m.briefed && !g.dialogue.active){Lettering.center(p,m.countdown>0?Integer.toString((m.countdown+59)/60):"GO!",g.layout.width*.5f,160,44,SoftCue.YELLOW);return;}
         float tx,ty;
-        if(m.sweep!=null){
+        if(m.brawl!=null){
+            Body goal=m.brawl.carried(g,g.tug)>0?null:m.brawl.nearestFree(g,-1,g.tug.x,g.tug.y);
+            tx=goal==null?BargeBrawl.HOME_X[0]:goal.x;ty=goal==null?BargeBrawl.HOME_Y[0]:goal.y;
+        }else if(m.sweep!=null){
             FlotsamSweep s=m.sweep;int nearest=s.nearestFree(g);
             if(!g.tow.connected(s.boom.body,g.tug)){tx=s.boom.body.x;ty=s.boom.body.y;}
             else if(s.load>=FlotsamSweep.CAPACITY || nearest<0){tx=FlotsamSweep.DEPOT_X;ty=FlotsamSweep.DEPOT_Y;}

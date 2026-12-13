@@ -217,6 +217,8 @@ public final class Game {
     public boolean arenaStage() {int kind=Challenges.kind(challengeId);return tutorial==null && kind==Challenges.ISLAND_TAG;}
 
     IslandArena arena;private int arenaGames;
+    /** Barge Brawl is running: rival tugs and barges are bumper hulls. */
+    boolean brawl(){return arenaStage() && arena!=null && arena.islands!=null && arena.islands.brawl!=null;}
     /** Start a fresh field for an island mission. */
     void startArenaRound(int id){
         if(Challenges.kind(id)!=Challenges.ISLAND_TAG)throw new IllegalArgumentException("Not an island mission");
@@ -232,7 +234,7 @@ public final class Game {
     private void advanceArena(){
         if(arena==null || !arena.finished || !arena.won || goalFailed())return;
         if(arena.islands!=null){
-            if(challengeId==Challenges.ISLAND_SWEEP)return;
+            if(challengeId==Challenges.ISLAND_SWEEP || challengeId==Challenges.ISLAND_BRAWL)return;
             int before=career.rank();career.record(challengeId,arena.stars(),score);rankPromoted|=career.rank()>before;
             if(challengeId==Challenges.ISLAND_TAG)arena.islands.showdown(this);
             else startArenaRound(challengeId==Challenges.ISLAND_CHASE?Challenges.ISLAND_SLALOM:challengeId+1);
@@ -288,7 +290,7 @@ public final class Game {
     }
     public boolean correctOrder(Body b) { return true; }
     public int goalProgress() { return calumetStage()?voyage.progress(this):lockStage()?lock.clearedCount(this):delivered; }
-    public boolean goalComplete() { return tutorial==null && (arenaStage()?arena!=null && arena.finished && arena.won && challengeId==Challenges.ISLAND_SWEEP:calumetStage()?voyage.complete:montroseStage()?montroseComplete:chicagoStage()?chicago.complete():lockStage()?lock.complete():delivered>=quota()); }
+    public boolean goalComplete() { return tutorial==null && (arenaStage()?arena!=null && arena.finished && arena.won && (challengeId==Challenges.ISLAND_SWEEP || challengeId==Challenges.ISLAND_BRAWL):calumetStage()?voyage.complete:montroseStage()?montroseComplete:chicagoStage()?chicago.complete():lockStage()?lock.complete():delivered>=quota()); }
     public boolean goalFailed() { return hull<=0 || arenaStage() && arena!=null && arena.finished && !arena.won || cargoSunk || MontroseRescue.swimmers(this) && (rescue.failed || quota()<=0) || job!=null && montroseStage() && job.failed(this) || lockStage() && lock.failed(); }
     public String goalStatus() {
         if(calumetStage())return voyage.status();
@@ -582,6 +584,8 @@ public final class Game {
         stageLighting=LightingProfile.preset(nextLighting);abilities.reset();spotlight.reset();
         challengeId=practiceYard?-1:Challenges.kind(challengeId)==Challenges.ISLAND_TAG?challengeId:Challenges.stageEntry(challengeId);montroseComplete=false;montroseJobScore=0;
         if(challengeId==Challenges.MONTROSE)challengeId=Challenges.HAULOUT;
+        // Thousand Islands opens on Barge Brawl; the older island events remain developer jobs.
+        if(challengeId==Challenges.ISLAND_TAG)challengeId=Challenges.ISLAND_BRAWL;
         if(developerStart>=0){challengeId=developerStart;developerStart=-1;}
         constructionYard=practiceYard?new ConstructionYard():null;
         timeEase=0;weather.reset();if(Challenges.stageEntry(challengeId)==Challenges.MONTROSE){stageLighting=LightingProfile.preset(MontroseDay.time(challengeId));nextLighting=stageLighting.id;}
@@ -1324,8 +1328,9 @@ public final class Game {
         for(int iteration=0;iteration<3;iteration++) {
             for(int i=0;i<cargo.length;i++) {
                 Body a=cargo[i]; if(a==null || !a.active || haulout.inLift(a)) continue;
-                damage(Physics.collide(tug,a,splashes));
-                for(int j=i+1;j<cargo.length;j++) if(cargo[j]!=null && !haulout.inLift(cargo[j])) cargoDamage(Physics.collide(a,cargo[j],splashes));
+                boolean bumper=brawl();
+                {float impact=Physics.collide(tug,a,splashes);if(!bumper)damage(impact);}
+                for(int j=i+1;j<cargo.length;j++) if(cargo[j]!=null && !haulout.inLift(cargo[j])) {float impact=Physics.collide(a,cargo[j],splashes);if(!bumper)cargoDamage(impact);}
             }
         }
         if(teacherBoat()!=null){
