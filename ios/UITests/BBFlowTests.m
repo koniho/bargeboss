@@ -112,7 +112,7 @@ static NSString *const BBFirstLesson=@"lesson 0;";
     XCUIElement *stage=app.otherElements[@"river-stage"];
     XCTAssertTrue([stage waitForExistenceWithTimeout:20]);
     [self waitFor:@"challenge 19;" on:stage];
-    [self tapTitle:stage x:770 y:250];[self waitFor:@"Challenges;" on:stage];
+    [self tapTitle:stage x:770 y:302];[self waitFor:@"Challenges;" on:stage];
     [self tapMenu:stage x:790 y:302];
     XCTAssertTrue([(NSString *)stage.value containsString:@"challenge 19;"]);
     [self tapMenu:stage x:180 y:302];[self waitFor:@"challenge 9;" on:stage];
@@ -277,6 +277,35 @@ static NSString *const BBFirstLesson=@"lesson 0;";
     }
     return (NSString *)stage.value;
 }
+- (void)testRiverDefensePlacementAndExit {
+    XCUIApplication *app=[[XCUIApplication alloc] init];
+    app.launchArguments=@[@"--reset-progress-for-ui-tests"]; [app launch];
+    XCUIElement *stage=app.otherElements[@"river-stage"];
+    XCTAssertTrue([stage waitForExistenceWithTimeout:10]);
+    [self waitFor:@"Ready;" on:stage];
+    [self tapTitle:stage x:770 y:131];
+    [self waitFor:@"RIVER DEFENSE / WAVE 1 / 5" on:stage];
+
+    CGSize size=[self logicalSize:stage];
+    double cx=size.width/2,cy=size.height/2;
+    double right=cx+fmin((size.width-32)/2,560),trayY=size.height-53;
+    // Taps inside the highlighted berth, then the central crew post.
+    [[self point:stage x:cx-78 y:cy+128] tap];
+    [[self point:stage x:right-346 y:trayY] tap];
+    [self waitFor:@"4 steel / 2 parts" on:stage];
+    [[self point:stage x:cx-10 y:cy-70] tap];
+    [[self point:stage x:right-180 y:trayY] tap];
+    [self waitFor:@" / 0 factories / planning" on:stage after:.3];
+    [[self point:stage x:right-108 y:trayY] tap];
+    [self waitFor:@" / convoy" on:stage];
+    XCTAttachment *scene=[XCTAttachment attachmentWithScreenshot:stage.screenshot];
+    scene.name=@"calumet-defense";scene.lifetime=XCTAttachmentLifetimeKeepAlways;[self addAttachment:scene];
+    [[self point:stage x:right-28 y:37] tap];
+    [self tapMenu:stage x:604 y:370];
+    [self waitFor:@"Ready;" on:stage];
+    [self tapTitle:stage x:770 y:362];
+    [self waitFor:@"Captains;" on:stage];
+}
 - (void)testCaptainIntroAndHudPortrait {
     XCUIApplication *app=[[XCUIApplication alloc] init];
     app.launchArguments=@[@"--reset-progress-for-ui-tests"]; [app launch];
@@ -316,7 +345,7 @@ static NSString *const BBFirstLesson=@"lesson 0;";
     [self waitFor:@"rank WAKE WRANGLER" on:stage];
     XCTAssertTrue([(NSString *)stage.value containsString:@"career stars 3;"]);
     XCTAssertTrue([(NSString *)stage.value containsString:@"stripes 2"]);
-    [self tapTitle:stage x:770 y:250]; [self waitFor:@"Challenges;" on:stage];
+    [self tapTitle:stage x:770 y:302]; [self waitFor:@"Challenges;" on:stage];
     // Locations are all selectable; old job IDs remain only for career rewards.
     [self tapMenu:stage x:790 y:302];
     [self waitFor:@"challenge 5;" on:stage];
@@ -329,11 +358,11 @@ static NSString *const BBFirstLesson=@"lesson 0;";
     XCTAssertTrue([(NSString *)stage.value containsString:@"rank WAKE WRANGLER;"]);
     XCTAssertTrue([(NSString *)stage.value containsString:@"career stars 3;"]);
     XCTAssertTrue([(NSString *)stage.value containsString:@"stripes 2"]);
-    [self tapTitle:stage x:770 y:250]; [self waitFor:@"Challenges;" on:stage];
+    [self tapTitle:stage x:770 y:302]; [self waitFor:@"Challenges;" on:stage];
     XCTAttachment *image=[XCTAttachment attachmentWithScreenshot:app.screenshot];
     image.name=@"native-saved-captain-challenges"; image.lifetime=XCTAttachmentLifetimeKeepAlways; [self addAttachment:image];
     [self tapMenu:stage x:150 y:544]; [self waitFor:@"Ready;" on:stage];
-    [self tapTitle:stage x:770 y:250]; [self waitFor:@"Challenges;" on:stage];
+    [self tapTitle:stage x:770 y:302]; [self waitFor:@"Challenges;" on:stage];
     [self tapMenu:stage x:790 y:544]; [self waitFor:@"Working;" on:stage];
     XCTAssertTrue([(NSString *)stage.value containsString:@"challenge 4;"]);
 }
