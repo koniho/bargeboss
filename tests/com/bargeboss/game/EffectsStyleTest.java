@@ -5,13 +5,13 @@ final class EffectsStyleTest {
     private static int checks;
     private static void check(boolean value,String why){checks++;if(!value)throw new AssertionError(why);}
     private static final class Capture implements Painter {
-        int stamps,ripples,spray,clips,polys,lines,buoys,rings;long hash=1;
+        int brightestLine,stamps,ripples,spray,clips,polys,lines,buoys,rings;long hash=1;
         final java.util.ArrayList<float[]> polygons=new java.util.ArrayList<float[]>();
         public void sprite(int a,int f,float x,float y,float w,float h,float r,float alpha){}
         public void spriteBlend(int a,int f,int ff,float x,float y,float w,float h,float r,float mix,float alpha){}
         public void rect(float x,float y,float w,float h,int c){}
         public void circle(float x,float y,float r,int c){}
-        public void line(float x,float y,float xx,float yy,float w,int c){lines++;check(Float.isFinite(x+y+xx+yy+w),"Finite energy trail");}
+        public void line(float x,float y,float xx,float yy,float w,int c){lines++;brightestLine=Math.max(brightestLine,c>>>24);check(Float.isFinite(x+y+xx+yy+w),"Finite energy trail");}
         public void poly(float[] q,int c){polygons.add(q.clone());polys++;for(float v:q){check(Float.isFinite(v),"Finite powerup facet");hash=hash*31+Float.floatToIntBits(v);}}
         public void material(float x,float y,float ax,float ay,float bx,float by,int kind,float detail,float amount,int color){if(kind==EffectMaterial.RING)rings++;}
         public void pushClipOutside(float[] q){clips++;}public void popClip(){clips--;check(clips>=0,"Balanced effect clip scopes");}
@@ -23,6 +23,12 @@ final class EffectsStyleTest {
         }
     }
     static void run(){
+        // Old packets and the edge of each wake fan disappear continuously, including the white crest.
+        for(int alpha:new int[]{0,1,23,128,255}){
+            Capture crest=new Capture();
+            ArcadeFx.fallback(crest,10,10,6,0,0,10,ArcadeFx.RIBBON,0,1,alpha<<24|0x0086cee4);
+            check(crest.brightestLine==alpha && crest.lines==(alpha==0?0:2),"Reference wake keeps its packet opacity");
+        }
         Game g=new Game();g.selectChallenge(Challenges.ISLAND_TAG);g.reset();g.settings.waterDetail=2;
         float[] view={0,0,ArenaCourse.Islands.W,ArenaCourse.Islands.H};g.visualTicks=73;
         Capture a=new Capture(),b=new Capture();int tick=g.visualTicks;IslandArt.ripples(g,a,g.layout.camera,view);IslandArt.ripples(g,b,g.layout.camera,view);

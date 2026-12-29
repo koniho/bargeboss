@@ -163,7 +163,7 @@ public final class ArcadeFx {
     /** Reference-host approximation from polygons and lines (no per-pixel shading). */
     static void fallback(Painter p,float x,float y,float ax,float ay,float bx,float by,int kind,float detail,float amount,int color){
         if((color>>>24)==0)return;
-        int white=0xffffffff|(color&0xff000000);
+        int white=0x00ffffff|(color&0xff000000);
         if(kind==WAKE){
             // Reference hosts keep the textured foam stamp this material replaces.
             float texture=(float)Math.floor(detail);p.waterFoam(x,y,ax,ay,bx,by,amount,(int)texture,(color>>>24)/255f);return;
