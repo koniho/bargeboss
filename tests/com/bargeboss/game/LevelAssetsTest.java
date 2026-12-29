@@ -9,11 +9,11 @@ final class LevelAssetsTest {
         Game defense=new Game();
         ReplayInput.tap(defense,Layout.DEFENSE);
         LevelAssets.Plan run=LevelAssets.upcoming(defense);
-        for(int atlas:new int[]{SpriteAtlas.SHORT_TUG,SpriteAtlas.TUG,SpriteAtlas.BARGE,SpriteAtlas.STEEL,
+        for(int atlas:new int[]{SpriteAtlas.TEACHER_TUG,SpriteAtlas.BARGE,SpriteAtlas.STEEL,
                 SpriteAtlas.BULK,SpriteAtlas.CONTAINER,SpriteAtlas.FIRE_BARGE,SpriteAtlas.FIREWORKS})
             check(includes(run,atlas),"River Defense prepares every load and weapon");
         boolean factory=false;for(int atlas:run.sceneryAtlases())factory|=atlas==SpriteAtlas.FACTORY;
-        check(factory && run==LevelAssets.upcoming(defense.activeGame()),"Prepared factory yard belongs to active session");
+        check(!factory && run.sceneryAtlases().length==0 && run==LevelAssets.upcoming(defense.activeGame()),"Defense scenery uses only live geometry");
         LevelAssets.Plan tutorial=LevelAssets.tutorial();
         check(tutorial.rotationFrames()==2720 && includes(tutorial,SpriteAtlas.TEACHER_TUG),"Tutorial prepares cargo, teacher livery and both complete equipment families");
         check(!includes(tutorial,SpriteAtlas.STEEL) && !includes(tutorial,SpriteAtlas.CONTAINER),"Tutorial excludes unused cargo");

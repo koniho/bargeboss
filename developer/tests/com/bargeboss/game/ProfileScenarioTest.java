@@ -10,6 +10,13 @@ public final class ProfileScenarioTest {
             Game x=a.activeGame(),y=b.activeGame();
             if((x.tutorial==null)!=(y.tutorial==null) || (x.tutorial!=null && x.tutorial.lesson!=y.tutorial.lesson) || x.visualTicks!=y.visualTicks
                     || x.tug.x!=y.tug.x || x.tug.y!=y.tug.y)throw new AssertionError("Non-repeatable fixture "+scene);
+            if(scene.equals("calumet-bend-salvage") || scene.equals("calumet-cut-salvage")){
+                RiverDefense d=x.defense;
+                if(d==null || !d.running || d.salvage.player==null || !d.pilot.firing() || d.pilot.home!=0
+                        || !x.tow.connected(d.salvage.player.tray,x.tug) || !d.salvage.player.tray.floatingInitialized
+                        || !(d.basin.key()+"-salvage").equals(scene))throw new AssertionError("Expected live salvage "+scene);
+                checks++;
+            }
             if(scene.equals("calumet-defense")){
                 RiverDefense d=x.defense;
                 if(d==null || !d.running || d.launched<4 || d.crewCount()!=3 || d.plantCount()!=3 || d.gunCount()!=6)

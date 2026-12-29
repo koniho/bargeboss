@@ -29,9 +29,11 @@ public final class VehicleCatalog {
         SAILBOAT_TALL=marina("sailboat-tall","Tall-mast sailboat",5,"HarborBoatModel"),
         RACER=marina("offshore-racer","Offshore racing boat",6,"RacingBoatArt"),
         POLICE=marina("police-m3","Police M3 boat",7,"PoliceBoatModel"),
+        SALVAGE_BARGE=entry("salvage-barge","Powered salvage barge",Family.PAINTED_VESSEL,3,SpriteAtlas.BARGE,"BargeEquipment"),
+        SALVAGE_SLED=entry("salvage-sled","Floating salvage tray",Family.FLOATING_EQUIPMENT,1,-1,"SalvageSledVehicleModel"),
         SWEEP_BOOM=entry("sweep-boom","Floating recovery boom",Family.FLOATING_EQUIPMENT,0,-1,"SweepBoomVehicleModel"),
         PARKED_TRUCK=entry("parked-shore-truck","Parked shore truck",Family.PARKED_SCENERY,0,SpriteAtlas.SHORE_TRUCKS,"CalumetArt");
-    private static final Entry[] ALL={DUMP,EXCAVATOR,LOADER,TANKER,BOAT_LIFT,CARGO_CRANE,BOAT_HOIST,TUG,SHORT_TUG,TEACHER,BARGE,YACHT,MOTOR_LAUNCH,CABIN_CRUISER,FLYBRIDGE,SAILBOAT,SAILBOAT_LONG,SAILBOAT_TALL,RACER,POLICE,PARKED_TRUCK,SWEEP_BOOM};
+    private static final Entry[] ALL={DUMP,EXCAVATOR,LOADER,TANKER,BOAT_LIFT,CARGO_CRANE,BOAT_HOIST,TUG,SHORT_TUG,TEACHER,BARGE,YACHT,MOTOR_LAUNCH,CABIN_CRUISER,FLYBRIDGE,SAILBOAT,SAILBOAT_LONG,SAILBOAT_TALL,RACER,POLICE,PARKED_TRUCK,SWEEP_BOOM,SALVAGE_BARGE,SALVAGE_SLED};
     private static Entry entry(String id,String label,Family family,int variant,int atlas,String provider){return new Entry(id,label,family,variant,atlas,provider);}
     private static Entry marina(String id,String label,int variant,String provider){return entry(id,label,Family.MARINA_VESSEL,variant,SpriteAtlas.MOORED_BOATS,provider);}
     /** Hull construction controls collision Foley; paint and cargo do not change it. */
@@ -64,6 +66,14 @@ public final class VehicleCatalog {
     static Body barge(int id,int cargo,float x,float y,float angle){
         if(cargo<0 || cargo>=Game.CARGO_NAMES.length)throw new IllegalArgumentException("Unknown cargo family");
         return new Body(id,cargo,x,y,angle);
+    }
+    static Body salvageBarge(float x,float y,float angle){
+        Body b=new Body(0,0,x,y,angle,false,false,false,false);
+        b.ability=BargeAbilities.FIRE;
+        return b;
+    }
+    static Body salvageSled(int id,int kind,float x,float y,float angle){
+        return new SalvageSledVehicleModel(id,kind,x,y,angle).body;
     }
     static int tugAtlas(Body b){return b.longTug?SpriteAtlas.TUG:SpriteAtlas.SHORT_TUG;}
     /** Service actors retain the compact footprint required by their authored routes. */

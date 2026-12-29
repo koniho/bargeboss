@@ -23,7 +23,7 @@ public final class DockView {
         }
     }
     static void prepare(Game g){
-        if(g.defense!=null){g.dockCranes=DefenseBasin.cranes();return;}
+        if(g.defense!=null){g.dockCranes=g.defense.basin.rigs();return;}
         // The Chicago fire call has no cargo berths, so it prepares no cargo cranes.
         g.dockCranes=new Crane[g.calumetStage()?CalumetRiver.JOB_SITES.length:g.chicagoStage()?0:3];if(g.montroseStage())return;
         for(int berth=0;berth<g.dockCranes.length;berth++){
@@ -53,6 +53,7 @@ public final class DockView {
         if(g.montroseStage() || g.dockCranes==null)return new int[0];
         int[] ids=new int[g.dockCranes.length];int n=0;RiverCamera c=g.layout.camera;
         for(int i=0;i<ids.length;i++)if(g.calumetStage() || g.berthDisplayEnabled(i)){
+            if(g.defense!=null && !g.defense.craneReady(i))continue;
             Crane crane=g.dockCranes[i];float x=c.screenX(crane.x,crane.y),y=c.screenY(crane.x,crane.y),r=(crane.reach+140)*c.scale;
             if(x+r>=0 && x-r<=g.layout.width && y+r>=0 && y-r<=g.layout.height)ids[n++]=i;
         }

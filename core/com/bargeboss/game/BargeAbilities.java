@@ -87,6 +87,17 @@ public final class BargeAbilities {
         }
         return maxX>=0 && minX<=g.layout.width && maxY>=0 && minY-55*c.scale<=g.layout.height;
     }
+    /** A high-pressure deck monitor. Both streams start at the physical barrels
+     * and share the normal droplet integrator, impact particles and depth passes. */
+    void monitor(Game g,Body barge,float tx,float ty){
+        float lift=WaterSurface.lift(g,barge)/ArticulatedModel.Z_SCALE;
+        for(int side=-1;side<=1;side+=2){
+            float sx=BargeEquipment.anchorX(barge,side)+9*(float)StrictMath.cos(barge.abilityAim);
+            float sy=BargeEquipment.anchorY(barge,side)+9*(float)StrictMath.sin(barge.abilityAim);
+            float time=.34f;
+            emit(sx,sy,22+lift,(tx-sx)/time,(ty-sy)/time,-15,40,0xffb9e9f4);
+        }
+    }
     public void step(Game g){
         burstLight.step();
         if(selected!=null && (!selected.active || !inView(g,selected)))deselect();
@@ -137,6 +148,9 @@ public final class BargeAbilities {
                 if(!wood && g.chicagoStage() && g.chicago.fire.hit(x[i],y[i],z[i],floor))wood=true;
                 // Barge Brawl: falling water on a rival hull shoves it and soaks its skipper.
                 if(!wood && vz[i]<0 && z[i]<=floor+30 && g.brawl() && g.arena.islands.brawl.douse(g,x[i],y[i],vx[i],vy[i]))wood=true;
+                if(!wood && g.defense!=null && vz[i]<0 && z[i]<=16 && g.defense.pilot.jetHit(g,x[i],y[i])){
+                    wood=true;floor=7;
+                }
                 // Only falling water lands: a jet rising from the river passes the face of a tall wall.
                 boolean ground=z[i]<=floor && vz[i]<0 && !WaterEffectsPainter.contains(g,x[i],y[i]);
                 if(wood || ground){

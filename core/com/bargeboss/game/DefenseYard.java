@@ -1,131 +1,178 @@
 package com.bargeboss.game;
 
-import static com.bargeboss.game.DefenseBasin.*;
+import java.util.ArrayList;
+import static com.bargeboss.game.DefenseIndustry.*;
+import static com.bargeboss.game.DefenseBasin.Site;
 
-/** Survey landmarks for the industrial reach. The three pads share the same
- * factory registration, shadow, lighting and stack animation as the workyard.
- * Ground cuts, vessel depth and crane parts stay in the normal survey pipeline. */
+/** Fixed survey placements only. Per-run damage and factory choices live in RiverDefense. */
 final class DefenseYard {
-    private DefenseYard(){}
-    // Same cutouts and shore heights as the voyage, with poured concrete
-    // instead of the survey's grass and soil cover on this terminal.
-    static final SurveyGround TERRAIN=new SurveyGround(CalumetWaterGeometry.geometry(),CalumetSurveyData.CELL,
-            new SurveyGround.Style(){
-                public int cover(float x,float y){return 0;}
-                public int color(int kind){return 0xff253545;}
-                public int material(int kind){return SurfaceMaterial.CONCRETE;}
-                public float wetness(int kind){return .28f;}
-                public int wallColor(float high){return 0xff344654;}
-            },new float[0][],new int[0],new float[0][][],new int[0]);
-
-    private static final int[] FACTORIES={4,5,6};
-    // Permanent plants, set back from the shipping channel and playable pads.
-    private static final int[] CELLS={1,7,3,8,0,2,7,11,10,7,12,13,14,11,8,7,10};
-    private static final Site[] FIXED={
-        new Site(1180,-53),new Site(1340,110),new Site(1695,179),
-        new Site(1980,145),new Site(2350,221),new Site(2525,249),
-        new Site(1190,812),new Site(1344,819),new Site(1480,818),
-        new Site(1650,893),new Site(1828,892),new Site(1980,849),
-        new Site(2140,816),new Site(2300,806),
-        new Site(1520,131),new Site(1849,167),new Site(2188,137)
+    private final DefenseBasin basin;
+    private final Site[] works,lamps;
+    private final int[] shapes;
+    final int pads,towers,hands;
+    private final int lampBase;
+    private final float[][] cap;
+    private static final int[][] BEND={
+        {-192,-270,TANKS},{-96,-193,BOILER},{-5,-337,SHOP},
+        {297,-378,PIPES},{404,-293,SMELTER},{514,-301,BOILER},{623,-302,PIPES},{732,-304,TANKS},
+        {1082,-382,PIPES},{1176,-281,BOILER},
+        {-132,384,PIPES},{-34,356,TANKS},{23,276,PIPES},{112,322,BOILER},{207,342,SMELTER},
+        {305,318,TANKS},{388,430,PIPES},{510,468,BOILER},{664,449,PIPES},{741,416,SHOP},
+        {815,330,BOILER},{921,375,PIPES},{1043,343,TANKS},{1113,280,SMELTER},{1194,403,BOILER}
     };
-    static final int PADS=FIXED.length,HANDS=PADS+LOT.length,COUNT=HANDS+CREW.length*2;
-    private static Site at(int i){return i<PADS?FIXED[i]:i<HANDS?LOT[i-PADS]:CREW[(i-HANDS)/2];}
-    private static int cell(Game g,int i){
-        if(i<PADS)return CELLS[i];
-        RiverDefense.Plant plant=g.defense.plants[i-PADS];
-        return plant==null?-1:FACTORIES[plant.type-RiverDefense.MILL];
+    private static final int[][] CUT={
+        {-171,-275,SHOP},{-78,-155,TANKS},{-45,-299,SMELTER},{40,-326,BOILER},
+        {237,-237,POWER},{325,-320,PIPES},{746,-366,TANKS},{863,-353,BOILER},{984,-315,PIPES},
+        {1105,-283,SMELTER},{1202,-311,SHOP},
+        {-49,422,TANKS},{75,447,BOILER},{198,413,PIPES},{289,325,TANKS},{382,298,SMELTER},
+        {452,354,BOILER},{562,345,PIPES},{668,338,SHOP},{736,281,TANKS},
+        {805,382,PIPES},{938,437,BOILER},{1152,392,PIPES}
+    };
+    DefenseYard(DefenseBasin basin){
+        this.basin=basin;
+        int[][] sites=basin.variant==DefenseBasin.MILL?BEND:CUT;
+        pads=sites.length;towers=pads+basin.lots.length;hands=towers+basin.cranes.length;
+        works=new Site[hands];shapes=new int[pads];
+        for(int i=0;i<pads;i++){
+            works[i]=new Site(sites[i][0],sites[i][1]);shapes[i]=sites[i][2];
+        }
+        System.arraycopy(basin.lots,0,works,pads,basin.lots.length);
+        System.arraycopy(basin.cranes,0,works,towers,basin.cranes.length);
+        lampBase=hands+2*basin.crew.length;
+        ArrayList<Site> points=new ArrayList<Site>();
+        for(int side=-1;side<=1;side+=2)for(int u=-184;u<1200;u+=96){
+            Site a=new Site(u,basin.shore(u,side)+side*15);boolean free=true;
+            for(Site k:basin.crew)if(Physics.length(k.u-a.u,k.v-a.v)<61)free=false;
+            if(free)points.add(a);
+        }
+        lamps=points.toArray(new Site[points.size()]);
+        cap=new float[2*(basin.coast().length/4-1)][];
+        int j=0;
+        for(int side=-1;side<=1;side+=2)for(int u=-400;u<1400;u+=50){
+            float a=basin.shore(u,side),b=basin.shore(u+50,side);
+            cap[j++]=new float[]{u,a,u+50,b,side};
+        }
     }
-    static float depth(Game g,int i){return at(i).screenY(g.layout.camera);}
-    static boolean box(Game g,int i,float[] out){
-        RiverCamera c=g.layout.camera;Site a=at(i);
-        int cell=i<HANDS?cell(g,i):-1;
-        float s=cell<0?52:FactoryArt.size(cell),x=a.screenX(c),y=depth(g,i)-g.landRise(a.x,a.y)*c.scale;
-        out[0]=x-s*c.scale;out[1]=y-(s+96)*c.scale;
-        out[2]=x+s*c.scale;out[3]=y+s*c.scale;return true;
+    static SurveyGround terrain(HarborPolygonGeometry water){
+        return new SurveyGround(water,112,new SurveyGround.Style(){
+            public int cover(float x,float y){return 0;}
+            public int color(int kind){return 0xff344350;}
+            public int material(int kind){return SurfaceMaterial.CONCRETE;}
+            public float wetness(int kind){return .24f;}
+            public int wallColor(float high){return 0xff455663;}
+        },new float[0][],new int[0],new float[0][][],new int[0]);
     }
-    static void draw(Game g,Painter p,int i){
-        Site a=at(i);
-        if(i<HANDS){
-            int f=cell(g,i);
-            if(f>=0)FactoryArt.draw(g,p,f,a.x,a.y);
+    void prepare(){DefenseIndustry.prepare();}
+    int count(){return lampBase+lamps.length;}
+    Site site(int i){
+        if(i>=lampBase)return lamps[i-lampBase];
+        return i<hands?works[i]:basin.crew[(i-hands)/2];
+    }
+    private int type(Game g,int i){
+        if(i>=lampBase)return LAMP;
+        if(i>=hands)return -1;
+        if(i>=towers)return g.defense.structures.hp[i]==0?RUIN:-1;
+        if(i<pads)return shapes[i];
+        RiverDefense.Plant plant=g.defense.plants[i-pads];
+        return plant==null?-1:plant.type-RiverDefense.MILL;
+    }
+    float depth(Game g,int i){return site(i).screenY(g.layout.camera);}
+    boolean box(Game g,int i,float[] out){
+        RiverCamera c=g.layout.camera;Site a=site(i);
+        float x=a.screenX(c),y=a.screenY(c)-g.landRise(a.x,a.y)*c.scale;
+        float w=(i>=lampBase?20:i>=hands?35:100)*c.scale;
+        out[0]=x-w;out[1]=y-(i>=hands?54:210)*c.scale;
+        out[2]=x+w;out[3]=y+57*c.scale;return true;
+    }
+    void draw(Game g,Painter p,int i){
+        Site a=site(i);RiverCamera c=g.layout.camera;
+        float u=a.screenX(c),v=a.screenY(c),sc=c.scale;
+        if(u< -100*sc || u>g.layout.width+100*sc || v< -48*sc || v>g.layout.height+235*sc)return;
+        if(i>=hands && i<lampBase){
+            int dock=(i-hands)/2,side=(i-hands)%2==0?-1:1;
+            RiverDefense.Dock d=g.defense.docks[dock];if(!d.staffed || !g.defense.craneReady(dock))return;
+            float x=a.x+side*16*RiverCamera.Q,y=a.y+side*16*RiverCamera.Q;
+            float swing=(float)StrictMath.sin(g.visualTicks*(d.load==null?.04:.14)+side);
+            DockWorkers.dockhand(g,p,x,y,g.landRise(x,y),d.load==null?.25f+.1f*swing:1.7f+.55f*swing,.18f*swing);
             return;
         }
-        int dock=(i-HANDS)/2,side=i%2==0?-1:1;
-        RiverDefense.Dock d=g.defense.docks[dock];if(!d.staffed)return;
-        float x=a.x+side*16*RiverCamera.Q,y=a.y+side*16*RiverCamera.Q;
-        float swing=(float)StrictMath.sin(g.visualTicks*(d.load==null?.04:.14)+side);
-        DockWorkers.dockhand(g,p,x,y,g.landRise(x,y),d.load==null?.25f+.1f*swing:1.7f+.55f*swing,.18f*swing);
+        int type=type(g,i);if(type<0)return;
+        int hp=i<hands?g.defense.structures.hp[i]:2;
+        float rise=g.landRise(a.x,a.y);
+        Kit model=kit(type,hp);
+        if(type==LAMP)p.material(u,v-rise*sc,73*sc,0,0,37*sc,EffectMaterial.GLOW,0,1,0x65ffab44);
+        p.beginSurfaceBatch();
+        try{model.draw(g,p,a.x,a.y,rise,0,0,0);}finally{p.endSurfaceBatch();}
+        for(Outlet o:model.outlets){
+            float x=c.screenX(a.x+o.x,a.y+o.y),y=c.screenY(a.x+o.x,a.y+o.y)-(rise+o.z*ArticulatedModel.Z_SCALE)*sc;
+            float phase=i*1.97f+o.x*.05f;
+            if(o.color==0)SceneryEffects.smoke(p,x,y,o.r*sc,sc,hp==1?1:.72f,g.visualTicks,phase,true);
+            else SceneryEffects.compactGlow(p,x,y,o.r*sc,o.color,1,g.visualTicks,phase);
+        }
+        if(i<hands && g.defense.structures.flash[i]>0)g.defense.structures.debris(g,p,i,a,rise);
     }
-    static void lights(Game g,SceneryLighting out){
-        for(int i=0;i<CREW.length;i++){
-            Site a=CREW[i];
-            float power=g.defense.docks[i].staffed?.8f:.24f;
-            out.add(a.x,a.y,(g.landRise(a.x,a.y)+31)/ArticulatedModel.Z_SCALE,110,power,0xffffc679);
+    void lights(Game g,SceneryLighting out){
+        for(int i=0;i<count();i++){
+            int type=type(g,i);if(type<0)continue;
+            Site a=site(i);float z=g.landRise(a.x,a.y)/ArticulatedModel.Z_SCALE;
+            for(Outlet o:kit(type,i<hands?g.defense.structures.hp[i]:2).outlets)if(o.color!=0)
+                out.add(a.x+o.x+o.nx*5,a.y+o.y+o.ny*5,z+o.z+o.nz,50+o.r*8,.27f*o.r,o.color);
+        }
+        for(int i=0;i<basin.crew.length;i++){
+            Site a=basin.crew[i];if(g.defense.craneReady(i))
+                out.add(a.x,a.y,(g.landRise(a.x,a.y)+31)/ArticulatedModel.Z_SCALE,95,g.defense.docks[i].staffed?.75f:.22f,0xffffc679);
         }
     }
-    // Rail siding on the foreground bank, following the shoulder of the bend.
-    private static final Site[] TRACK={new Site(1070,735),new Site(1440,735),new Site(1650,814),
-            new Site(1780,817),new Site(1960,708),new Site(2550,708)};
-    private static final Site[] LIGHTS={
-        new Site(1358,192),new Site(1538,350),new Site(1680,395),new Site(1845,394),
-        new Site(1994,354),new Site(2148,350),new Site(2280,336),
-        new Site(1440,698),new Site(1590,753),new Site(1890,695),new Site(2080,691),new Site(2270,692)
-    };
-    private static void rails(Game g,Painter p){
+    private static void stripe(Painter p,RiverCamera c,float u,float v,float a,float b,float rise,float w,int color){
+        p.line(c.screenX(DefenseBasin.x(u,v),DefenseBasin.y(u,v)),c.screenY(DefenseBasin.x(u,v),DefenseBasin.y(u,v))-rise*c.scale,
+               c.screenX(DefenseBasin.x(a,b),DefenseBasin.y(a,b)),c.screenY(DefenseBasin.x(a,b),DefenseBasin.y(a,b))-rise*c.scale,w*c.scale,color);
+    }
+    /** Projected railbed and quay coping on the actual bank vertices. Ties do not extend into the water. */
+    private void rails(Game g,Painter p){
         RiverCamera c=g.layout.camera;
-        float h=GroundArt.LAND_RISE*c.scale;
-        for(int i=1;i<TRACK.length;i++){
-            Site a=TRACK[i-1],b=TRACK[i];
-            float x=a.screenX(c),y=a.screenY(c)-h,xx=b.screenX(c),yy=b.screenY(c)-h;
-            float s=c.scale;
-            p.line(x,y,xx,yy,18*s,0x70071220);
-            int n=Math.round((b.u-a.u)/13);
-            for(int j=0;j<n;j++){
-                float t=(j+.5f)/n,u=x+(xx-x)*t,v=y+(yy-y)*t;
-                p.line(u,v-7*s,u,v+7*s,4*s,0xff18212c);
+        for(float[] section:cap){
+            float u=section[0],v=section[1],uu=section[2],vv=section[3],s=section[4];
+            float h=g.landRise(DefenseBasin.x(u,v),DefenseBasin.y(u,v));
+            stripe(p,c,u,v+4*s,uu,vv+4*s,h,5,0xff45515a);
+            stripe(p,c,u,v+10*s,uu,vv+10*s,h,1.4f,0xff182530);
+            stripe(p,c,u,v+31*s,uu,vv+31*s,h,15,0x8a0b111a);
+            for(int i=0;i<4;i++){
+                float t=(i+.5f)/4,x=u+(uu-u)*t,y=v+(vv-v)*t;
+                stripe(p,c,x,y+20*s,x,y+42*s,h,3.7f,0xff202730);
             }
-            for(int side=-1;side<=1;side+=2){
-                float d=side*4.6f*s;
-                p.line(x,y+d+s,xx,yy+d+s,3*s,0xff141e26);
-                p.line(x,y+d,xx,yy+d,1.5f*s,0xff556170);
-            }
+            for(int k=25;k<=38;k+=13)stripe(p,c,u,v+s*k,uu,vv+s*k,h,1.5f,0xff596472);
+            stripe(p,c,u,v+4*s,u+5,v+(vv-v)*.1f+4*s,h,3,0xffb18a4a);
         }
     }
-    private static void apron(Game g,Painter p){
-        RiverCamera c=g.layout.camera;float s=c.scale;
-        for(Site a:CRANE){
-            float x=a.screenX(c),y=a.screenY(c)-g.landRise(a.x,a.y)*s;
-            p.rect(x-24*s,y-15*s,48*s,30*s,0xff131c26);
-            p.rect(x-22*s,y-14*s,44*s,26*s,0xff3d4b52);
-            for(int j=-2;j<=2;j++)p.line(x+(j*8-3)*s,y+12*s,x+j*8*s,y+8*s,3*s,0xffbf8734);
-        }
-        for(Site a:LIGHTS){
-            float x=a.screenX(c),y=a.screenY(c)-g.landRise(a.x,a.y)*s;
-            p.material(x,y,78*s,0,0,40*s,EffectMaterial.GLOW,0,1,0x71ffc063);
-            p.line(x,y,x,y-13*s,4*s,0xff0f1823);
-            p.line(x-2*s,y-3*s,x-2*s,y-11*s,s,0xffdb9e45);
-            p.circle(x,y-13*s,2.4f*s,0xffffe7b2);
-            SceneryEffects.compactGlow(p,x,y-13*s,2.4f*s,0xffffb453,1,g.visualTicks,a.u);
-        }
+    private static void foundation(Painter p,float x,float y,float w,float h,int ink){
+        p.convexQuad(x-w,y,x,y-h,x+w,y,x,y+h,ink);
     }
-    static void ground(Game g,Painter p){
-        rails(g,p);apron(g,p);
-        RiverCamera c=g.layout.camera;
-        for(int i=0;i<HANDS;i++){
-            int f=cell(g,i);Site a=at(i);float rise=g.landRise(a.x,a.y);
-            if(i>=PADS){
-                // Concrete apron with recessed corners and paired safety stripes.
-                float x=a.screenX(c),y=a.screenY(c)-rise*c.scale;
-                float w=73*c.scale,h=44*c.scale;
-                p.poly(new float[]{x-w,y,x,y-h,x+w,y,x,y+h},g.lighting().scenery(0xff101b26));
-                p.poly(new float[]{x-w+5,y,x,y-h+3,x+w-5,y,x,y+h-3},g.lighting().scenery(0xff455767));
-                for(int side=-1;side<=1;side+=2)for(int k=0;k<5;k++){
-                    float u=x+side*(w*.36f+k*6*c.scale),v=y+h*(.5f-k*.08f);
-                    p.line(u,v,u+side*4*c.scale,v-7*c.scale,3*c.scale,g.lighting().scenery(0xfff5b740));
+    void ground(Game g,Painter p){
+        RiverCamera c=g.layout.camera;float sc=c.scale;
+        rails(g,p);
+        for(int i=0;i<hands;i++){
+            Site a=site(i);float rise=g.landRise(a.x,a.y),x=a.screenX(c),y=a.screenY(c)-rise*sc;
+            int hp=g.defense.structures.hp[i];boolean crane=i>=towers;
+            if(type(g,i)>=0 || crane){
+                float h=hp==0?15:crane?60:36;
+                LightingProfile light=g.lighting();
+                float sx=-light.sunX*h,sy=-light.sunY*h;
+                float dx=(sx+sy)*RiverCamera.Q*sc,dy=(sy-sx)*RiverCamera.Q*RiverCamera.DEPTH*sc;
+                float r=(crane?34:48)*sc;
+                foundation(p,x+dx,y+dy,r,r*.6f,SoftCue.alpha(0x5306111a,light.shadowStrength));
+                foundation(p,x,y,r+2*sc,r*.63f,0x8005131f);
+            }
+            if(i<pads)continue;
+            if(crane){
+                p.rect(x-24*sc,y-15*sc,48*sc,30*sc,0xff131c26);p.rect(x-22*sc,y-14*sc,44*sc,26*sc,0xff3d4b52);
+                for(int j=-2;j<=2;j++)p.line(x+(j*8-3)*sc,y+12*sc,x+j*8*sc,y+8*sc,3*sc,0xffbf8734);
+            }else{
+                foundation(p,x,y,57*sc,33*sc,0xff101b26);foundation(p,x,y,53*sc,30*sc,0xff36485a);
+                for(int side=-1;side<=1;side+=2)for(int k=0;k<4;k++){
+                    float u=x+side*(22+k*6)*sc,v=y+(18-k*3)*sc;
+                    p.line(u,v,u+side*4*sc,v-6*sc,3*sc,0xffbc913a);
                 }
             }
-            if(f>=0)ShadowView.scenery(g,p,SpriteAtlas.FACTORY,f,a.x,a.y,rise,FactoryArt.size(f));
         }
     }
 }

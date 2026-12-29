@@ -59,7 +59,7 @@ final class SceneryLighting implements ArticulatedModel.FaceLighting {
             YardActivity.lights(g,this);
         }
     }
-    private void vessel(Game g,Body b){if(!b.active)return;
+    private void vessel(Game g,Body b){if(!b.active || b.sled!=null)return;
         if(b.berth<0)add(b.x,b.y,22,100,.65f*SceneryEffects.workIntensity(tick,b.id*.71f),0xffffbc6b);
         else if(!b.yacht)for(int end=0;end<2;end++){float u=VesselLighting.bargeLocalX(b,end);add(b.x+u*(float)StrictMath.cos(b.angle),b.y+u*(float)StrictMath.sin(b.angle),5,65,.16f*SceneryEffects.workIntensity(tick,b.id*.71f),0xffffbc6b);}
         for(int i=0;i<VesselNavigationLights.sourceCount(b);i++)if(VesselNavigationLights.emitting(g,b,i)){
@@ -93,6 +93,7 @@ final class SceneryLighting implements ArticulatedModel.FaceLighting {
         return face(g,albedo,material,x/n,y/n,z/n,nx/len,ny/len,nz/len);
     }
     static int face(Game g,int albedo,int material,float x,float y,float z,float nx,float ny,float nz){
+        if(material==SurfaceMaterial.EMISSIVE)return albedo;
         LightingProfile p=g.lighting();float f=p.face(nx,ny,nz);
         int shaded=SceneLighting.scale(albedo,Math.round(f*(p.sunColor>>16&255)),Math.round(f*(p.sunColor>>8&255)),Math.round(f*(p.sunColor&255)));
         int ambient=material<0?p.scenery(shaded):p.surface(shaded,material);

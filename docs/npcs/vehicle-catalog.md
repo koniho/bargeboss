@@ -55,6 +55,20 @@ boundaries, family validation, independent lift instances and rigid UV mapping.
 The source guard is a development regression check, not a replacement for review:
 new provider families must extend it as part of their registration.
 
+## Powered salvage barge and lifting tray
+
+`VehicleCatalog.salvageBarge` uses the registered cargo hull and the two
+existing fire-deck monitors. It has the player control slot and a barge's
+mass and three-disc hull. `VehicleCatalog.salvageSled` puts one whole load
+on a floating steel tray with orange pontoons. `SalvageSledVehicleModel`
+shares one immutable frame and keeps a separate physical body per load.
+Both boats and trays go through the standard water pass. Towlines connect
+to their physical fittings. The cargo switches to the moving crane on its
+pick tick. Test both headings and locations with the
+`calumet-bend-salvage` and `calumet-cut-salvage` profile fixtures.
+See the [Calumet guide](../gameplay/river-defense.md) for the controls and
+the division between model and mission state.
+
 ## Floating recovery boom
 
 `sweep-boom` is bounded floating equipment, created by `VehicleCatalog.sweepBoom`.

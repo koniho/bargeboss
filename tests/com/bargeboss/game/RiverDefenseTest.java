@@ -8,7 +8,7 @@ final class RiverDefenseTest {
     private static int checks;
     private static void check(boolean ok,String reason){checks++;if(!ok)throw new AssertionError(reason);}
     private static void geometry(Game g){
-        for(DefenseBasin.Site a:DefenseBasin.BERTH){
+        for(DefenseBasin.Site a:g.defense.basin.berths){
             for(int u=-21;u<=21;u+=21)for(int i=0;i<16;i++){
                 double rad=i*StrictMath.PI/8;
                 float along=a.u+u+17.5f*(float)StrictMath.cos(rad),across=a.v+17.5f*(float)StrictMath.sin(rad);
@@ -16,7 +16,7 @@ final class RiverDefenseTest {
             }
         }
         for(int lane=0;lane<2;lane++)for(float u=DefenseBasin.EXIT;u<=DefenseBasin.ENTER;u+=3){
-            float v=DefenseBasin.lane(u,lane);
+            float v=g.defense.basin.lane(u,lane);
             check(g.inWater(DefenseBasin.x(u,v),DefenseBasin.y(u,v)),"Channel follows the survey");
         }
         for(int i=0;i<g.dockCranes.length;i++){
@@ -28,11 +28,11 @@ final class RiverDefenseTest {
                 double rad=j*StrictMath.PI/16;
                 check(!g.inWater(crane.landX()+radius*(float)StrictMath.cos(rad),crane.landY()+radius*(float)StrictMath.sin(rad)),"Whole cargo lands on concrete");
             }
-            DefenseBasin.Site a=DefenseBasin.CREW[i];
+            DefenseBasin.Site a=g.defense.basin.crew[i];
             for(int u=-16;u<=16;u+=32)
                 check(!g.inWater(DefenseBasin.x(a.u+u,a.v),DefenseBasin.y(a.u+u,a.v)),"Both crew members stand on land");
         }
-        for(DefenseBasin.Site a:DefenseBasin.LOT)for(int i=0;i<32;i++){
+        for(DefenseBasin.Site a:g.defense.basin.lots)for(int i=0;i<32;i++){
             double rad=StrictMath.PI*i/16;
             check(!g.inWater(a.x+46*(float)StrictMath.cos(rad),a.y+46*(float)StrictMath.sin(rad)),"Plant footprints stay dry");
         }
@@ -40,12 +40,13 @@ final class RiverDefenseTest {
     private static void controls(){
         DefenseReplay s=new DefenseReplay(960,600,0);RiverDefense d=s.d;
         Game g=s.g,root=s.root;
-        check(g.level()==SurveyLevel.calumet() && !g.tug.longTug && g.tutorial==null,"Selected tug in a standalone Calumet run");
-        check(!Joystick.visible(g) && !OverviewMap.visible(g),"The board owns input");
+        check(g.level()==DefenseBasin.get(0) && g.tug.berth==0 && g.tug.ability==BargeAbilities.FIRE && g.tutorial==null,
+                "Powered fire barge in a standalone Calumet run");
+        check(!Joystick.visible(g) && !OverviewMap.visible(g),"Defense owns both HELM and JET");
         geometry(g);
         for(int[] size:new int[][]{{960,600},{1320,600},{960,760}}){
             root.configureCanvas(size[0],size[1]);
-            for(int k=BERTH;k<=LOT;k++)for(int i=0;i<sites(k).length;i++){
+            for(int k=BERTH;k<=LOT;k++)for(int i=0;i<sites(g,k).length;i++){
                 float y=markerY(g,k,i);
                 check(y-26>=64 && y+26<top(g),"Projected site stays clear of HUD");
                 s.site(k,i);
@@ -121,11 +122,11 @@ final class RiverDefenseTest {
     }
     private static void economy(){
         DefenseReplay s=new DefenseReplay(960,600,1);Game g=s.g;RiverDefense d=s.d;
-        d.steel=d.parts=60;
+        d.steel=d.parts=60;d.scrap=2;
         s.order(BERTH,5,JET);s.order(BERTH,5,REFIT);s.order(BERTH,5,REFIT_2);
         check(d.guns[5].level==MAX_LEVEL && !d.upgrade(5),"Only two refits");
         s.order(BERTH,5,RECALL);
-        check(d.steel==60 && d.parts==60,"All refits refunded exactly");
+        check(d.steel==60 && d.parts==60 && d.scrap==2,"All refits and scrap refunded exactly");
         s.plan();s.order(LOT,2,MILL);s.order(LOT,0,SHOP);s.order(LOT,1,MILL);
         check(d.controls.kind==LOT && d.plantCount()==2,"Only one of each factory");
         s.action(POWER);
@@ -137,8 +138,8 @@ final class RiverDefenseTest {
         for(int i=0;i<260 && d.guns[2].flight==0;i++)s.root.step();
         check(d.guns[2].cooldown==30 && g.cargo[2].automaticAim,"Power shortens the jet reload by a quarter");
     }
-    private static void runWaves(boolean develop){
-        DefenseReplay s=new DefenseReplay(develop?1320:960,600,1);
+    private static void runWaves(boolean develop,int map){
+        DefenseReplay s=new DefenseReplay(develop && map==0?1320:960,600,1,map);
         Game g=s.g;RiverDefense d=s.d;
         boolean working=false,landed=false,released=false;
         for(int wave=0;wave<COUNT && g.mode==Game.PLAY;wave++){
@@ -146,7 +147,8 @@ final class RiverDefenseTest {
             s.action(LAUNCH);check(d.running && d.wave==wave,"Planned wave launched");
             int ticks=0;
             while(d.running && g.mode==Game.PLAY && ++ticks<3000){
-                int captures=d.captured;
+                int captures=d.captured,recovered=d.salvage.recovered;
+                if(develop)s.patrol();
                 s.root.step();
                 check(d.steel>=0 && d.parts>=0 && !g.cargoSunk && g.hull>0,"Resources and career failure flags valid");
                 for(Shipment ship:d.ships)if(ship!=null && ship.hull.active){
@@ -161,9 +163,9 @@ final class RiverDefenseTest {
                         check(!d.assign(0,1),"Working crew cannot move");
                         working=true;
                     }
-                    if(b.unloadingTicks<CargoTransfer.LAND)check(captures==d.captured,"No resources credited in midair");
+                    if(b.unloadingTicks<CargoTransfer.LAND)check(captures==d.captured && recovered==d.salvage.recovered,"No resources credited in midair");
                     if(b.unloadingTicks==CargoTransfer.LAND){
-                        check(d.captured==captures+1 && CargoArt.quantity(b)==0,"Cargo credited once on landing");
+                        check((b.sled==null?d.captured==captures+1:d.salvage.recovered==recovered+1) && CargoArt.quantity(b)==0,"Cargo credited once on landing");
                         landed=true;
                     }
                 }
@@ -171,10 +173,21 @@ final class RiverDefenseTest {
             check(ticks<3000,"No convoy deadlock");
             if(!d.failed())check(d.cleared==wave+1 && d.stopped==WAVES[wave].length() && !d.running,"Wait for lifts, then pause for planning");
         }
+        if(develop && d.cleanup()){
+            check(!d.won() && g.mode==Game.PLAY,"Unclaimed wrecks keep the patrol open after the last ship");
+            if(map==DefenseBasin.MILL){
+                for(int i=0;i<5200 && d.cleanup();i++){s.patrol();s.root.step();}
+                check(d.salvage.recovered+d.salvage.stolen==d.sunk,"Recovery can continue until the last wreck");
+            }else{
+                for(int i=0;i<600 && (d.lifting() || d.structures.busy());i++)s.root.step();
+                if(d.cleanup()){s.action(FINISH);s.root.step();}
+            }
+        }
         check(working && landed && released,"Whole crane sequence completes");
         check(g.mode==Game.FINISH && g.goalFailed()!=g.goalComplete(),"One terminal outcome");
         if(develop){
             check(d.won() && d.gunCount()==GUNS && d.plantCount()==3 && d.crewCount()==3,"An affordable industrial strategy wins");
+            check(d.pilot.hits>0 && d.salvage.recovered>0 && d.salvage.repelled>0,"Deck guns, recovery and interception all mattered");
             int total=0;for(String wave:WAVES)total+=wave.length();
             check(d.captured+d.sunk+d.escaped==total && d.captured>0 && d.sunk>0,"Every load resolves exactly once");
         }else check(d.failed() && d.escaped==LIMIT,"Unattended gun loses on the fifth escape");
@@ -188,7 +201,7 @@ final class RiverDefenseTest {
         }
     }
     static void run(){
-        controls();liveClock();economy();runWaves(true);runWaves(false);
+        controls();liveClock();economy();runWaves(true,0);runWaves(true,1);runWaves(false,0);
         System.out.println(checks+" Calumet River Defense placement, logistics, wave, input and career checks passed");
     }
     public static void main(String[] args){run();}

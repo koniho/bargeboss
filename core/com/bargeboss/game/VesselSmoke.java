@@ -10,7 +10,7 @@ public final class VesselSmoke {
     public int emitted;
     public VesselSmoke(){for(int i=0;i<CAPACITY;i++)age[i]=LIFE;}
     public void step(Game g) {
-        drift();emit(g,g.tug);
+        drift();if(g.tug.berth<0)emit(g,g.tug);
         if(g.teacherBoat()!=null)emit(g,g.teacherBoat());
         if(g.tutorial==null)for(Feeder f:g.feeders)if(f.phase!=Feeder.IDLE)emit(g,f.boat);
         if(g.trafficActive())emit(g,g.trafficBoat);

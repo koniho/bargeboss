@@ -25,10 +25,13 @@ transitional art. Reusable art workflows are maintained in
 
 Choose **River Defense** on the title screen for the
 [Calumet tower defense prototype](docs/gameplay/river-defense.md).
-Moor a jet barge at the flashing blue berth, put the free crew on the
-highlighted crane and start the first wave. Stop freight where a crane can
-unload it. Reinvest the steel and parts in barges, crews and factories.
-The run lasts five waves or until five loaded ships escape.
+Pick Mill Bend or Foundry Cut, moor a gun barge at a blue **+** and staff
+a crane. Drive your own fire barge with **HELM** and hold **JET** to shoot.
+Stop ships in reach of a crew for an immediate lift. Tap a gold hook to
+winch up a wreck, then pull it to a crew or tap **Tow In**. Wrecks stay
+between waves and rival tugs will haul them away if you let them. Spend
+the haul on guns, crews, factories and repairs. Hold five waves before
+five loaded ships escape.
 
 **Set Sail** still opens the towing career. The blockade has its own inventory
 and score and leaves your captain, voyage progress and training record intact.

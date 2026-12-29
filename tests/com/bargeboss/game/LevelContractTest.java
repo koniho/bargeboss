@@ -24,8 +24,11 @@ public final class LevelContractTest {
     public static void run(){
         int levels=0,checks=0;Set<Integer> seen=new HashSet<Integer>();
         String scenarios=read(Paths.get("developer/shared/com/bargeboss/game/ProfileScenario.java"));
-        for(int id=0;id<Challenges.COUNT;id++){
-            Game g=new Game();g.challengeId=id;g.reset();SurveyLevel level=g.level();
+        for(int id=-2;id<Challenges.COUNT;id++){
+            Game g=new Game();
+            if(id<0){g.startDefense();g=g.activeGame();if(id==-1)g.changeDefenseMap();}
+            else {g.challengeId=id;g.reset();}
+            SurveyLevel level=g.level();
             if(level==null)continue;
             check(g.surveyStage(),"surveyStage follows level()");
             check(level.shoreline().length>0 && level.chart()!=null && level.entrances()!=null,level.key()+" prepares shoreline, chart and entrances");
@@ -44,7 +47,7 @@ public final class LevelContractTest {
                 check(scenarios.contains("\""+level.key()+"-"),level.key()+" has a ProfileScenario fixture named \""+level.key()+"-...\"");}
             checks+=5;
         }
-        check(levels==SurveyLevel.COUNT,"every SurveyLevel is reachable from a challenge");
+        check(levels==SurveyLevel.COUNT,"every SurveyLevel is reachable from a challenge or defense run");
         // Source guard: no new shared file may branch on a stage name.
         try(DirectoryStream<Path> files=Files.newDirectoryStream(Paths.get("core/com/bargeboss/game"),"*.java")){
             for(Path f:files){String name=f.getFileName().toString();

@@ -10,7 +10,7 @@ package com.bargeboss.game;
  * stage's survey classes. */
 abstract class SurveyLevel {
     /** Stable small index for per-level caches and layer keys. Append new levels; never reuse. */
-    static final int CALUMET=0,INDIANA=1,CHICAGO=2,COUNT=3;
+    static final int CALUMET=0,INDIANA=1,CHICAGO=2,MILL_BEND=3,FOUNDRY_CUT=4,COUNT=5;
     final int id;
     private ShorelineView.Segment[] shoreline;private HarborPolygonGeometry.Index shorelineIndex;
     private OverviewMap.Chart chart;private NavigationLights.Entrance[] entrances;private SurveyGround ground;
@@ -100,14 +100,6 @@ abstract class SurveyLevel {
         LandmarkBridge[] bridges(){return LocationBridges.calumet();}
         boolean clear(Game g,float x,float y,float xx,float yy){return CalumetRiver.clear(x,y,xx,yy,3);}
         SurveyGround createGround(){return CalumetRiverTiles.ground();}
-        SurveyGround terrain(Game g){return g.defense==null?ground():DefenseYard.TERRAIN;}
-        int landmarkCount(Game g){return g.defense==null?0:DefenseYard.COUNT;}
-        float landmarkDepth(Game g,int i){return DefenseYard.depth(g,i);}
-        void drawLandmark(Game g,Painter p,int i){DefenseYard.draw(g,p,i);}
-        boolean landmarkBox(Game g,int i,float[] out){return DefenseYard.box(g,i,out);}
-        void lights(Game g,SceneryLighting out){if(g.defense!=null)DefenseYard.lights(g,out);}
-        void ground(Game g,Painter p){if(g.defense!=null)DefenseYard.ground(g,p);}
-        void water(Game g,Painter world){if(g.defense!=null)DefenseView.water(g,world);}
         /** Lake Michigan beyond the river mouth; the river is sheltered upstream. */
         float[][] waveZones(){return new float[][]{{13179,6791,-.14f,.99f,700,350,1}};}
     }

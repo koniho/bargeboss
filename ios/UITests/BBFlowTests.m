@@ -293,14 +293,16 @@ static NSString *const BBFirstLesson=@"lesson 0;";
     CGSize size=[self logicalSize:stage];
     double cx=size.width/2,cy=size.height/2;
     double right=cx+fmin((size.width-32)/2,560),trayY=size.height-53;
-    // Taps inside the highlighted berth, then the central crew post.
-    [[self point:stage x:cx-78 y:cy+128] tap];
-    [[self point:stage x:right-346 y:trayY] tap];
+    double width=fmin(size.width-288,1120),edge=cx+width*.5-11,scale=fmin(width/672,1.2);
+    double map=fmin(size.width/1140,(size.height-144)/476);
+    // Mill Bend. The two thumb pads flank the responsive action tray.
+    [[self point:stage x:cx-47*map y:cy+2+131*map] tap];
+    [[self point:stage x:edge-260*scale-12 y:trayY] tap];
     [self waitFor:@"4 steel / 2 parts" on:stage];
-    [[self point:stage x:cx-10 y:cy-70] tap];
-    [[self point:stage x:right-180 y:trayY] tap];
-    [self waitFor:@" / 0 factories / planning" on:stage after:.3];
-    [[self point:stage x:right-108 y:trayY] tap];
+    [[self point:stage x:cx+96*map y:cy+2-61*map] tap];
+    [[self point:stage x:edge-132*scale-6 y:trayY] tap];
+    [self waitFor:@" / 1 crews / 0 factories / planning" on:stage after:.3];
+    [[self point:stage x:edge-71*scale y:trayY] tap];
     [self waitFor:@" / convoy" on:stage];
     XCTAttachment *scene=[XCTAttachment attachmentWithScreenshot:stage.screenshot];
     scene.name=@"calumet-defense";scene.lifetime=XCTAttachmentLifetimeKeepAlways;[self addAttachment:scene];

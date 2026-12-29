@@ -136,13 +136,16 @@ public final class AndroidDefenseReview implements AutoCloseable {
         frame(new Game(),"title");
         DefenseReplay s=new DefenseReplay(960,600,1);
         frame(s.root,"board");s.plan();s.action(DefenseControls.LAUNCH);
-        for(int i=0;i<2250;i++){
-            s.root.step();Body load=s.d.docks[1].load;
-            if(load!=null && load.unloadingTicks==76){
-                frame(s.root,"lift");frame(convoy(),"convoy");return;
-            }
+        boolean lift=false,wreck=false,tow=false;
+        for(int i=0;i<2250 && !(lift && wreck && tow);i++){
+            s.patrol();s.root.step();Body load=s.d.docks[1].load;
+            if(!lift && load!=null && load.unloadingTicks==76){frame(s.root,"lift");lift=true;}
+            if(!wreck && s.d.salvage.free()>0){frame(s.root,"wreck");wreck=true;}
+            if(!tow && s.d.salvage.player!=null && s.d.pilot.home>=0){frame(s.root,"tow");tow=true;}
         }
-        throw new AssertionError("First lift missing");
+        if(!lift || !wreck || !tow)throw new AssertionError("Missing a real lift or salvage phase");
+        Game cut=new Game();ProfileScenario.prepare(cut,"calumet-cut-salvage",1320,600);
+        frame(cut,"foundry-cut");frame(convoy(),"convoy");
     }
     // One transition per completed draw. Acquire and release without mapping
     // pixels in this run. Throughput includes the ImageReader queue, not vsync.

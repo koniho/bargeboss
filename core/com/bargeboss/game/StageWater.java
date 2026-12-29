@@ -20,7 +20,7 @@ final class StageWater {
      * so the line reels a long catch in instead of parting. */
     static float towSlack(Game g){return g.arenaStage()?240:100;}
     /** Mission rule: whether this hull may take a line at all (island events tow only their targets). */
-    static boolean towable(Game g,Body b){return g.defense==null && !(g.arenaStage() && g.arena!=null && g.arena.islands!=null && !g.arena.islands.towable(b));}
+    static boolean towable(Game g,Body b){return g.defense!=null?b!=null && b.sled!=null:!(g.arenaStage() && g.arena!=null && g.arena.islands!=null && !g.arena.islands.towable(b));}
     /** The blockade resolves a shipment via armor and crane coverage. Bumper
      * events also use their own collision outcomes in place of hull damage. */
     static boolean hullsShielded(Game g){return g.defense!=null || g.arenaStage() && g.arena!=null && g.arena.islands!=null && (g.arena.islands.routed() || g.arena.islands.brawl!=null);}

@@ -70,6 +70,7 @@ public final class Game {
     public MontroseRescue rescue=new MontroseRescue();
     public CalumetVoyage voyage=new CalumetVoyage();
     RiverDefense defense;
+    private int defenseMap;
     public boolean montroseComplete;
     final MontroseArrival montroseArrival=new MontroseArrival();
     private int montroseJobScore;
@@ -98,6 +99,7 @@ public final class Game {
     // First deliberate thrust input owns forward/reverse until this pointer ends.
     private int driveDirection;
     public int driveDirection(){return driveDirection;}
+    void releaseHelm(){joystick.cancel();driveDirection=0;}
     void selectDriveDirection(float dx,float dy){
         if(driveDirection==0)driveDirection=Joystick.reverseWorld(tug.angle,dx,dy)?-1:1;
     }
@@ -253,7 +255,7 @@ public final class Game {
     /** Surveyed polygon harbors sharing geographic water, shore and bridge machinery. */
     /** Surveyed geographic level for this stage, or null (training canal, Montrose). The only
      * place that maps a stage to its geography; shared code dispatches through it. */
-    public SurveyLevel level() {return calumetStage()?SurveyLevel.calumet():indianaStage()?SurveyLevel.indiana():chicagoStage()?SurveyLevel.chicago():null;}
+    public SurveyLevel level() {return defense!=null?defense.basin:calumetStage()?SurveyLevel.calumet():indianaStage()?SurveyLevel.indiana():chicagoStage()?SurveyLevel.chicago():null;}
     public boolean surveyStage() {return level()!=null;}
     public boolean lockStage() { return false; }
     public boolean sharedBerthStage() { return calumetStage() && voyage.job==1; }
@@ -549,6 +551,11 @@ public final class Game {
     /** Native display adapters may hold brightness only during active play. */
     public boolean holdDisplayBrightness(){return activeGame().mode==PLAY;}
     public Game activeGame() { return practice==null?this:practice; }
+    void changeDefenseMap(){
+        if(defense==null || !defense.pristine())return;
+        defenseMap=1-defenseMap;
+        reset(false,true);
+    }
     void startDefense(){
         cancelInputs();accumulator=visualAccumulator=0;returnToShift=false;
         practice=new Game(this);
@@ -627,7 +634,7 @@ public final class Game {
         tug=VehicleCatalog.playerTug(settings,330,650,(float)Math.PI);deathTicks=0;transit.reset();harborMasters.reset();eventDialogue.reset();
         for(int i=0;i<cargo.length;i++) cargo[i]=null;
         feeders=new Feeder[]{new Feeder(260),new Feeder(360)};
-        if(blockade){feeders=new Feeder[0];defense=new RiverDefense(this);spawnIndex=quota();}
+        if(blockade){feeders=new Feeder[0];defense=new RiverDefense(this,defenseMap);passages=new BridgePassage(this);spawnIndex=quota();}
         else if(calumetStage()){feeders=new Feeder[0];voyage.setup(this);spawnIndex=quota();}
         else if(indianaStage()){feeders=new Feeder[0];IndianaHarbor.setup(this);spawnIndex=quota();}
         else if(chicagoStage()){feeders=new Feeder[0];chicago=new ChicagoMission();ChicagoRiver.setup(this);spawnIndex=quota();}
@@ -673,6 +680,7 @@ public final class Game {
     }
     /** Native input is always in landscape canvas coordinates. */
     public void pointerDown(int id,float x,float y) {
+        if(defense!=null && !developerPanel.open && defense.pilot.down(this,id,x,y))return;
         if(menuFeedback.busy())return;
         if(developerPanel.down(this,id,x,y)){menuFeedback.down(this,id,x,y);return;}
         if(practice!=null) { practice.pointerDown(id,x,y); finishPractice(); return; }
@@ -717,6 +725,7 @@ public final class Game {
         if(pointer) mapPointer=id;
     }
     public void pointerMove(int id,float x,float y) {
+        if(defense!=null && defense.pilot.move(this,id,x,y))return;
         if(menuFeedback.busy())return;
         menuFeedback.move(id,x,y);
         if(developerPanel.move(this,id,x,y))return;
@@ -738,6 +747,7 @@ public final class Game {
         if(mapInRiver) move(layout.camera.worldX(x,y),layout.camera.worldY(x,y)); else move(x,y);
     }
     public void pointerUp(int id,float x,float y) {
+        if(defense!=null && defense.pilot.release(this,id))return;
         boolean pendingMenu=menuFeedback.busy();
         if(menuFeedback.release(id,x,y)){
             if(!pendingMenu && mode==TITLE && (controlBox(Layout.SHORT_TUG).contains(x,y) || controlBox(Layout.LONG_TUG).contains(x,y)))sounds.emit(SoundEffects.TUG_SELECT);
@@ -771,7 +781,7 @@ public final class Game {
         menuFeedback.cancel(id);if(job!=null)job.cancelInput(id);
         developerPanel.cancel();
         if(practice!=null) { practice.pointerCancel(id); return; }
-        if(defense!=null)defense.controls.cancel(id);
+        if(defense!=null){defense.controls.cancel(id);defense.pilot.release(this,id);}
         if(waveControls.owns(id)){waveControls.cancel();return;}
         if(abilities.owner==id)abilities.cancel();
         if(towRelease.owns(id))towRelease.cancel();
@@ -802,7 +812,7 @@ public final class Game {
     }
     public void cancel() {
         if(practice!=null) { practice.cancel(); return; }
-        if(defense!=null)defense.controls.cancel(-1);
+        if(defense!=null){defense.controls.cancel(-1);defense.pilot.release(this,-1);}
         if(pushing || joystick.active) { navigating=false; reversing=false; control=COASTING; }
         pinchZoom.cancelTouches();joystick.cancel();driveDirection=0;rescue.aiming=-1;
         settingsSlider=0;pointer=false; mapPointer=-1; mapInRiver=false; cargoPushGesture=false; pushing=false; ropeDragging=false; towAiming=false; towAimBody=null; navigating=false; held=-1; pressTicks=0; manualSteering=false;
@@ -1357,6 +1367,8 @@ public final class Game {
                 navigating=false;control=tug.speed()>3?COASTING:IDLE;
                 tug.vx*=.985f;tug.vy*=.985f;tug.spin*=.985f;
             }
+        } else if(defense!=null && defense.pilot.guiding){
+            control=MOVING;navigating=true;defense.pilot.steer(this);
         } else if(pushing && held>=0 && cargo[held]!=null && cargo[held].active) { pushCargo(cargo[held]); pushBlocked=PushFeedback.blocked(this,cargo[held]); }
         else {
             navigating=false;
@@ -1366,7 +1378,7 @@ public final class Game {
         }
         tow.step(this);
         engineDemand=Math.max(engineDemand,Math.min(1,tow.pullLoad(tug)/180));
-        if(defense!=null)defense.pilot();
+        if(defense!=null)defense.pilot(this);
         SurveyLevel level=level();
         if(tug.awaitingPickup){tug.x=tug.tiedX;tug.y=tug.tiedY;tug.vx=tug.vy=tug.spin=0;}
         else if(lockStage())lock.integrate(tug);else if(level!=null)level.integrate(this,tug);else Physics.integrate(tug);
@@ -1468,7 +1480,7 @@ public final class Game {
         }
         return false;
     }
-    private void navigate(float x,float y,float topSpeed) { navigate(x,y,topSpeed,false,false); }
+    void navigate(float x,float y,float topSpeed) { navigate(x,y,topSpeed,false,false); }
     private void navigate(float x,float y,float topSpeed,boolean astern) { navigate(x,y,topSpeed,astern,true); }
     private void navigate(float x,float y,float topSpeed,boolean astern,boolean hullThrust) {
         float dx=x-tug.x, dy=y-tug.y, distance=Physics.length(dx,dy);
@@ -1592,13 +1604,13 @@ public final class Game {
     public int lastHit;
     /** The tug's own hard impacts (walls, docks, heavy hulls) from closing speed 78. */
     private void damage(float speed) {
-        if(speed<78) return;
+        if(speed<78 || defense!=null) return;
         hit(HullDamage.percent(speed,HullDamage.TUG_HP));
     }
     /** Hull the tug is charged when a hull it tows or pushes slams into something (its crew's fault, not a ram). */
     public static final int CARGO_HIT=9;
     private void cargoDamage(float speed) {
-        if(speed<78 || tutorial!=null || damageCooldown>0) return;
+        if(speed<78 || defense!=null || tutorial!=null || damageCooldown>0) return;
         lastHit=CARGO_HIT;ownDamage+=Math.min(CARGO_HIT,hull);hull=Math.max(0,hull-CARGO_HIT); combo=0; damageCooldown=75;damageFlashTicks=40;hullDamagedTick=ticks;portrait.mad();eventDialogue.emit(this,EventDialogue.TUG_DAMAGED); tell("TOW SLAMMED!");
         impactX=tug.x; impactY=tug.y; impactTicks=45;haptic(HAPTIC_IMPACT);
     }

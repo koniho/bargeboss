@@ -18,7 +18,7 @@ public final class CargoView {
         RiverPainter p=new RiverPainter(canvas,g.layout.camera);float rise=z*ArticulatedModel.Z_SCALE;
         float xx=x+RiverCamera.riseX(rise),yy=y+RiverCamera.riseY(rise),size=2*(b.half+b.radius)/BargeArt.HULL_FRACTION;
         int atlas=b.berth==0?SpriteAtlas.STEEL:b.berth==2?SpriteAtlas.BULK:SpriteAtlas.CONTAINER;
-        boolean rim=z<CargoArt.RIM && b.unloadingTicks<CargoTransfer.LIFT;
+        boolean rim=b.sled==null && z<CargoArt.RIM && b.unloadingTicks<CargoTransfer.LIFT;
         if(rim){float co=(float)StrictMath.cos(angle),si=(float)StrictMath.sin(angle),half=CargoArt.HOLD_LENGTH*.5f,beam=CargoArt.HOLD_WIDTH*.5f;float[] clip=CLIP.get();
             float bob=WaterSurface.lift(g,b),bx=b.x+RiverCamera.riseX(bob),by=b.y+RiverCamera.riseY(bob);
             float nearX=si-co>=0?half:-half,nearY=co+si>=0?beam:-beam;
