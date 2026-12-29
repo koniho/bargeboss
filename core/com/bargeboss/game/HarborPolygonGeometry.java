@@ -12,6 +12,7 @@ final class HarborPolygonGeometry {
     private final float[] coast;
     private final float[][] water,waterBounds,walls,wallBounds;
     private final Index waterIndex,wallIndex;
+    private final boolean[] waterPositive;
     private final float maxX,maxY,openMinX,openMinY;
     /** Default land height above the water; convex zones override it, so a shore can have any heights. */
     final float rise;
@@ -47,6 +48,8 @@ final class HarborPolygonGeometry {
         this.rise=rise;this.coast=coast;this.water=water;this.maxX=maxX;this.maxY=maxY;this.openMinX=openMinX;this.openMinY=openMinY;
         this.zones=zones;this.zoneRise=zoneRise;float top=rise;for(float z:zoneRise)top=Math.max(top,z);maxRise=top;
         for(float[] zone:zones)if(!convex(zone))throw new IllegalArgumentException("Height zones must be convex");
+        waterPositive=new boolean[water.length];
+        for(int i=0;i<water.length;i++)waterPositive[i]=PolygonWater.area(water[i])>0;
         waterBounds=bounds(water);waterIndex=new Index(waterBounds);
         walls=walls();wallBounds=new float[walls.length][];
         for(int i=0;i<walls.length;i++){float[] w=walls[i];wallBounds[i]=new float[]{Math.min(w[0],w[2]),Math.min(w[1],w[3]),Math.max(w[0],w[2]),Math.max(w[1],w[3])};}
@@ -99,13 +102,28 @@ final class HarborPolygonGeometry {
         }
         private static final class Scratch {final int[] seen,ids;int generation;Scratch(int n){seen=new int[n];ids=new int[n];}}
     }
-    /** Interior point lookup visits only local triangle buckets, not the full coastline. */
+    /** Consecutive wake samples and hull probes usually lie in the same convex
+     * piece. This hint changes search order only. Recheck the exact bounds and
+     * signed edge tests on every hit, including after a thread or scene change. */
+    private volatile int recentWater=-1;
+    private boolean insideWater(int i,float x,float y){
+        float[] b=waterBounds[i];
+        if(x<b[0] || x>b[2] || y<b[1] || y>b[3])return false;
+        float[] p=water[i];boolean positive=waterPositive[i];
+        for(int j=0;j<p.length;j+=2){
+            int next=j+2==p.length?0:j+2;
+            float cross=PolygonWater.cross(p[j],p[j+1],p[next],p[next+1],x,y);
+            if(positive?cross<-.001f:cross>.001f)return false;
+        }
+        return true;
+    }
     boolean contains(float x,float y){
-        for(int i:waterIndex.area(x,y,x,y)){float[] b=waterBounds[i];if(x<b[0] || x>b[2] || y<b[1] || y>b[3])continue;
-            float[] p=water[i];boolean positive=PolygonWater.area(p)>0,inside=true;
-            for(int j=0;j<p.length;j+=2){int next=(j+2)%p.length;float cross=PolygonWater.cross(p[j],p[j+1],p[next],p[next+1],x,y);if(positive?cross<-.001f:cross>.001f){inside=false;break;}}
-            if(inside)return true;
-        }return false;
+        int recent=x==x && y==y?recentWater:-1;
+        if(recent>=0 && insideWater(recent,x,y))return true;
+        for(int i:waterIndex.area(x,y,x,y))if(i!=recent && insideWater(i,x,y)){
+            recentWater=i;return true;
+        }
+        return false;
     }
     int waterCandidates(float l,float t,float r,float b){return waterIndex.area(l,t,r,b).length;}
     void paintWater(Painter p,float[] points,int color){if(points.length<6 || (color>>>24)==0)return;
