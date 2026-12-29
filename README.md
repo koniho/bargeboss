@@ -21,6 +21,18 @@ transitional art. Reusable art workflows are maintained in
 [static scenery](skills/bargeboss-scenery-sprites/SKILL.md), and
 [animated shore equipment](skills/bargeboss-shore-animation/SKILL.md) skills.
 
+## Calumet River Defense
+
+Choose **River Defense** on the title screen for the
+[Calumet tower defense prototype](docs/gameplay/river-defense.md).
+Moor a jet barge at the flashing blue berth, put the free crew on the
+highlighted crane and start the first wave. Stop freight where a crane can
+unload it. Reinvest the steel and parts in barges, crews and factories.
+The run lasts five waves or until five loaded ships escape.
+
+**Set Sail** still opens the towing career. The blockade has its own inventory
+and score and leaves your captain, voyage progress and training record intact.
+
 ## Play
 
 Choose **Learn to Drive** for seventeen hands-on lessons without a timer, traffic or
@@ -436,6 +448,7 @@ build for compilation validation only. Store signing and delivery are documented
 ```sh
 ./check.sh       # Rules, physics, gestures, timing, bounded goal-completion player
 ./preview.sh     # Real phase, title/menu and tutorial contact sheets in out/
+./preview.sh --defense   # Play the blockade and export its shared-renderer frames
 ./preview.sh --animations # Phase sequences plus rotation; GIFs when ffmpeg is installed
 ./preview.sh --rotation   # 240 frames at 30 fps; fixed crosshairs for boats and payloads
 ./check-art.sh   # Optional Termux check on the actual Android Java runtime

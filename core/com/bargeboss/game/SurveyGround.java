@@ -96,7 +96,7 @@ final class SurveyGround {
 
     /** Visible seawall faces of a survey coast ring; open play bounds are skipped. */
     static void walls(Game g,Painter p,SurveyLevel level){float[] box=visible(g);HarborPolygonGeometry geometry=level.geometry();
-        RiverCamera c=g.layout.camera;Style style=level.ground().style;
+        RiverCamera c=g.layout.camera;Style style=level.terrain(g).style;
         for(float[] w:geometry.shoreWalls(box[0],box[1],box[2],box[3])){float x=w[0],y=w[1],xx=w[2],yy=w[3],low=w[4],high=w[5];
             float len=Physics.length(xx-x,yy-y),ax=c.screenX(x,y),ay=c.screenY(x,y),bx=c.screenX(xx,yy),by=c.screenY(xx,yy),lo=low*c.scale,hi=high*c.scale;
             p.surfacePolygon(new float[]{ax,ay-lo,bx,by-lo,bx,by-hi,ax,ay-hi},new float[]{0,low,len,low,len,high,0,high},style.wallMaterial(high),style.wallColor(high),.65f);

@@ -12,7 +12,7 @@ public final class BargeEquipment {
         SpriteAtlas.draw(p,atlas,b.angle,x,y,size,size,1);
         SurfaceLighting.directional(g,p,atlas,b.angle,x,y,size,1,b);
         if(b.ability==BargeAbilities.FIRE && p instanceof RiverPainter){
-            RiverPainter river=(RiverPainter)p;float angle=g.abilities.selected==b && g.abilities.spraying?b.abilityAim:b.angle;
+            RiverPainter river=(RiverPainter)p;float angle=b.automaticAim || g.abilities.selected==b && g.abilities.spraying?b.abilityAim:b.angle;
             for(int side:new int[]{-1,1})monitor(g,river.canvas(),b,side,angle);
         }
     }

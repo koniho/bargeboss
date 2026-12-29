@@ -65,7 +65,7 @@ final class MenuFeedback {
         if(g.mode==Game.SETTINGS && !g.controlBox(Layout.SETTINGS_BACK).contains(x,y))return rectangle(b);
         boolean primary=false;
         switch(g.mode){
-            case Game.TITLE:primary=g.controlBox(Layout.START).contains(x,y);break;
+            case Game.TITLE:primary=g.controlBox(Layout.DEFENSE).contains(x,y);break;
             case Game.HELP:primary=g.controlBox(Layout.START).contains(x,y);break;
             case Game.CAPTAINS:primary=g.captainChoice>=0 && g.controlBox(Layout.CAPTAIN_CONFIRM).contains(x,y);break;
             case Game.CHALLENGES:primary=g.controlBox(Layout.CHALLENGE_START).contains(x,y)
@@ -73,9 +73,9 @@ final class MenuFeedback {
             case Game.SETTINGS:primary=true;break;
             case Game.PAUSE:primary=g.controlBox(Layout.RESUME).contains(x,y);break;
             case Game.FINISH:
-                boolean next=Challenges.nextStage(g.challengeId)>=0 && g.career.unlocked(Challenges.nextStage(g.challengeId));
+                boolean next=g.defense==null && Challenges.nextStage(g.challengeId)>=0 && g.career.unlocked(Challenges.nextStage(g.challengeId));
                 primary=g.controlBox(Layout.NEXT_CHALLENGE).contains(x,y) || !next && g.controlBox(Layout.AGAIN).contains(x,y);break;
-            default:primary=g.tutorial!=null && g.tutorial.lesson==Tutorial.DONE;
+            default:primary=g.defense!=null?g.defense.controls.primary(g,x,y):g.tutorial!=null && g.tutorial.lesson==Tutorial.DONE;
         }
         return PilotGlass.buttonShape(b.x,b.y,b.w,b.h,primary);
     }
@@ -87,14 +87,15 @@ final class MenuFeedback {
             int choice=g.dialogue.hit(g,x,y);return choice<0?null:g.dialogue.choiceBox(g,choice);
         }
         Layout.Box[] choices;
+        if(g.defense!=null && g.mode==Game.PLAY)return g.defense.controls.feedbackBox(g,x,y);
         switch(g.mode){
-            case Game.TITLE:choices=new Layout.Box[]{Layout.START,Layout.CHALLENGES,Layout.SETTINGS,Layout.CAPTAIN,Layout.SHORT_TUG,Layout.LONG_TUG};break;
+            case Game.TITLE:choices=new Layout.Box[]{Layout.DEFENSE,Layout.START,Layout.CHALLENGES,Layout.SETTINGS,Layout.CAPTAIN,Layout.SHORT_TUG,Layout.LONG_TUG};break;
             case Game.CAPTAINS:choices=new Layout.Box[]{Layout.BACK,Layout.CAPTAIN_CONFIRM,Layout.CAPTAIN_CARDS[0],Layout.CAPTAIN_CARDS[1],Layout.CAPTAIN_CARDS[2]};break;
             case Game.CHALLENGES:choices=new Layout.Box[]{Layout.TRAINING_HARBOR,Layout.BACK,Layout.CHALLENGE_START,Layout.CHALLENGE_PREV_PAGE,Layout.CHALLENGE_NEXT_PAGE,Layout.CHALLENGE_CARDS[0],Layout.CHALLENGE_CARDS[1],Layout.CHALLENGE_CARDS[2]};break;
             case Game.SETTINGS:choices=new Layout.Box[]{Layout.JOYSTICK_LEFT,Layout.JOYSTICK_RIGHT,Layout.HAPTICS,Layout.SOUND_MUTE,Layout.MUSIC_MUTE,Layout.SETTINGS_BACK};break;
             case Game.PAUSE:choices=new Layout.Box[]{Layout.RESUME,Layout.RESTART,Layout.TITLE_SCREEN};break;
             case Game.HELP:choices=new Layout.Box[]{Layout.LEARN,Layout.START};break;
-            case Game.FINISH:choices=new Layout.Box[]{Layout.AGAIN,Layout.FINISH_CHALLENGES,Layout.NEXT_CHALLENGE};break;
+            case Game.FINISH:choices=g.defense!=null?new Layout.Box[]{Layout.AGAIN,Layout.FINISH_CHALLENGES}:new Layout.Box[]{Layout.AGAIN,Layout.FINISH_CHALLENGES,Layout.NEXT_CHALLENGE};break;
             default:choices=g.tutorial!=null && g.tutorial.lesson==Tutorial.DONE?new Layout.Box[]{Layout.START}:g.mode==Game.PLAY && !g.conversation() && g.tutorial!=null?new Layout.Box[]{Layout.HELP,Layout.PRACTICE}:new Layout.Box[0];
         }
         for(Layout.Box candidate:choices){Layout.Box b=g.controlBox(candidate);if(b.contains(x,y))return b;}

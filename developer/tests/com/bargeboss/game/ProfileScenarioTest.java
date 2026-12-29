@@ -4,17 +4,24 @@ package com.bargeboss.game;
 public final class ProfileScenarioTest {
     public static void main(String[] args) {
         int checks=0;
-        for(String scene:ProfileScenario.NAMES){
+        for(String scene:args.length==0?ProfileScenario.NAMES:args){
             Game a=new Game(),b=new Game();
             ProfileScenario.prepare(a,scene,1320,600);ProfileScenario.prepare(b,scene,1320,600);
             Game x=a.activeGame(),y=b.activeGame();
             if((x.tutorial==null)!=(y.tutorial==null) || (x.tutorial!=null && x.tutorial.lesson!=y.tutorial.lesson) || x.visualTicks!=y.visualTicks
                     || x.tug.x!=y.tug.x || x.tug.y!=y.tug.y)throw new AssertionError("Non-repeatable fixture "+scene);
+            if(scene.equals("calumet-defense")){
+                RiverDefense d=x.defense;
+                if(d==null || !d.running || d.launched<4 || d.crewCount()!=3 || d.plantCount()!=3 || d.gunCount()!=6)
+                    throw new AssertionError("Expected a live, fully developed blockade");
+                SceneryProfileTest.defense();checks++;
+            }
             checks++;
             int tick=x.visualTicks;ProfileScenario.replayTick(a);
             if(x.visualTicks!=tick+1)throw new AssertionError("Replay step must be one shared tick");checks++;
             System.out.println(scene+" lesson="+(y.tutorial==null?-1:y.tutorial.lesson)+" tick="+y.visualTicks);
         }
+        if(args.length>0){System.out.println(checks+" focused developer fixture checks passed");return;}
         Game cameraGame=new Game();ProfileScenario.prepare(cameraGame,"barge-push",1320,600);
         Game active=cameraGame.activeGame();RiverCamera old=active.layout.camera;
         float cx=660,cy=312,wx=old.worldX(cx,cy),wy=old.worldY(cx,cy);int tick=active.visualTicks;

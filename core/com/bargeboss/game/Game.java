@@ -69,6 +69,7 @@ public final class Game {
     public MontroseHaulout haulout=new MontroseHaulout();
     public MontroseRescue rescue=new MontroseRescue();
     public CalumetVoyage voyage=new CalumetVoyage();
+    RiverDefense defense;
     public boolean montroseComplete;
     final MontroseArrival montroseArrival=new MontroseArrival();
     private int montroseJobScore;
@@ -199,10 +200,18 @@ public final class Game {
     public boolean rankPromoted;
     ConstructionYard constructionYard;
     public Game() { reset(); mode=TITLE; }
-    public int quota() { return arenaStage() && arena!=null?Challenges.quota(challengeId):calumetStage()?voyage.quota():MontroseRescue.swimmers(this)?Challenges.quota(challengeId)-rescue.struck():Challenges.quota(challengeId); }
+    /** An independent run on the Calumet survey. Keep career selection, first
+     * voyage state and stars on the parent, just like a practice session. */
+    private Game(Game parent){
+        settings=parent.settings;hapticsEnabled=parent.hapticsEnabled;
+        layout=parent.layout;challengeId=Challenges.TWO_BANKS;
+        reset(false,true);
+    }
+    public int quota() { return defense!=null?RiverDefense.COUNT:arenaStage() && arena!=null?Challenges.quota(challengeId):calumetStage()?voyage.quota():MontroseRescue.swimmers(this)?Challenges.quota(challengeId)-rescue.struck():Challenges.quota(challengeId); }
     public int shiftTicks() { return calumetStage()?6000*60:Challenges.shiftTicks(challengeId); }
     /** One title rule for every stage's HUD and finish screen: LOCATION / JOB (job omitted when it is the location). */
     public String challengeTitle() {
+        if(defense!=null)return "CALUMET RIVER / RIVER DEFENSE";
         String location=Challenges.locationTitle(challengeId),job=calumetStage()?voyage.title():Challenges.title(challengeId);
         return job.equals(location)?location:location+" / "+job;
     }
@@ -273,7 +282,7 @@ public final class Game {
         }
         return null;
     }
-    public boolean berthEnabled(int berth) { return arenaStage()?false:calumetStage()?voyage.berthEnabled(berth):MontroseRescue.cruisers(this)?berth>=0 && berth<2:indianaStage()?berth==0:chicagoStage()?false:montroseStage()?berth==2:tutorial!=null?berth==2:!lockStage() && (orderStage() || berth==2 || berth==1); }
+    public boolean berthEnabled(int berth) { return defense!=null || arenaStage()?false:calumetStage()?voyage.berthEnabled(berth):MontroseRescue.cruisers(this)?berth>=0 && berth<2:indianaStage()?berth==0:chicagoStage()?false:montroseStage()?berth==2:tutorial!=null?berth==2:!lockStage() && (orderStage() || berth==2 || berth==1); }
     public char berthLetter(int berth) { return tutorial!=null?'A':orderStage()?(berth==2?'A':berth==0?'B':'C'):berth==1?'B':'A'; }
     public float dockY(int berth) { if(MontroseHaulout.active(this))return MontroseHaulout.Y;return calumetStage()?voyage.dockY(voyage.destination(berth)):MontroseRescue.cruisers(this)?MontroseRescue.berth(berth).y:indianaStage()?IndianaHarbor.DOCK_Y:chicagoStage()?chicago.targetY(this):montroseStage()?MontroseHarbor.SLIP_Y:orderStage()?PhysicalBerths.dockY(challengeId,berth):Challenges.kind(challengeId)==Challenges.TWO_BANKS && tutorial==null && berth==2?290:DOCK_Y[berth]; }
     public float channelTop() { SurveyLevel level=level();return level!=null?level.minY():montroseStage()?MontroseHarbor.PLAY_BOUNDS[1]:TrainingChannel.CHALLENGE_TOP; }
@@ -289,10 +298,11 @@ public final class Game {
         return -1;
     }
     public boolean correctOrder(Body b) { return true; }
-    public int goalProgress() { return calumetStage()?voyage.progress(this):lockStage()?lock.clearedCount(this):delivered; }
-    public boolean goalComplete() { return tutorial==null && (arenaStage()?arena!=null && arena.finished && arena.won && (challengeId==Challenges.ISLAND_SWEEP || challengeId==Challenges.ISLAND_BRAWL):calumetStage()?voyage.complete:montroseStage()?montroseComplete:chicagoStage()?chicago.complete():lockStage()?lock.complete():delivered>=quota()); }
-    public boolean goalFailed() { return hull<=0 || arenaStage() && arena!=null && arena.finished && !arena.won || cargoSunk || MontroseRescue.swimmers(this) && (rescue.failed || quota()<=0) || job!=null && montroseStage() && job.failed(this) || lockStage() && lock.failed(); }
+    public int goalProgress() { return defense!=null?defense.cleared:calumetStage()?voyage.progress(this):lockStage()?lock.clearedCount(this):delivered; }
+    public boolean goalComplete() { return defense!=null?defense.won():tutorial==null && (arenaStage()?arena!=null && arena.finished && arena.won && (challengeId==Challenges.ISLAND_SWEEP || challengeId==Challenges.ISLAND_BRAWL):calumetStage()?voyage.complete:montroseStage()?montroseComplete:chicagoStage()?chicago.complete():lockStage()?lock.complete():delivered>=quota()); }
+    public boolean goalFailed() { return defense!=null?defense.failed():hull<=0 || arenaStage() && arena!=null && arena.finished && !arena.won || cargoSunk || MontroseRescue.swimmers(this) && (rescue.failed || quota()<=0) || job!=null && montroseStage() && job.failed(this) || lockStage() && lock.failed(); }
     public String goalStatus() {
+        if(defense!=null)return defense.status();
         if(calumetStage())return voyage.status();
         if(indianaStage())return "TOW STEEL PAST HICK TOWER / SOUTH FORK MILL";
         if(arenaStage() && arena!=null)return arena.status(this);
@@ -351,6 +361,7 @@ public final class Game {
         cancel();if(job!=null)job.cancelInput(-1);
         RiverCamera c=layout.camera;
         layout=new Layout(width,height,c.worldTop,c.worldRight,c.zoom);
+        if(defense!=null){menuFeedback.cancel();DefenseBasin.camera(this);}
         if(tutorial!=null) fitTutorialCamera();
         if(montroseArrival.active())montroseArrival.camera(this);
         if(practice!=null) practice.configureCanvas(width,height);
@@ -510,6 +521,8 @@ public final class Game {
     }
     public String automationStatus() {
         if(practice!=null) return practice.automationStatus();
+        if(defense!=null)return status()+" / "+defense.gunCount()+" barges / "+defense.crewCount()
+                +" crews / "+defense.plantCount()+" factories / "+(defense.running?"convoy":"planning");
         // Menu selection changes location before its world is constructed.
         if(mode==TITLE || mode==CHALLENGES || mode==CAPTAINS)return status();
         RiverCamera c=layout.camera;
@@ -536,6 +549,10 @@ public final class Game {
     /** Native display adapters may hold brightness only during active play. */
     public boolean holdDisplayBrightness(){return activeGame().mode==PLAY;}
     public Game activeGame() { return practice==null?this:practice; }
+    void startDefense(){
+        cancelInputs();accumulator=visualAccumulator=0;returnToShift=false;
+        practice=new Game(this);
+    }
     public void startTutorial() {
         cancelInputs(); accumulator=0; visualAccumulator=0;
         returnToShift=mode!=TITLE && mode!=FINISH && mode!=CHALLENGES && mode!=CAPTAINS;
@@ -563,6 +580,7 @@ public final class Game {
     public void render(Painter painter) { Renderer.draw(this,painter); developerPanel.draw(this,painter); activeGame().menuFeedback.draw(painter);if(practice!=null)menuFeedback.draw(painter); frameRate.draw(this,painter); }
     public String status() {
         if(practice!=null) return practice.status();
+        if(defense!=null)return challengeTitle()+" / "+goalStatus()+" / "+defense.steel+" steel / "+defense.parts+" parts";
         String state=mode==PLAY?"Working":mode==PAUSE?"Paused":mode==HELP?"Help":mode==SETTINGS?"Settings":mode==TITLE?"Ready":mode==CHALLENGES?"Challenges":mode==CAPTAINS?"Captains":"Finished";
         String activity=ropePhase==1?"; rope flying":ropePhase==2?"; rope retracting":ropePhase==3?ropeToTug?"; towline caught":"; bollard hit":"";
         if(tow.count()>0) activity=montroseStage()?"; towing yacht":"; towing "+tow.loadCount(tug)+" barges";
@@ -579,6 +597,10 @@ public final class Game {
      * Never a location-menu entry or persisted career ID. Geographic tests use reset(). */
     void resetPracticeYard(){reset(true);}
     private void reset(boolean practiceYard) {
+        reset(practiceYard,defense!=null && !practiceYard);
+    }
+    private void reset(boolean practiceYard,boolean blockade) {
+        defense=null;
         if(trainingSelected && !practiceYard){startTutorial();return;}
         boolean locationArrival=developerStart<0;montroseArrival.clear();
         stageLighting=LightingProfile.preset(nextLighting);abilities.reset();spotlight.reset();
@@ -605,7 +627,8 @@ public final class Game {
         tug=VehicleCatalog.playerTug(settings,330,650,(float)Math.PI);deathTicks=0;transit.reset();harborMasters.reset();eventDialogue.reset();
         for(int i=0;i<cargo.length;i++) cargo[i]=null;
         feeders=new Feeder[]{new Feeder(260),new Feeder(360)};
-        if(calumetStage()){feeders=new Feeder[0];voyage.setup(this);spawnIndex=quota();}
+        if(blockade){feeders=new Feeder[0];defense=new RiverDefense(this);spawnIndex=quota();}
+        else if(calumetStage()){feeders=new Feeder[0];voyage.setup(this);spawnIndex=quota();}
         else if(indianaStage()){feeders=new Feeder[0];IndianaHarbor.setup(this);spawnIndex=quota();}
         else if(chicagoStage()){feeders=new Feeder[0];chicago=new ChicagoMission();ChicagoRiver.setup(this);spawnIndex=quota();}
         else if(arenaStage()){feeders=new Feeder[0];startArenaRound(challengeId);spawnIndex=quota();}
@@ -653,10 +676,12 @@ public final class Game {
         if(menuFeedback.busy())return;
         if(developerPanel.down(this,id,x,y)){menuFeedback.down(this,id,x,y);return;}
         if(practice!=null) { practice.pointerDown(id,x,y); finishPractice(); return; }
+        if(defense!=null && mode==PLAY && defense.controls.held())return;
         menuFeedback.down(this,id,x,y);
         // The death cinematic swallows touches; once GAME OVER is up a tap skips to the results.
         if(mode==PLAY && deathTicks>0){if(TugDeath.skippable(this))deathTicks=TugDeath.TICKS;return;}
         if(waveControls.down(this,id,x,y))return;
+        if(defense!=null && mode==PLAY){defense.controls.down(this,id,x,y);return;}
         if(mode==PLAY && conversation()){dialogue.down(this,id,x,y);return;}
         if(job!=null && job.pointerDown(this,id,x,y))return;
         if(abilities.down(this,id,x,y))return;
@@ -696,6 +721,7 @@ public final class Game {
         menuFeedback.move(id,x,y);
         if(developerPanel.move(this,id,x,y))return;
         if(practice!=null) { practice.pointerMove(id,x,y); return; }
+        if(defense!=null && mode==PLAY){defense.controls.move(id,x,y);return;}
         if(job!=null && job.pointerMove(this,id,x,y))return;
         if(abilities.move(this,id,x,y))return;
         if(towRelease.move(id,x,y))return;
@@ -723,6 +749,7 @@ public final class Game {
         if(abilities.up(this,id,x,y))return;
         if(towRelease.up(this,id,x,y))return;
         if(waveControls.up(this,id,x,y))return;
+        if(defense!=null && mode==PLAY){defense.controls.up(this,id,x,y);return;}
         if(mode==PLAY && conversation()){dialogue.up(this,id,x,y);return;}
         if(MontroseHaulout.active(this) && haulout.radio.up(this,id,x,y))return;
         if(tutorial!=null && tutorial.instructorRadio.up(this,id,x,y))return;
@@ -744,6 +771,7 @@ public final class Game {
         menuFeedback.cancel(id);if(job!=null)job.cancelInput(id);
         developerPanel.cancel();
         if(practice!=null) { practice.pointerCancel(id); return; }
+        if(defense!=null)defense.controls.cancel(id);
         if(waveControls.owns(id)){waveControls.cancel();return;}
         if(abilities.owner==id)abilities.cancel();
         if(towRelease.owns(id))towRelease.cancel();
@@ -774,6 +802,7 @@ public final class Game {
     }
     public void cancel() {
         if(practice!=null) { practice.cancel(); return; }
+        if(defense!=null)defense.controls.cancel(-1);
         if(pushing || joystick.active) { navigating=false; reversing=false; control=COASTING; }
         pinchZoom.cancelTouches();joystick.cancel();driveDirection=0;rescue.aiming=-1;
         settingsSlider=0;pointer=false; mapPointer=-1; mapInRiver=false; cargoPushGesture=false; pushing=false; ropeDragging=false; towAiming=false; towAimBody=null; navigating=false; held=-1; pressTicks=0; manualSteering=false;
@@ -883,7 +912,12 @@ public final class Game {
     public void back() {
         menuFeedback.cancel();
         if(developerPanel.back())return;
-        if(practice!=null){practice.back();return;}
+        if(practice!=null){
+            practice.back();
+            if(practice.defense!=null)finishPractice();
+            return;
+        }
+        if(mode==PLAY && defense!=null && defense.controls.guide){defense.controls.clear();return;}
         if(mode==PLAY || mode==PAUSE){pause();return;}
         cancelInputs();accumulator=visualAccumulator=0;
         if(mode==SETTINGS)mode=settingsReturnMode;
@@ -894,6 +928,7 @@ public final class Game {
     /** Direct/replay input uses world coordinates on the board, canvas coordinates in menus. */
     public void down(float x,float y) {
         if(practice!=null) { practice.down(x,y); return; }
+        if(mode==PLAY && defense!=null){defense.controls.down(this,0,layout.camera.screenX(x,y),layout.camera.screenY(x,y));return;}
         boolean river=liveRiverInput() && worldTouch(x,y);
         beginDown(x,y,river);
     }
@@ -951,6 +986,7 @@ public final class Game {
     }
     public void move(float x,float y) {
         if(practice!=null) { practice.move(x,y); return; }
+        if(mode==PLAY && defense!=null){defense.controls.move(0,layout.camera.screenX(x,y),layout.camera.screenY(x,y));return;}
         if(pointer) {
             pointerX=x; pointerY=y;
             if(mode==SETTINGS){adjustAudioSlider(x);return;}
@@ -985,6 +1021,7 @@ public final class Game {
             finishPractice();
             return;
         }
+        if(mode==PLAY && defense!=null){defense.controls.up(this,0,layout.camera.screenX(x,y),layout.camera.screenY(x,y));return;}
         if(!pointer) return;
         if(mode==SETTINGS && settingsSlider!=0){adjustAudioSlider(x);cancel();return;}
         if(mapInRiver && MontroseRescue.swimmers(this) && rescue.aiming>=0){rescue.release(this,x,y);cancel();return;}
@@ -1046,6 +1083,7 @@ public final class Game {
             if(tap && tapped(Layout.LEARN,x,y)) { startTutorial(); return; }
             if(tap && tapped(Layout.START,x,y)) mode=PLAY;
         } else if(mode==TITLE) {
+            if(tap && tapped(Layout.DEFENSE,x,y)){startDefense();return;}
             if(tap && (tapped(Layout.SHORT_TUG,x,y) || tapped(Layout.LONG_TUG,x,y))){settings.setTugChoice(tapped(Layout.LONG_TUG,x,y)?1:0);titleHandoff.select(settings.tugChoice());cancel();return;}
             if(tap && tapped(Layout.START,x,y)) {start();return;}
             else if(tap && tapped(Layout.CHALLENGES,x,y)) mode=CHALLENGES;
@@ -1061,6 +1099,7 @@ public final class Game {
             }
         } else if(mode==FINISH) {
             if(tap && tapped(Layout.AGAIN,x,y)) reset();
+            else if(defense!=null){if(tap && tapped(Layout.FINISH_CHALLENGES,x,y))returnToTitle();}
             else if(tap && tapped(Layout.FINISH_CHALLENGES,x,y)) mode=CHALLENGES;
             else if(tap && tapped(Layout.NEXT_CHALLENGE,x,y) && selectChallenge(Challenges.nextStage(challengeId))) reset();
         } else if(mode==PAUSE) {
@@ -1130,11 +1169,12 @@ public final class Game {
     }
     public void step() {
         if(practice!=null) { practice.step(); return; }
-        if(mode!=PLAY) return;
+        if(mode!=PLAY || defense!=null && defense.controls.guide) return;
         if(constructionYard!=null)constructionYard.step();
         if(tug.lineSnapTicks>0)tug.lineSnapTicks--;if(tug.tieBurstTicks>0)tug.tieBurstTicks--;
         if(timeEase>0)timeEase--;
-        weather.step(this);crew.step(this);abilities.step(this);sounds.step();radio.step();dialogue.step();visualTicks++;portrait.step(this);harborMasters.step(this);eventDialogue.step(this);
+        weather.step(this);crew.step(this);abilities.step(this);sounds.step();radio.step();dialogue.step();visualTicks++;portrait.step(this);
+        if(defense==null){harborMasters.step(this);eventDialogue.step(this);}
         if(montroseStage())haulout.effects.step();
         if(MontroseHaulout.active(this))haulout.radio.step(this);
         if(montroseStage() && montroseArrival.active()){
@@ -1181,6 +1221,14 @@ public final class Game {
         }
         water.floatBoats(this);
         smoke.step(this);
+        if(defense!=null){
+            defense.step(this);
+            if(goalFailed() || goalComplete()){
+                cancelInputs();mode=FINISH;
+                haptic(goalFailed()?HAPTIC_IMPACT:HAPTIC_SUCCESS);
+            }
+            return;
+        }
         tow.tick(this);
         updateRope();
         for(int i=0;i<cargo.length;i++) {
@@ -1318,8 +1366,10 @@ public final class Game {
         }
         tow.step(this);
         engineDemand=Math.max(engineDemand,Math.min(1,tow.pullLoad(tug)/180));
+        if(defense!=null)defense.pilot();
         SurveyLevel level=level();
-        if(lockStage())lock.integrate(tug);else if(level!=null)level.integrate(this,tug);else Physics.integrate(tug);
+        if(tug.awaitingPickup){tug.x=tug.tiedX;tug.y=tug.tiedY;tug.vx=tug.vy=tug.spin=0;}
+        else if(lockStage())lock.integrate(tug);else if(level!=null)level.integrate(this,tug);else Physics.integrate(tug);
         if(level!=null){damage(level.collide(tug,splashes));damage(level.obstacles(this,tug,splashes));}else if(arenaStage())damage(arena.collide(tug,splashes)/arena.speedFactor());else if(!montroseStage()){float hit=CalumetMap.collide(tug,splashes);if(tutorial==null)damage(hit);}else damage(MontroseHarbor.collide(this,tug,splashes));
         damage(passages.collide(tug,splashes));
         if(hasBridge()) damage(bridge.collide(tug,splashes));

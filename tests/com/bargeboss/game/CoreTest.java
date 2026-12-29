@@ -169,6 +169,7 @@ public final class CoreTest {
         MontroseEntranceShoreTest.run();
         MontroseWaterIndexTest.run();
         MontroseBeachTest.run();
+        RiverDefenseTest.run();
         IslandMissionsTest.run();BargeBrawlTest.run();FlotsamSweepTest.run();WaterUnificationTest.run();IslandSceneryTest.run();EffectsStyleTest.run();
         MontroseBeaconTest.run();
         CalumetMapTest.run();

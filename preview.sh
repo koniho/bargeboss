@@ -4,6 +4,13 @@ cd "$(dirname "$0")"
 rm -rf build/preview
 mkdir -p build/preview
 find core desktop -name '*.java' | sort > build/preview/sources.txt
+echo tools/RiverDefenseReview.java >> build/preview/sources.txt
+echo tests/com/bargeboss/game/DefenseReplay.java >> build/preview/sources.txt
+if [ "${1:-}" = --defense ]; then
+    echo tests/com/bargeboss/game/ReplayInput.java >> build/preview/sources.txt
+    javac -Xlint:-options --release 8 -encoding UTF-8 -d build/preview @build/preview/sources.txt
+    exec java -Djava.awt.headless=true -Dbargeboss.fxPixels=true -cp build/preview com.bargeboss.game.RiverDefenseReview
+fi
 echo tools/IndianaReview.java >> build/preview/sources.txt
 echo tools/MontroseRescuePreview.java >> build/preview/sources.txt
 echo tools/RescueBoardingReview.java >> build/preview/sources.txt
@@ -69,6 +76,7 @@ java -Djava.awt.headless=true -cp build/preview com.bargeboss.game.SurfaceLighti
 java -Djava.awt.headless=true -cp build/preview com.bargeboss.game.WaterBatchReview
 java -Djava.awt.headless=true -cp build/preview com.bargeboss.game.SpriteAffinePixelTest
 java -Djava.awt.headless=true -cp build/preview com.bargeboss.game.TitleLayoutReview
+java -Djava.awt.headless=true -Dbargeboss.fxPixels=true -cp build/preview com.bargeboss.game.RiverDefenseReview
 java -Djava.awt.headless=true -cp build/preview com.bargeboss.game.OcclusionPreview
 java -Djava.awt.headless=true -cp build/preview com.bargeboss.game.StaticLayerPixelTest
 java -Djava.awt.headless=true -cp build/preview com.bargeboss.game.DesktopPainterTest

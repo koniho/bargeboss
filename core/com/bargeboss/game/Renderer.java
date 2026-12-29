@@ -30,6 +30,15 @@ public final class Renderer {
         g.smoke.draw(p,g.layout.camera,g.layout.width,g.layout.height);
         WeatherView.draw(g,p);
         if(grade){terminal.endWorldGrade(g.gradeTime());grade=false;g.spotlight.afterGrade(g,p);}
+        if(g.defense!=null){
+            ArcadeView.effects(g,new RiverPainter(p,g.layout.camera));
+            HullDamage.effects(g,p);
+            DefenseView.action(g,p);
+            g.layout=live;
+            DefenseHud.draw(g,p);
+            if(g.mode==Game.PAUSE)ScreenView.pause(g,p);
+            return;
+        }
         ControlView.draw(g,new RiverPainter(p,g.layout.camera));
         ArcadeView.effects(g,new RiverPainter(p,g.layout.camera));
         HullDamage.effects(g,p);TugDeath.effects(g,p);HealthBars.draw(g,p);g.harborTraffic.callouts(g,p);if(g.montroseStage())g.arcade.overlay(g,p);if(g.job!=null && g.montroseStage())g.job.overlay(g,p);

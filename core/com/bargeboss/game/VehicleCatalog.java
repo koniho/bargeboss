@@ -60,6 +60,11 @@ public final class VehicleCatalog {
     public static BoatLiftModel.Rig boatLift(float x,float y,float rise,float scale,float heading){return boatLiftModel(x,y,rise,scale,heading).create();}
     static Body titleTug(int choice){return new Body(0,-1,300,300,TitleView.HEADING,false,false,false,choice==1);}
     public static Body playerTug(GameSettings settings,float x,float y,float angle){return new Body(0,-1,x,y,angle,false,false,false,settings.tugChoice()==1);}
+    /** The standard painted cargo hull, including its existing equipment decks. */
+    static Body barge(int id,int cargo,float x,float y,float angle){
+        if(cargo<0 || cargo>=Game.CARGO_NAMES.length)throw new IllegalArgumentException("Unknown cargo family");
+        return new Body(id,cargo,x,y,angle);
+    }
     static int tugAtlas(Body b){return b.longTug?SpriteAtlas.TUG:SpriteAtlas.SHORT_TUG;}
     /** Service actors retain the compact footprint required by their authored routes. */
     public static Body serviceTug(float x,float y,float angle){return new Body(0,-1,x,y,angle,false,false,false,false);}

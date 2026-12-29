@@ -20,12 +20,13 @@ final class StageWater {
      * so the line reels a long catch in instead of parting. */
     static float towSlack(Game g){return g.arenaStage()?240:100;}
     /** Mission rule: whether this hull may take a line at all (island events tow only their targets). */
-    static boolean towable(Game g,Body b){return !(g.arenaStage() && g.arena!=null && g.arena.islands!=null && !g.arena.islands.towable(b));}
-    /** Mission rule: island route events make rivals bumper boats that rams stun but never damage. */
-    static boolean hullsShielded(Game g){return g.arenaStage() && g.arena!=null && g.arena.islands!=null && (g.arena.islands.routed() || g.arena.islands.brawl!=null);}
+    static boolean towable(Game g,Body b){return g.defense==null && !(g.arenaStage() && g.arena!=null && g.arena.islands!=null && !g.arena.islands.towable(b));}
+    /** The blockade resolves a shipment via armor and crane coverage. Bumper
+     * events also use their own collision outcomes in place of hull damage. */
+    static boolean hullsShielded(Game g){return g.defense!=null || g.arenaStage() && g.arena!=null && g.arena.islands!=null && (g.arena.islands.routed() || g.arena.islands.brawl!=null);}
     /** Mission rule: whether sinking this cargo-slot hull fails the job (arena rivals ride in cargo slots
      * for the shared lasso but are never required cargo). */
-    static boolean requiredCargo(Game g,Body b){return !(g.arenaStage() && g.arena!=null && (g.arena.rival(b) || g.arena.islands!=null && g.arena.islands.brawl!=null));}
+    static boolean requiredCargo(Game g,Body b){return g.defense==null && !(g.arenaStage() && g.arena!=null && (g.arena.rival(b) || g.arena.islands!=null && g.arena.islands.brawl!=null));}
     private static final Body[] NONE=new Body[0];
     /** Watercraft a stage owns outside the cargo/job/traffic lists; they float like every other hull. */
     static Body[] extraWatercraft(Game g){return g.arenaStage() && g.arena!=null?g.arena.npcs:NONE;}

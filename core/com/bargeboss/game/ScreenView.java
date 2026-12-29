@@ -48,7 +48,8 @@ public final class ScreenView {
     public static void title(Game g,Painter p) {
         TitleView.background(g,p);TitleView.voyage(g,p);titleSettings(g,p);
         p.sprite(SpriteAtlas.TITLE_LOGO,0,230,116,400,200,0,1);
-        float x=g.layout.width-356,y=130+g.layout.offsetY;
+        titleAction(p,g.controlBox(Layout.DEFENSE),"RIVER DEFENSE","CALUMET RIVER  /  TOWER DEFENSE",true);
+        float x=g.layout.width-356,y=182+g.layout.offsetY;
         PilotGlass.panel(p,x,y,328,262,0xe8101c30);
         text(p,"YOUR VOYAGE",x+24,y+21,10,GOLD);
         String harbor=g.trainingSelected?"TRAINING HARBOR":Challenges.locationTitle(g.challengeId);
@@ -65,7 +66,7 @@ public final class ScreenView {
             heading(p,choice==0?"SHORT TUG":"LONG TUG",box.x+13.5f,box.y+9.75f,13.5f,box.w-27,ink);
             p.sprite(choice==0?SpriteAtlas.SHORT_TUG:SpriteAtlas.TUG,0,box.centerX(),box.y+60,choice==0?69:96,choice==0?69:96,0,1);
         }
-        titleAction(p,g.controlBox(Layout.START),"SET SAIL","BEGIN JOBS AT THIS HARBOR",true);
+        titleAction(p,g.controlBox(Layout.START),"SET SAIL","BEGIN JOBS AT THIS HARBOR",false);
         titleCaptain(g,p);
     }
     /** Title shortcut to change the player captain; the bust pops out above its plate. */
@@ -217,9 +218,9 @@ public final class ScreenView {
         p=menu(g,p);
         PilotGlass.panel(p,216,126,528,300,0xf0101c30);
         p.rect(244,155,6,25,GOLD);p.rect(256,155,6,25,GOLD);
-        heading(p,"VOYAGE PAUSED",280,153,26,436,PAPER);
+        heading(p,g.defense!=null?"DEFENSE PAUSED":"VOYAGE PAUSED",280,153,26,436,PAPER);
         text(p,g.challengeTitle(),244,204,12,MUTED);
-        button(g,p,Layout.RESUME,"RESUME VOYAGE",true);
+        button(g,p,Layout.RESUME,g.defense!=null?"RESUME DEFENSE":"RESUME VOYAGE",true);
         button(g,p,Layout.RESTART,"RESTART",false);
         button(g,p,Layout.TITLE_SCREEN,"BACK TO TITLE",false);
     }

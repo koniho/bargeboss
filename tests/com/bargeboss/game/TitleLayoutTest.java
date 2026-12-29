@@ -55,7 +55,7 @@ public final class TitleLayoutTest {
     }
     private static void menuFlow(int width,int height){
         Game g=new Game();g.configureCanvas(width,height);
-        Layout.Box[] targets={g.controlBox(Layout.START),g.controlBox(Layout.CHALLENGES),g.controlBox(Layout.SETTINGS)};
+        Layout.Box[] targets={g.controlBox(Layout.DEFENSE),g.controlBox(Layout.START),g.controlBox(Layout.CHALLENGES),g.controlBox(Layout.SETTINGS)};
         for(int i=0;i<targets.length;i++){
             Layout.Box a=targets[i];
             check(a.x>=0 && a.y>=0 && a.x+a.w<=width && a.y+a.h<=height,"title action stays within safe canvas");
@@ -105,9 +105,9 @@ public final class TitleLayoutTest {
             g.mode=Game.TITLE;
             int ticks=g.ticks;float tx=g.tug.x,ty=g.tug.y;TitleView.voyage(g,new Parity());
             check(g.ticks==ticks && g.tug.x==tx && g.tug.y==ty,"title framing cannot move the live player tug");
-            for(Layout.Box button:new Layout.Box[]{Layout.START,Layout.CHALLENGES}) {
+            for(Layout.Box button:new Layout.Box[]{Layout.DEFENSE,Layout.START,Layout.CHALLENGES}) {
                 Game menu=ReplayInput.veteran(new Game());menu.configureCanvas(size[0],size[1]);ReplayInput.tap(menu,button);
-                check(button==Layout.LEARN?menu.activeGame()!=menu:button==Layout.START?menu.mode==Game.PLAY:menu.mode==Game.CHALLENGES,"title buttons retain their responsive hit targets");
+                check(button==Layout.DEFENSE?menu.activeGame().defense!=null:button==Layout.START?menu.mode==Game.PLAY:menu.mode==Game.CHALLENGES,"title buttons retain their responsive hit targets");
             }
         }
         for(int tick=0;tick<720;tick+=17){

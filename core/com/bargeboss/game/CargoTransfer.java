@@ -11,6 +11,7 @@ final class CargoTransfer {
     static boolean attached(int tick){return tick>=PICK && tick<LAND;}
     static int dock(Game g,Body b){return g.calumetStage()?b.destination:b.berth;}
     static Body load(Game g,int dock){
+        if(g.defense!=null)return g.defense.docks[dock].load;
         Body previous=null;
         for(Body b:g.cargo)if(b!=null && !b.yacht && !b.cruiser && dock(g,b)==dock){
             if(b.active && b.lineAttached && !b.deliveryRecorded && b.unloadingTicks>0)return b;

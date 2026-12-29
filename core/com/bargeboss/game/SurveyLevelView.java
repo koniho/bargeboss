@@ -8,7 +8,7 @@ final class SurveyLevelView {
         WaveView.surface(g,p);ArcadeView.water(g,new RiverPainter(p,g.layout.camera));
         ShorelineView.water(g,p);LocationBridges.shadows(g,p);
         level.water(g,new RiverPainter(p,g.layout.camera));
-        SurveyGround.walls(g,p,level);level.ground().draw(g,p);
+        SurveyGround.walls(g,p,level);level.terrain(g).draw(g,p);
         ShorelineView.walls(g,p);
         VesselShoreLight.draw(g,p);
         level.ground(g,p);

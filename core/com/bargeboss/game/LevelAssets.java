@@ -20,6 +20,7 @@ public final class LevelAssets {
     }
     // The continuous tutorial uses coal loads throughout, including its later tow-train steps.
     private static final Plan MENU=new Plan(true,SpriteAtlas.TUG,SpriteAtlas.BARGE,SpriteAtlas.STEEL,SpriteAtlas.BULK,SpriteAtlas.CONTAINER);
+    private static final Plan DEFENSE=new Plan(SpriteAtlas.TUG,SpriteAtlas.SHORT_TUG,SpriteAtlas.BARGE,SpriteAtlas.STEEL,SpriteAtlas.BULK,SpriteAtlas.CONTAINER,SpriteAtlas.FIRE_BARGE,SpriteAtlas.FIREWORKS);
     public static Plan menu(){return MENU;}
     private static final Plan TUTORIAL=new Plan(SpriteAtlas.FIREWORKS,SpriteAtlas.FIRE_BARGE,SpriteAtlas.TEACHER_TUG,SpriteAtlas.TUG,SpriteAtlas.BARGE,SpriteAtlas.BULK);
     private static final Plan MONTROSE=new Plan(2,false,SpriteAtlas.TUG,SpriteAtlas.YACHT,SpriteAtlas.BARGE,SpriteAtlas.FIREWORKS);
@@ -49,5 +50,5 @@ public final class LevelAssets {
     public static Plan tutorial(){return TUTORIAL;}
     public static Plan challenge(int id){return CHALLENGES[Challenges.retired(id)?Challenges.ISLAND_TAG:Challenges.valid(id)?id:0];}
     /** Menus retain a stable title convoy; only departure prepares a location manifest. */
-    public static Plan upcoming(Game root){Game game=root.activeGame();return game.mode==Game.TITLE || game.mode==Game.CHALLENGES || game.mode==Game.CAPTAINS || game.mode==Game.SETTINGS && game.tutorial==null?MENU:game.tutorial!=null?TUTORIAL:challenge(game.challengeId);}
+    public static Plan upcoming(Game root){Game game=root.activeGame();return game.mode==Game.TITLE || game.mode==Game.CHALLENGES || game.mode==Game.CAPTAINS || game.mode==Game.SETTINGS && game.tutorial==null?MENU:game.defense!=null?DEFENSE:game.tutorial!=null?TUTORIAL:challenge(game.challengeId);}
 }

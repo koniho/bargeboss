@@ -14,7 +14,16 @@ public final class DockView {
         float landY(){return y+(float)StrictMath.sin(heading)*(reach*(float)StrictMath.cos(CargoTransfer.LUFF)-4*(float)StrictMath.sin(CargoTransfer.LUFF));}
     }
     private DockView(){}
+    static Crane crane(float x,float y,float heading,float reach){
+        synchronized(CACHE){
+            for(Crane c:CACHE)if(c.x==x && c.y==y && c.heading==heading && c.reach==reach)return c;
+            Crane c=new Crane(x,y,heading,reach);
+            if(CACHE.size()>=32)CACHE.remove(0);
+            CACHE.add(c);return c;
+        }
+    }
     static void prepare(Game g){
+        if(g.defense!=null){g.dockCranes=DefenseBasin.cranes();return;}
         // The Chicago fire call has no cargo berths, so it prepares no cargo cranes.
         g.dockCranes=new Crane[g.calumetStage()?CalumetRiver.JOB_SITES.length:g.chicagoStage()?0:3];if(g.montroseStage())return;
         for(int berth=0;berth<g.dockCranes.length;berth++){
@@ -33,12 +42,7 @@ public final class DockView {
             }
             if(!placed)throw new IllegalStateException("No dry crane receiving apron: "+berth);
             heading=(float)StrictMath.atan2(dy-at[1],dx-at[0]);reach=Physics.length(dx-at[0],dy-at[1]);
-            synchronized(CACHE){
-                Crane crane=null;
-                for(Crane candidate:CACHE)if(candidate.x==at[0] && candidate.y==at[1] && candidate.heading==heading && candidate.reach==reach){crane=candidate;break;}
-                if(crane==null){crane=new Crane(at[0],at[1],heading,reach);if(CACHE.size()>=32)CACHE.remove(0);CACHE.add(crane);}
-                g.dockCranes[berth]=crane;
-            }
+            g.dockCranes[berth]=crane(at[0],at[1],heading,reach);
         }
     }
     private static boolean dry(Game g,float x,float y,float radius){

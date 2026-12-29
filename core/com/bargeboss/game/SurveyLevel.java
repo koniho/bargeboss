@@ -36,6 +36,7 @@ abstract class SurveyLevel {
     abstract boolean clear(Game g,float x,float y,float xx,float yy);
     /** Land cover, area fills and streets for the shared ground cache. */
     abstract SurveyGround createGround();
+    SurveyGround terrain(Game g){return ground();}
 
     final boolean contains(float x,float y){return geometry().contains(x,y);}
     final void paintWater(Painter p,float[] polygon,int color){geometry().paintWater(p,polygon,color);}
@@ -77,7 +78,7 @@ abstract class SurveyLevel {
     /** Level effects on the ground layer (fire wash, smoke), beneath vessels and buildings. */
     void ground(Game g,Painter p){}
     /** Stage-entry preparation: geometry, ground, rigid models and bridges, never in a draw. */
-    void prepare(Game g){geometry();ground().prepare(minX(),minY(),maxX(),maxY(),g.tug.x,g.tug.y);shoreline();LocationBridges.prepare(bridges());}
+    void prepare(Game g){geometry();terrain(g).prepare(minX(),minY(),maxX(),maxY(),g.tug.x,g.tug.y);shoreline();LocationBridges.prepare(bridges());}
 
     final synchronized SurveyGround ground(){if(ground==null)ground=createGround();return ground;}
     final synchronized ShorelineView.Segment[] shoreline(){if(shoreline==null){shoreline=ShorelineView.polygon(this);shorelineIndex=ShorelineView.index(shoreline);}return shoreline;}
@@ -99,6 +100,14 @@ abstract class SurveyLevel {
         LandmarkBridge[] bridges(){return LocationBridges.calumet();}
         boolean clear(Game g,float x,float y,float xx,float yy){return CalumetRiver.clear(x,y,xx,yy,3);}
         SurveyGround createGround(){return CalumetRiverTiles.ground();}
+        SurveyGround terrain(Game g){return g.defense==null?ground():DefenseYard.TERRAIN;}
+        int landmarkCount(Game g){return g.defense==null?0:DefenseYard.COUNT;}
+        float landmarkDepth(Game g,int i){return DefenseYard.depth(g,i);}
+        void drawLandmark(Game g,Painter p,int i){DefenseYard.draw(g,p,i);}
+        boolean landmarkBox(Game g,int i,float[] out){return DefenseYard.box(g,i,out);}
+        void lights(Game g,SceneryLighting out){if(g.defense!=null)DefenseYard.lights(g,out);}
+        void ground(Game g,Painter p){if(g.defense!=null)DefenseYard.ground(g,p);}
+        void water(Game g,Painter world){if(g.defense!=null)DefenseView.water(g,world);}
         /** Lake Michigan beyond the river mouth; the river is sheltered upstream. */
         float[][] waveZones(){return new float[][]{{13179,6791,-.14f,.99f,700,350,1}};}
     }

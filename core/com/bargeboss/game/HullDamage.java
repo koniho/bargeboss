@@ -86,7 +86,7 @@ final class HullDamage {
         g.smoke.shore(m.x+(float)StrictMath.cos(a)*l,m.y+(float)StrictMath.sin(a)*l,height,.8f);
     }
     static float sinkDepth(int ticks,float radius){float t=Math.min(1,ticks/(float)SINK);return t*t*(2*radius+26);}
-    private static void sink(Game g,Body b){
+    static void sink(Game g,Body b){
         b.sinkTicks=1;
         if(g.tow.incoming(b)!=null || b.lineAttached)g.tow.detachBody(g,b);
         if(g.ropeBody==b){g.ropePhase=g.ropeTicks=0;g.ropeBody=null;g.ropeTowTarget=null;}

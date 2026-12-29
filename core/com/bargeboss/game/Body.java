@@ -12,6 +12,7 @@ public final class Body implements Watercraft {
     public float x, y, vx, vy, angle, spin, age, dockTime;
     public int ability,abilityTicks,abilityCooldown,abilityLaunches;
     public float abilityAim;
+    boolean automaticAim;
     public int unloadingTicks,lineSnapTicks,tieBurstTicks;
     public int mooringTicks;
     public float mooringX,mooringY,mooringAngle;
