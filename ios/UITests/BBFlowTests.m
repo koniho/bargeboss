@@ -120,7 +120,11 @@ static NSString *const BBFirstLesson=@"lesson 0;";
     XCTAttachment *image=[XCTAttachment attachmentWithScreenshot:stage.screenshot];
     image.name=@"locations-without-tag-circuit";image.lifetime=XCTAttachmentLifetimeKeepAlways;[self addAttachment:image];
     [self tapMenu:stage x:790 y:544];[self waitFor:@"Working;" on:stage];
-    [self waitFor:@"; dialogue 1;" on:stage after:1];
+    // The migrated Islands card opens Barge Brawl. The organizer radio
+    // belongs to the race fixture exercised by testIslandOrganizerStartsRace.
+    [self waitFor:@"THOUSAND ISLANDS / BARGE BRAWL" on:stage];
+    XCTAssertTrue([(NSString *)stage.value containsString:@"challenge 27;"]);
+    XCTAssertTrue([(NSString *)stage.value containsString:@"career stars 3;"]);
 }
 - (void)testIslandOrganizerStartsRace {
     [self requireLiveScenes];
@@ -175,11 +179,11 @@ static NSString *const BBFirstLesson=@"lesson 0;";
     image.name=@"native-landscape-crew-unloading"; image.lifetime=XCTAttachmentLifetimeKeepAlways; [self addAttachment:image];
     [self waitFor:@"delivered 1;" on:stage];
     [self tapPause:stage];
-    XCTAssertTrue([(NSString *)stage.value hasPrefix:@"Paused; delivered 1;"]);
-    [self tapMenu:stage x:480 y:332];
-    XCTAssertTrue([(NSString *)stage.value hasPrefix:@"Working; delivered 1;"]);
+    [self waitFor:@"Paused; delivered 1;" on:stage];
+    [self tapMenu:stage x:480 y:290]; // Center of Layout.RESUME.
+    [self waitFor:@"Working; delivered 1;" on:stage];
     [XCUIDevice.sharedDevice pressButton:XCUIDeviceButtonHome]; [app activate];
-    XCTAssertTrue([(NSString *)stage.value hasPrefix:@"Paused; delivered 1;"],@"Background pauses without resetting delivery");
+    [self waitFor:@"Paused; delivered 1;" on:stage];
 }
 - (CGPoint)worldPositionInStatus:(NSString *)status tag:(NSString *)tag {
     NSString *prefix=[tag stringByAppendingString:@" "];
@@ -364,6 +368,9 @@ static NSString *const BBFirstLesson=@"lesson 0;";
     [self tapMenu:stage x:150 y:544]; [self waitFor:@"Ready;" on:stage];
     [self tapTitle:stage x:770 y:302]; [self waitFor:@"Challenges;" on:stage];
     [self tapMenu:stage x:790 y:544]; [self waitFor:@"Working;" on:stage];
-    XCTAssertTrue([(NSString *)stage.value containsString:@"challenge 4;"]);
+    // The saved Montrose card (4) starts its first job, Haulout Call (8).
+    [self waitFor:@"MONTROSE HARBOR / HAULOUT CALL" on:stage];
+    XCTAssertTrue([(NSString *)stage.value containsString:@"challenge 8;"]);
+    XCTAssertTrue([(NSString *)stage.value containsString:@"career stars 3;"]);
 }
 @end
