@@ -25,6 +25,7 @@ echo tools/CalumetReview.java >> build/preview/sources.txt
 echo tools/DockWorkersReview.java >> build/preview/sources.txt
 echo tools/ShorelineResponseReview.java >> build/preview/sources.txt
 echo tools/MontroseAssetReview.java >> build/preview/sources.txt
+echo tools/InstallModelVessels.java >> build/preview/sources.txt
 echo tools/GenerateSurfaceLighting.java >> build/preview/sources.txt
 echo tools/SurfaceLightingReview.java >> build/preview/sources.txt
 echo tools/GenerateShadowMasks.java >> build/preview/sources.txt
