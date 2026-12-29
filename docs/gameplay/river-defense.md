@@ -97,3 +97,52 @@ equipment and factory art. There are no additional production textures.
   fixture funds all six berths, three cranes and three factories and starts
   480 ticks into the wave. The normal gameplay review earns its resources
   through the public controls.
+- On an arm64 Android 11+ phone with Termux and the profile build above,
+  `./tools/review-defense-android.sh pictures` draws the title, initial board,
+  first lift and final convoy with both Android painters. Use the same
+  `ANDROID_JAR` as the build. The tool verifies the DEX and Vulkan libraries
+  against the signed APK, loads its assets, and writes PNGs under
+  `out/river-defense/android/`. It does not need a running activity or a save.
+  Use `replay` for 2640×1200 or `replay-1x` for 1320×600. Each advances one
+  tick per frame and records 360 Vulkan intervals after 120 warmup draws.
+  Timed runs release each buffer without copying pixels. These offscreen
+  measurements include the image queue and exclude the display compositor,
+  real input, audio and refresh pacing.
+
+## Playtest and performance notes
+
+A run using the title and on-screen buttons captured 22 loads, sank 18 and
+let none escape. The run paid for all three factories, six barges and three
+crews from gameplay. A single unattended starter barge lost in wave three.
+All 36 first-wave combinations of barge type, berth and crew station stopped
+the first four ships. Only 15 captured cargo. The suggested crew station
+gave the most captures for each of the 12 ways to place the first barge.
+
+A sampled Android trace of the final convoy showed repeated shoreline
+queries for adjacent wake and waterline samples. Each surveyed harbor now
+stores one recent water polygon index and one winding flag per polygon.
+Every point still goes through the exact bounds and signed edge tests.
+A miss falls back to the original indexed search. The order of queries
+can only affect which polygon is tested first.
+
+Two million recorded Calumet queries matched the previous search. On the
+development Pixel 11 Pro, two offscreen Vulkan trials drew both versions
+of each of 360 convoy frames in alternating order. Reversing which version
+went first in the second trial kept the improvement. Mean time per draw and
+buffer handoff went from 102.9 to 96.3 ms and from 97.3 to 92.1 ms. Those
+comparisons exclude simulation time and include waiting for the offscreen
+image queue. The phone's power state was uncontrolled. Live display pacing
+against the 16.7 ms goal still requires a foreground profile.
+
+A separate full replay of the signed build, including simulation, measured
+a 41.5 ms median and 77.4 ms p95 at 2640×1200. Another run at the same
+resolution measured 111.5 ms and 139.0 ms. These runs cannot predict display
+FPS. Both recorded 13 layer waits and no cropped-frame evictions. The warm
+frame cache stayed at 69.9 MiB. The layer cache peaked at 5.7 MiB. These
+numbers exclude source bitmaps and GPU storage. The four warmed scenes
+matched the earlier build on each Android renderer across 5,040,000 pixels.
+The comparison is between builds within a renderer. The two renderers use
+different antialiasing and water effects.
+
+The title and wake crest changes move the reference drawing hash from
+`f66e0aa0` to `d761f496`. The career replay stays at `bec08c57:2:1350`.
