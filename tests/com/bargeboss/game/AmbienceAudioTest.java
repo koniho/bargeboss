@@ -3,7 +3,9 @@ package com.bargeboss.game;
 /** Level ownership, lifecycle and independent mix preferences for streamed ambience. */
 public final class AmbienceAudioTest {
     private static void check(boolean ok,String why){if(!ok)throw new AssertionError(why);}
-    private static void assets(){
+    /** Java Sound is a desktop dependency. check.sh also runs this entry
+     * point before the shared rules are replayed on Android ART. */
+    public static void main(String[] args){
         for(int i=0;i<AmbienceAudio.COUNT;i++)try(javax.sound.sampled.AudioInputStream in=javax.sound.sampled.AudioSystem.getAudioInputStream(new java.io.File("assets/"+AmbienceAudio.asset(i)))){
             javax.sound.sampled.AudioFormat f=in.getFormat();
             check(f.getChannels()==2 && f.getSampleRate()==22050 && f.getSampleSizeInBits()==16 && !f.isBigEndian(),"consistent stereo streaming format");
@@ -15,6 +17,7 @@ public final class AmbienceAudioTest {
             check(rms>.003 && rms<.2 && peak<32767,"quiet non-silent mix with unclipped headroom");
             for(int channel=0;channel<2;channel++)check(Math.abs(last[channel]-first[channel])<2622,"no large sample discontinuity at loop boundary");
         }catch(Exception e){throw new AssertionError(e);}
+        System.out.println("Ambience streaming format, headroom and loop seams passed");
     }
     public static void run(){
         Game g=new Game();
@@ -37,7 +40,6 @@ public final class AmbienceAudioTest {
         g.settings.toggleSoundMute();check(AmbienceAudio.gain(g)==0,"sound mute silences ambience");
         g.startTutorial();check(AmbienceAudio.track(g)==AmbienceAudio.TRAINING,"nested tutorial owns its track");
         check(AmbienceAudio.gain(g)==AmbienceAudio.gain(g.activeGame()),"tutorial uses active settings/mode");
-        assets();
         System.out.println("Per-location ambience, storm variants, lifecycle, ducking and mute checks passed");
     }
 }
